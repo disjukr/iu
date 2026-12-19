@@ -40,6 +40,56 @@ character fallback. Load fonts with these CSS family names in your app.
 
 ## API
 
+See the [component catalog](../../apps/docs/src/catalog.ts) and
+[standalone examples](../../apps/docs/src/pages/examples) for live usage,
+props, keyboard controls and accessibility notes. Run `pnpm dev` from the
+workspace root and open the Components page. The package exports named
+components and their TypeScript prop types from `iu`.
+
+### State and composition
+
+Pass `defaultValue` for an initial selection or supply `value` and
+`onValueChange` for controlled state. Disclosures follow the same convention
+with `defaultOpen`, `open` and `onOpenChange`. Use stable, unique option keys.
+Multiple selection uses arrays. Apply `dir="rtl"` on the containing region
+for right-to-left navigation.
+
+```tsx
+import { createSignal } from 'solid-js';
+import { Button, Dialog, Stack, TextField } from 'iu';
+
+function Profile() {
+  const [name, setName] = createSignal('');
+  return <Stack>
+    <TextField label="Display name" value={name()} onValueChange={setName} />
+    <Dialog title="Preview" trigger="Preview profile">{name()}</Dialog>
+    <Button onClick={() => setName('')}>Clear</Button>
+  </Stack>;
+}
+```
+
+### Integration boundaries
+
+- Date and time controls exchange ISO-style strings. Ranges use a pair of
+  strings. DateTimePicker keeps the wall time in the named zone and leaves
+  conversion and DST ambiguity to the application. Timestamp formats an
+  instant in UTC by default.
+- DataGrid and Virtualizer use fixed row heights in pixels. DataGrid passes
+  edits to `onEdit`. Update the source rows there to commit changes.
+- Markdown renders GFM tokens as JSX, shows HTML as text and maps remote
+  images to their alt text. It allows relative, HTTP, HTTPS and mailto links.
+  Trusted overrides control link, heading and code rendering. RichTextEditor
+  delegates document handling, input and cleanup to the supplied adapter.
+- ChatComposer accepts a promise from `onSend`. Reject it to retain the draft.
+  FileUpload returns selected files to the app. ChatToolCalls presents actions
+  and statuses. Applications own transport, cancellation, redaction and access
+  decisions. Only pass trusted JSX to slots.
+- Chart accepts an optional custom renderer and keeps a text alternative.
+  ImageCropper returns source-pixel bounds. SignaturePad exposes strokes
+  and optional PNG output. QRCode encodes locally.
+
+### Shared exports and existing controls
+
 | Export | Description |
 | --- | --- |
 | `CopyButton` / `CopyButtonProps` / `CopyButtonState` / `CopyButtonMessages` | Copy text with progress, success, and error feedback |
@@ -56,7 +106,8 @@ character fallback. Load fonts with these CSS family names in your app.
 | `focusRing` | Keyboard focus outline |
 | `JSX` | JSX types from `@solidjs/web` |
 
-Portals outside the root need their own `root` class.
+The iu `Portal` carries theme variables, font and direction to its mount.
+For third-party portals, apply `root` to the destination.
 Use `glass` inside a root for the default monochrome surface with a subtle blue tint.
 Customize it through `vars.color` and `vars.glass`.
 Theme and button colors use Open Color: gray/blue, orange for warning, and red for danger.

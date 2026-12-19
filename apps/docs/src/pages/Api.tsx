@@ -25,6 +25,6 @@ export function Api() {
             ['vars', 'Typed CSS variables for theme overrides'], ['focusRing', ':focus-visible styles for keyboard focus'],
             ['JSX', 'Type re-export from @solidjs/web'],
           ].map(([name, description]) => <tr><td><Code>{name}</Code></td><td>{description}</td></tr>)}</tbody></table></div>
-          <Paragraph>Portals outside the root need their own <Code>root</Code> class. <Code>unroot</Code> does not disable explicit component classes or application styles.</Paragraph>
+          <Paragraph>See <a href="#/components">all components</a> for per-component props and examples. <Code>Portal</Code> carries theme variables to its mount. Other portal implementations may need a separate <Code>root</Code>. <Code>unroot</Code> does not disable explicit component classes or application styles.</Paragraph>
         </section>;
 }
