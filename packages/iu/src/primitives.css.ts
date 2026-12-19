@@ -1,0 +1,216 @@
+import { style, globalStyle, keyframes } from '@vanilla-extract/css';
+import { vars, focusRing } from './root.css.js';
+import { colors } from './tokens.js';
+import { input, paddings } from './input.css.js';
+const { text, surface, focus } = vars.color;
+export const line = `1px solid color-mix(in srgb, ${text} 24%, transparent)`;
+export const tint = `color-mix(in srgb, ${focus} 12%, transparent)`;
+export const muted = style({ color: `color-mix(in srgb, ${text} 74%, transparent)`, fontSize: '.875em' });
+export const error = style({ color: `light-dark(${colors.red[9]}, ${colors.red[3]})` });
+export const row = style({
+  display: 'flex',
+  gap: '.5em',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  minInlineSize: 0,
+});
+export const stack = style({ display: 'flex', flexDirection: 'column', gap: '.625em', minInlineSize: 0 });
+export const panel = style({
+  boxSizing: 'border-box',
+  padding: '1em',
+  border: line,
+  borderRadius: vars.glass.radius,
+  backgroundColor: surface,
+  color: text,
+  overflowWrap: 'anywhere',
+  minInlineSize: 0,
+  maxInlineSize: '100%',
+});
+export const control = style([input, paddings.normal, focusRing, { minInlineSize: 0, accentColor: focus }]);
+export const item = style([
+  focusRing,
+  {
+    display: 'inline-flex',
+    boxSizing: 'border-box',
+    alignItems: 'center',
+    gap: '.5em',
+    background: 'transparent',
+    border: '1px solid transparent',
+    borderRadius: '.45em',
+    textAlign: 'start',
+    font: 'inherit',
+    color: text,
+    cursor: 'pointer',
+    padding: '.4em .7em',
+    minBlockSize: '2.25em',
+    overflowWrap: 'anywhere',
+    selectors: {
+      '&:hover:not(:disabled)': { backgroundColor: tint },
+      '&:is([aria-pressed=true],[aria-selected=true],[aria-checked=true],[aria-current],[data-active=true])':
+        { backgroundColor: tint, borderColor: focus, color: focus },
+      '&:disabled': { cursor: 'not-allowed', opacity: 0.5 },
+    },
+  },
+]);
+export const link = style([
+  focusRing,
+  {
+    color: focus,
+    textDecoration: 'underline',
+    textUnderlineOffset: '.16em',
+    overflowWrap: 'anywhere',
+    selectors: { '&[aria-disabled=true]': { opacity: 0.55, cursor: 'not-allowed' } },
+  },
+]);
+export const hidden = style({
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  margin: -1,
+  padding: 0,
+  overflow: 'hidden',
+  clipPath: 'inset(50%)',
+  whiteSpace: 'nowrap',
+  border: 0,
+});
+export const chip = style({
+  display: 'inline-flex',
+  gap: '.35em',
+  alignItems: 'center',
+  padding: '.15em .6em',
+  background: tint,
+  borderRadius: '1em',
+  fontWeight: 550,
+  fontSize: '.875em',
+  overflowWrap: 'anywhere',
+});
+export const dot = style({
+  display: 'inline-block',
+  width: '.65em',
+  height: '.65em',
+  borderRadius: '50%',
+  backgroundColor: focus,
+  boxShadow: `0 0 0 2px ${surface}`,
+});
+export const scroller = style([
+  focusRing,
+  {
+    overflow: 'auto',
+    maxInlineSize: '100%',
+    scrollbarWidth: 'thin',
+    scrollbarColor: `${focus} transparent`,
+    overscrollBehavior: 'contain',
+  },
+]);
+export const grid = style({ display: 'grid', gap: '.75em', minInlineSize: 0 });
+export const columns = style({ columnGap: '1em' });
+globalStyle(`${columns} > *`, { breakInside: 'avoid', marginBlockEnd: '1em' });
+export const shell = style({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0,auto) minmax(0,1fr)',
+  gap: '1em',
+  '@media': { '(max-width: 40em)': { gridTemplateColumns: 'minmax(0,1fr)' } },
+});
+export const quote = style({
+  marginBlock: '.75em',
+  borderInlineStart: `.2em solid ${focus}`,
+  paddingInlineStart: '1em',
+  fontStyle: 'italic',
+});
+export const mark = style({
+  color: colors.gray[9],
+  backgroundColor: colors.yellow[3],
+  paddingInline: '.125em',
+});
+export const key = style({
+  fontFamily: 'monospace',
+  fontSize: '.9em',
+  padding: '.1em .4em',
+  border: line,
+  borderBottomWidth: 2,
+  borderRadius: '.35em',
+  backgroundColor: surface,
+});
+export const divider = style({
+  border: 0,
+  borderBlockStart: line,
+  alignSelf: 'stretch',
+  selectors: {
+    '&[aria-orientation=vertical]': { borderBlockStart: 0, borderInlineStart: line, minHeight: '1em' },
+  },
+});
+export const table = style({
+  width: '100%',
+  borderCollapse: 'collapse',
+  color: text,
+  font: 'inherit',
+  textAlign: 'start',
+});
+globalStyle(`${table} > :is(thead,tbody,tfoot) > tr > :is(th,td)`, {
+  padding: '.55em .75em',
+  borderBlockEnd: line,
+  textAlign: 'start',
+  verticalAlign: 'middle',
+});
+globalStyle(`${table} th`, { fontWeight: 600, backgroundColor: tint });
+const rotate = keyframes({ to: { transform: 'rotate(360deg)' } });
+export const spinner = style({
+  display: 'inline-block',
+  width: '1.2em',
+  height: '1.2em',
+  border: `.15em solid ${tint}`,
+  borderTopColor: focus,
+  borderRadius: '50%',
+  animation: `${rotate} .8s linear infinite`,
+  '@media': { '(prefers-reduced-motion: reduce)': { animation: 'none' } },
+});
+export const cover = style({
+  position: 'absolute',
+  inset: 0,
+  display: 'grid',
+  placeItems: 'center',
+  backgroundColor: surface,
+  backdropFilter: 'blur(3px)',
+  zIndex: 1,
+});
+export const avatar = style({
+  display: 'inline-grid',
+  placeItems: 'center',
+  inlineSize: '2.5em',
+  blockSize: '2.5em',
+  borderRadius: '50%',
+  backgroundColor: tint,
+  color: text,
+  overflow: 'hidden',
+  fontWeight: 600,
+  verticalAlign: 'middle',
+});
+export const surfacePanel = style([
+  panel,
+  {
+    position: 'fixed',
+    inset: 'auto',
+    margin: 0,
+    maxWidth: 'min(32em,calc(100vw - 1em))',
+    maxHeight: 'calc(100dvh - 1em)',
+    overflow: 'auto',
+    backgroundColor: `light-dark(${colors.white}, ${colors.gray[9]})`,
+    boxShadow: vars.glass.shadow,
+    font: 'inherit',
+    zIndex: 100,
+  },
+]);
+export const modal = style([
+  surfacePanel,
+  {
+    inset: 0,
+    margin: 'auto',
+    width: 'min(28em,95vw)',
+    selectors: { '&::backdrop': { background: 'rgba(0,0,0,.42)' } },
+  },
+]);
+export const popupList = style([stack, { gap: '.125em', maxBlockSize: '18em', overflow: 'auto' }]);
+export const range = style([
+  focusRing,
+  { inlineSize: '100%', accentColor: focus, minBlockSize: '1.5em', cursor: 'pointer', appearance: 'auto' },
+]);
