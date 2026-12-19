@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { chromium, expect } from '@playwright/test';
 import { preview } from 'vite';
 import { vars } from '../dist/index.js';
+import { verifyShowcase } from './verify-showcase.mjs';
 const root = process.cwd();
 const dir = mkdtempSync(join(tmpdir(), 'iu-consumer-'));
 // Windows cannot exec npm.cmd directly. Invoke the npm CLI through Node.
@@ -16,6 +17,7 @@ const run = (cmd, args, cwd = dir) => execFileSync(cmd, args, { cwd, stdio: 'inh
 try {
   const [pack] = JSON.parse(runNpm(['pack', '--json', '--pack-destination', dir], root, { stdio: 'pipe', encoding: 'utf8' }));
   cpSync(resolve('tests/consumer'), dir, { recursive: true });
+  cpSync(resolve('../../apps/docs/src/pages/examples'), join(dir, 'examples'), { recursive: true });
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ private: true, type: 'module', dependencies: {
     iu: `file:./${pack.filename}`, 'solid-js': '2.0.0-rc.20', '@solidjs/web': '2.0.0-rc.20',
     '@solidjs/vite-plugin': '3.0.0-next.54', vite: '8.3.5', typescript: '5.9.3'
@@ -371,6 +373,8 @@ try {
     await expect(page.locator('#hydrated-copy + [role="tooltip"] + [role="status"]')).toHaveText('Copied');
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'Hydrated copy');
     assert.deepEqual(errors, []);
-    console.log('Packed consumer: root boundaries, Button props, keyboard, forms, SSR and hydration passed.');
+    await verifyShowcase(page, server.resolvedUrls.local[0]);
+    assert.deepEqual(errors, []);
+    console.log('Packed consumer: root boundaries, examples, keyboard, forms, SSR and hydration passed.');
   } finally { await browser?.close(); await new Promise(resolve => server.httpServer.close(resolve)); }
 } finally { rmSync(dir, { recursive: true, force: true }); }

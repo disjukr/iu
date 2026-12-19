@@ -2,7 +2,7 @@ import { omit, createSignal, createUniqueId, createEffect, For } from 'solid-js'
 import type { JSX } from '@solidjs/web';
 import { Button } from './Button.js';
 import { Input, type InputProps } from './Input.js';
-import { focusAfter, state, type ValueProps, type Box } from './state.js';
+import { focusAfter, reconcileInput, state, type ValueProps, type Box } from './state.js';
 import * as s from './primitives.css.js';
 export type FieldProps = Omit<Box, 'children'> & {
   label: JSX.Element;
@@ -83,6 +83,7 @@ export function TextField(p: TextFieldProps) {
       onInput={(e) => {
         p.onInput?.(e);
         if (!e.defaultPrevented) set(e.currentTarget.value);
+        if (p.value !== undefined && !e.isComposing) reconcileInput(e.currentTarget, value);
       }}
     />
   );
@@ -143,6 +144,7 @@ export function Textarea(p: TextareaProps) {
         onInput={(e) => {
           p.onInput?.(e);
           if (!e.defaultPrevented) set(e.currentTarget.value);
+          if (p.value !== undefined && !e.isComposing) reconcileInput(e.currentTarget, value);
         }}
       />
     </>
@@ -216,6 +218,7 @@ export function NumberField(p: NumberFieldProps) {
     if (n > 0) el.stepUp();
     else el.stepDown();
     set(Number.isFinite(el.valueAsNumber) ? el.valueAsNumber : null);
+    if (p.value !== undefined) reconcileInput(el, v);
     el.focus();
   }
   return (
@@ -230,7 +233,10 @@ export function NumberField(p: NumberFieldProps) {
         ]}
         type="number"
         value={v() ?? ''}
-        onInput={(e) => set(e.currentTarget.value === '' ? null : e.currentTarget.valueAsNumber)}
+        onInput={(e) => {
+          set(e.currentTarget.value === '' ? null : e.currentTarget.valueAsNumber);
+          if (p.value !== undefined) reconcileInput(e.currentTarget, v);
+        }}
       />
       {p.steppers && p.step !== 'any' && (
         <>
@@ -290,6 +296,7 @@ export function PinInput(p: PinInputProps) {
     const next = (v().slice(0, i) + digits + v().slice(i + Math.max(1, digits.length))).slice(0, count());
     set(next);
     nodes[i].value = next[i] ?? '';
+    if (p.value !== undefined) reconcileInput(nodes[i], () => v()[i] ?? '');
     if (digits) nodes[Math.min(i + digits.length, count() - 1)]?.focus();
     if (next.length === count() && next !== v()) p.onComplete?.(next);
   }

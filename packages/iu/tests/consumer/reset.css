@@ -1,3 +1,11 @@
 .app-style { margin: 31px; padding: 29px; font: italic 32px serif; color: red; border: 9px solid red; text-transform: uppercase; }
 .custom-size { min-height: 4em; padding: 1.25em 2em; }
 #scoped::before, #native::before, #nested::before { content: ''; }
+:where(#showcase) :is(button, input, textarea, select, fieldset, table, dialog, blockquote) {
+  font: inherit;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  color: inherit;
+  background-color: transparent;
+}

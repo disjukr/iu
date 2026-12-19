@@ -1,6 +1,7 @@
+import * as iu from '../dist/index.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { colors, typography, root } from '../dist/index.js';
 import openColor from 'open-color' with { type: 'json' };
 import { renderToString } from '@solidjs/web';
@@ -110,4 +111,121 @@ test('CopyButton renders safely on the server and forwards Button props', () => 
   assert.match(html, /role="status"/);
   assert.doesNotMatch(html, /secret/);
   assert.doesNotMatch(html, /\s(?:text|padding|variant|resetAfter|messages)=/);
+});
+
+function renderComponent(name, props) {
+  return renderToString(() => createComponent(iu[name], props));
+}
+test('each published standalone example has a public component and prop declaration', () => {
+  const declarations = readdirSync('dist')
+    .filter((f) => f.endsWith('.d.ts'))
+    .map((f) => readFileSync('dist/' + f, 'utf8'))
+    .join('\n');
+  for (const file of readdirSync('../../apps/docs/src/pages/examples').filter((f) => f.endsWith('.tsx'))) {
+    const name = file.slice(0, -4);
+    assert.equal(typeof iu[name], 'function', name);
+    assert.ok(declarations.includes('type ' + name + 'Props'), name + 'Props');
+  }
+});
+test('read-only Markdown renders structure, escapes HTML and restricts URL protocols', () => {
+  const source = [
+    '# Release notes',
+    '**Ready** and `safe`',
+    '<script>bad()</script>',
+    '[blocked](javascript:alert(1)) [mixed](JaVaScRiPt:alert(1))',
+    '[scheme](data:text/html,hello) [network](//example.org)',
+    '![tracking](https://example.org/p.png) [docs](/docs) [mail](mailto:help@example.org)',
+    '~~~js\n<img src=x onerror=bad()>\n~~~',
+  ].join('\n\n');
+  const html = renderComponent('Markdown', { source });
+  assert.match(html, /<h1\b/);
+  assert.match(html, /<strong\b/);
+  assert.match(html, /&lt;script/);
+  assert.match(html, /href="\/docs"/);
+  assert.match(html, /href="mailto:help@example.org"/);
+  assert.equal(html.match(/href=/g).length, 2);
+  assert.doesNotMatch(html, /<(?:script|img)\b/i);
+  assert.match(
+    renderComponent('Markdown', {
+      source: '[ok](https://example.org)',
+      components: { link: () => '<button>override</button>' },
+    }),
+    /&lt;button/,
+  );
+});
+test('server rendering keeps form, disclosure and overlay relationships', () => {
+  const html = renderComponent('Field', {
+    label: 'Title',
+    description: 'Required',
+    error: 'Missing',
+    children: (attrs) => createComponent(iu.TextField, { ...attrs, name: 'title' }),
+  });
+  const id = html.match(/for="([^"]+)"/)[1];
+  assert.ok(html.includes('id="' + id + '"'));
+  assert.ok(html.includes('aria-describedby="' + id + '-hint ' + id + '-error"'));
+  assert.match(html, /aria-invalid="true"/);
+  const tabs = renderComponent('Tabs', {
+    label: 'Settings',
+    items: [
+      { label: 'A', value: 'a', content: 'One' },
+      { label: 'B', value: 'b', content: 'Two' },
+    ],
+  });
+  assert.equal(tabs.match(/aria-selected="true"/g).length, 1);
+  for (const [, panel] of tabs.matchAll(/aria-controls="([^"]+)"/g))
+    assert.ok(tabs.includes('id="' + panel + '"'));
+  assert.match(
+    renderComponent('AlertDialog', { trigger: 'Open', title: 'Confirm', onConfirm() {} }),
+    /role="alertdialog"/,
+  );
+  assert.match(
+    renderComponent('Listbox', {
+      label: 'Region',
+      multiple: true,
+      defaultValue: ['a'],
+      options: [{ label: 'A', value: 'a' }],
+    }),
+    /aria-selected="true"/,
+  );
+  assert.match(
+    renderComponent('ChatToolCalls', {
+      calls: [{ id: 'a', name: 'Input', status: 'pending', input: '<img src=x>' }],
+    }),
+    /&lt;img/,
+  );
+  assert.doesNotMatch(
+    renderComponent('ChatMessage', { author: '<User>', text: '<script>', markdown: true }),
+    /<script>|<User>/,
+  );
+});
+test('date, timer and large collections render deterministic initial content', () => {
+  const stamp = renderComponent('Timestamp', { value: 0, relative: true });
+  assert.match(stamp, /1970-01-01T00:00:00.000Z/);
+  assert.match(renderComponent('Timer', { elapsed: 90061000 }), /25:01:01/);
+  const calendar = renderComponent('Calendar', {
+    label: 'February',
+    range: true,
+    defaultValue: ['2024-02-28', '2024-03-01'],
+  });
+  assert.equal(calendar.match(/aria-selected="true"/g).length, 3);
+  assert.match(calendar, /February 29, 2024/);
+  const list = renderComponent('Virtualizer', {
+    label: 'Users',
+    count: 100000,
+    rowHeight: 40,
+    height: 200,
+    overscan: 2,
+    children: (i) => 'Row ' + i,
+  });
+  assert.equal(list.match(/role="listitem"/g).length, 7);
+  assert.match(list, /aria-setsize="100000"/);
+});
+test('color conversion round trips alpha and QR generation stays local', () => {
+  for (const value of ['#000000', '#ffffff', '#4dabf7', '#d1010190', '#ff000000']) {
+    assert.equal(iu.colorHex(iu.parseColor(value)), value);
+  }
+  assert.equal(iu.parseColor('rgb(1,2,3)'), undefined);
+  const html = renderComponent('QRCode', { label: 'Scan', value: 'https://example.org' });
+  assert.match(html, /<path\b/);
+  assert.doesNotMatch(html, /https:\/\/example.org/);
 });

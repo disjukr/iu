@@ -1,7 +1,7 @@
 import { For, createSignal, createUniqueId, createMemo } from 'solid-js';
 import { Button } from './Button.js';
 import { Floating } from './Floating.js';
-import { state, aria, rtl, focusAfter, type ValueProps } from './state.js';
+import { reconcileInput, state, aria, rtl, focusAfter, type ValueProps } from './state.js';
 import * as s from './primitives.css.js';
 export type DateSelection = string | readonly [string, string];
 type DateOptions = ValueProps<DateSelection> & {
@@ -215,7 +215,10 @@ function DateInputs(p: FieldsProps) {
             min={min() ?? (type() === 'number' ? 1 : undefined)}
             max={max() ?? (type() === 'number' ? 9999 : undefined)}
             step={p.step}
-            onInput={(e) => update(e.currentTarget.value)}
+            onInput={(e) => {
+              update(e.currentTarget.value);
+              if (p.value !== undefined) reconcileInput(e.currentTarget, value);
+            }}
           />
         </label>
         {p.picker && (

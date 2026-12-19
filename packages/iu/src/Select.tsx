@@ -1,4 +1,4 @@
-import { createSignal, createUniqueId, For, createMemo } from 'solid-js';
+import { onSettled, createSignal, createUniqueId, For, createMemo } from 'solid-js';
 import { Button } from './Button.js';
 import { Floating } from './Floating.js';
 import { Input } from './Input.js';
@@ -182,13 +182,19 @@ function Picker(p: ComboboxProps & { mode: 'list' | 'combo' | 'select' | 'grid';
           required={p.required}
           disabled={p.disabled}
           multiple={p.multiple}
-          onChange={(e) =>
+          onChange={(e) => {
+            const el = e.currentTarget;
             set(
               p.multiple
                 ? Array.from(e.currentTarget.selectedOptions, (o) => o.value)
                 : e.currentTarget.value,
-            )
-          }
+            );
+            if (p.value !== undefined)
+              onSettled(() => {
+                for (const option of Array.from(el.options))
+                  option.selected = option.value ? values().includes(option.value) : !values().length;
+              });
+          }}
         >
           {!p.multiple && (
             <option value="" selected={!values().length}>

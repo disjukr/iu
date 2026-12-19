@@ -84,3 +84,15 @@ export function focusAfter(get: () => HTMLElement | null | undefined) {
 }
 
 export const aria = (v: unknown) => (v ? ('true' as const) : ('false' as const));
+
+// Browsers mutate form controls before firing input. If a controlled owner
+// declines a change, no reactive update will run to undo that mutation.
+export function reconcileInput(
+  element: HTMLInputElement | HTMLTextAreaElement,
+  read: () => string | number | null,
+) {
+  onSettled(() => {
+    const value = String(read() ?? '');
+    if (element.isConnected && element.value !== value) element.value = value;
+  });
+}

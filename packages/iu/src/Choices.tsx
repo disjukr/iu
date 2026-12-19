@@ -4,7 +4,17 @@ import starOutline from '@iconify-icons/material-symbols/star-outline';
 import { Icon } from './Icon.js';
 import { Button, type NativeButtonProps } from './Button.js';
 import { TextField } from './Fields.js';
-import { aria, clamp, state, move, toggle, type ValueProps, type Option, type Box } from './state.js';
+import {
+  aria,
+  clamp,
+  reconcileInput,
+  state,
+  move,
+  toggle,
+  type ValueProps,
+  type Option,
+  type Box,
+} from './state.js';
 import * as s from './primitives.css.js';
 
 export type ToggleButtonProps = Omit<NativeButtonProps, 'onClick' | 'aria-pressed'> & {
@@ -193,6 +203,7 @@ export function Slider(p: SliderProps) {
         value={index ? upper() : lower()}
         onInput={(e) => {
           const n = e.currentTarget.valueAsNumber;
+          if (p.value !== undefined) reconcileInput(e.currentTarget, index ? upper : lower);
           if (typeof v() === 'number') set(n);
           else {
             const next = clamp(n, index ? lower() : min(), index ? max() : upper());

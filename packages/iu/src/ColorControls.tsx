@@ -2,7 +2,7 @@ import { For, createSignal, createEffect } from 'solid-js';
 import { Input } from './Input.js';
 import { colors } from './tokens.js';
 import { focusRing, vars } from './root.css.js';
-import { aria, clamp, state, type ValueProps } from './state.js';
+import { aria, clamp, reconcileInput, state, type ValueProps } from './state.js';
 import * as s from './primitives.css.js';
 export type HSV = { h: number; s: number; v: number; a?: number };
 const initial: HSV = { h: 210, s: 80, v: 90, a: 1 };
@@ -76,7 +76,10 @@ export function ColorSlider(p: ColorSliderProps) {
         step={p.channel === 'alpha' ? 0.01 : 1}
         value={v()}
         disabled={p.disabled}
-        onInput={(e) => set(e.currentTarget.valueAsNumber)}
+        onInput={(e) => {
+          set(e.currentTarget.valueAsNumber);
+          if (p.value !== undefined) reconcileInput(e.currentTarget, v);
+        }}
       />
     </label>
   );
