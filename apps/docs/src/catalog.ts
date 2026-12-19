@@ -1,3 +1,4 @@
+import { examples } from './pages/Examples';
 import { lazy } from 'solid-js';
 import type { JSX } from 'iu';
 const Introduction = lazy(() => import('./pages/Introduction'), { export: 'Introduction' });
@@ -53,6 +54,7 @@ export const pages: DocPage[] = [
   { path: '/components/copy-button', title: 'CopyButton', description: 'Copy text with progress, success, and error feedback.', group: 'Actions', kind: 'component', keywords: 'clipboard copy 복사', render: CopyButtonPage },
   { path: '/components/button', title: 'Button', description: 'Trigger an action with a native button.', group: 'Actions', kind: 'component', keywords: 'click submit action 버튼', render: ButtonPage },
   { path: '/components/button-group', title: 'ButtonGroup', description: 'Join related actions horizontally or vertically.', group: 'Actions', kind: 'component', keywords: 'group horizontal vertical 버튼 그룹', render: ButtonGroupPage },
+  ...examples,
 ];
 
 export const components = pages.filter(page => page.kind === 'component').sort((a, b) => a.title.localeCompare(b.title));

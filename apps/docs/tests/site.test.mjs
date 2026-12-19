@@ -186,3 +186,49 @@ test('docs support independent pages, search, history, and mobile navigation', a
     await new Promise(resolve => server.httpServer.close(resolve));
   }
 });
+
+test(
+  'every standalone example loads at a narrow width and supports dark RTL',
+  { timeout: 120000 },
+  async () => {
+    const server = await preview({ preview: { host: '127.0.0.1', port: 0 } });
+    let browser;
+    try {
+      browser = await chromium.launch();
+      const page = await browser.newPage({ viewport: { width: 375, height: 812 }, reducedMotion: 'reduce' });
+      const errors = [];
+      page.on('pageerror', (e) => {
+        errors.push([page.url(), e.message]);
+        console.log(page.url(), e.message);
+      });
+      const url = server.resolvedUrls.local[0];
+      await page.goto(url + '#/components');
+      const { readdirSync } = await import('node:fs');
+      const names = readdirSync('src/pages/examples')
+        .filter((f) => f.endsWith('.tsx'))
+        .map((f) => f.slice(0, -4));
+      const pages = await page
+        .locator('.component-card')
+        .evaluateAll((cards) =>
+          Object.fromEntries(cards.map((card) => [card.querySelector('h2').textContent, card.href])),
+        );
+      for (const name of names) {
+        assert.ok(pages[name], name);
+        await page.goto(pages[name]);
+        await expect(page.locator('main h1'), name).toHaveText(name);
+        const example = page.locator('.example');
+        await expect(example, name).toBeAttached();
+        await page.locator('.demo').getByRole('button', { name: 'Dark theme', exact: true }).click();
+        await page.locator('.demo').getByRole('button', { name: 'RTL', exact: true }).click();
+        await expect(example).toHaveAttribute('dir', 'rtl');
+        await expect(page.locator('main pre.shiki').last()).toContainText("from 'iu'");
+        const excess = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        if (excess > 0) errors.push([name, excess]);
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await browser?.close();
+      await new Promise((resolve) => server.httpServer.close(resolve));
+    }
+  },
+);

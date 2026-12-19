@@ -41,3 +41,9 @@ Use `apps/docs` as the Vercel project root. Its `vercel.json` builds the docs
 and their workspace dependencies in dependency order with
 `pnpm --filter @iu/docs... build`, then serves `dist`. This builds iu's JavaScript,
 declarations, and CSS before Vite resolves the package exports on a fresh checkout.
+
+For a standalone example, add a default-exported component in
+`src/pages/examples/Name.tsx` and register it in `src/pages/Examples.tsx`.
+The example and its source load together when the page opens. Keep the example
+self-contained so the Usage block is directly reusable. The shared page wraps
+it with theme and direction controls, prop notes and keyboard guidance.

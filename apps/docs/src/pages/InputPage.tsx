@@ -38,7 +38,7 @@ export function InputPage() {
       <Input label="Custom" padding="custom" style={{ padding: '0.75em' }} />
     </div>
     <Paragraph>
-      Send the update to <Input aria-label="Recipient" padding="fit" placeholder="Name" size={8} /> when it is ready.
+      Send to <Input aria-label="Recipient" padding="fit" placeholder="Name" size={8} /> today.
     </Paragraph>
 
     <Heading as="h2">Usage</Heading>
