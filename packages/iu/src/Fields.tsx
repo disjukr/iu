@@ -2,7 +2,7 @@ import { omit, createSignal, createUniqueId, createEffect, For } from 'solid-js'
 import type { JSX } from '@solidjs/web';
 import { Button } from './Button.js';
 import { Input, type InputProps } from './Input.js';
-import { focusAfter, reconcileInput, state, type ValueProps, type Box } from './state.js';
+import { rtl, focusAfter, reconcileInput, state, type ValueProps, type Box } from './state.js';
 import * as s from './primitives.css.js';
 export type FieldProps = Omit<Box, 'children'> & {
   label: JSX.Element;
@@ -293,6 +293,11 @@ export function PinInput(p: PinInputProps) {
   const nodes: HTMLInputElement[] = [];
   function enter(i: number, raw: string) {
     const digits = raw.replace(/\D/g, '');
+    if (raw && !digits) {
+      nodes[i].value = v()[i] ?? '';
+      return;
+    }
+    i = Math.min(i, v().length);
     const next = (v().slice(0, i) + digits + v().slice(i + Math.max(1, digits.length))).slice(0, count());
     set(next);
     nodes[i].value = next[i] ?? '';
@@ -323,6 +328,10 @@ export function PinInput(p: PinInputProps) {
               enter(i, e.clipboardData?.getData('text') ?? '');
             }}
             onKeyDown={(e) => {
+              if (e.key === 'Home' || e.key === 'End') {
+                e.preventDefault();
+                nodes[e.key === 'Home' ? 0 : Math.min(v().length, count() - 1)]?.focus();
+              }
               if (e.key === 'Backspace' && !v()[i] && i) {
                 e.preventDefault();
                 enter(i - 1, '');
@@ -330,7 +339,7 @@ export function PinInput(p: PinInputProps) {
               }
               if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
                 e.preventDefault();
-                nodes[i + (e.key === 'ArrowRight' ? 1 : -1)]?.focus();
+                nodes[i + (e.key === 'ArrowRight' ? 1 : -1) * (rtl(e.currentTarget) ? -1 : 1)]?.focus();
               }
             }}
           />

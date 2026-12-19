@@ -1,5 +1,5 @@
 import { Checkbox } from './Checkbox.js';
-import { For, createMemo, createSignal, omit } from 'solid-js';
+import { onSettled, For, createMemo, createSignal, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { Button } from './Button.js';
 import { Input } from './Input.js';
@@ -91,7 +91,14 @@ export function DataTable<T>(p: DataTableProps<T>) {
                   disabled={p.disabled || !rows().length}
                   checked={all()}
                   indeterminate={!all() && rows().some((r) => selected().includes(p.rowKey(r)))}
-                  onChange={() => {
+                  onChange={(e) => {
+                    const input = e.currentTarget;
+                    if (p.value !== undefined)
+                      onSettled(() => {
+                        input.checked = all();
+                        input.indeterminate =
+                          !all() && rows().some((row) => selected().includes(p.rowKey(row)));
+                      });
                     const keys = rows().map(p.rowKey);
                     set(
                       all()
@@ -145,7 +152,14 @@ export function DataTable<T>(p: DataTableProps<T>) {
                       disabled={p.disabled}
                       aria-label={'Select ' + p.rowKey(row)}
                       checked={selected().includes(p.rowKey(row))}
-                      onChange={() => set(toggle(selected(), p.rowKey(row)))}
+                      onChange={(e) => {
+                        const input = e.currentTarget;
+                        set(toggle(selected(), p.rowKey(row)));
+                        if (p.value !== undefined)
+                          onSettled(() => {
+                            input.checked = selected().includes(p.rowKey(row));
+                          });
+                      }}
                     />
                   </td>
                 )}

@@ -46,11 +46,13 @@ function Picker(p: ComboboxProps & { mode: 'list' | 'combo' | 'select' | 'grid';
         )
       : p.options,
   );
-  const enabled = () => options().filter((o) => !o.disabled);
-  const current = () =>
-    enabled().find((o) => o.value === cursor()) ??
-    enabled().find((o) => values().includes(o.value)) ??
-    enabled()[0];
+  const enabled = createMemo(() => options().filter((o) => !o.disabled));
+  const current = createMemo(
+    () =>
+      enabled().find((o) => o.value === cursor()) ??
+      enabled().find((o) => values().includes(o.value)) ??
+      enabled()[0],
+  );
   const activeId = () => (current() ? id + '-' + options().indexOf(current()) : undefined);
   function search(q: string) {
     write(q);
@@ -115,11 +117,11 @@ function Picker(p: ComboboxProps & { mode: 'list' | 'combo' | 'select' | 'grid';
       if (key) document.getElementById(key)?.scrollIntoView({ block: 'nearest' });
     });
   }
-  function option(o: Option, i: number) {
+  function option(o: Option, i: () => number) {
     return (
       <div
         class={s.item}
-        id={id + '-' + i}
+        id={id + '-' + i()}
         role={grid ? 'gridcell' : 'option'}
         aria-disabled={aria(o.disabled || p.disabled)}
         aria-selected={aria(values().includes(o.value))}
@@ -127,7 +129,7 @@ function Picker(p: ComboboxProps & { mode: 'list' | 'combo' | 'select' | 'grid';
         style={{ 'text-decoration': current() === o ? 'underline' : 'none', opacity: o.disabled ? 0.5 : 1 }}
         onPointerDown={(e) => e.preventDefault()}
         onClick={() => {
-          if (!o.disabled) {
+          if (!p.disabled && !o.disabled) {
             point(o.value);
             choose(o);
           }
@@ -149,19 +151,22 @@ function Picker(p: ComboboxProps & { mode: 'list' | 'combo' | 'select' | 'grid';
           >
             {options()
               .slice(r * cols(), (r + 1) * cols())
-              .map((o, i) => option(o, r * cols() + i))}
+              .map((o, i) => option(o, () => r * cols() + i))}
           </div>
         )}
       </For>
     ) : (
       <For each={options()} fallback={<div role="status">No options</div>}>
-        {(o, i) => option(o, i())}
+        {(o, i) => option(o, i)}
       </For>
     );
   const attrs = {
     role: 'combobox' as const,
     'aria-label': p.label,
     'aria-controls': id,
+    get 'aria-required'() {
+      return aria(p.required);
+    },
     get 'aria-expanded'() {
       return aria(open() && !p.disabled);
     },
@@ -211,6 +216,20 @@ function Picker(p: ComboboxProps & { mode: 'list' | 'combo' | 'select' | 'grid';
         </select>
       ) : (
         <>
+          {p.required && (
+            <input
+              class={s.hidden}
+              tabindex={-1}
+              aria-hidden="true"
+              required
+              disabled={p.disabled}
+              value={values().length ? 'selected' : ''}
+              onInvalid={(e) => {
+                e.preventDefault();
+                anchor()?.focus();
+              }}
+            />
+          )}
           {p.name &&
             values().map((v) => <input type="hidden" name={p.name} disabled={p.disabled} value={v} />)}
           {popup ? (
@@ -259,6 +278,8 @@ function Picker(p: ComboboxProps & { mode: 'list' | 'combo' | 'select' | 'grid';
           ) : (
             <div
               id={id}
+              ref={ref}
+              aria-required={aria(p.required)}
               class={[s.popupList, s.panel, focusRing]}
               role={grid ? 'grid' : 'listbox'}
               tabindex={p.disabled ? -1 : 0}

@@ -97,7 +97,12 @@ export function SegmentedControl(p: SegmentedControlProps) {
             type="button"
             role="radio"
             aria-checked={aria(v() === o.value)}
-            tabindex={v() === o.value ? 0 : -1}
+            tabindex={
+              (p.options.find((item) => item.value === v() && !item.disabled) ??
+                p.options.find((item) => !item.disabled)) === o
+                ? 0
+                : -1
+            }
             disabled={p.disabled || o.disabled}
             onClick={() => set(o.value)}
           >

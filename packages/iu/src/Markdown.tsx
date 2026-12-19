@@ -1,3 +1,4 @@
+import { safeUrl } from './safeUrl.js';
 import { Lexer, type Token, type Tokens } from 'marked';
 import type { JSX } from '@solidjs/web';
 import { Code } from './Code.js';
@@ -16,15 +17,6 @@ export type MarkdownProps = Omit<Box, 'children'> & {
     heading?: (level: number, content: JSX.Element) => JSX.Element;
   };
 };
-/** Only explicit web and mail schemes or local relative navigation. Never embed remote content. */
-function safeUrl(url: string) {
-  if (!url || /[\u0000-\u0020\u007f\\]/.test(url) || url.startsWith('//')) return false;
-  try {
-    return ['http:', 'https:', 'mailto:'].includes(new URL(url, 'https://iu.invalid/').protocol);
-  } catch {
-    return false;
-  }
-}
 export function Markdown(p: MarkdownProps) {
   function render(tokens: Token[], depth = 0): JSX.Element {
     if (depth > 50) return tokens.map((t) => t.raw).join('');

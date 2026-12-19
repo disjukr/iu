@@ -1,8 +1,9 @@
-import { For, createSignal, createEffect, onCleanup, onSettled } from 'solid-js';
+import { children, For, createSignal, createEffect, onCleanup, onSettled } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { Button } from './Button.js';
 import { Avatar, Link } from './Content.js';
 import { CopyButton } from './CopyButton.js';
+import { safeUrl } from './safeUrl.js';
 import { Markdown } from './Markdown.js';
 import { Timestamp } from './Time.js';
 import { Citation, type CitationProps } from './Overlays.js';
@@ -44,6 +45,9 @@ export function ChatComposer(p: ChatComposerProps) {
   });
   function stop() {
     revision++;
+    onSettled(() => {
+      input.focus();
+    });
     busy = false;
     pending(false);
     p.onStop?.();
@@ -140,6 +144,7 @@ export type ChatLayoutProps = Box & {
   error?: string;
 };
 export function ChatLayout(p: ChatLayoutProps) {
+  const messages = children(() => p.children);
   let viewport: HTMLDivElement,
     content: HTMLDivElement,
     following = true,
@@ -236,8 +241,7 @@ export function ChatLayout(p: ChatLayoutProps) {
             content = el;
           }}
         >
-          {p.empty}
-          {p.children}
+          {messages.toArray().length ? messages() : p.empty}
         </div>
       </div>
       <span class={s.hidden} role="status">
@@ -296,7 +300,11 @@ export function ChatMessage(p: ChatMessageProps) {
       <For each={p.attachments}>
         {(file) => (
           <div>
-            {file.href && !file.error ? <Link href={file.href}>{file.name}</Link> : file.name}{' '}
+            {file.href && safeUrl(file.href) && !file.error ? (
+              <Link href={file.href}>{file.name}</Link>
+            ) : (
+              file.name
+            )}{' '}
             {file.error && (
               <span class={s.error} role="alert">
                 {file.error}
@@ -306,7 +314,9 @@ export function ChatMessage(p: ChatMessageProps) {
         )}
       </For>
       <div class={s.row}>
-        <For each={p.citations}>{(c) => <Citation {...c} />}</For>
+        <For each={p.citations}>
+          {(c) => (safeUrl(c.href) ? <Citation {...c} /> : <span>{c.label}</span>)}
+        </For>
       </div>
       <div class={s.row}>
         {p.copyable && <CopyButton text={p.text ?? ''} />}

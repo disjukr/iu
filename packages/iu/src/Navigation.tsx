@@ -245,6 +245,7 @@ export type TableOfContentsProps = { target: string; label?: string; selector?: 
 export function TableOfContents(p: TableOfContentsProps) {
   const [headings, set] = createSignal<HTMLElement[]>([]),
     [active, select] = createSignal('');
+  let navigation: HTMLElement;
   const id = 'iu-heading-' + createUniqueId();
   createEffect(
     () => [p.target, p.selector],
@@ -268,7 +269,10 @@ export function TableOfContents(p: TableOfContentsProps) {
         scroll();
       }
       scan();
-      const observer = new MutationObserver(scan);
+      // The target may contain this outline. Ignore mutations from our own links.
+      const observer = new MutationObserver((records) => {
+        if (records.some((record) => !navigation.contains(record.target))) scan();
+      });
       observer.observe(parent, { childList: true, subtree: true, characterData: true });
       window.addEventListener('scroll', scroll, true);
       return () => {
@@ -281,7 +285,13 @@ export function TableOfContents(p: TableOfContentsProps) {
     },
   );
   return (
-    <nav class={s.stack} aria-label={p.label ?? 'On this page'}>
+    <nav
+      ref={(el) => {
+        navigation = el;
+      }}
+      class={s.stack}
+      aria-label={p.label ?? 'On this page'}
+    >
       {headings().map((h) => (
         <Link
           href={'#' + encodeURIComponent(h.id)}

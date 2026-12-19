@@ -1,4 +1,4 @@
-import { For, createSignal, createUniqueId, createMemo } from 'solid-js';
+import { createEffect, For, createSignal, createUniqueId, createMemo } from 'solid-js';
 import { Button } from './Button.js';
 import { Floating } from './Floating.js';
 import { reconcileInput, state, aria, rtl, focusAfter, type ValueProps } from './state.js';
@@ -39,9 +39,27 @@ export type CalendarProps = DateOptions & {
 export function Calendar(p: CalendarProps) {
   const [v, set] = state(p, p.range ? ['', ''] : '');
   const today = iso(new Date());
-  const bounded = (day: string) => (p.min && day < p.min ? p.min : p.max && day > p.max ? p.max : day);
+  function valid(day: string | undefined): day is string {
+    if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+    const date = dateOf(day);
+    return Number.isFinite(date.getTime()) && iso(date) === day;
+  }
+  const limits = createMemo(() => [valid(p.min) ? p.min : '0001-01-01', valid(p.max) ? p.max : '9999-12-31']);
+  function bounded(day: string) {
+    const [min, max] = limits();
+    return day < min ? min : day > max ? max : day;
+  }
   const initial = pair(v())[0] || p.defaultMonth || today;
-  const [cursor, point] = createSignal(bounded(initial.length === 7 ? initial + '-01' : initial));
+  const firstDay = initial.length === 7 ? initial + '-01' : initial;
+  const [cursor, point] = createSignal(bounded(valid(firstDay) ? firstDay : today));
+  createEffect(
+    () => ({ value: p.value, limits: limits() }),
+    ({ value }) => {
+      const day = value && pair(value)[0];
+      point(bounded(valid(day) ? day : cursor()));
+    },
+    { defer: true },
+  );
   const month = () => cursor().slice(0, 7);
   const start = () => p.weekStartsOn ?? 0;
   const days = createMemo(() => {
@@ -51,6 +69,9 @@ export function Calendar(p: CalendarProps) {
   });
   const format = (opts: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(p.locale ?? 'en-US', { timeZone: 'UTC', ...opts });
+  const header = createMemo(() => format({ year: 'numeric', month: 'long' }));
+  const weekday = createMemo(() => format({ weekday: 'short' }));
+  const full = createMemo(() => format({ dateStyle: 'full' }));
   const disabled = (day: string) => p.disabled || bounded(day) !== day || p.isDateDisabled?.(day);
   const selected = (day: string) => {
     const [a, b] = pair(v());
@@ -58,7 +79,9 @@ export function Calendar(p: CalendarProps) {
   };
   function choose(day: string) {
     if (disabled(day)) return;
+    const changedMonth = !day.startsWith(month());
     point(day);
+    if (changedMonth) focusAfter(() => grid.querySelector<HTMLElement>('[tabindex="0"]'));
     const [a, b] = pair(v());
     set(!p.range ? day : !a || b ? [day, ''] : day < a ? [day, a] : [a, day]);
   }
@@ -76,7 +99,7 @@ export function Calendar(p: CalendarProps) {
       PageUp: e.shiftKey ? -12 : -1,
       PageDown: e.shiftKey ? 12 : 1,
     };
-    if (!(e.key in steps)) return;
+    if (!Object.hasOwn(steps, e.key)) return;
     e.preventDefault();
     const next = bounded(shift(day, steps[e.key], e.key.startsWith('Page')));
     point(next);
@@ -92,9 +115,7 @@ export function Calendar(p: CalendarProps) {
         >
           Previous
         </Button>
-        <strong aria-live="polite">
-          {format({ year: 'numeric', month: 'long' }).format(dateOf(cursor()))}
-        </strong>
+        <strong aria-live="polite">{header().format(dateOf(cursor()))}</strong>
         <Button
           padding="fit"
           disabled={p.disabled || (!!p.max && month() >= p.max.slice(0, 7))}
@@ -116,7 +137,7 @@ export function Calendar(p: CalendarProps) {
             .slice(0, 7)
             .map((day) => (
               <span role="columnheader" class={s.muted} style={{ 'text-align': 'center' }}>
-                {format({ weekday: 'short' }).format(dateOf(day))}
+                {weekday().format(dateOf(day))}
               </span>
             ))}
         </div>
@@ -138,7 +159,7 @@ export function Calendar(p: CalendarProps) {
                       'justify-content': 'center',
                       opacity: disabled(day) ? 0.36 : day.startsWith(month()) ? 1 : 0.65,
                     }}
-                    aria-label={format({ dateStyle: 'full' }).format(dateOf(day))}
+                    aria-label={full().format(dateOf(day))}
                     aria-current={day === today ? 'date' : undefined}
                     aria-selected={aria(selected(day))}
                     disabled={p.disabled}
@@ -173,8 +194,14 @@ function DateInputs(p: FieldsProps) {
       [open, show] = createSignal(false),
       id = 'iu-date-' + createUniqueId();
     const value = () => pair(v())[index];
-    const min = () => (index && pair(v())[0]) || p.min,
-      max = () => (!index && pair(v())[1]) || p.max;
+    const min = () => {
+      const start = pair(v())[0];
+      return index && start && (!p.min || start > p.min) ? start : p.min;
+    };
+    const max = () => {
+      const end = pair(v())[1];
+      return !index && end && (!p.max || end < p.max) ? end : p.max;
+    };
     const label = () =>
       p.label +
       (p.range ? (index ? ' end' : ' start') : '') +

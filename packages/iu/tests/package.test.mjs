@@ -229,3 +229,18 @@ test('color conversion round trips alpha and QR generation stays local', () => {
   assert.match(html, /<path\b/);
   assert.doesNotMatch(html, /https:\/\/example.org/);
 });
+
+test('invalid calendar inputs fall back safely and unsafe participant links stay inert', () => {
+  const calendar = renderComponent('Calendar', {
+    label: 'Dates', value: 'not-a-date', min: '2026-01-01', max: '2026-12-31',
+  });
+  assert.match(calendar, /tabindex="0"/);
+  const message = renderComponent('ChatMessage', {
+    author: 'Alex',
+    attachments: [{ name: 'File', href: 'javascript:bad()' }],
+    citations: [{ label: 'Source', href: 'data:text/html,test' }],
+  });
+  assert.doesNotMatch(message, /href=/);
+  assert.match(message, /Source/);
+  assert.match(message, /File/);
+});

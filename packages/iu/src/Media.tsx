@@ -72,7 +72,7 @@ export function ImageViewer(p: ImageViewerProps) {
             Previous
           </Button>
           <span role="status">
-            {index() + 1} / {p.images.length}
+            {p.images.length ? index() + 1 : 0} / {p.images.length}
           </span>
           <Button disabled={index() >= p.images.length - 1} onClick={() => go(index() + 1)}>
             Next

@@ -106,7 +106,7 @@ function Surface(p: SurfaceProps) {
     [open, set] = disclosure(p),
     [node, ref] = createSignal<HTMLDialogElement>();
   createEffect(
-    () => ({ el: node(), show: open(), modal: p.modal !== false }),
+    () => ({ el: node(), show: open() && !p.disabled, modal: p.modal !== false }),
     ({ el, show, modal }) => {
       if (!el || !show) return;
       const previous = el.ownerDocument.activeElement;
@@ -125,7 +125,7 @@ function Surface(p: SurfaceProps) {
         <Button
           disabled={p.disabled}
           aria-haspopup="dialog"
-          aria-expanded={aria(open())}
+          aria-expanded={aria(open() && !p.disabled)}
           aria-controls={p.id ?? id}
           onClick={() => set(true)}
         >
@@ -231,7 +231,7 @@ function Preview(p: PopoverProps & { hover?: boolean }) {
   let timer: ReturnType<typeof setTimeout>;
   function enter() {
     clearTimeout(timer);
-    if (p.hover) set(true);
+    if (p.hover && !open()) set(true);
   }
   function leave() {
     if (p.hover)
@@ -247,7 +247,7 @@ function Preview(p: PopoverProps & { hover?: boolean }) {
         disabled={p.disabled}
         aria-haspopup="dialog"
         aria-controls={id}
-        aria-expanded={aria(open())}
+        aria-expanded={aria(open() && !p.disabled)}
         onPointerEnter={enter}
         onPointerLeave={leave}
         onFocus={() => {
