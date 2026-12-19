@@ -1,0 +1,95 @@
+import { createEffect, createSignal } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { autoUpdate, computePosition, flip, offset, shift, type Placement } from '@floating-ui/dom';
+import * as s from './primitives.css.js';
+
+export const focusable =
+  'button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]';
+type FloatingProps = {
+  multiple?: boolean;
+  anchor?: HTMLElement;
+  open: boolean;
+  close: () => void;
+  children: JSX.Element;
+  id: string;
+  role: JSX.HTMLAttributes<HTMLDivElement>['role'];
+  label: string;
+  placement?: Placement;
+  focus?: boolean;
+  point?: { x: number; y: number };
+  onEnter?: () => void;
+  onLeave?: () => void;
+};
+const layers: HTMLElement[] = [];
+export function Floating(p: FloatingProps) {
+  const [panel, ref] = createSignal<HTMLDivElement>();
+  createEffect(
+    () => ({ node: panel(), anchor: p.anchor, show: p.open, placement: p.placement, point: p.point }),
+    ({ node, anchor, show, placement, point }) => {
+      if (!node || !anchor || !show) return;
+      const doc = node.ownerDocument;
+      let live = true;
+      const target = point
+        ? { contextElement: anchor, getBoundingClientRect: () => new DOMRect(point.x, point.y, 0, 0) }
+        : anchor;
+      node.showPopover();
+      layers.push(node);
+      const stop = autoUpdate(target, node, async () => {
+        const { x, y } = await computePosition(target, node, {
+          placement: placement ?? 'bottom-start',
+          strategy: 'fixed',
+          middleware: [offset(5), flip(), shift({ padding: 6 })],
+        });
+        if (live) {
+          node.style.left = x + 'px';
+          node.style.top = y + 'px';
+        }
+      });
+      function outside(e: Event) {
+        if (
+          layers.at(-1) === node &&
+          !e.composedPath().includes(node!) &&
+          !e.composedPath().includes(anchor!)
+        )
+          p.close();
+      }
+      function key(e: KeyboardEvent) {
+        if (e.key === 'Escape' && layers.at(-1) === node) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          p.close();
+          anchor!.focus();
+        }
+      }
+      doc.addEventListener('pointerdown', outside, true);
+      doc.addEventListener('focusin', outside, true);
+      doc.addEventListener('keydown', key, true);
+      if (p.focus) (node.querySelector<HTMLElement>(focusable) ?? node).focus({ preventScroll: true });
+      return () => {
+        live = false;
+        stop();
+        layers.splice(layers.indexOf(node), 1);
+        doc.removeEventListener('pointerdown', outside, true);
+        doc.removeEventListener('focusin', outside, true);
+        doc.removeEventListener('keydown', key, true);
+        if (node.matches(':popover-open')) node.hidePopover();
+      };
+    },
+  );
+  return (
+    <div
+      id={p.id}
+      ref={ref}
+      role={p.role}
+      aria-multiselectable={p.multiple ? 'true' : undefined}
+      aria-label={p.label}
+      popover="manual"
+      tabindex={-1}
+      class={s.surfacePanel}
+      onPointerEnter={() => p.onEnter?.()}
+      onPointerLeave={() => p.onLeave?.()}
+    >
+      {p.open && p.children}
+    </div>
+  );
+}
