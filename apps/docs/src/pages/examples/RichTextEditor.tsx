@@ -1,10 +1,11 @@
 import { RichTextEditor } from 'iu';
 export default function Example() {
-  const input = document.createElement('textarea');
-  input.setAttribute('aria-label', 'Draft text');
-  input.value = 'Select me';
+  let input: HTMLTextAreaElement;
   const adapter = {
     mount(node: HTMLElement) {
+      input = document.createElement('textarea');
+      input.setAttribute('aria-label', 'Draft text');
+      input.value = 'Select me';
       node.append(input);
       return () => input.remove();
     },

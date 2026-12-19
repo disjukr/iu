@@ -6,6 +6,11 @@ export async function verifyShowcase(page, url) {
     await expect(demo).toBeVisible();
   };
   page.setDefaultTimeout(3500);
+  await page.goto(new URL('examples.html', url).href);
+  await expect(page.locator('html')).toHaveAttribute('data-reused', 'true');
+  const hydrated = page.locator('[data-example="Tabs"]');
+  await hydrated.getByRole('tab').last().click();
+  await expect(hydrated.getByRole('tabpanel')).toHaveText('Manage your sign-in methods.');
   await visit('Tabs');
   await demo.getByRole('tab').first().press('ArrowRight');
   await expect(demo.getByRole('tab').last()).toBeFocused();

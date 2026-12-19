@@ -24,6 +24,7 @@ try {
   }}));
   runNpm(['install', '--ignore-scripts', '--no-audit', '--no-fund']);
   run(process.execPath, ['node_modules/typescript/bin/tsc', '--noEmit']);
+  run(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--ssr', 'render-examples.tsx']);
   run(process.execPath, ['render-hydration.mjs']);
   run(process.execPath, ['node_modules/vite/bin/vite.js', 'build']);
   const server = await preview({ configFile: false, root: dir, preview: { host: '127.0.0.1', port: 0 } });
