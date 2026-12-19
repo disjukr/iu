@@ -1,3 +1,4 @@
+import { Conversation } from "./Conversation";
 import { createSignal } from 'solid-js';
 import { Button, ButtonGroup, CodeBlock, Input, Tooltip, CopyButton, colors, root, unroot, glass } from 'iu';
 
@@ -8,6 +9,7 @@ export function Experiment() {
 
   return <section class={`${root} ${glass} experiment`} data-theme={dark() ? 'dark' : 'light'}>
     <h2 class="experiment-title">Experiment</h2>
+    <Conversation />
     <p>A space to try iu styles and components.</p>
     <div class="experiment-actions">
       <Button variant="primary" onClick={() => setCount(value => value + 1)}>

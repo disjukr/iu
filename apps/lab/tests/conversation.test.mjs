@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { chromium, expect } from '@playwright/test';
+import { preview } from 'vite';
+
+test('draft, composition, late responses and reading position', async () => {
+  const server = await preview({ configFile: false, preview: { host: '127.0.0.1', port: 0 } });
+  let browser;
+  try {
+    browser = await chromium.launch();
+    const page = await browser.newPage({ viewport: { width: 390, height: 820 }, reducedMotion: 'reduce' });
+    const errors = [];
+    page.on('pageerror', (e) => {
+      errors.push(e.message);
+      console.log(e.message);
+    });
+    await page.goto(server.resolvedUrls.local[0]);
+    const lab = page.locator('#conversation'),
+      draft = lab.getByRole('textbox', { name: 'Message' });
+    const click = (name) => lab.getByRole('button', { name, exact: true }).click({ timeout: 3000 });
+    await expect(draft).toBeVisible();
+    await draft.fill('@mi');
+    await expect(lab.getByRole('option')).toHaveText('Min');
+    await draft.press('Enter');
+    await expect(draft).toHaveValue('@min ');
+    await draft.press('Shift+Enter');
+    await page.keyboard.insertText('한글');
+    await draft.dispatchEvent('compositionstart');
+    await draft.press('Enter');
+    await draft.dispatchEvent('compositionend');
+    await expect(lab.getByRole('article')).toHaveCount(0);
+    await click('Fail next send');
+    await click('Send');
+    await expect(lab.getByRole('alert')).toContainText('could not');
+    await expect(draft).toHaveValue(/한글/);
+    await lab
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'test.png', mimeType: 'image/png', buffer: Buffer.from('test') });
+    await expect(lab.getByText(/Unsupported file/)).toBeVisible();
+    await lab
+      .locator('input[type=file]')
+      .setInputFiles({ name: 'test.txt', mimeType: 'text/plain', buffer: Buffer.from('test') });
+    await draft.press('Enter');
+    await click('Stop');
+    const reply = lab.getByRole('article', { name: 'Assistant' }).first();
+    const stopped = await reply.textContent();
+    await draft.fill('again');
+    await draft.press('Enter');
+    await expect(lab.getByRole('article')).toHaveCount(4);
+    await expect(lab.getByText('Line 12', { exact: false }).last()).toBeVisible();
+    assert.equal(await reply.textContent(), stopped);
+    await expect(lab.getByText('test.txt')).toBeVisible();
+    const log = lab.getByRole('log');
+    await expect
+      .poll(() => log.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop))
+      .toBeLessThan(3);
+    await log.evaluate((el) => (el.scrollTop = 0));
+    await page.waitForTimeout(80);
+    await click('Load earlier messages');
+    await expect(lab.getByRole('article')).toHaveCount(12);
+    await expect.poll(() => log.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    await click('Reverse direction');
+    await draft.fill('another');
+    await draft.press('Enter');
+    await click('New messages');
+    await click('Stop');
+    await click('Review draft');
+    await expect(lab.getByText('Example input')).toBeVisible();
+    await click('Review draft');
+    await expect(lab.getByText('Example input')).toBeHidden();
+    await click('Reject');
+    await expect(lab.getByText('rejected')).toBeVisible();
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser?.close();
+    await new Promise((r) => server.httpServer.close(r));
+  }
+});

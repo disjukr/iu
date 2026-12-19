@@ -54,3 +54,6 @@ export * from './Markdown.js';
 export * from './Adapters.js';
 export * from './Panels.js';
 export * from './Media.js';
+export * from './FileUpload.js';
+export * from './Search.js';
+export * from './Chat.js';
