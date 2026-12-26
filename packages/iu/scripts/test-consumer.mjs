@@ -42,7 +42,7 @@ try {
     });
     const { default: assert } = await import('node:assert/strict');
     assert.deepEqual(style.slice(0, 7), ['border-box', '0px', '0px', '16px', 'normal', 'none', 'rgb(33, 37, 41)']);
-    assert.match(style[7], /Inter Variable.*Noto Sans KR.*Noto Sans/);
+    assert.match(style[7], /Inter Variable.*Noto Sans KR.*Noto Sans.*system-ui, sans-serif$/);
     assert.equal(await page.locator('#app-style').evaluate(el => getComputedStyle(el).marginTop), '31px');
     await page.keyboard.press('Tab');
     assert.equal(await page.locator('#focus').evaluate(el => getComputedStyle(el).outlineStyle), 'solid');
@@ -53,6 +53,7 @@ try {
     assert.equal((await computed('scoped')).margin, '0px');
     assert.equal((await computed('scoped')).font, '24px');
     assert.equal((await computed('scoped-input')).font, '24px');
+    await expect(page.locator('#scoped-input')).toHaveCSS('font-family', style[7]);
     assert.equal((await computed('scoped-input')).color, 'rgb(0, 128, 0)');
     assert.equal((await computed('scope')).background, 'rgba(0, 0, 0, 0)');
     assert.equal((await computed('scope')).scheme, 'dark');
@@ -76,6 +77,7 @@ try {
     }, vars.color.text.slice(4, -1));
     assert.deepEqual(customProperties, ['', 'preserved']);
     const button = page.locator('#reactive-button');
+    await expect(button).toHaveCSS('font-family', style[7]);
     await expect(button).toHaveAttribute('data-ref', 'ready');
     await expect(button).toHaveCSS('padding-left', '23px');
     const fitHeight = await button.evaluate(el => el.getBoundingClientRect().height);

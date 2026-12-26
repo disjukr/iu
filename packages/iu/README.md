@@ -33,10 +33,11 @@ Import CSS once. `root` sets tokens, typography, and a subtree reset.
 `unroot` stops that reset and clears inherited iu tokens and typography.
 An inner `root` starts a new scope. Explicit component classes and application
 styles still apply inside `unroot`.
-Requires a browser with CSS `@scope` support. Load fonts in your app,
-or use the system fallback. The default font stack is `"Inter Variable", "Noto Sans KR", "Noto Sans", sans-serif`:
-Inter comes first, followed by Korean-first Noto Sans KR and broader Noto Sans
-character fallback. Load fonts with these CSS family names in your app.
+Requires a browser with CSS `@scope` support.
+
+The default font stack is `"Inter Variable", "Noto Sans KR", "Noto Sans", system-ui, sans-serif`.
+Your app can load fonts under those family names. When they are unavailable,
+iu uses the operating system’s UI font before the browser’s generic sans serif.
 
 ## API
 
