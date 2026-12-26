@@ -364,7 +364,11 @@ compactStyle(sideBody, { paddingBlockStart: '.125em' });
 compactStyle(`${sideTrigger}, ${menuTrigger}`, { ...compactRow, gap: '.375em' });
 compactStyle(menu, { gap: '.125em' });
 compactStyle(panel, { padding: '.1875em', borderRadius: '.625em' });
-compactStyle(`${trail} > li > a, ${overflowItem} > a:only-child`, { paddingBlock: '.125em' });
+compactStyle(`${trail} > li > a`, { paddingBlock: '.125em' });
+compactStyle(`${overflowItem} > a:only-child`, {
+  paddingBlock: '.1875em',
+  '@media': { '(pointer: coarse)': { paddingBlock: '.375em' } },
+});
 compactStyle(more, { ...compactRow, minInlineSize: '1.75em', paddingInline: '.25em' });
 compactStyle(`${bottom} > a`, { minBlockSize: 'max(44px, 3.5em)', paddingBlock: '.25em', gap: '.125em' });
 compactStyle(paging, { '@media': { '(pointer: fine)': { gridAutoColumns: 'minmax(0, 1.875em)' } } });

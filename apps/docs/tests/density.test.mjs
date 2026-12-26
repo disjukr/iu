@@ -15,15 +15,17 @@ test('compact spacing across component boundaries', async (t) => {
     page.on('pageerror', (e) => errors.push(e.message));
     const sample = page.locator('.example');
     const toggle = page.getByRole('button', { name: 'Compact spacing' });
-    const open = async (slug) => {
+    const open = async (slug, compact) => {
       await page.goto(server.resolvedUrls.local[0] + '#/components/' + slug);
       await page.locator('main #' + slug + ' .example').waitFor();
       await page.evaluate(() => document.fonts.ready);
+      if (compact !== undefined && (await toggle.getAttribute('aria-pressed')) !== String(compact))
+        await toggle.click();
     };
     const height = async (element) => Math.round((await element.boundingBox()).height);
 
     await t.test('menus, popup actions and toolbars inherit the chosen spacing', async () => {
-      await open('menubar');
+      await open('menubar', false);
       const bar = sample.getByRole('menubar');
       const file = bar.getByRole('menuitem', { name: 'File' });
       await expect(toggle).toHaveAttribute('aria-pressed', 'false');
@@ -47,7 +49,7 @@ test('compact spacing across component boundaries', async (t) => {
     });
 
     await t.test('changing density preserves expanded branches and keyboard selection', async () => {
-      await open('tree-view');
+      await open('tree-view', true);
       const report = sample.getByRole('treeitem', { name: 'Reports' });
       await report.press('ArrowRight');
       await report.press('Enter');
@@ -63,7 +65,7 @@ test('compact spacing across component boundaries', async (t) => {
     });
 
     await t.test('a compact form preserves the typed value and keeps joined actions within the field', async () => {
-      await open('button');
+      await open('button', false);
       const name = sample.getByRole('textbox');
       const save = sample.getByRole('button', { name: 'Save changes' });
       await name.fill('최종찬 · 편집자');
@@ -72,7 +74,7 @@ test('compact spacing across component boundaries', async (t) => {
       assert.equal(await height(name), 32);
       assert.equal(await height(save), 32);
       await expect(name).toHaveValue('최종찬 · 편집자');
-      await open('number-field');
+      await open('number-field', true);
       const count = sample.getByRole('spinbutton');
       assert.equal(await height(count), 32);
       const plus = sample.getByRole('button').last();
@@ -86,8 +88,44 @@ test('compact spacing across component boundaries', async (t) => {
       await toggle.click();
     });
 
+    await t.test('auto-resizing textareas update before the next keystroke', async () => {
+      await open('mentions', false);
+      const field = sample.getByRole('textbox');
+      await field.fill('검토 부탁드려요.');
+      const normal = await height(field);
+      await toggle.click();
+      await expect.poll(() => height(field)).toBeLessThan(normal);
+      const compact = await height(field);
+      await field.fill('검토 부탁드려요.\n@서');
+      await expect(sample.getByRole('listbox')).toBeVisible();
+      assert.equal(await height(field), compact);
+      await field.press('Escape');
+      await toggle.click();
+      await expect.poll(() => height(field)).toBe(normal);
+      await expect(field).toHaveValue('검토 부탁드려요.\n@서');
+    });
+
+    await t.test('compact trees reserve space for a finger on touch screens', async (subtest) => {
+      const touch = await browser.newPage({
+        viewport: { width: 390, height: 840 },
+        reducedMotion: 'reduce',
+        hasTouch: true,
+      });
+      subtest.after(() => touch.close());
+      touch.on('pageerror', (e) => errors.push(e.message));
+      await touch.goto(server.resolvedUrls.local[0] + '#/components/tree-view');
+      await touch.getByRole('button', { name: 'Compact spacing' }).tap();
+      const report = touch.getByRole('treeitem', { name: 'Reports' });
+      const expander = report.locator('[data-expand]');
+      assert.equal(await height(report), 36);
+      assert.equal(await height(expander), 32);
+      await expander.tap();
+      await expect(report).toHaveAttribute('aria-expanded', 'true');
+      await expect(touch.getByRole('treeitem', { name: '2026' })).toBeVisible();
+    });
+
     await t.test('grid density keeps the visible record and the bottom edge in place', async () => {
-      await open('data-grid');
+      await open('data-grid', false);
       const grid = sample.getByRole('grid');
       const header = grid.getByRole('row').first();
       const position = () => grid.evaluate((el) => [
@@ -109,7 +147,7 @@ test('compact spacing across component boundaries', async (t) => {
     });
 
     await t.test('a mounted portal follows its source without changing the surrounding page', async () => {
-      await open('portal');
+      await open('portal', false);
       await sample.getByRole('button', { name: 'Toggle portal' }).click();
       const dismiss = page.getByRole('button', { name: 'Dismiss', exact: true });
       const original = await height(toggle);

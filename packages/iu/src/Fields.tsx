@@ -11,6 +11,7 @@ import check from '@iconify-icons/material-symbols/check';
 import { Icon } from './Icon.js';
 import { InputGroup } from './Layout.js';
 import { focusRing } from './root.css.js';
+import { observeCompact } from './measure.js';
 import * as f from './field.css.js';
 import { label } from './input.css.js';
 import { Button } from './Button.js';
@@ -114,8 +115,10 @@ export function Textarea(p: TextareaProps) {
   const [value, set] = state(p, '');
   const id = 'iu-textarea-' + createUniqueId();
   const [el, ref] = createSignal<HTMLTextAreaElement>();
+  // Padding can change the required height without changing clientWidth.
+  const compact = observeCompact(() => (p.autoResize ? el() : undefined));
   createEffect(
-    () => ({ node: el(), resize: p.autoResize, value: value() }),
+    () => ({ node: el(), resize: p.autoResize, value: value(), compact: compact() }),
     ({ node, resize }) => {
       if (!node || !resize) return;
       const fit = () => {
