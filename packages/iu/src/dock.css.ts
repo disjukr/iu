@@ -1,0 +1,179 @@
+import { globalStyle, style } from '@vanilla-extract/css';
+import { compactStyle } from './density.js';
+import { focusRing, vars } from './root.css.js';
+import { frost, hover, ink, lift, pressed, quiet, rule, selection, well } from './material.js';
+import { allowed, feedback, quick, standard } from './motion.css.js';
+
+const touch = '(pointer: coarse)';
+export const dock = style({
+  position: 'relative',
+  isolation: 'isolate',
+  minInlineSize: 0,
+  minBlockSize: 0,
+  overflow: 'auto',
+  overscrollBehavior: 'contain',
+  scrollbarWidth: 'thin',
+  vars: { '--iu-dock-header': 'max(42px, 2.8em)', '--iu-dock-gap': '5px' },
+  '@media': { [touch]: { vars: { '--iu-dock-header': '48px', '--iu-dock-gap': '9px' } } },
+});
+compactStyle(dock, {
+  vars: { '--iu-dock-header': 'max(36px, 2.375em)' },
+  '@media': { [touch]: { vars: { '--iu-dock-header': '46px' } } },
+});
+export const canvas = style({
+  position: 'relative',
+  height: '100%',
+  selectors: { '&[data-dragging]': { cursor: 'grabbing', userSelect: 'none' } },
+});
+export const pane = style({
+  position: 'absolute',
+  overflow: 'hidden',
+  backgroundColor: ink(3),
+  selectors: { '&[data-focused]': { backgroundColor: ink(1.5) } },
+  '@media': { [allowed]: { transition: feedback } },
+});
+export const bar = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '.2em',
+  paddingInline: '.25em',
+  blockSize: 'var(--iu-dock-header)',
+  borderBlockEnd: rule,
+  overflow: 'hidden',
+});
+export const grip = style({
+  flex: 'none',
+  display: 'flex',
+  touchAction: 'none',
+  userSelect: 'none',
+});
+globalStyle(`${grip} > button`, {
+  cursor: 'grab', color: quiet, inlineSize: '1.875em', paddingInline: 0,
+  '@media': { [touch]: { inlineSize: '2.25em' } },
+});
+globalStyle(`${grip} > button:active`, { cursor: 'grabbing' });
+export const strip = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '.125em',
+  flex: 1,
+  height: '100%',
+  overflowX: 'auto',
+  overscrollBehaviorX: 'contain',
+  scrollbarWidth: 'none',
+  userSelect: 'none',
+});
+export const item = style({
+  position: 'relative',
+  display: 'flex',
+  flex: '0 0 auto',
+  alignItems: 'center',
+  blockSize: 'calc(100% - .5em)',
+  maxInlineSize: 'min(15em, max(8em, 90%))',
+  borderRadius: '.46em',
+  color: quiet,
+  selectors: {
+    '&:hover': { backgroundColor: hover },
+    '&[data-selected]': { color: vars.color.text, backgroundColor: frost, boxShadow: lift },
+    '&[data-dragging]': { opacity: 0.5 },
+    '&:has(:disabled)': { opacity: 0.55, pointerEvents: 'none' },
+    '&[data-insert]::before': {
+      content: '""', position: 'absolute', insetBlock: 2, insetInlineStart: '-1px',
+      borderInlineStart: `2px solid ${vars.color.focus}`,
+    },
+    '&[data-insert=end]::before': { insetInlineStart: 'auto', insetInlineEnd: '-1px' },
+  },
+  '@media': { [allowed]: { transition: feedback }, '(forced-colors: active)': {
+    selectors: { '&[data-selected]': { outline: '2px solid Highlight', outlineOffset: '-2px' } },
+  } },
+});
+globalStyle(`${pane}[data-focused] ${item}[data-selected]`, {
+  backgroundColor: `color-mix(in srgb, ${frost} 55%, ${vars.color.surface})`,
+});
+const control = style([focusRing, {
+  flex: 'none',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  background: 'transparent',
+  color: 'inherit',
+  borderRadius: 'inherit',
+  cursor: 'pointer',
+  selectors: { '&:focus-visible': { outlineOffset: '-2px' } },
+}]);
+export const tab = style([control, {
+  flex: '1 1 auto',
+  minInlineSize: 0,
+  blockSize: '100%',
+  gap: '.475em',
+  paddingInline: '.7em',
+  fontSize: '.875em',
+  lineHeight: 1.35,
+  fontWeight: 525,
+  touchAction: 'none',
+  WebkitTouchCallout: 'none',
+  selectors: {
+    '&:not(:last-child)': { paddingInlineEnd: '.375em' },
+    '&:active': { cursor: 'grabbing' },
+    '&[data-dirty]::after': {
+      content: '""', backgroundColor: 'currentColor', width: '.45em', height: '.45em',
+      borderRadius: '50%', flex: 'none',
+    },
+  },
+}]);
+globalStyle(`${tab} > svg`, { flexShrink: 0 });
+export const caption = style({ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' });
+export const close = style([control, {
+  inlineSize: 'max(22px, 1.5em)',
+  blockSize: 'min(100%, max(22px, 1.5em))',
+  touchAction: 'manipulation',
+  marginInlineEnd: '.2em',
+  opacity: 0.64,
+  selectors: {
+    '&:is(:hover,:focus-visible)': { backgroundColor: pressed, opacity: 1 },
+    '&:active': { backgroundColor: ink(15) },
+  },
+  '@media': { [allowed]: { transition: feedback }, [touch]: { inlineSize: '32px', blockSize: '100%' } },
+}]);
+export const content = style([focusRing, {
+  position: 'absolute',
+  overflow: 'auto',
+  scrollbarWidth: 'thin',
+  backgroundColor: well,
+  selectors: { '&:focus-visible': { outlineOffset: '-2px' }, '&[hidden]': { display: 'none' } },
+  '@media': { [allowed]: { transition: `opacity ${quick}`, '@starting-style': { opacity: 0.5 } } },
+}]);
+export const divider = style({ position: 'absolute', zIndex: 1 });
+export const preview = style({
+  pointerEvents: 'none',
+  position: 'absolute',
+  zIndex: 2,
+  backgroundColor: selection,
+  boxShadow: `inset 0 0 0 2px ${vars.color.focus}`,
+  borderRadius: '.5em',
+  inset: 3,
+  selectors: {
+    '&[data-edge=left]': { right: '50%' },
+    '&[data-edge=right]': { left: '50%' },
+    '&[data-edge=top]': { bottom: '50%' },
+    '&[data-edge=bottom]': { top: '50%' },
+  },
+  '@media': { [allowed]: { transition: `inset ${standard}, opacity ${quick}`, '@starting-style': { opacity: 0 } } },
+});
+export const marker = style({
+  position: 'absolute',
+  zIndex: 3,
+  pointerEvents: 'none',
+  maxInlineSize: '14em',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  padding: '.35em .625em',
+  borderRadius: '.5em',
+  border: rule,
+  backgroundColor: vars.color.surface,
+  backdropFilter: 'blur(14px)',
+  boxShadow: vars.glass.shadow,
+  fontSize: '.875em',
+  fontWeight: 550,
+});

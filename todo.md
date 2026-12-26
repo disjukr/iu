@@ -1,13 +1,14 @@
 # Component TODO
 
-All 126 families have implementations in [iu](packages/iu/src) and
+All 128 families have implementations in [iu](packages/iu/src) and
 examples in the [documentation catalog](apps/docs/src/catalog.ts). The
 [complexity view](todo-by-complexity.md) tracks the same inventory. Checked
 entries refer to the iu scope below. The original research dates were
 2026-11-04 and 2026-11-08.
 
 The [reference study](research/ui-references/README.md) from 2026-12-26
-maps these families to 137 public names. The [comparison guide](research/ui-references/guide.md)
+covers the original 137 public names. The [Rieul study](research/rieul/README.md)
+adds DockLayout and StatusDot, bringing the catalog to 139. The [comparison guide](research/ui-references/guide.md)
 links to examples and suggests what to check for each component.
 
 ## Implementation notes
@@ -95,6 +96,7 @@ libraries are design references, not verified compatible dependencies.
 - [x] **DatePicker** — Date/calendar selection including ranges and month/year granularity. [RA][RA], [MXP][MXP], [AD][AD].
 - [x] **DateTimePicker** — Combined date/time input and overlay, including ranges and timezone policy. [MXP][MXP], [AX][AX].
 - [x] **Dialog** — Modal/non-modal dialog; includes Modal. [R][R], [K][K], [A][A], [AX][AX].
+- [x] **DockLayout** — Tab and pane movement, recursive splits, merging, resizing and state restoration. [Rieul](research/rieul/README.md).
 - [x] **Drawer** — Edge-attached panel; includes Sheet and bottom sheet. [A][A], [M][M], [S][S], [AX][AX].
 - [x] **Editable** — Inline text editing with commit/cancel. [A][A].
 - [x] **EmptyState** — Empty results and recovery action; includes Empty. [M][M], [S][S], [AX][AX].
@@ -153,6 +155,7 @@ libraries are design references, not verified compatible dependencies.
 - [x] **Splitter** — Resizable panels; includes Resizable and ResizeHandle. [A][A], [M][M], [S][S], [AX][AX].
 - [x] **Stack** — Row/column layout with spacing; includes Flex and Group. [M][M], [AX][AX].
 - [x] **Statistic** — Labeled metric with units and optional trend; includes countdown presentation. [AD][AD].
+- [x] **StatusDot** — Named connection or activity state with optional visible text and pulse. [Rieul](research/rieul/README.md).
 - [x] **Stepper** — Multi-step workflow status/navigation; includes Steps. [A][A], [M][M], [AX][AX].
 - [x] **Switch** — Immediate on/off setting. [R][R], [K][K], [A][A], [AX][AX].
 - [x] **Table** — Semantic tabular display, foundation for DataTable. [M][M], [RA][RA], [S][S], [AX][AX].

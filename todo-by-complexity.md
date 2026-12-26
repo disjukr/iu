@@ -1,7 +1,7 @@
 # Component TODO by implementation complexity
 
-A second view of all 126 candidates in [todo.md](todo.md), assessed on
-2026-11-04 and updated on 2026-11-08. The alphabetical inventory remains the source for component scope
+A second view of all 128 candidates in [todo.md](todo.md), assessed on
+2026-11-04 and updated on 2026-12-26. The alphabetical inventory remains the source for component scope
 and research references. Keep names, scope and checkbox status synchronized
 when either checklist changes.
 
@@ -43,7 +43,7 @@ See [the chat scope and lab scenarios](todo.md#chat-and-ai-interaction-scope-202
 
 Mostly semantic markup and explicit styles, with little persistent state. Still requires accessible names, contrast, responsive behavior and reset-CSS checks.
 
-25 candidates.
+26 candidates.
 
 - [x] **AspectRatio** — Content constrained to a ratio. [R][R], [M][M], [S][S], [AX][AX].
 - [x] **Badge** — Compact status or count. [K][K], [M][M], [S][S], [AX][AX].
@@ -66,6 +66,7 @@ Mostly semantic markup and explicit styles, with little persistent state. Still 
 - [x] **Skeleton** — Content-shaped loading placeholders. [K][K], [M][M], [S][S], [AX][AX].
 - [x] **Spinner** — Indeterminate activity indicator; includes Loader. [M][M], [S][S], [AX][AX].
 - [x] **Stack** — Row/column layout with spacing; includes Flex and Group. [M][M], [AX][AX].
+- [x] **StatusDot** — Named connection or activity state with optional visible text and pulse. [Rieul](research/rieul/README.md).
 - [x] **Table** — Semantic tabular display, foundation for DataTable. [M][M], [RA][RA], [S][S], [AX][AX].
 - [x] **Timeline** — Chronological event presentation. [M][M].
 - [x] **Typography** — Heading, Paragraph, Text, Prose, Quote and Highlight. [M][M], [S][S], [AX][AX].
@@ -177,7 +178,7 @@ Nested focus/dismissal, asynchronous or multi-selection state, gestures, input-m
 
 Complex text/date/color models, hierarchical selection, virtualization, editing or external engines. Range inputs, localization/timezones, IME, accessibility and dependency compatibility can substantially change the effort.
 
-20 candidates.
+21 candidates.
 
 - [x] **Calendar** — Date selection surface; includes range selection. [RA][RA], [S][S], [AX][AX].
 - [x] **Cascader** — Selection through dependent hierarchical options. [M][M].
@@ -189,6 +190,7 @@ Complex text/date/color models, hierarchical selection, virtualization, editing 
 - [x] **DateField** — Segmented date input and paired range fields; includes DateInput. [A][A], [RA][RA], [MXP][MXP], [AX][AX].
 - [x] **DatePicker** — Date/calendar selection including ranges and month/year granularity. [RA][RA], [MXP][MXP], [AD][AD].
 - [x] **DateTimePicker** — Combined date/time input and overlay, including ranges and timezone policy. [MXP][MXP], [AX][AX].
+- [x] **DockLayout** — Tab and pane movement, recursive splits, merging, resizing and state restoration. [Rieul](research/rieul/README.md).
 - [x] **ImageCropper** — Image crop selection; evaluate only when needed. [A][A].
 - [x] **Markdown** — Optional read-only Markdown renderer with component overrides; define safe URL/HTML handling, parser compatibility and bundle limits separately from RichTextEditor. [AXB][AXB].
 - [x] **Mentions** — Text entry with triggered entity suggestions and insertion. [AD][AD].
@@ -225,4 +227,3 @@ are repeated so each checklist entry remains clickable in this view.
 [MXG]: https://mui.com/x/react-data-grid/
 [MXP]: https://mui.com/x/react-date-pickers/
 [MRT]: https://mantine.dev/x/tiptap/
-

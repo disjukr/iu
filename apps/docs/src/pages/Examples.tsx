@@ -143,6 +143,14 @@ export const examples: DocPage[] = [
     'Use a semantic divider for a meaningful change in topic.',
   ),
   example(
+    'DockLayout',
+    'dock-layout',
+    'Layout',
+    'Drag a tab or the six-dot pane handle to a center to merge or an edge to split.',
+    'tabs describe the open documents. value holds the tree of panes and active tabs. Use updateDock to open, move, select or close a document.',
+    'Use the pane menu for splits and moves. Arrow keys select tabs, Shift with an arrow reorders them and Delete requests closing.',
+  ),
+  example(
     'Splitter',
     'splitter',
     'Layout',

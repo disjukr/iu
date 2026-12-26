@@ -53,6 +53,8 @@ export * from './ColorControls.js';
 export * from './Markdown.js';
 export * from './Adapters.js';
 export * from './Panels.js';
+export * from './DockLayout.js';
+export * from './dock.js';
 export * from './ImageCropper.js';
 export * from './ImageViewer.js';
 export * from './Media.js';

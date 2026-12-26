@@ -16,14 +16,14 @@
 | 등록·설정·삭제 | `view/machine-panel`의 첫 등록, 이름·주소 수정, 연결 재시도, 삭제 시 영향 범위 | Dialog, TextField, AlertDialog |
 | 페어링 | `machine-panel/machine-modal.tsx`의 두 자리 확인, 여섯 자리 입력, 만료·재시도·건너뛰기 | PinInput, Timer, Button |
 | 데몬 쪽 창 | `daemon/gui/src/view.rs`와 `controller.rs`의 정보, 요청한 클라이언트 확인, 코드 선택, URL과 QR, 남은 시간 | QRCode, CopyButton, DataList |
-| 작업창 | `view/workbench/pane-layout`의 기기별 탭, 복제·닫기·이동, 가로·세로 분할, 경계 조절, 터미널 분리와 종료 구분 | TabStrip, Splitter, MenuButton |
-| 작은 화면 | `view/index.tsx`, `workbench/index.tsx`의 기기 목록과 작업창 왕복, 좁아져도 접근할 수 있는 분할 메뉴 | Button, Splitter, Dialog |
+| 작업창 | `view/workbench/pane-layout`의 기기별 탭, 복제·닫기·이동, 가로·세로 분할, 경계 조절, 터미널 분리와 종료 구분 | DockLayout, MenuButton |
+| 작은 화면 | `view/index.tsx`, `workbench/index.tsx`의 기기 목록과 작업창 왕복, 좁아져도 접근할 수 있는 분할 메뉴 | Button, DockLayout, Dialog |
 | Daemon | `tool/daemon/index.tsx`의 연결 상태, 버전, OS, 인스턴스와 시간, 관리 도구 진입 | DataList, StatusDot, CopyButton |
 | 외형 | `appearance-editor.tsx`의 공유 이름, 아이콘, 사진, 적용과 취소 | Dialog, TextField, FileUpload |
 | 업데이트 | `updates.tsx`의 설치 버전, 업데이트 가능 여부, 확인·진행·오류, 이전 프로토콜 경로 | Progress, Checkbox, Alert |
 | 클러스터 | `cluster.tsx`, `cluster-topology.tsx`의 생성·참여, 주 기기와 복제본, 역할 이전·탈퇴 | TreeView, Dialog, AlertDialog |
 | 클라이언트 | `daemon/index.tsx`의 요약, 전체 목록, 직접 연결과 클러스터 승인, 상세와 실행 중인 터미널, 접근 해제 | List, DataList, Button |
-| RPC | `rpc-support.tsx`의 전체 지원률, 12개 분류, 분류별 지원·미지원과 알려지지 않은 항목 | Progress, Table, Disclosure |
+| RPC | `rpc-support.tsx`의 전체 지원률, 12개 분류, 분류별 지원·미지원과 알려지지 않은 항목 | Progress, Table, Accordion |
 | Screen | `tool/desktop`의 모니터 배치, 화면 선택, 제어 시작·해제, 크기·화질·입력 소스와 재연결 | Toolbar, Select, NumberField, Button |
 | Files | `tool/files/navbar`, `content/directory`의 루트·홈, 상위 폴더, 경로, 정렬·선택, 속성, 이름 바꾸기 | Table, Splitter, MenuButton, Editable |
 | 휴지통 | `files/content/trash`의 삭제 시각·원래 위치와 읽기 전용 상태 | Table, EmptyState |
@@ -41,11 +41,10 @@
 
 | 우선순위 | 항목 | 이유 |
 | --- | --- | --- |
-| 추가 | TabStrip | 파일, 셸, 원격 화면이 같은 줄에 공존한다. 한 줄 가로 스크롤, 닫기와 순서 변경, 미저장 표시가 필요하다. 패널은 호출자가 관리해 탭 전환과 내용 수명을 분리한다. |
+| 추가 | DockLayout | 기기와 도구가 섞인 작업창의 탭 순서, 활성 탭, 분할 방향·비율과 포커스를 함께 관리한다. 탭과 창 전체를 가운데로 옮겨 합치거나 가장자리에 놓아 나눈다. 내용은 탭 키에 따라 유지한다. |
 | 추가 | StatusDot | 기기 행, 탭, 세션에서 연결 상태를 작게 표시한다. 색을 보지 못해도 상태명이 전달돼야 한다. |
 | 확장 | MenuButton | 기기, 탭과 각 항목의 더 보기 버튼을 아이콘만으로 표시해도 기존 포커스 복귀, 방향키, Escape를 공유한다. |
 | 확장 | Splitter | 작업창과 파일 정보 영역은 안쪽 여백과 바깥 테두리를 상위 화면에서 정한다. 드래그, 터치 및 키보드 이동은 동일하다. |
 | 다음 후보 | TreeGrid | 프로세스 트리에 CPU·메모리·상태 열을 정렬한 채 펼치고 싶을 때 유용하다. 정렬과 필터가 부모·자식 관계에 미치는 규칙을 먼저 정한다. |
 | 다음 후보 | HexView | 오프셋, 16진수와 ASCII 선택을 연동하는 읽기 전용 뷰어. 큰 파일을 구간별로 읽는 API와 키보드 이동 규칙이 필요하다. |
-| 다음 후보 | DockLayout | 분할 트리, 창 간 이동, 레이아웃 저장·복구를 편집기 등 두 번째 앱에서도 검증한 뒤 공통 상태 모델을 정한다. |
 | 앱에 유지 | 원격 화면·셸·실행기·문서 렌더러 | 디스플레이 좌표, 입력 전달, 프로세스 수명과 파일 형식은 호스트의 책임이다. 공통 도구 모음과 상태 표시는 iu에서 조합한다. |

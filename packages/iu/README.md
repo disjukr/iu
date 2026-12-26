@@ -105,6 +105,52 @@ Navigation controls, `AppShell`, `Menubar`, `Toolbar`, `TreeView`, `TreeSelect`,
 or `density="normal"` directly. Omit the prop to inherit the surrounding
 density. In the docs, toggle **Compact spacing** in the preview.
 
+### Docked workspaces
+
+`DockLayout` keeps one mounted panel per open tab, including hidden tabs.
+The serializable `DockState` records the focused pane, split directions and
+percentages, tab order and each pane's active tab. Keep document data and
+session lifetimes in the host. Use stable, unique string ids.
+
+```tsx
+import { createSignal } from 'solid-js';
+import { DockLayout, createDockState, updateDock } from 'iu';
+
+function Workspace() {
+  const tabs = [{ id: 'map', label: 'Map' }, { id: 'notes', label: 'Notes' }];
+  const [layout, setLayout] = createSignal(createDockState(['map', 'notes']));
+  return (
+    <DockLayout label="Trip" tabs={tabs} value={layout()} onValueChange={setLayout}
+      onCloseRequest={tab => setLayout(current => updateDock(current, { type: 'close', tab }))}>
+      {id => id === 'notes' ? <textarea aria-label="Notes" /> : <p>Seoul to Busan</p>}
+    </DockLayout>
+  );
+}
+```
+
+Drag a tab, or the six-dot handle for a complete pane. Drop between tabs to
+insert, in the center to combine, or at an edge to split. Escape cancels.
+The handle opens the pane menu. Use arrows, Home and End to select a tab,
+Shift with an arrow to reorder, and Delete to request closing. A divider
+supports arrows, Shift for larger steps, Home, End and double-click to reset.
+
+Use `updateDock(layout, { type: 'move', tab: 'notes', edge: 'right' })`
+to split the focused pane. `target` names a destination pane. `index` is a
+slot **before** removal. `movePane` moves all tabs together. `open` selects an
+existing tab or inserts a new one. `dockPanes(layout)` returns panes in layout
+order. Validate a saved layout with `isDockState` and verify its tab ids against
+your own documents before restoring. `stacked` displays vertical splits on a
+narrow screen while preserving the saved directions.
+
+`controls` adds buttons to each strip and `actions` extends its menu.
+`dirty` marks unsaved changes. `closable={false}` on tab metadata hides
+the close control. With `onCloseRequest`, dispatch the close after confirming
+any unsaved changes. Without the callback the layout closes tabs directly.
+Use `Splitter flush` for an inspector inside a document. An icon-only
+`MenuButton` keeps its `label` as the accessible name. `StatusDot` accepts
+a named state, optional visible text with `showLabel`, and a motion-aware
+`pulse` for pending work.
+
 ### Motion
 
 The shared stylesheet animates feedback and short transitions when the system

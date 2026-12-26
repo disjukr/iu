@@ -155,6 +155,65 @@ test('compact actions, connection states and flush panes keep accessible names',
   assert.match(split, /data-flush/);
   assert.match(split, /role="separator"[^>]*aria-label="Files"/);
 });
+test('docking a tab or a group preserves identity, order, focus and saved geometry', () => {
+  const { createDockState, dockPanes, isDockState, updateDock } = iu;
+  const start = createDockState(['a', 'b', 'c', 'b'], 'b');
+  const right = updateDock(start, { type: 'move', tab: 'b', edge: 'right' });
+  const [left, editor] = dockPanes(right);
+  assert.deepEqual(left.tabs, ['a', 'c']);
+  assert.equal(left.active, 'c');
+  assert.equal(editor.active, 'b');
+  assert.equal(right.focused, editor.id);
+  const resized = updateDock(right, { type: 'resize', split: right.root.id, ratio: 63 });
+  const nested = updateDock(resized, { type: 'open', tab: 'd', edge: 'top' });
+  assert.equal(nested.root.ratio, 63);
+  assert.equal(nested.root.second.direction, 'column');
+  assert.deepEqual(dockPanes(nested).map((p) => p.tabs), [['a', 'c'], ['d'], ['b']]);
+  const moved = updateDock(nested, { type: 'movePane', pane: left.id, target: editor.id, edge: 'bottom' });
+  assert.equal(moved.focused, left.id);
+  assert.deepEqual(dockPanes(moved).map((p) => p.tabs), [['d'], ['b'], ['a', 'c']]);
+  const merged = updateDock(moved, { type: 'movePane', pane: left.id, target: editor.id, index: 0 });
+  assert.deepEqual(dockPanes(merged).map((p) => p.tabs), [['d'], ['a', 'c', 'b']]);
+  assert.equal(merged.root.second.active, 'c');
+  assert.equal(merged.focused, editor.id);
+  const ordered = updateDock(merged, { type: 'move', tab: 'a', index: 3 });
+  assert.deepEqual(ordered.root.second.tabs, ['c', 'b', 'a']);
+  const single = updateDock(ordered, { type: 'close', tab: 'd' });
+  assert.deepEqual(single.root.tabs, ['c', 'b', 'a']);
+  assert.equal(single.root.id, editor.id);
+  assert.equal(updateDock(single, { type: 'move', tab: 'a', target: 'missing' }), single);
+  assert.equal(updateDock(single, { type: 'movePane', pane: editor.id, edge: 'top' }), single);
+  assert.equal(updateDock(single, { type: 'move', tab: 'missing' }), single);
+  assert.deepEqual(start.root.tabs, ['a', 'b', 'c']);
+  for (const v of [start, right, resized, nested, moved, merged, single, createDockState([])])
+    assert.ok(isDockState(JSON.parse(JSON.stringify(v))));
+  assert.ok(!isDockState({ ...single, focused: 'missing' }));
+  assert.ok(!isDockState({ ...right, root: { ...right.root, ratio: 0 } }));
+  assert.ok(!isDockState({ ...right, root: { ...right.root, second: left } }));
+  assert.ok(!isDockState({ ...start, root: { ...start.root, tabs: ['a', 'b', 'a'] } }));
+  const empty = ['c', 'a', 'b'].reduce((v, tab) => updateDock(v, { type: 'close', tab }), single);
+  assert.equal(empty.root.active, null);
+  assert.ok(isDockState(empty));
+  assert.equal(updateDock(empty, { type: 'open', tab: 'first', edge: 'top' }).root.active, 'first');
+});
+
+test('a dock renders one associated panel for each tab and one separator per split', () => {
+  const value = iu.updateDock(iu.createDockState(['cover', 'notes', 'inside']), { type: 'move', tab: 'notes', edge: 'right' });
+  const html = renderComponent('DockLayout', {
+    label: 'Prints', value, density: 'compact',
+    tabs: [{ id: 'notes', label: 'Notes', dirty: true }, { id: 'cover', label: 'Cover', closable: false }],
+    children: (id) => 'Document ' + id,
+  });
+  assert.equal(html.match(/role="tablist"/g).length, 2);
+  assert.equal(html.match(/role="tabpanel"/g).length, 3);
+  assert.equal(html.match(/role="separator"/g).length, 1);
+  assert.match(html, /Notes · Unsaved/);
+  assert.doesNotMatch(html, /Close Cover/);
+  assert.match(html, /data-density="compact"/);
+  assert.equal(html.match(/Document notes/g).length, 1);
+  assert.match(html, /aria-controls="[^"]*-panel-notes"/);
+  assert.match(html, /aria-labelledby="[^"]*-tab-notes"/);
+});
 test('compact virtual lists render the initial window with application row sizes taking precedence', () => {
   const list = (props) => renderComponent('Virtualizer', {
     label: 'Files', count: 10000, height: 160, overscan: 0, children: (i) => 'File ' + i, ...props,
