@@ -1,5 +1,7 @@
 import { For, createUniqueId } from 'solid-js';
 import type { JSX } from '@solidjs/web';
+import expandMore from '@iconify-icons/material-symbols/expand-more';
+import { Icon } from './Icon.js';
 import {
   aria,
   disclosure,
@@ -18,18 +20,19 @@ export function Collapsible(p: CollapsibleProps) {
   const [open, set] = disclosure(p),
     id = 'iu-section-' + createUniqueId();
   return (
-    <div id={p.id} dir={p.dir} class={[s.stack, p.class]}>
+    <div id={p.id} dir={p.dir} class={p.class}>
       <button
         type="button"
-        class={s.item}
+        class={s.disclosure}
         aria-expanded={aria(open())}
         aria-controls={id}
         disabled={p.disabled}
         onClick={() => set(!open())}
       >
         {p.label}
+        <Icon icon={expandMore} />
       </button>
-      <div hidden={!open()} id={id}>
+      <div class={s.disclosurePanel} hidden={!open()} id={id}>
         {p.children}
       </div>
     </div>
@@ -59,8 +62,7 @@ export function Accordion(p: AccordionProps) {
                 <button
                   type="button"
                   data-accordion=""
-                  class={s.item}
-                  style={{ width: '100%' }}
+                  class={s.disclosure}
                   id={id}
                   aria-controls={id + '-panel'}
                   disabled={p.disabled || o.disabled}
@@ -69,9 +71,16 @@ export function Accordion(p: AccordionProps) {
                 >
                   {o.icon}
                   {o.label}
+                  <Icon icon={expandMore} />
                 </button>
               </h3>
-              <div role="region" aria-labelledby={id} id={id + '-panel'} hidden={!open()}>
+              <div
+                class={s.disclosurePanel}
+                role="region"
+                aria-labelledby={id}
+                id={id + '-panel'}
+                hidden={!open()}
+              >
                 {o.content}
               </div>
             </div>

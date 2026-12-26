@@ -198,6 +198,21 @@ test('server rendering keeps form, disclosure and overlay relationships', () => 
     /<script>|<User>/,
   );
 });
+test('charts handle one-sided ranges, zeros and custom renderers', () => {
+  const chart = (...values) => renderComponent('Chart', {
+    label: 'Changes', data: values.map((value, i) => ({ label: 'Row ' + i, value })),
+  });
+  assert.match(chart(0.1, 0.2), /margin-inline-start:0%;inline-size:50%/);
+  assert.match(chart(-2, -8), /margin-inline-start:75%;inline-size:25%/);
+  assert.match(chart(0, 0), /inline-size:0%/);
+  assert.doesNotMatch(chart(NaN, Infinity, 0), /NaN|Infinity/);
+  const custom = renderComponent('Chart', {
+    label: 'Total', data: [{ label: 'April', value: 20 }], render: () => 'Drawing',
+  });
+  assert.match(custom, /aria-hidden="true"[^>]*>Drawing/);
+  assert.match(custom, /<dt>April<\/dt><dd>.*20/);
+});
+
 test('date, timer and large collections render deterministic initial content', () => {
   const stamp = renderComponent('Timestamp', { value: 0, relative: true });
   assert.match(stamp, /1970-01-01T00:00:00.000Z/);

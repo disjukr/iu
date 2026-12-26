@@ -246,6 +246,11 @@ test(
         await page.locator('.demo').getByRole('button', { name: 'Dark theme', exact: true }).click();
         await page.locator('.demo').getByRole('button', { name: 'RTL', exact: true }).click();
         await expect(example).toHaveAttribute('dir', 'rtl');
+        if (name === 'SpeedDial') {
+          await example.getByRole('button', { name: 'Actions' }).click();
+          await page.getByRole('menuitem', { name: 'Rename' }).click();
+          await expect(example.locator('output')).toHaveText('Rename');
+        }
         await expect(page.locator('main pre.shiki').last()).toContainText("from 'iu'");
         const excess = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
         if (excess > 0) errors.push([name, excess]);

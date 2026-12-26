@@ -4,7 +4,6 @@ import { encode } from 'uqr';
 import { colors } from './tokens.js';
 import { Toolbar } from './Choices.js';
 import { Button } from './Button.js';
-import { vars } from './root.css.js';
 import * as s from './primitives.css.js';
 export type QRCodeProps = { value: string; label: string; size?: number; ecc?: 'L' | 'M' | 'Q' | 'H' };
 export function QRCode(p: QRCodeProps) {
@@ -50,29 +49,41 @@ export type ChartProps = {
   render?: (data: readonly ChartPoint[]) => JSX.Element;
 };
 export function Chart(p: ChartProps) {
-  const max = () => p.data.reduce((n, d) => Math.max(n, Math.abs(d.value)), 1);
+  const scale = createMemo(() => {
+    let min = 0,
+      max = 0;
+    for (const { value } of p.data) {
+      if (!Number.isFinite(value)) continue;
+      min = Math.min(min, value);
+      max = Math.max(max, value);
+    }
+    return { min, range: max - min || 1 };
+  });
   return (
     <figure class={s.stack}>
       <figcaption>{p.label}</figcaption>
       {p.render ? <div aria-hidden="true">{p.render(p.data)}</div> : null}
-      <dl class={p.render ? s.hidden : s.stack}>
+      <dl class={p.render ? s.hidden : s.chart}>
         <For each={p.data}>
           {(d) => (
-            <div class={s.grid} style={{ 'grid-template-columns': '1fr 2fr auto', 'align-items': 'center' }}>
+            <div>
               <dt>{d.label}</dt>
-              <dd style={{ display: 'contents' }}>
-                <span
-                  aria-hidden="true"
-                  style={{
-                    display: 'block',
-                    'border-inline-start': s.line,
-                    'margin-inline-start': (d.value < 0 ? 50 + (d.value * 50) / max() : 50) + '%',
-                    width: (Math.abs(d.value) * 50) / max() + '%',
-                    height: '1em',
-                    background: vars.color.focus,
-                  }}
-                />
-                {d.value}
+              <dd>
+                {!p.render && (
+                  <span aria-hidden="true">
+                    {Number.isFinite(d.value) && (
+                      <span
+                        class={s.bar}
+                        style={{
+                          'margin-inline-start':
+                            ((Math.min(0, d.value) - scale().min) / scale().range) * 100 + '%',
+                          'inline-size': (Math.abs(d.value) / scale().range) * 100 + '%',
+                        }}
+                      />
+                    )}
+                  </span>
+                )}
+                {Number.isFinite(d.value) ? d.value : '—'}
               </dd>
             </div>
           )}

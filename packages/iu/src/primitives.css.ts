@@ -15,6 +15,12 @@ export const row = style({
   minInlineSize: 0,
 });
 export const stack = style({ display: 'flex', flexDirection: 'column', gap: '.625em', minInlineSize: 0 });
+export const message = style({ padding: '.5em .25em', overflowWrap: 'anywhere' });
+export const toolCall = style({
+  display: 'grid',
+  overflowWrap: 'anywhere',
+  selectors: { '& + &': { borderBlockStart: line, paddingBlockStart: '.625em' } },
+});
 export const panel = style({
   boxSizing: 'border-box',
   padding: '1em',
@@ -52,6 +58,10 @@ export const item = style([
     },
   },
 ]);
+export const disclosure = style([item, { inlineSize: '100%', fontWeight: 600 }]);
+globalStyle(`${disclosure} > svg:last-child`, { marginInlineStart: 'auto' });
+globalStyle(`${disclosure}[aria-expanded=true] > svg:last-child`, { transform: 'rotate(180deg)' });
+export const disclosurePanel = style({ padding: '.25em calc(.7em + 1px) .5em', overflowWrap: 'anywhere' });
 export const link = style([
   focusRing,
   {
@@ -113,8 +123,7 @@ export const shell = style({
 });
 export const quote = style({
   marginBlock: '.75em',
-  borderInlineStart: `.2em solid ${focus}`,
-  paddingInlineStart: '1em',
+  marginInline: '1em',
   fontStyle: 'italic',
 });
 export const mark = style({
@@ -153,6 +162,27 @@ globalStyle(`${table} > :is(thead,tbody,tfoot) > tr > :is(th,td)`, {
   verticalAlign: 'middle',
 });
 globalStyle(`${table} th`, { fontWeight: 600, backgroundColor: tint });
+export const chart = style({
+  display: 'grid',
+  gridTemplateColumns: 'fit-content(32%) minmax(0, 1fr) fit-content(30%)',
+  gap: '.5em .75em',
+  fontVariantNumeric: 'tabular-nums',
+  overflowWrap: 'anywhere',
+});
+// Share label and value widths across rows so the bars use the same zero point.
+globalStyle(`${chart} > div, ${chart} > div > dd`, {
+  display: 'grid',
+  gridTemplateColumns: 'subgrid',
+  gridColumn: '1 / -1',
+  alignItems: 'center',
+});
+globalStyle(`${chart} > div > dd`, { gridColumnStart: 2, textAlign: 'end' });
+export const bar = style({
+  display: 'block',
+  blockSize: '1em',
+  backgroundColor: focus,
+  '@media': { '(forced-colors: active)': { backgroundColor: 'CanvasText', forcedColorAdjust: 'none' } },
+});
 const rotate = keyframes({ to: { transform: 'rotate(360deg)' } });
 export const spinner = style({
   display: 'inline-block',
@@ -175,6 +205,7 @@ export const cover = style({
 });
 export const avatar = style({
   display: 'inline-grid',
+  flexShrink: 0,
   placeItems: 'center',
   inlineSize: '2.5em',
   blockSize: '2.5em',

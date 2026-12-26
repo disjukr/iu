@@ -100,10 +100,10 @@ export function Result(p: ResultProps) {
       class={[s.stack, s.panel, p.class]}
       style={{ 'align-items': 'center', 'text-align': 'center' }}
     >
-      <div role={p.status === 'error' ? 'alert' : 'status'} class={p.status === 'error' ? s.error : s.chip}>
-        {p.status}
+      <div role={p.status === 'error' ? 'alert' : 'status'} class={p.status === 'error' && s.error}>
+        <span class={s.hidden}>{p.status}</span>
+        <h2 style={{ 'font-size': '1.25em', 'font-weight': 600 }}>{p.title}</h2>
       </div>
-      <h2>{p.title}</h2>
       {p.children}
       {p.actions}
     </section>

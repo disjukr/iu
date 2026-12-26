@@ -22,10 +22,32 @@ export async function verifyShowcase(page, url) {
   await key('ArrowRight');
   await expect(demo.getByRole('tab').first()).toBeFocused();
   await visit('Accordion');
+  await expect(get('Security').locator('svg')).toHaveAttribute('aria-hidden', 'true');
   await get('Security').press('Enter');
   await expect(demo.getByRole('region')).toHaveCount(2);
   await key('ArrowUp');
   await expect(get('Profile')).toBeFocused();
+  await visit('Collapsible');
+  const details = get('Details');
+  const row = await demo.boundingBox();
+  await details.click({ position: { x: row.width - 8, y: 12 } });
+  await expect(details).toHaveAttribute('aria-expanded', 'true');
+  await expect(demo.getByText('Last updated on Monday.')).toBeVisible();
+  await details.press('Space');
+  await expect(demo.getByText('Last updated on Monday.')).toBeHidden();
+  await visit('Chart');
+  for (const direction of ['ltr', 'rtl']) {
+    await demo.evaluate((el, dir) => (el.dir = dir), direction);
+    const [april, may, june] = await demo.locator('dd [aria-hidden] > span').evaluateAll((bars) =>
+      bars.map((bar) => bar.getBoundingClientRect().toJSON()),
+    );
+    const [start, end] = direction === 'ltr' ? ['left', 'right'] : ['right', 'left'];
+    expect(april.width).toBeGreaterThan(0);
+    expect(Math.abs(april[start] - may[end])).toBeLessThan(1);
+    expect(Math.abs(april[start] - june[start])).toBeLessThan(1);
+    expect(Math.abs(april.width - may.width * 3)).toBeLessThan(1);
+    expect(Math.abs(june.width - may.width * 2)).toBeLessThan(1);
+  }
   await visit('Dialog');
   await get('Open dialog').click();
   await expect(get('Close')).toBeFocused();

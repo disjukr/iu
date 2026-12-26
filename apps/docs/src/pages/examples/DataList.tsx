@@ -1,10 +1,10 @@
-import { Badge, DataList } from 'iu';
+import { DataList } from 'iu';
 export default function Example() {
   return (
     <DataList
       items={[
         { label: 'Owner', value: 'Mina' },
-        { label: 'Status', value: <Badge>Active</Badge> },
+        { label: 'Status', value: 'Active' },
       ]}
     />
   );

@@ -1,4 +1,4 @@
 import { Collapsible } from 'iu';
 export default function Example() {
-  return <Collapsible label="Show details">Last updated on Monday.</Collapsible>;
+  return <Collapsible label="Details">Last updated on Monday.</Collapsible>;
 }

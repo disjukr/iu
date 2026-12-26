@@ -72,7 +72,7 @@ export function Statistic(p: StatisticProps) {
           {p.countdownTo != null && clock() != null ? duration(p.countdownTo - clock()!) : (p.value ?? '—')}
         </strong>
         {p.unit}
-        {p.trend && <span class={s.chip}>{p.trend}</span>}
+        {p.trend && <span class={s.muted}>{p.trend}</span>}
       </div>
     </div>
   );

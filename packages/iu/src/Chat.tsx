@@ -266,8 +266,11 @@ export function ChatLayout(p: ChatLayoutProps) {
 export type ChatMessageMetadataProps = { timestamp?: Date | string | number; status?: string };
 export function ChatMessageMetadata(p: ChatMessageMetadataProps) {
   return (
-    <span class={s.muted}>
-      {p.timestamp != null && <Timestamp value={p.timestamp} />} <span role="status">{p.status}</span>
+    <span class={s.muted} style={{ display: 'inline-flex', 'flex-wrap': 'wrap', gap: '.25em .75em' }}>
+      {p.timestamp != null && <Timestamp value={p.timestamp} />}
+      <span role="status" class={!p.status && s.hidden}>
+        {p.status}
+      </span>
     </span>
   );
 }
@@ -285,17 +288,18 @@ export type ChatMessageProps = Box &
   };
 export function ChatMessage(p: ChatMessageProps) {
   return (
-    <article id={p.id} dir={p.dir} class={[s.stack, s.panel, p.class]} aria-label={p.author}>
-      <header class={s.row}>
+    <article id={p.id} dir={p.dir} class={[s.stack, s.message, p.class]} aria-label={p.author}>
+      <header class={s.row} style={{ 'flex-wrap': 'nowrap' }}>
         <Avatar name={p.author} src={p.avatar} />
-        <strong>{p.author}</strong>
-        <ChatMessageMetadata timestamp={p.timestamp} status={p.status} />
+        <strong style={{ flex: 1 }}>{p.author}</strong>
+        {p.copyable && <CopyButton text={p.text ?? ''} />}
       </header>
-      {p.markdown ? (
-        <Markdown source={p.text ?? ''} />
-      ) : (
-        <div style={{ 'white-space': 'pre-wrap' }}>{p.text}</div>
-      )}
+      {p.text &&
+        (p.markdown ? (
+          <Markdown source={p.text} />
+        ) : (
+          <div style={{ 'white-space': 'pre-wrap' }}>{p.text}</div>
+        ))}
       {p.children}
       <For each={p.attachments}>
         {(file) => (
@@ -313,21 +317,27 @@ export function ChatMessage(p: ChatMessageProps) {
           </div>
         )}
       </For>
-      <div class={s.row}>
-        <For each={p.citations}>
-          {(c) => (safeUrl(c.href) ? <Citation {...c} /> : <span>{c.label}</span>)}
-        </For>
-      </div>
-      <div class={s.row}>
-        {p.copyable && <CopyButton text={p.text ?? ''} />}
-        {p.onRetry && <Button onClick={() => p.onRetry?.()}>Retry</Button>}
-        {p.onFeedback && (
-          <>
-            <Button onClick={() => p.onFeedback?.(true)}>Helpful</Button>
-            <Button onClick={() => p.onFeedback?.(false)}>Not helpful</Button>
-          </>
-        )}
-      </div>
+      {!!p.citations?.length && (
+        <div class={s.row}>
+          <For each={p.citations}>
+            {(c) => (safeUrl(c.href) ? <Citation {...c} /> : <span>{c.label}</span>)}
+          </For>
+        </div>
+      )}
+      {(p.timestamp != null || p.status != null) && (
+        <ChatMessageMetadata timestamp={p.timestamp} status={p.status} />
+      )}
+      {(p.onRetry || p.onFeedback) && (
+        <div class={s.row}>
+          {p.onRetry && <Button onClick={() => p.onRetry?.()}>Retry</Button>}
+          {p.onFeedback && (
+            <>
+              <Button onClick={() => p.onFeedback?.(true)}>Helpful</Button>
+              <Button onClick={() => p.onFeedback?.(false)}>Not helpful</Button>
+            </>
+          )}
+        </div>
+      )}
     </article>
   );
 }
@@ -361,20 +371,34 @@ export type ToolCall = {
   onCancel?: () => void;
 };
 export type ChatToolCallsProps = { calls: readonly ToolCall[]; label?: string; defaultOpen?: boolean };
+const callStatus = {
+  pending: 'Pending',
+  running: 'Running',
+  success: 'Completed',
+  error: 'Failed',
+  cancelled: 'Cancelled',
+  rejected: 'Rejected',
+};
 export function ChatToolCalls(p: ChatToolCallsProps) {
   const list = () => (
     <div class={s.stack}>
       <For each={p.calls} keyed={(call) => call.id}>
         {(call) => (
-          <div class={s.panel}>
-            <Collapsible label={call().name}>
-              <div class={s.scroller} style={{ 'max-height': '16em', 'white-space': 'pre-wrap' }}>
-                {call().input}
-                <div>{call().output}</div>
-              </div>
-            </Collapsible>
-            <div class={s.row}>
-              <span role="status">{call().status}</span>
+          <div class={s.toolCall}>
+            {call().input != null || call().output != null ? (
+              <Collapsible label={call().name}>
+                <div class={s.scroller} style={{ 'max-height': '16em', 'white-space': 'pre-wrap' }}>
+                  {call().input}
+                  <div>{call().output}</div>
+                </div>
+              </Collapsible>
+            ) : (
+              <strong class={s.disclosurePanel}>{call().name}</strong>
+            )}
+            <div class={[s.row, s.disclosurePanel]}>
+              <span role="status" class={[s.muted, call().status === 'error' && s.error]}>
+                {callStatus[call().status]}
+              </span>
               {call().status === 'pending' && call().onApprove && (
                 <Button onClick={() => call().onApprove?.()}>Approve</Button>
               )}
