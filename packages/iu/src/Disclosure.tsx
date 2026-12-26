@@ -113,7 +113,7 @@ export function Tabs(p: TabsProps) {
         role="tablist"
         aria-label={p.label}
         aria-orientation={p.orientation ?? 'horizontal'}
-        class={p.orientation === 'vertical' ? s.stack : s.row}
+        class={[p.orientation === 'vertical' ? s.stack : s.row, s.choices]}
         onKeyDown={(e) =>
           move(e, e.currentTarget, 'button', p.orientation === 'vertical' ? 'y' : 'x', !p.manual)
         }

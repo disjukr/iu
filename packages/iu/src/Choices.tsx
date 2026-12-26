@@ -56,7 +56,7 @@ export function ToggleGroup(p: ToggleGroupProps) {
     <div
       role="group"
       aria-label={p.label}
-      class={s.row}
+      class={[s.row, !p.multiple && s.choices]}
       onKeyDown={(e) => move(e, e.currentTarget, 'button')}
     >
       <For each={p.options}>
@@ -85,7 +85,7 @@ export function SegmentedControl(p: SegmentedControlProps) {
   const [v, set] = state(p, p.options.find((o) => !o.disabled)?.value ?? '');
   return (
     <div
-      class={s.row}
+      class={[s.row, s.choices]}
       role="radiogroup"
       aria-label={p.label}
       onKeyDown={(e) => move(e, e.currentTarget, 'button', 'both', true)}

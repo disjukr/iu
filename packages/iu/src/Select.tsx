@@ -264,6 +264,7 @@ function Picker(p: ComboboxProps & { mode: 'list' | 'combo' | 'select' | 'grid';
                 <Button
                   {...attrs}
                   ref={ref}
+                  class={s.expandTrigger}
                   disabled={p.disabled}
                   onClick={() => (open() ? close() : show(true))}
                 >

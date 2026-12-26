@@ -1,3 +1,4 @@
+import { rtlStyle } from './direction.js';
 import { style, globalStyle, keyframes } from '@vanilla-extract/css';
 import { vars, focusRing } from './root.css.js';
 import { colors } from './tokens.js';
@@ -81,6 +82,53 @@ export const item = style([
     },
   },
 ]);
+// Use the selected button as the sizing and positioning reference, even for
+// wrapped or vertical rows. Other browsers keep the item's own highlight.
+const anchorSupport = '(anchor-scope: --iu-choice) and (left: anchor(left)) and (width: anchor-size(width))';
+const chosen = ':is([aria-selected=true],[aria-checked=true],[aria-pressed=true],[aria-current])';
+export const choices = style({
+  '@supports': {
+    [anchorSupport]: {
+      position: 'relative',
+      isolation: 'isolate',
+      anchorScope: '--iu-choice',
+      selectors: {
+        '&::after': {
+          content: '""',
+          position: 'absolute',
+          positionAnchor: '--iu-choice',
+          pointerEvents: 'none',
+          zIndex: -1,
+          left: 'anchor(left)',
+          top: 'anchor(top)',
+          width: 'anchor-size(width, 0px)',
+          height: 'anchor-size(height, 0px)',
+          borderRadius: '.45em',
+          backgroundColor: tint,
+          boxShadow: `inset 0 0 0 1px ${focus}`,
+        },
+      },
+      '@media': {
+        [allowed]: {
+          selectors: {
+            '&::after': {
+              transition: `left ${standard}, top ${standard}, width ${standard}, height ${standard}`,
+            },
+          },
+        },
+      },
+    },
+  },
+});
+globalStyle(`${choices} > button${chosen}, ${choices} > li > button${chosen}`, {
+  '@supports': {
+    [anchorSupport]: {
+      anchorName: '--iu-choice',
+      backgroundColor: 'transparent',
+      borderColor: 'transparent',
+    },
+  },
+});
 export const treeExpander = style({
   display: 'grid',
   placeItems: 'center',
@@ -90,9 +138,9 @@ export const treeExpander = style({
   '@media': { [allowed]: { transition: `transform ${standard}` } },
   selectors: {
     '[aria-expanded=true] > &': { transform: 'rotate(90deg)' },
-    '[aria-expanded=false]:dir(rtl) > &': { transform: 'rotate(180deg)' },
   },
 });
+rtlStyle(`[aria-expanded=false] > ${treeExpander}`, { transform: 'rotate(180deg)' });
 export const option = style([
   item,
   {
@@ -112,11 +160,14 @@ export const optionMark = style({
   '@media': { [allowed]: { transition: `opacity ${quick}, scale ${quick}, visibility 140ms` } },
 });
 export const disclosure = style([item, { inlineSize: '100%', fontWeight: 600 }]);
-globalStyle(`${disclosure} > svg:last-child`, {
+export const expandTrigger = style({});
+globalStyle(`:is(${disclosure}, ${expandTrigger}) > svg:last-child`, {
   marginInlineStart: 'auto',
   '@media': { [allowed]: { transition: `transform ${standard}` } },
 });
-globalStyle(`${disclosure}[aria-expanded=true] > svg:last-child`, { transform: 'rotate(180deg)' });
+globalStyle(`:is(${disclosure}, ${expandTrigger})[aria-expanded=true] > svg:last-child`, {
+  transform: 'rotate(180deg)',
+});
 export const disclosurePanel = style({ padding: '.25em calc(.7em + 1px) .5em', overflowWrap: 'anywhere' });
 export const link = style([
   focusRing,

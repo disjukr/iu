@@ -138,7 +138,7 @@ export function Pagination(p: PaginationProps) {
   const visible = () =>
     Array.from(new Set([1, page() - 1, page(), page() + 1, total()])).filter((x) => x >= 1 && x <= total());
   return (
-    <nav class={s.row} aria-label={p.label ?? 'Pagination'}>
+    <nav class={[s.row, s.choices]} aria-label={p.label ?? 'Pagination'}>
       <Button disabled={p.disabled || page() === 1} onClick={() => set(page() - 1)}>
         Previous
       </Button>
@@ -173,7 +173,7 @@ export type StepperProps = ValueProps<number> & {
 export function Stepper(p: StepperProps) {
   const [v, set] = state(p, 0);
   return (
-    <ol class={s.row} aria-label={p.label ?? 'Steps'} style={{ 'list-style': 'none' }}>
+    <ol class={[s.row, s.choices]} aria-label={p.label ?? 'Steps'} style={{ 'list-style': 'none' }}>
       <For each={p.steps}>
         {(label, i) => (
           <li>
@@ -201,22 +201,29 @@ export function Carousel(p: CarouselProps) {
   const [v, set] = state(p, 0),
     last = () => p.slides.length - 1,
     index = () => clamp(v(), 0, last());
-  const go = (step: number) =>
+  const [backward, setBackward] = createSignal(false);
+  function go(step: number) {
+    setBackward(step < 0);
     set(p.loop ? (index() + step + p.slides.length) % p.slides.length : clamp(index() + step, 0, last()));
+  }
   return (
     <section class={s.stack} aria-label={p.label} aria-roledescription="carousel">
-      <For each={p.slides}>
-        {(slide, i) => (
-          <div
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${i() + 1} of ${p.slides.length}`}
-            hidden={i() !== index()}
-          >
-            {slide}
-          </div>
-        )}
-      </For>
+      <div class={motion.deck} data-backward={aria(backward())}>
+        <For each={p.slides}>
+          {(slide, i) => (
+            <div
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${i() + 1} of ${p.slides.length}`}
+              class={motion.slide}
+              hidden={i() !== index()}
+              inert={i() !== index()}
+            >
+              {slide}
+            </div>
+          )}
+        </For>
+      </div>
       <div class={s.row}>
         <Button disabled={p.disabled || last() < 1 || (!p.loop && !index())} onClick={() => go(-1)}>
           Previous
@@ -237,7 +244,13 @@ export function OverflowList(p: OverflowListProps) {
     [open, set] = createSignal(false);
   return (
     <div class={s.row}>
-      <For each={p.items}>{(item, i) => <span hidden={i() >= n() && !open()}>{item}</span>}</For>
+      <For each={p.items}>
+        {(item, i) => (
+          <span class={i() >= n() && motion.fade} hidden={i() >= n() && !open()}>
+            {item}
+          </span>
+        )}
+      </For>
       {n() < p.items.length && (
         <Button aria-expanded={aria(open())} onClick={() => set(!open())}>
           {open() ? 'Show less' : (p.label ?? `${p.items.length - n()} more`)}

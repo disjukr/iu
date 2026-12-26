@@ -1,3 +1,4 @@
+import { rtlStyle } from './direction.js';
 import { createVar, style, styleVariants } from '@vanilla-extract/css';
 import { vars } from './root.css.js';
 
@@ -39,7 +40,6 @@ export const switchInput = style({
       insetInlineStart: 'calc(100% - 0.125em)',
       transform: 'translateX(-100%)',
     },
-    '&:dir(rtl):checked::before': { transform: 'translateX(100%)' },
     '&:disabled': { opacity: 0.55 },
   },
   '@media': {
@@ -56,6 +56,8 @@ export const switchInput = style({
     },
   },
 });
+
+rtlStyle(`${switchInput}:checked::before`, { transform: 'translateX(100%)' });
 
 export const paddings = styleVariants({
   fit: { padding: 0, inlineSize: '1.875em' },

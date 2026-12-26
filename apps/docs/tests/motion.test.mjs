@@ -5,7 +5,7 @@ import { preview } from 'vite';
 
 // Use actual transition events from the production CSS, including short effects
 // that may already have finished by the time the next assertion runs.
-test('motion preserves focus, handles interrupted exits and respects reduced motion', async () => {
+test('component motion', async (t) => {
   const server = await preview({ preview: { host: '127.0.0.1', port: 0 } });
   let browser;
   try {
@@ -42,78 +42,151 @@ test('motion preserves focus, handles interrupted exits and respects reduced mot
     const settle = (locator) =>
       locator.evaluate(async (el) => {
         const finite = el
-          .getAnimations()
+          .getAnimations({ subtree: true })
           .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity);
         await Promise.allSettled(finite.map((a) => a.finished));
       });
-    for (const [slug, trigger] of [
-      ['dialog', 'Open dialog'],
-      ['drawer', 'Show filters'],
-    ]) {
-      await visit(slug);
-      const surface = demo.locator('dialog');
-      await button(trigger).click();
-      await moved(surface, 'translate');
-      await settle(surface);
+    await t.test('overlays restore focus and tolerate interrupted exits', async () => {
+      for (const [slug, trigger] of [
+        ['dialog', 'Open dialog'],
+        ['drawer', 'Show filters'],
+      ]) {
+        await visit(slug);
+        const surface = demo.locator('dialog');
+        await button(trigger).click();
+        await moved(surface, 'translate');
+        await settle(surface);
+        await page.keyboard.press('Escape');
+        await expect(button(trigger)).toBeFocused();
+        await expect(surface).toHaveAttribute('inert', '');
+        await moved(surface, 'opacity', 2);
+        await expect(surface).toBeHidden();
+      }
+      await visit('popover');
+      const popup = demo.locator('[popover]');
+      const shortcuts = button('Shortcuts');
+      await shortcuts.click();
+      await moved(popup, 'opacity');
+      await settle(popup);
       await page.keyboard.press('Escape');
-      await expect(button(trigger)).toBeFocused();
-      await expect(surface).toHaveAttribute('inert', '');
-      await moved(surface, 'opacity', 2);
-      await expect(surface).toBeHidden();
-    }
-    await visit('popover');
-    const popup = demo.locator('[popover]');
-    const shortcuts = button('Shortcuts');
-    await shortcuts.click();
-    await moved(popup, 'opacity');
-    await settle(popup);
-    await page.keyboard.press('Escape');
-    await expect(shortcuts).toBeFocused();
-    await shortcuts.press('Enter');
-    await settle(popup);
-    await expect(demo.getByRole('link')).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(popup).toBeHidden();
-    await expect(popup.locator('a')).toHaveCount(0);
+      await expect(shortcuts).toBeFocused();
+      await shortcuts.press('Enter');
+      await settle(popup);
+      await expect(demo.getByRole('link')).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(popup).toBeHidden();
+      await expect(popup.locator('a')).toHaveCount(0);
+    });
 
-    await visit('collapsible');
-    const panel = demo.locator('[id^="iu-section-"]');
-    await button('Details').click();
-    await moved(panel, 'grid-template-rows');
-    await settle(panel);
-    await button('Details').press('Space');
-    await expect(panel).toHaveAttribute('inert', '');
-    await moved(panel, 'grid-template-rows', 2);
-    await expect(panel).toBeHidden();
-    await visit('toast');
-    await button('Notify').click();
-    const toast = demo.locator('[role=status] > div');
-    await moved(toast, 'translate');
-    await button('Dismiss').press('Escape');
-    await expect(toast).toHaveCount(0);
-    await button('Notify').click();
-    await expect(button('Dismiss')).toBeVisible();
+    await t.test('disclosures and notices retain content only during transitions', async () => {
+      await visit('collapsible');
+      const panel = demo.locator('[id^="iu-section-"]');
+      await button('Details').click();
+      await moved(panel, 'grid-template-rows');
+      await settle(panel);
+      await button('Details').press('Space');
+      await expect(panel).toHaveAttribute('inert', '');
+      await moved(panel, 'grid-template-rows', 2);
+      await expect(panel).toBeHidden();
+      await visit('toast');
+      await button('Notify').click();
+      const toast = demo.locator('[role=status] > div');
+      await moved(toast, 'translate');
+      await button('Dismiss').press('Escape');
+      await expect(toast).toHaveCount(0);
+      await button('Notify').click();
+      await expect(button('Dismiss')).toBeVisible();
+    });
 
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    for (const [slug, trigger] of [
-      ['drawer', 'Show filters'],
-      ['collapsible', 'Details'],
-      ['popover', 'Shortcuts'],
-      ['loading-overlay', 'Loading'],
-      ['skeleton'],
-      ['spinner'],
-    ]) {
-      await visit(slug);
-      if (trigger) await button(trigger).click();
-      assert.deepEqual(
-        await demo.evaluate((el) =>
-          el.getAnimations({ subtree: true }).map((a) => a.animationName || a.transitionProperty),
-        ),
-        [],
-        slug,
-      );
-      if (slug === 'drawer' || slug === 'popover') await page.keyboard.press('Escape');
-    }
+    await t.test('the highlight follows the selected button, including wrapped and RTL groups', async () => {
+      for (const [slug, group, role] of [
+        ['tabs', 'tablist', 'tab'],
+        ['segmented-control', 'radiogroup', 'radio'],
+      ]) {
+        await visit(slug);
+        const track = demo.getByRole(group);
+        const controls = track.getByRole(role);
+        await controls.first().press('ArrowRight');
+        await expect(controls.nth(1)).toBeFocused();
+        await moved(track, 'left');
+        if (slug === 'tabs') await moved(demo.getByRole('tabpanel'), 'translate');
+        await track.evaluate((el) => {
+          el.dir = 'rtl';
+          el.style.width = '145px';
+        });
+        await settle(track);
+        await controls.nth(1).press('ArrowRight');
+        await expect(controls.first()).toBeFocused();
+        await moved(track, 'top');
+        await settle(track);
+        const difference = await track.evaluate((el) => {
+          const marker = getComputedStyle(el, '::after');
+          const active = el.querySelector('[aria-selected=true],[aria-checked=true]').getBoundingClientRect();
+          const root = el.getBoundingClientRect();
+          return Math.max(
+            Math.abs(parseFloat(marker.left) + root.left - active.left),
+            Math.abs(parseFloat(marker.top) + root.top - active.top),
+            Math.abs(parseFloat(marker.width) - active.width),
+            Math.abs(parseFloat(marker.height) - active.height),
+          );
+        });
+        assert.ok(difference < 1, slug);
+      }
+    });
+
+    await t.test(
+      'carousel slides move in reading order and only the current slide is interactive',
+      async () => {
+        for (const dir of ['ltr', 'rtl']) {
+          await visit('carousel');
+          await demo.evaluate((el, direction) => {
+            el.dir = direction;
+          }, dir);
+          await settle(demo);
+          const slides = demo.locator('[aria-roledescription=slide]');
+          for (const [label, from, to] of [
+            ['Next', 0, 1],
+            ['Previous', 1, 0],
+          ]) {
+            await button(label).click();
+            await expect(demo.getByRole('group')).toHaveCount(1);
+            await expect(demo.getByRole('group')).toHaveAccessibleName(to + 1 + ' of 3');
+            await expect(slides.nth(from)).toHaveAttribute('inert', '');
+            await moved(slides.nth(to), 'translate');
+            await moved(slides.nth(from), 'display');
+            await settle(demo);
+            const end = await slides.nth(from).evaluate((el) => parseFloat(getComputedStyle(el).translate));
+            assert.equal(Math.sign(end), Math.sign(from - to) * (dir === 'ltr' ? 1 : -1));
+            await expect(slides.nth(from)).toBeHidden();
+          }
+        }
+      },
+    );
+
+    await t.test('reduced motion skips transitions and looping indicators', async () => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      for (const [slug, trigger] of [
+        ['drawer', 'Show filters'],
+        ['collapsible', 'Details'],
+        ['popover', 'Shortcuts'],
+        ['loading-overlay', 'Loading'],
+        ['skeleton'],
+        ['spinner'],
+        ['carousel', 'Next'],
+        ['stepper', '2. Details'],
+      ]) {
+        await visit(slug);
+        if (trigger) await button(trigger).click();
+        assert.deepEqual(
+          await demo.evaluate((el) =>
+            el.getAnimations({ subtree: true }).map((a) => a.animationName || a.transitionProperty),
+          ),
+          [],
+          slug,
+        );
+        if (slug === 'drawer' || slug === 'popover') await page.keyboard.press('Escape');
+      }
+    });
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

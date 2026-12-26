@@ -18,7 +18,7 @@ export function Portal(p: PortalProps) {
     const update = () => {
       const src = getComputedStyle(marker);
       el.style.colorScheme = src.colorScheme;
-      el.style.direction = src.direction;
+      el.dir = src.direction;
       el.style.font = src.font;
       el.style.color = src.color;
       for (const group of Object.values(vars))

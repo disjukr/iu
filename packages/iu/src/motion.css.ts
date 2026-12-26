@@ -1,3 +1,4 @@
+import { rtlStyle } from './direction.js';
 import { createVar, globalStyle, keyframes, style } from '@vanilla-extract/css';
 
 // Components stay in their final state unless motion is enabled.
@@ -43,6 +44,32 @@ export const foldBody = style({
   '@media': { [allowed]: { minBlockSize: 0, overflow: 'clip', overflowClipMargin: '4px' } },
 });
 
+const travel = createVar();
+export const deck = style({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  overflow: 'clip',
+  overflowClipMargin: '4px',
+  vars: { [travel]: '1.5em' },
+  selectors: {
+    '&[data-backward=true]': { vars: { [travel]: '-1.5em' } },
+  },
+});
+rtlStyle(`${deck}[data-backward=false]`, { vars: { [travel]: '-1.5em' } });
+rtlStyle(`${deck}[data-backward=true]`, { vars: { [travel]: '1.5em' } });
+export const slide = style({
+  gridArea: '1 / 1',
+  '@media': {
+    [allowed]: {
+      transition: `opacity ${quick}, translate ${standard}, display ${standard} allow-discrete`,
+      selectors: {
+        '&[hidden]': { opacity: 0, translate: `calc(-1 * ${travel}) 0`, pointerEvents: 'none' },
+      },
+      '@starting-style': { opacity: 0, translate: `${travel} 0` },
+    },
+  },
+});
+
 // Keep native top-layer geometry and focus management. Browsers without discrete
 // transitions still show/hide the surface using the native open state.
 const offset = createVar();
@@ -71,12 +98,10 @@ export const dialog = layer('&:not([open])', standard);
 globalStyle(`${dialog}:not([data-edge])`, { vars: { [offset]: '0 .5em', [zoom]: '.98' } });
 globalStyle(`${dialog}[data-edge=top]`, { vars: { [offset]: '0 -100%' } });
 globalStyle(`${dialog}[data-edge=bottom]`, { vars: { [offset]: '0 100%' } });
-globalStyle(`${dialog}[data-edge=start]:dir(ltr), ${dialog}[data-edge=end]:dir(rtl)`, {
-  vars: { [offset]: '-100% 0' },
-});
-globalStyle(`${dialog}[data-edge=end]:dir(ltr), ${dialog}[data-edge=start]:dir(rtl)`, {
-  vars: { [offset]: '100% 0' },
-});
+globalStyle(`${dialog}[data-edge=start]`, { vars: { [offset]: '-100% 0' } });
+globalStyle(`${dialog}[data-edge=end]`, { vars: { [offset]: '100% 0' } });
+rtlStyle(`${dialog}[data-edge=start]`, { vars: { [offset]: '100% 0' } });
+rtlStyle(`${dialog}[data-edge=end]`, { vars: { [offset]: '-100% 0' } });
 globalStyle(`${dialog}::backdrop`, {
   '@media': {
     [allowed]: {
