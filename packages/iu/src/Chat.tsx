@@ -381,7 +381,7 @@ const callStatus = {
 };
 export function ChatToolCalls(p: ChatToolCallsProps) {
   const list = () => (
-    <div class={s.stack}>
+    <div class={[s.stack, s.panel]}>
       <For each={p.calls} keyed={(call) => call.id}>
         {(call) => (
           <div class={s.toolCall}>

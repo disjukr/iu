@@ -14,6 +14,13 @@ test('docs support independent pages, search, history, and mobile navigation', a
     const url = server.resolvedUrls.local[0];
     await page.goto(url);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('iu component library');
+    const expectGlass = async (surface) => {
+      await expect(surface).toHaveCSS('backdrop-filter', 'blur(20px) saturate(1.2)');
+      await expect(surface).not.toHaveCSS('box-shadow', 'none');
+      await expect(surface).toHaveCSS('border-top-width', '1px');
+    };
+    await expect(page.locator('.header')).toHaveCSS('backdrop-filter', 'blur(20px)');
+    await expectGlass(page.locator('#introduction'));
     const getStarted = page.getByRole('link', { name: 'Get started', exact: true });
     await expect(getStarted).toHaveAttribute('href', '#/getting-started');
     await getStarted.click();
@@ -29,6 +36,7 @@ test('docs support independent pages, search, history, and mobile navigation', a
     assert.ok(tokenColors.length > 1, 'TSX tokens should use syntax colors');
     await page.getByRole('link', { name: /All components/ }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Components');
+    await expectGlass(page.locator('.component-list'));
     const filter = page.getByLabel('Find a component');
     const match = page.locator('.component-card');
     await filter.fill('no-such-component');
@@ -70,6 +78,7 @@ test('docs support independent pages, search, history, and mobile navigation', a
     await expect(page.locator('output')).toHaveText('1');
     await page.getByRole('button', { name: /Dark theme/ }).click();
     await expect.poll(() => page.locator('#button .demo').first().evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgba(33, 37, 41, 0.78)');
+    await expectGlass(page.locator('#button .demo').first());
     await counter.focus();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'Secondary', exact: true })).toHaveCSS('outline-style', 'solid');

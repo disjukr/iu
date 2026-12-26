@@ -1,5 +1,5 @@
 import chevronRight from '@iconify-icons/material-symbols/chevron-right';
-import { Heading, Icon, Paragraph, Text, root } from 'iu';
+import { Heading, Icon, Paragraph, Text, glass, root } from 'iu';
 import { createMemo, createSignal, For, onCleanup, Loading, onSettled } from 'solid-js';
 import { render } from '@solidjs/web';
 import { components, matchesSearch, pages } from './catalog';
@@ -34,7 +34,7 @@ function ComponentIndex() {
       </Text>
     </div>
     <input id="component-search" class="search" type="search" placeholder="Name, purpose, or keyword" value={query()} onInput={event => search(event.currentTarget.value)} />
-    <div class="component-list">
+    <div class={[glass, 'component-list']}>
       <For each={filtered()}>{page => <a class="component-card" href={'#' + page.path}>
         <Heading as="h2" size="xs">{page.title}</Heading>
         <span>{page.description}</span>

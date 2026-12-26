@@ -15,7 +15,6 @@ export const row = style({
   minInlineSize: 0,
 });
 export const stack = style({ display: 'flex', flexDirection: 'column', gap: '.625em', minInlineSize: 0 });
-export const message = style({ padding: '.5em .25em', overflowWrap: 'anywhere' });
 export const toolCall = style({
   display: 'grid',
   overflowWrap: 'anywhere',
@@ -32,6 +31,7 @@ export const panel = style({
   minInlineSize: 0,
   maxInlineSize: '100%',
 });
+export const message = style([panel, { paddingBlock: '.75em' }]);
 export const control = style([input, paddings.normal, focusRing, { minInlineSize: 0, accentColor: focus }]);
 export const fileDrop = style([
   row,
@@ -43,6 +43,7 @@ export const fileDrop = style([
     border: line,
     borderStyle: 'dashed',
     borderRadius: '.5em',
+    backgroundColor: surface,
     cursor: 'pointer',
     overflowWrap: 'anywhere',
     selectors: {
