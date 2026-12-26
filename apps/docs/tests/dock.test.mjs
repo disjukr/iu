@@ -45,6 +45,18 @@ test('DockLayout keeps live panels through docking, reordering, resizing and rem
     await expect(page.getByRole('menu')).toHaveCount(0);
     await drag(tab('Inside'), get('tabpanel', 'Notes'), 0.5, 0.84, true);
     await order('Cover Inside', 'Notes');
+    await tab('Inside').click({ button: 'right' });
+    await expect(tab('Inside')).toHaveAttribute('aria-selected', 'true');
+    const splitDown = page.getByRole('menuitem', { name: 'Split down', exact: true });
+    await expect(splitDown).toBeVisible();
+    await expect(page.getByRole('menu').getByRole('separator')).toHaveCount(3);
+    await page.keyboard.press('Escape');
+    await expect(tab('Inside')).toBeFocused();
+    await tab('Inside').press('Shift+F10');
+    await splitDown.click();
+    await order('Cover', 'Inside', 'Notes');
+    await expect(tab('Inside')).toBeFocused();
+    await page.getByRole('button', { name: 'Reset layout' }).click();
     await drag(tab('Inside'), get('tabpanel', 'Notes'), 0.5, 0.84);
     await order('Cover', 'Notes', 'Inside');
     await drag(grip(2), get('tabpanel', 'Cover'), 0.5, 0.5);

@@ -8,7 +8,7 @@ import 'iu/styles.css';
 import './style.css';
 import { groups, readScreen, screens, type Screen } from './screens';
 import { workspace, type Workspace } from './workspace';
-import { Blank, Glyph, IconButton, MachineImage, More, Row, action } from './ui';
+import { Blank, Glyph, IconButton, MachineImage, More, Row } from './ui';
 import { Rail, toolMenu } from './Rail';
 import { MachineDialogs } from './Machines';
 import { ToolPanel } from './ToolPanel';
@@ -81,14 +81,14 @@ function Workbench(p: { ws: Workspace; mobile: boolean }) {
     const doc = ws.byId(pane.active ?? '');
     if (!doc) return [];
     return [
-      action('Duplicate tab', 'duplicate', () => ws.duplicate(doc)),
-      action('Duplicate below', 'hSplit', () => ws.duplicate(doc, 'bottom')),
-      ...(pane.tabs.length > 1 ? [action('Close pane', 'close', () => ws.requestClose(pane.tabs))] : []),
+      { label: 'Duplicate tab', onSelect: () => ws.duplicate(doc) },
+      { label: 'Duplicate below', onSelect: () => ws.duplicate(doc, 'bottom') },
+      ...(pane.tabs.length > 1 ? [{ label: 'Close pane', onSelect: () => ws.requestClose(pane.tabs) }] : []),
     ];
   }
   return (
     <DockLayout label="Workspace" height="100%" class="r-dock"
-      minPaneWidth={p.mobile ? 240 : 276} minPaneHeight={p.mobile ? 290 : 225} stacked={p.mobile}
+      minPaneWidth={p.mobile ? 264 : 276} minPaneHeight={p.mobile ? 290 : 225} stacked={p.mobile}
       tabs={ws.tabs.value.map((tab) => ({
         id: tab.id, label: tab.title.value, title: tab.host.profile.value.name + ' · ' + tab.title.value,
         dirty: tab.dirty(), icon: <MachineImage host={tab.host} />,

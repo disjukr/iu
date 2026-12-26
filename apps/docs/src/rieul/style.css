@@ -138,6 +138,7 @@ body { background: #c2d6e2; }
 }
 .r-workspace { flex: 1; min-height: 0; }
 .r-dock { font-size: 14px; }
+.r-dock [data-pane] { container: pane / inline-size; }
 .r-dock [data-pane]:not([data-floating]) { background: light-dark(#e6eaf27a, #20263480); }
 .r-dock [data-pane][data-focused]:not([data-floating]) { background: transparent; }
 .r-dock > div > [role=tabpanel] { background: var(--sheet); }
@@ -207,6 +208,14 @@ body { background: #c2d6e2; }
 .r-buttons > button { flex: none; }
 .r-line > h3, .r-line > h2 { flex: 1; }
 .rieul .r-icon-button[aria-pressed=true] { color: var(--accent); background: var(--select); }
+/* On a narrow window keep the filename legible. The split action remains
+   available as Duplicate below in the pane menu. */
+@container pane (max-width: 319px) {
+  .r-dock [data-pane] [role=tab] .r-machine-icon { display: none; }
+}
+@container pane (max-width: 279px) {
+  .r-shell .r-dock [data-pane][data-floating] .r-tab-actions > .r-icon-button { display: none; }
+}
 @container tool (max-width: 420px) {
   .r-trail { display: none; }
   .r-bar { padding-inline: 7px; gap: 4px; }

@@ -50,8 +50,12 @@ function Caption(p: { action: Action }) {
     </>
   );
 }
-function Actions(
+// An alternative anchor lets a composite control offer the same actions
+// through its menu button, a context click, or Shift+F10.
+export type MenuAnchor = { element: HTMLElement; point?: { x: number; y: number } };
+export function MenuActions(
   p: MenuButtonProps & {
+    contextAnchor?: MenuAnchor;
     context?: boolean;
     children?: JSX.Element;
     bar?: boolean;
@@ -61,9 +65,10 @@ function Actions(
   },
 ) {
   const [open, set] = disclosure(p),
-    [anchor, ref] = createSignal<HTMLElement>(),
+    [triggerElement, ref] = createSignal<HTMLElement>(),
     [fromEnd, setFromEnd] = createSignal(false),
     [point, place] = createSignal<{ x: number; y: number }>();
+  const anchor = () => p.contextAnchor?.element ?? triggerElement();
   const id = 'iu-menu-' + createUniqueId();
   const trigger = {
     get 'aria-expanded'() {
@@ -86,8 +91,9 @@ function Actions(
   };
   function run(action: Action) {
     if (action.disabled || p.disabled) return;
+    const source = anchor();
     set(false);
-    anchor()?.focus({ preventScroll: true });
+    source?.focus({ preventScroll: true });
     action.onSelect();
   }
   function key(e: KeyboardEvent & { currentTarget: HTMLElement }) {
@@ -165,13 +171,13 @@ function Actions(
             set(!open());
           }}
         >
-          {p.dial ? <Icon icon={add} size="1.25em" /> : p.icon ?? p.label}
+          {p.dial ? <Icon icon={add} size="1.25em" /> : (p.icon ?? p.label)}
           {!p.bar && !p.dial && !p.icon && <Icon icon={expand} size="1.125em" />}
         </Button>
       )}
       <Floating
         anchor={anchor()}
-        point={point()}
+        point={p.contextAnchor?.point ?? point()}
         class={[p.dial ? m.shortcuts : m.flyout, p.bar && m.barPanel]}
         placement={p.dial ? 'top-end' : undefined}
         role="menu"
@@ -183,19 +189,24 @@ function Actions(
       >
         <div class={[s.popupList, p.dial && motion.shortcuts]} onKeyDown={key}>
           <For each={p.actions}>
-            {(action) => (
-              <button
-                role="menuitem"
-                type="button"
-                class={m.action}
-                data-danger={aria(action.danger)}
-                aria-keyshortcuts={action.shortcut}
-                tabindex={-1}
-                disabled={action.disabled}
-                onClick={() => run(action)}
-              >
-                <Caption action={action} />
-              </button>
+            {(action, index) => (
+              <>
+                {index() > 0 && action.separatorBefore && !action.danger && (
+                  <div role="separator" class={m.separator} />
+                )}
+                <button
+                  role="menuitem"
+                  type="button"
+                  class={m.action}
+                  data-danger={aria(action.danger)}
+                  aria-keyshortcuts={action.shortcut}
+                  tabindex={-1}
+                  disabled={action.disabled}
+                  onClick={() => run(action)}
+                >
+                  <Caption action={action} />
+                </button>
+              </>
             )}
           </For>
         </div>
@@ -204,10 +215,10 @@ function Actions(
   );
 }
 export function MenuButton(p: MenuButtonProps) {
-  return <Actions {...p} />;
+  return <MenuActions {...p} />;
 }
 export function ContextMenu(p: ContextMenuProps) {
-  return <Actions {...p} context />;
+  return <MenuActions {...p} context />;
 }
 export type MenubarProps = { label: string; menus: readonly MenuButtonProps[]; density?: Density };
 export function Menubar(p: MenubarProps) {
@@ -223,7 +234,9 @@ export function Menubar(p: MenubarProps) {
       onKeyDown={(e) => move(e, e.currentTarget, ':scope > button', 'x')}
     >
       <For each={p.menus}>
-        {(menu, i) => <Actions {...menu} bar point={() => setIndex(i())} tab={i() === active() ? 0 : -1} />}
+        {(menu, i) => (
+          <MenuActions {...menu} bar point={() => setIndex(i())} tab={i() === active() ? 0 : -1} />
+        )}
       </For>
     </div>
   );
@@ -232,7 +245,7 @@ export type SpeedDialProps = MenuButtonProps;
 export function SpeedDial(p: SpeedDialProps) {
   return (
     <div class={m.fab}>
-      <Actions {...p} dial />
+      <MenuActions {...p} dial />
     </div>
   );
 }

@@ -146,9 +146,9 @@ export const examples: DocPage[] = [
     'DockLayout',
     'dock-layout',
     'Layout',
-    'Drag a tab or the six-dot pane handle to a center to merge or an edge to split.',
-    'tabs describe the open documents. value holds the tree of panes and active tabs. Use updateDock to open, move, select or close a document.',
-    'Use the pane menu for splits and moves. Arrow keys select tabs, Shift with an arrow reorders them and Delete requests closing.',
+    'Drag a tab or the six-dot handle to float a pane, merge it with another pane or split at an edge.',
+    'tabs describe the documents. value holds the split tree, floating windows and active tabs. Drop in the same pane to float, or in another pane to merge. Use updateDock for host actions.',
+    'Right-click a tab or press Shift+F10 for the pane menu. Arrow keys select tabs, Shift plus an arrow reorders them and Delete requests closing.',
   ),
   example(
     'Splitter',
@@ -675,7 +675,7 @@ export const examples: DocPage[] = [
     'menu-button',
     'Actions',
     'Open a list of actions.',
-    'label names the button even when icon replaces its text. Give each action a label and onSelect. shortcut adds a key combination and danger separates destructive actions.',
+    'label names the button even when icon replaces its text. Give each action a label and onSelect. shortcut adds a key combination, separatorBefore starts a group and danger marks destructive actions.',
     'Open with Down. Use arrows or initial letters and Escape to return.',
   ),
   example(

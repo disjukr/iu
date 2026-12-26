@@ -5,7 +5,7 @@ import expand from '@iconify-icons/material-symbols/expand-more';
 import close from '@iconify-icons/material-symbols/close';
 import dragIndicator from '@iconify-icons/material-symbols/drag-indicator';
 import { Icon } from './Icon.js';
-import { MenuButton } from './Menus.js';
+import { MenuActions, MenuButton, type MenuAnchor } from './Menus.js';
 import { DockWindowHandle } from './DockWindowHandle.js';
 import { SplitHandle } from './SplitHandle.js';
 import { aria, move, rtl, state, type Action, type Box, type Density, type ValueProps } from './state.js';
@@ -173,18 +173,22 @@ export function DockLayout(p: DockLayoutProps) {
     const entries: Action[] = [...(p.actions?.(pane) ?? [])];
     const tab = pane.active;
     if (tab === null) return entries;
+    if (info(tab).closable !== false) entries.push({ label: 'Close tab', onSelect: () => request(tab) });
+    const windows: Action[] = [],
+      splits: Action[] = [],
+      moves: Action[] = [];
     const index = pane.tabs.indexOf(tab);
     if (floating(pane)) {
       const target = panes()[0].id;
-      entries.push({
+      windows.push({
         label: 'Dock pane',
         onSelect: () => dispatch({ type: 'movePane', pane: pane.id, target }, true),
       });
     }
     if (detachable() && (!floating(pane) || pane.tabs.length > 1)) {
-      entries.push({ label: 'Float tab', onSelect: () => dispatch({ type: 'float', tab }, true) });
+      windows.push({ label: 'Float tab', onSelect: () => dispatch({ type: 'float', tab }, true) });
       if (pane.tabs.length > 1 && !floating(pane))
-        entries.push({
+        windows.push({
           label: 'Float pane',
           onSelect: () => dispatch({ type: 'floatPane', pane: pane.id }, true),
         });
@@ -193,12 +197,12 @@ export function DockLayout(p: DockLayoutProps) {
       for (const edge of ['left', 'right', 'top', 'bottom'] as const) {
         if (floating(pane)) break;
         if (stacked() && (edge === 'left' || edge === 'right')) continue;
-        entries.push({
+        splits.push({
           label: 'Split ' + (edge === 'top' ? 'up' : edge === 'bottom' ? 'down' : edge),
           onSelect: () => dispatch({ type: 'move', tab, target: pane.id, edge }, true),
         });
       }
-      entries.push(
+      moves.push(
         {
           label: 'Move tab earlier',
           disabled: index < 1,
@@ -216,23 +220,40 @@ export function DockLayout(p: DockLayoutProps) {
       const target = other.id;
       const name =
         'pane ' + paneNumber(other) + (other.active != null ? ' · ' + info(other.active).label : '');
-      entries.push({
+      moves.push({
         label: 'Move tab to ' + name,
         onSelect: () => dispatch({ type: 'move', tab, target }, true),
       });
       if (pane.tabs.length > 1)
-        entries.push({
+        moves.push({
           label: 'Merge with ' + name,
           onSelect: () => dispatch({ type: 'movePane', pane: pane.id, target }, true),
         });
     }
-    if (info(tab).closable !== false) entries.push({ label: 'Close tab', onSelect: () => request(tab) });
+    for (const group of [windows, splits, moves]) {
+      if (!group.length) continue;
+      group[0].separatorBefore = entries.length > 0;
+      entries.push(...group);
+    }
     return entries;
   }
 
   function strip(pane: () => DockPane, bounds: () => DockBounds | undefined) {
     const number = () => paneNumber(pane());
-    const actions = createMemo(() => menu(pane()));
+    const [popup, show] = createSignal<boolean | (MenuAnchor & { tab: string })>(false);
+    const context = () => {
+      const current = popup();
+      return typeof current === 'object' && pane().tabs.includes(current.tab) ? current : undefined;
+    };
+    const actions = createMemo(() => {
+      const tab = context()?.tab;
+      return menu(tab != null ? { ...pane(), active: tab } : pane());
+    });
+    function openContext(element: HTMLElement, tab: string, point?: MenuAnchor['point']) {
+      if (p.disabled || drag()) return;
+      dispatch({ type: 'select', tab });
+      show({ tab, element, point });
+    }
     const [list, listRef] = createSignal<HTMLDivElement>();
     const [overflow, setOverflow] = createSignal(false);
     const tabIds = createMemo(() => pane().tabs);
@@ -320,7 +341,8 @@ export function DockLayout(p: DockLayoutProps) {
                       role="tab"
                       class={s.tab}
                       id={tabId(id)}
-                      aria-keyshortcuts={item().closable === false ? undefined : 'Delete'}
+                      aria-haspopup={actions().length ? 'menu' : undefined}
+                      aria-keyshortcuts={item().closable === false ? 'Shift+F10' : 'Delete Shift+F10'}
                       aria-selected={aria(active())}
                       aria-controls={contentId(id)}
                       aria-label={label()}
@@ -330,11 +352,24 @@ export function DockLayout(p: DockLayoutProps) {
                       disabled={p.disabled}
                       onPointerDown={(e) => !p.disabled && start(e, { pane: pane().id, tab: id })}
                       onClick={() => dispatch({ type: 'select', tab: id })}
+                      onContextMenu={(e) => {
+                        if (p.disabled || !actions().length) return;
+                        e.preventDefault();
+                        e.stopPropagation();
+                        openContext(e.currentTarget, id, { x: e.clientX, y: e.clientY });
+                      }}
                       onAuxClick={(e) => {
                         if (e.button === 1) request(id);
                       }}
                       onKeyDown={(e) => {
                         if (e.isComposing || e.altKey || e.metaKey || e.ctrlKey) return;
+                        if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
+                          if (!actions().length) return;
+                          e.preventDefault();
+                          e.stopPropagation();
+                          openContext(e.currentTarget, id);
+                          return;
+                        }
                         if (e.key === 'Delete') {
                           e.preventDefault();
                           request(id);
@@ -388,7 +423,10 @@ export function DockLayout(p: DockLayoutProps) {
         </div>
         {p.controls?.(pane)}
         <div class={s.grip} onPointerDown={(e) => !p.disabled && start(e, { pane: pane().id })}>
-          <MenuButton
+          <MenuActions
+            open={popup() === true || !!context()}
+            onOpenChange={show}
+            contextAnchor={context()}
             label={'Pane ' + number() + ' actions'}
             icon={<Icon icon={dragIndicator} size="1.25em" />}
             disabled={p.disabled || !actions().length}

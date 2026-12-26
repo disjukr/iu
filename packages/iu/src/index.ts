@@ -43,7 +43,10 @@ export * from './Fields.js';
 export * from './Choices.js';
 export * from './Disclosure.js';
 export * from './Overlays.js';
-export * from './Menus.js';
+export {
+  CommandPalette, ContextMenu, MenuButton, Menubar, SpeedDial,
+  type CommandPaletteProps, type ContextMenuProps, type MenuButtonProps, type MenubarProps, type SpeedDialProps,
+} from './Menus.js';
 export * from './Navigation.js';
 export * from './Select.js';
 export * from './Tree.js';

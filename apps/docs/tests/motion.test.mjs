@@ -67,6 +67,25 @@ test('component motion', async (t) => {
       );
       if (!transformed) await moved(track, property);
     };
+    await t.test('floating tab groups enter as a single window and pending status lights pulse', async () => {
+      await visit('dock-layout');
+      await button('Pane 1 actions').click();
+      await page.getByRole('menuitem', { name: 'Float tab', exact: true }).click();
+      const pane = demo.locator('[data-pane][data-floating]');
+      const content = demo.locator('[role=tabpanel][data-floating]:visible');
+      await moved(pane, 'animation');
+      await moved(content, 'animation');
+      await settle(demo);
+      // Changing coordinates should not restart the entrance.
+      await button('Move floating pane 3').press('ArrowRight');
+      assert.equal(await content.evaluate((el) => el.getAnimations().length), 0);
+      await visit('status-dot');
+      await button('Disconnect').click();
+      await moved(demo.locator('[data-tone=warning]'), 'animation');
+      await button('Connect').click();
+      await expect(demo.locator('[data-tone=success]')).toHaveCSS('animation-name', 'none');
+    });
+
     await t.test('overlays restore focus and tolerate interrupted exits', async () => {
       for (const [slug, trigger] of [
         ['dialog', 'Edit members'],
@@ -547,6 +566,8 @@ test('component motion', async (t) => {
         ['chart', 'Forecast'],
         ['calendar', 'Next'],
         ['floating-panel', 'Open inspector'],
+        ['dock-layout', 'Pane 1 actions'],
+        ['status-dot', 'Disconnect'],
         ['chat-message'],
         ['chat-tool-calls'],
         ['chat-composer'],
@@ -559,6 +580,10 @@ test('component motion', async (t) => {
           await demo.locator('input:enabled:not(:checked)').first().press('Space');
         }
         if (trigger) await button(trigger).click();
+        if (slug === 'dock-layout') {
+          await page.getByRole('menuitem', { name: 'Float tab', exact: true }).click();
+          await expect(demo.locator('[data-pane][data-floating]')).toBeVisible();
+        }
         assert.deepEqual(
           await demo.evaluate((el) =>
             el.getAnimations({ subtree: true }).map((a) => a.animationName || a.transitionProperty),

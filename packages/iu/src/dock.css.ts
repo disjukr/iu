@@ -1,4 +1,4 @@
-import { globalStyle, style } from '@vanilla-extract/css';
+import { globalStyle, keyframes, style } from '@vanilla-extract/css';
 import { compactStyle } from './density.js';
 import { focusRing, vars } from './root.css.js';
 import { raisedGlass, frost, hover, ink, lift, pressed, quiet, rule, selection, well } from './material.js';
@@ -55,6 +55,9 @@ globalStyle(`${grip} > button`, {
   '@media': { [touch]: { inlineSize: '2.25em' } },
 });
 globalStyle(`${grip} > button:active`, { cursor: 'grabbing' });
+globalStyle(`${grip} [role=menu] > div`, {
+  maxBlockSize: 'min(38em, calc(100dvh - 2.5em))',
+});
 export const tabs = style({
   display: 'flex',
   alignItems: 'center',
@@ -220,6 +223,11 @@ globalStyle(`${content}[data-floating]`, {
   borderRadius: '0 0 .75em .75em',
   border: `1px solid ${vars.color.border}`,
   borderBlockStart: 'none',
+});
+// Enter as one window. Coordinates always follow the pointer immediately.
+const detach = keyframes({ from: { opacity: 0.6, translate: '0 .25em' } });
+globalStyle(`${pane}[data-floating], ${content}[data-floating], ${windowHandle}[data-resize]`, {
+  '@media': { [allowed]: { animation: `${detach} ${quick}` } },
 });
 export const dropLayer = style({ position: 'absolute', pointerEvents: 'none' });
 export const preview = style({

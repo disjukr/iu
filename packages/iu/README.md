@@ -133,7 +133,8 @@ pane. Drop between tabs to insert, in another pane's center to combine, or at
 an edge to split. Escape cancels. When tabs overflow, scroll horizontally or
 open the chevron to choose from all tabs. On touch screens, swipe along the
 strip to scroll and start a drag vertically to move a tab to another pane.
-The handle opens the pane menu. Use arrows, Home and End to select a tab,
+Click the handle, right-click a tab, or press Shift+F10 to open the pane menu.
+Use arrows, Home and End to select a tab,
 Shift with an arrow to reorder, and Delete to request closing. A divider
 supports arrows, Shift for larger steps, Home, End and double-click to reset.
 
@@ -162,7 +163,9 @@ The final empty tiled pane remains a drop target even if all tabs are floating.
 the close control. With `onCloseRequest`, dispatch the close after confirming
 any unsaved changes. Without the callback the layout closes tabs directly.
 Use `Splitter flush` for an inspector inside a document. An icon-only
-`MenuButton` keeps its `label` as the accessible name. `StatusDot` accepts
+`MenuButton` keeps its `label` as the accessible name. Group related actions
+in a menu with `separatorBefore` on the first item of each new group.
+`StatusDot` accepts
 a named state, optional visible text with `showLabel`, and a motion-aware
 `pulse` for pending work.
 

@@ -64,6 +64,12 @@ export const flyout = style({
 });
 export const barPanel = style({});
 globalStyle(`${barPanel}:popover-open`, { '@media': { [allowed]: { transition: `opacity ${quick}` } } });
+export const separator = style({
+  flex: 'none',
+  blockSize: 1,
+  margin: '.25em .5em',
+  backgroundColor: ink(16),
+});
 export const action = style([
   item,
   {

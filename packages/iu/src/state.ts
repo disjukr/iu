@@ -28,6 +28,8 @@ export type Action = {
   icon?: JSX.Element;
   /** A key combination in aria-keyshortcuts format, active while this list is open. */
   shortcut?: string;
+  /** Start a new group in a menu. Ignored on the first action. */
+  separatorBefore?: boolean;
   danger?: boolean;
 };
 export function state<T>(p: ValueProps<T>, initial: T) {
