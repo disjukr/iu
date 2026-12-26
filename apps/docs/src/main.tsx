@@ -107,7 +107,8 @@ function App() {
     document.title = `${next === '/components' ? 'Components' : pages.find(page => page.path === next)?.title ?? 'Page not found'} — iu`;
     // A deferred focus would steal the first keystroke from a newly focused field.
     main?.focus({ preventScroll: true });
-    requestAnimationFrame(() => {
+    // Lazy pages can commit after the next animation frame.
+    onSettled(() => {
       if (document.activeElement === main) window.scrollTo(0, 0);
       showActiveLink();
     });
