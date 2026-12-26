@@ -3,6 +3,7 @@ import { createVar, style, styleVariants } from '@vanilla-extract/css';
 import { focusRing, vars } from './root.css.js';
 import { colors } from './tokens.js';
 import { alpha } from './color.js';
+import { frost, glassFilter, hover, ink, lift, pressed } from './material.js';
 import { allowed, quick, spin } from './motion.css.js';
 
 export const buttonRules = {
@@ -10,13 +11,16 @@ export const buttonRules = {
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  gap: '0.5em',
+  gap: '0.4375em',
+  maxInlineSize: '100%',
+  overflowWrap: 'anywhere',
+  touchAction: 'manipulation',
   boxSizing: 'border-box',
   margin: 0,
   border: '1px solid transparent',
   borderRadius: '0.5em',
   font: 'inherit',
-  fontWeight: 500,
+  fontWeight: 550,
   lineHeight: 1.25,
   textDecoration: 'none',
   verticalAlign: 'middle',
@@ -26,7 +30,7 @@ export const buttonRules = {
   },
   '@media': {
     [allowed]: {
-      transition: `background-color ${quick}, border-color ${quick}, box-shadow ${quick}, transform ${quick}`,
+      transition: `background-color ${quick}, border-color ${quick}, color ${quick}, box-shadow ${quick}, transform ${quick}`,
       selectors: { '&:active:not(:disabled, [aria-disabled=true])': { transform: 'translateY(0.0625em)' } },
     },
   },
@@ -67,12 +71,15 @@ export const loadingLabel = style({
 
 export const secondaryRules = {
   color: vars.color.text,
-  backgroundColor: alpha(colors.blue[2], 0.08),
-  borderColor: 'color-mix(in srgb, currentColor 18%, transparent)',
-  boxShadow: `inset 0 1px 0 ${alpha(colors.white, 0.15)}`,
-  WebkitBackdropFilter: `blur(${vars.glass.blur})`,
-  backdropFilter: `blur(${vars.glass.blur})`,
-  selectors: { '&:hover:not(:disabled)': { backgroundColor: alpha(colors.blue[3], 0.18) } },
+  backgroundColor: frost,
+  borderColor: ink(20),
+  boxShadow: lift,
+  WebkitBackdropFilter: glassFilter,
+  backdropFilter: glassFilter,
+  selectors: {
+    '&:hover:not(:disabled)': { backgroundColor: `color-mix(in srgb, ${frost}, ${vars.color.text} 5%)`, borderColor: ink(32) },
+    '&:active:not(:disabled)': { boxShadow: 'none' },
+  },
 } satisfies StyleRule;
 
 export const normalPadding = { minHeight: '2.5em', padding: '0.5em 1em' };
@@ -82,32 +89,30 @@ export const variants = styleVariants({
     color: `light-dark(${colors.gray[0]}, ${colors.gray[9]})`,
     background: `linear-gradient(145deg, light-dark(${colors.gray[8]}, ${colors.gray[0]}), light-dark(${colors.gray[9]}, ${colors.blue[0]}))`,
     borderColor: `light-dark(${alpha(colors.white, 0.2)}, ${alpha(colors.white, 0.6)})`,
-    boxShadow: `0 0.25em 0.75em ${alpha(colors.blue[9], 0.14)}, inset 0 1px 0 ${alpha(colors.white, 0.16)}`,
+    boxShadow: `0 1px 2px ${alpha(colors.black, .12)}, inset 0 1px 0 ${alpha(colors.white, .15)}`,
     selectors: { '&:hover:not(:disabled)': { background: `linear-gradient(145deg, light-dark(${colors.gray[7]}, ${colors.white}), light-dark(${colors.gray[8]}, ${colors.gray[0]}))` } },
   },
   secondary: secondaryRules,
   ghost: {
     color: vars.color.text,
     backgroundColor: 'transparent',
-    selectors: { '&:hover:not(:disabled)': { backgroundColor: alpha(colors.blue[3], 0.14) } },
+    selectors: {
+      '&:hover:not(:disabled)': { backgroundColor: hover },
+      '&:active:not(:disabled)': { backgroundColor: pressed },
+    },
   },
   warning: {
-    color: colors.gray[9],
-    background: `linear-gradient(145deg, ${alpha(colors.orange[1], 0.94)}, ${alpha(colors.orange[2], 0.96)})`,
-    borderColor: alpha(colors.orange[4], 0.3),
-    boxShadow: `0 0.25em 0.75em ${alpha(colors.orange[9], 0.14)}, inset 0 1px 0 ${alpha(colors.orange[0], 0.6)}`,
-    WebkitBackdropFilter: `blur(${vars.glass.blur})`,
-    backdropFilter: `blur(${vars.glass.blur})`,
-    selectors: { '&:hover:not(:disabled)': { background: `linear-gradient(145deg, ${alpha(colors.orange[2], 0.94)}, ${alpha(colors.orange[3], 0.96)})` } },
+    color: `light-dark(${colors.orange[9]}, ${colors.orange[2]})`,
+    backgroundColor: `light-dark(${alpha(colors.orange[1], .82)}, ${alpha(colors.orange[6], .14)})`,
+    borderColor: alpha(colors.orange[7], .36),
+    selectors: { '&:hover:not(:disabled)': { backgroundColor: alpha(colors.orange[5], .25) } },
   },
   danger: {
-    color: colors.red[0],
-    background: `linear-gradient(145deg, ${alpha(colors.red[9], 0.94)}, ${alpha(colors.red[9], 0.98)})`,
-    borderColor: alpha(colors.red[2], 0.3),
-    boxShadow: `0 0.25em 0.75em ${alpha(colors.red[9], 0.14)}, inset 0 1px 0 ${alpha(colors.red[0], 0.2)}`,
-    WebkitBackdropFilter: `blur(${vars.glass.blur})`,
-    backdropFilter: `blur(${vars.glass.blur})`,
-    selectors: { '&:hover:not(:disabled)': { background: `linear-gradient(145deg, ${colors.red[9]}, ${colors.red[9]})` } },
+    color: colors.white,
+    backgroundColor: colors.red[9],
+    borderColor: alpha(colors.red[9], .5),
+    boxShadow: lift,
+    selectors: { '&:hover:not(:disabled)': { backgroundColor: `color-mix(in srgb, ${colors.red[9]}, ${colors.black} 12%)` } },
   },
 });
 
@@ -141,6 +146,11 @@ export const paddings = styleVariants({
     padding: 'calc(0.25em - 1px) 0.5em',
     verticalAlign: 'baseline',
   },
-  normal: normalPadding,
+  normal: {
+    ...normalPadding,
+    selectors: {
+      '&[aria-label]:has(> svg:only-child)': { paddingInline: '.5em', minInlineSize: '2.5em' },
+    },
+  },
   custom: {},
 });

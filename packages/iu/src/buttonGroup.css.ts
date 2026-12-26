@@ -4,6 +4,7 @@ import { button } from './button.css.js';
 export const group = style({
   display: 'inline-flex',
   alignItems: 'stretch',
+  maxInlineSize: '100%',
   gap: 0,
   boxSizing: 'border-box',
   padding: 0,
@@ -19,7 +20,10 @@ export const orientations = styleVariants({
 });
 
 // Only direct iu buttons participate; nested groups keep their own boundaries.
-globalStyle(`${group} > ${button}`, { position: 'relative', flex: '0 1 auto' });
+globalStyle(`${group} > ${button}`, {
+  position: 'relative', flex: '0 1 auto', minInlineSize: 0, boxShadow: 'none',
+});
+globalStyle(`${group} > ${button}:hover:enabled`, { zIndex: 1 });
 globalStyle(`${group} > ${button}:focus-visible`, { zIndex: 1 });
 
 for (const [orientation, start, end, margin] of [

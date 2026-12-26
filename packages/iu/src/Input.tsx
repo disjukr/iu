@@ -1,6 +1,6 @@
 import { omit, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { input, inputLabel, paddings } from './input.css.js';
+import { input, inputLabel, label, paddings } from './input.css.js';
 import { focusRing } from './root.css.js';
 
 export type InputProps = Omit<JSX.IntrinsicElements['input'], 'class' | 'type'> & {
@@ -18,6 +18,6 @@ export function Input(props: InputProps) {
   />;
 
   return <Show when={props.label != null} fallback={field}>
-    <label class={inputLabel}><span>{props.label}</span>{field}</label>
+    <label class={inputLabel}><span class={label}>{props.label}</span>{field}</label>
   </Show>;
 }

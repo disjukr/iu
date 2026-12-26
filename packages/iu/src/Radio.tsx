@@ -3,7 +3,7 @@ import type { JSX } from '@solidjs/web';
 import { focusRing } from './root.css.js';
 import { RadioGroupName } from './RadioGroup.js';
 import { paddings, radio } from './radio.css.js';
-import { selectionLabel } from './selection.css.js';
+import { roomyLabel, selectionLabel } from './selection.css.js';
 
 export type RadioProps = Omit<JSX.IntrinsicElements['input'], 'class' | 'type'> & {
   class?: JSX.ClassValue;
@@ -21,6 +21,6 @@ export function Radio(props: RadioProps) {
   />;
 
   return <Show when={props.label != null} fallback={input}>
-    <label class={selectionLabel}>{input}<span>{props.label}</span></label>
+    <label class={[selectionLabel, (props.padding ?? 'normal') === 'normal' && roomyLabel]}>{input}<span>{props.label}</span></label>
   </Show>;
 }

@@ -9,7 +9,11 @@ const defaults = {
     border: `light-dark(${alpha(colors.white, 0.8)}, ${alpha(colors.blue[2], 0.18)})`,
     focus: `light-dark(${colors.blue[7]}, ${colors.blue[3]})`,
   },
-  glass: { blur: '20px', radius: '0.75em', shadow: `0 16px 48px light-dark(${alpha(colors.blue[9], 0.08)}, ${alpha(colors.black, 0.24)}), inset 0 1px 0 light-dark(${alpha(colors.white, 0.6)}, ${alpha(colors.white, 0.08)})` },
+  glass: {
+    blur: '20px',
+    radius: '0.875em',
+    shadow: `0 1px 3px ${alpha(colors.black, .05)}, 0 12px 32px light-dark(${alpha(colors.blue[9], .07)}, ${alpha(colors.black, .22)}), inset 0 1px 0 light-dark(${alpha(colors.white, .68)}, ${alpha(colors.white, .09)})`,
+  },
   font: typography,
 };
 export const vars = createThemeContract(defaults);
@@ -86,6 +90,7 @@ export const focusRing = style({
 /** Translucent surface; apply within a root. */
 export const glass = style({
   backgroundColor: vars.color.surface,
+  backgroundImage: `linear-gradient(155deg, light-dark(${alpha(colors.white, .32)}, ${alpha(colors.white, .043)}), transparent 62%)`,
   border: `1px solid ${vars.color.border}`,
   borderRadius: vars.glass.radius,
   boxShadow: vars.glass.shadow,

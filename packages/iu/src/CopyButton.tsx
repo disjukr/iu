@@ -2,6 +2,7 @@ import { createEffect, createSignal, omit, onCleanup } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import contentCopy from '@iconify-icons/material-symbols/content-copy';
 import check from '@iconify-icons/material-symbols/check';
+import errorOutline from '@iconify-icons/material-symbols/error-outline';
 import { Button } from './Button.js';
 import type { NativeButtonProps } from './Button.js';
 import { Tooltip } from './Tooltip.js';
@@ -102,7 +103,7 @@ export function CopyButton(props: CopyButtonProps) {
       aria-label={props['aria-label'] ?? (props.children == null ? 'Copy' : undefined)}
       aria-busy={status() === 'copying' ? 'true' : props['aria-busy']}
       aria-disabled={status() === 'copying' ? 'true' : props['aria-disabled']}
-    ><Icon icon={status() === 'copied' ? check : contentCopy} />{typeof props.children === 'function' ? props.children(status()) : props.children}</Button>}
+    ><Icon icon={status() === 'copied' ? check : status() === 'error' ? errorOutline : contentCopy} />{typeof props.children === 'function' ? props.children(status()) : props.children}</Button>}
   </Tooltip>
     <span class={styles.status} role="status" aria-atomic="true">{announcement()}</span>
   </>;

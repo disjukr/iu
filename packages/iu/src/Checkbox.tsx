@@ -2,7 +2,7 @@ import { omit, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { checkbox, paddings } from './checkbox.css.js';
 import { focusRing } from './root.css.js';
-import { selectionLabel } from './selection.css.js';
+import { roomyLabel, selectionLabel } from './selection.css.js';
 
 export type CheckboxProps = Omit<JSX.IntrinsicElements['input'], 'class' | 'type' | 'prop:indeterminate'> & {
   class?: JSX.ClassValue;
@@ -20,6 +20,6 @@ export function Checkbox(props: CheckboxProps) {
   />;
 
   return <Show when={props.label != null} fallback={input}>
-    <label class={selectionLabel}>{input}<span>{props.label}</span></label>
+    <label class={[selectionLabel, (props.padding ?? 'normal') === 'normal' && roomyLabel]}>{input}<span>{props.label}</span></label>
   </Show>;
 }

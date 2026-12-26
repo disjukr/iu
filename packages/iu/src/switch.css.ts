@@ -1,58 +1,58 @@
+import { style, styleVariants } from '@vanilla-extract/css';
 import { rtlStyle } from './direction.js';
-import { createVar, style, styleVariants } from '@vanilla-extract/css';
 import { vars } from './root.css.js';
-
-const thumb = createVar();
+import { colors } from './tokens.js';
+import { alpha } from './color.js';
+import { ink } from './material.js';
+import { allowed, feedback, standard, quick } from './motion.css.js';
+import { selectionLabel } from './selection.css.js';
 
 export const switchInput = style({
   appearance: 'none',
   position: 'relative',
-  boxSizing: 'content-box',
-  inlineSize: '2.25em',
-  blockSize: '1em',
+  boxSizing: 'border-box',
+  inlineSize: '2.5em',
+  blockSize: '1.5em',
   flexShrink: 0,
   font: 'inherit',
   verticalAlign: 'middle',
-  border: `1px solid color-mix(in srgb, ${vars.color.text} 55%, ${vars.color.border})`,
+  border: `1px solid ${ink(20)}`,
   borderRadius: '999px',
-  backgroundColor: vars.color.surface,
-  transition: 'background-color 160ms ease, border-color 160ms ease',
-  vars: { [thumb]: vars.color.text },
+  backgroundColor: ink(30),
+  boxShadow: `inset 0 1px 2px ${alpha(colors.black, .12)}`,
   selectors: {
     '&:enabled': { cursor: 'pointer' },
-    '&:enabled:hover': { borderColor: vars.color.text },
-    '&:checked': {
-      borderColor: vars.color.text,
-      backgroundColor: vars.color.text,
-      vars: { [thumb]: vars.color.surface },
-    },
+    '&:enabled:hover, label:hover > &:enabled': { borderColor: ink(60) },
+    '&:checked': { borderColor: vars.color.text, backgroundColor: vars.color.text },
     '&::before': {
       content: '""',
       position: 'absolute',
-      insetBlock: '0.125em',
-      insetInlineStart: '0.125em',
+      insetBlock: '.125em',
+      insetInlineStart: '.125em',
       aspectRatio: '1',
       borderRadius: '50%',
-      backgroundColor: thumb,
-      transition: 'inset-inline-start 160ms ease, transform 160ms ease, background-color 160ms ease',
+      backgroundColor: colors.white,
+      boxShadow: `0 1px 3px ${alpha(colors.black, .22)}, 0 0 0 1px ${alpha(colors.black, .06)}`,
     },
     '&:checked::before': {
-      insetInlineStart: 'calc(100% - 0.125em)',
+      insetInlineStart: 'calc(100% - .125em)',
       transform: 'translateX(-100%)',
+      backgroundColor: `light-dark(${colors.white}, ${colors.gray[9]})`,
     },
-    '&:disabled': { opacity: 0.55 },
+    '&:disabled': { opacity: .55 },
+    [`${selectionLabel} > &`]: { marginBlockStart: 'max(0px, (1lh - 1.5em) / 2)' },
   },
   '@media': {
-    '(prefers-reduced-motion: reduce)': {
-      transition: 'none',
-      selectors: { '&::before': { transition: 'none' } },
+    [allowed]: {
+      transition: feedback,
+      selectors: {
+        '&::before': { transition: `inset-inline-start ${standard}, transform ${standard}, background-color ${quick}, scale ${quick}` },
+        '&:active:enabled::before': { scale: '.9' },
+      },
     },
     '(forced-colors: active)': {
       appearance: 'auto',
-      inlineSize: '1.125em',
-      blockSize: '1.125em',
       selectors: { '&::before': { display: 'none' } },
-      border: 0,
     },
   },
 });
@@ -60,7 +60,10 @@ export const switchInput = style({
 rtlStyle(`${switchInput}:checked::before`, { transform: 'translateX(100%)' });
 
 export const paddings = styleVariants({
-  fit: { padding: 0, inlineSize: '1.875em' },
-  normal: { padding: '0.25em' },
-  custom: {},
+  fit: {
+    inlineSize: '2em', blockSize: '1.125em',
+    selectors: { [`${selectionLabel} > &`]: { marginBlockStart: 'max(0px, (1lh - 1.125em) / 2)' } },
+  },
+  normal: {},
+  custom: { boxSizing: 'content-box', inlineSize: '2em', blockSize: '1em' },
 });

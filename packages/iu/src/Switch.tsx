@@ -1,7 +1,7 @@
 import { omit, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { focusRing } from './root.css.js';
-import { selectionLabel } from './selection.css.js';
+import { roomyLabel, selectionLabel } from './selection.css.js';
 import { paddings, switchInput } from './switch.css.js';
 
 export type SwitchProps = Omit<JSX.IntrinsicElements['input'], 'class' | 'type' | 'role' | 'aria-checked' | 'prop:indeterminate'> & {
@@ -19,6 +19,6 @@ export function Switch(props: SwitchProps) {
   />;
 
   return <Show when={props.label != null} fallback={input}>
-    <label class={selectionLabel}>{input}<span>{props.label}</span></label>
+    <label class={[selectionLabel, (props.padding ?? 'normal') === 'normal' && roomyLabel]}>{input}<span>{props.label}</span></label>
   </Show>;
 }
