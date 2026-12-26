@@ -15,7 +15,11 @@ function accent(light: string, weight: number, dark: string) {
   return `light-dark(color-mix(in srgb, ${light} ${weight}%, ${colors.black}), ${dark})`;
 }
 export const linkInk = accent(colors.blue[9], 62, colors.blue[1]);
-export const danger = accent(colors.red[9], 58, colors.red[2]);
+// Increase chroma without washing out white button labels.
+export const dangerFill = `hsl(from ${colors.red[9]} h 90% l)`;
+export const dangerStroke = `light-dark(${colors.red[9]}, ${colors.red[4]})`;
+// A dark glass panel can sit over a white canvas. Keep small error text legible.
+export const danger = accent(dangerFill, 57, `color-mix(in srgb, ${colors.red[2]} 75%, ${colors.red[3]})`);
 export const caution = accent(colors.orange[9], 50, colors.orange[2]);
 export const success = accent(colors.teal[9], 56, colors.teal[2]);
 export const well = `light-dark(${alpha(colors.white, .65)}, ${alpha(colors.black, .17)})`;

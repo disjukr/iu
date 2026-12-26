@@ -1,7 +1,7 @@
 import { style, styleVariants } from '@vanilla-extract/css';
 import { normalPadding } from './button.css.js';
 import { vars } from './root.css.js';
-import { danger, ink, labelText, quiet, well } from './material.js';
+import { dangerStroke, ink, labelText, quiet, well } from './material.js';
 import { allowed, feedback } from './motion.css.js';
 
 export const input = style({
@@ -24,8 +24,8 @@ export const input = style({
     '&::placeholder': { color: quiet, opacity: 1 },
     '&:where(:enabled:hover)': { borderColor: ink(50) },
     '&:focus': { borderColor: vars.color.focus, boxShadow: `0 0 0 .5px ${vars.color.focus}, 0 0 0 3px color-mix(in srgb, ${vars.color.focus} 14%, transparent)` },
-    '&[aria-invalid="true"]': { borderColor: danger },
-    '&[aria-invalid="true"]:focus': { boxShadow: `0 0 0 3px color-mix(in srgb, ${danger} 14%, transparent)` },
+    '&[aria-invalid="true"]': { borderColor: dangerStroke },
+    '&[aria-invalid="true"]:focus': { boxShadow: `0 0 0 3px color-mix(in srgb, ${dangerStroke} 14%, transparent)` },
     '&[readonly]:not(:focus)': { backgroundColor: ink(4), boxShadow: 'none' },
     '&:disabled': { opacity: .55, cursor: 'not-allowed' },
   },
@@ -55,8 +55,8 @@ export const compound = style([input, {
     '&:focus-within': {
       borderColor: vars.color.focus, boxShadow: `0 0 0 3px color-mix(in srgb, ${vars.color.focus} 14%, transparent)`,
     },
-    '&:has([aria-invalid=true])': { borderColor: danger },
-    '&:focus-within:has([aria-invalid=true])': { boxShadow: `0 0 0 3px color-mix(in srgb, ${danger} 14%, transparent)` },
+    '&:has([aria-invalid=true])': { borderColor: dangerStroke },
+    '&:focus-within:has([aria-invalid=true])': { boxShadow: `0 0 0 3px color-mix(in srgb, ${dangerStroke} 14%, transparent)` },
   },
   '@media': { '(forced-colors: active)': { selectors: { '&:focus-within': { outline: '2px solid Highlight' } } } },
 }]);

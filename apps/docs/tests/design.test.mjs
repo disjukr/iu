@@ -1447,7 +1447,7 @@ test('component design in real layouts', async (t) => {
       async function contrast(label, backdrop) {
         const png = await label.screenshot({
           style: `.preview { background: ${backdrop}; }
-                  .example * { -webkit-text-fill-color: transparent !important; }`,
+                  .demo * { -webkit-text-fill-color: transparent !important; }`,
         });
         return label.evaluate(async (element, source) => {
           const image = new Image();
@@ -1471,8 +1471,14 @@ test('component design in real layouts', async (t) => {
           return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
         }, png.toString('base64'));
       }
+      await open('button');
+      const danger = page.getByRole('button', { name: 'Danger', exact: true });
+      assert.ok((await contrast(danger, 'transparent')) >= 4.5);
+      await danger.hover();
+      assert.ok((await contrast(danger, 'transparent')) >= 4.5);
       for (const [slug, labels] of [
         ['badge', ['Delayed']],
+        ['chat-message-metadata', ['Upload failed']],
         ['text', ['Field notes · 04']],
         ['field', ['Already taken. Try jongchan27.']],
         ['power-search', ['is']],

@@ -2,7 +2,7 @@ import { globalStyle, style } from '@vanilla-extract/css';
 import { alpha } from './color.js';
 import { colors } from './tokens.js';
 import { vars } from './root.css.js';
-import { caution, danger, frost, ink, quiet, rule, glint, glassFilter, success } from './material.js';
+import { caution, danger, dangerFill, frost, ink, quiet, rule, glint, glassFilter, success } from './material.js';
 import { allowed, feedback, quick, spin, standard } from './motion.css.js';
 import { surfacePanel } from './primitives.css.js';
 
@@ -26,7 +26,10 @@ export const badge = style({
   overflowWrap: 'anywhere',
   selectors: {
     '&[data-tone=success]': { color: success },
-    '&[data-tone=danger]': { color: danger },
+    '&[data-tone=danger]': {
+      color: danger,
+      backgroundColor: `light-dark(${alpha(colors.red[1], .78)}, color-mix(in srgb, ${dangerFill} 17%, ${alpha(colors.black, .4)}))`,
+    },
     '&[data-tone=warning]': { color: caution },
   },
   '@media': {

@@ -2,7 +2,7 @@ import { globalStyle, style } from '@vanilla-extract/css';
 import { vars } from './root.css.js';
 import { input, inputLabel, label } from './input.css.js';
 import { stack } from './primitives.css.js';
-import { danger, hover, ink, labelText, quiet, selection, well } from './material.js';
+import { danger, dangerStroke, hover, ink, labelText, quiet, selection, well } from './material.js';
 import { allowed, feedback, quick } from './motion.css.js';
 
 const { focus, text } = vars.color;
@@ -50,9 +50,9 @@ export const group = style({
       boxShadow: `0 0 0 3px ${selection}`,
       '@media': { '(forced-colors: active)': { outline: '2px solid Highlight' } },
     },
-    '&:has(input[aria-invalid=true])::before': { borderColor: danger },
+    '&:has(input[aria-invalid=true])::before': { borderColor: dangerStroke },
     '&:has(input[aria-invalid=true]:focus)::before': {
-      boxShadow: `0 0 0 3px color-mix(in srgb, ${danger} 14%, transparent)`,
+      boxShadow: `0 0 0 3px color-mix(in srgb, ${dangerStroke} 14%, transparent)`,
     },
     '&:has(input:disabled)::before': { opacity: 0.55 },
     '&:has(input[readonly]:not(:focus))::before': { backgroundColor: ink(4), boxShadow: 'none' },
