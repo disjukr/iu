@@ -190,7 +190,7 @@ Complex text/date/color models, hierarchical selection, virtualization, editing 
 - [x] **DateField** — Segmented date input and paired range fields; includes DateInput. [A][A], [RA][RA], [MXP][MXP], [AX][AX].
 - [x] **DatePicker** — Date/calendar selection including ranges and month/year granularity. [RA][RA], [MXP][MXP], [AD][AD].
 - [x] **DateTimePicker** — Combined date/time input and overlay, including ranges and timezone policy. [MXP][MXP], [AX][AX].
-- [x] **DockLayout** — Tab and pane movement, recursive splits, merging, resizing and state restoration. [Rieul](research/rieul/README.md).
+- [x] **DockLayout** — Move tabs and whole panes, float and dock groups, split recursively, resize and restore layouts. [Rieul](research/rieul/README.md).
 - [x] **ImageCropper** — Image crop selection; evaluate only when needed. [A][A].
 - [x] **Markdown** — Optional read-only Markdown renderer with component overrides; define safe URL/HTML handling, parser compatibility and bundle limits separately from RichTextEditor. [AXB][AXB].
 - [x] **Mentions** — Text entry with triggered entity suggestions and insertion. [AD][AD].

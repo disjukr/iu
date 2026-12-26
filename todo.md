@@ -96,7 +96,7 @@ libraries are design references, not verified compatible dependencies.
 - [x] **DatePicker** — Date/calendar selection including ranges and month/year granularity. [RA][RA], [MXP][MXP], [AD][AD].
 - [x] **DateTimePicker** — Combined date/time input and overlay, including ranges and timezone policy. [MXP][MXP], [AX][AX].
 - [x] **Dialog** — Modal/non-modal dialog; includes Modal. [R][R], [K][K], [A][A], [AX][AX].
-- [x] **DockLayout** — Tab and pane movement, recursive splits, merging, resizing and state restoration. [Rieul](research/rieul/README.md).
+- [x] **DockLayout** — Move tabs and whole panes, float and dock groups, split recursively, resize and restore layouts. [Rieul](research/rieul/README.md).
 - [x] **Drawer** — Edge-attached panel; includes Sheet and bottom sheet. [A][A], [M][M], [S][S], [AX][AX].
 - [x] **Editable** — Inline text editing with commit/cancel. [A][A].
 - [x] **EmptyState** — Empty results and recovery action; includes Empty. [M][M], [S][S], [AX][AX].

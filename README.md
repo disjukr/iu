@@ -8,9 +8,16 @@ UI component library and documentation site.
 
 The [UI reference study](research/ui-references/README.md) compares component
 usage in public applications and design systems. Its [component guide](research/ui-references/guide.md)
-includes examples and review scenarios for each public component. The
+includes examples and review scenarios for the 137 components in that study. The
 [review checklist](research/ui-references/changes.md) links each revised example
 to its source and describes what to try. These resources are in Korean.
+
+The [Rieul study](research/rieul/README.md) maps eight tools and 40 starting
+states to [an interactive example](apps/docs/src/rieul). Open **Rieul workspace**
+in the docs or visit `/rieul.html#/studio` on the docs server. Try moving a
+tab or a whole pane, floating it, and docking it again. The example uses local
+sample data and keeps edits in memory. See the [DockLayout API](packages/iu/README.md#docked-workspaces)
+for the split tree, keyboard controls and session ownership.
 
 ## Development
 
@@ -36,6 +43,10 @@ Production builds use the packaged library.
 | `pnpm test` | Build and run all tests |
 | `pnpm test:package` | Build and test the library without a browser |
 | `pnpm preview` | Preview the built documentation site |
+| `pnpm review` | Build offline HTML for the catalog and Rieul in `dist/review/` |
+
+Open `dist/review/rieul.html` directly to try the workspace offline.
+Keep it next to `iu.html` for the embedded example and screen links in the catalog.
 
 Install Chromium before running browser tests:
 

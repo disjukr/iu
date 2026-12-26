@@ -62,7 +62,11 @@ const families = {
   Quote: 'Typography',
   Paragraph: 'Typography',
 };
-const todo = [...read('../../todo.md').matchAll(/^- \[x\] \*\*(\w+)\*\*/gm)].map((m) => m[1]);
+// The measurements and usage inventory describe c947f91. Entries sourced
+// from the later Rieul study have separate references and no baseline counts.
+const todo = [...read('../../todo.md').matchAll(/^- \[x\] \*\*(\w+)\*\*(.*)$/gm)]
+  .filter(([, , source]) => !source.includes('](research/rieul/README.md)'))
+  .map(([, name]) => name);
 const index = usage.map(({ component: name, apps: projects, files, uses }) => {
   const note = notes.get(name);
   assert(note, 'Missing entry for ' + name);

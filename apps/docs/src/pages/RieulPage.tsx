@@ -16,12 +16,14 @@ export function RieulPage() {
       <Stack direction="row" wrap>
         <Button href="./rieul.html#/files" variant="primary">Open workspace</Button>
         <Button href="./rieul.html#/studio">Try three panes</Button>
+        <Button href="./rieul.html#/floating">Try a floating pane</Button>
       </Stack>
       <iframe class={glass} src="./rieul.html#/files" loading="lazy" title="Interactive Rieul workspace"
         style={{ display: 'block', width: '100%', height: 'min(65vh, 36rem)', 'margin-block': '24px 12px' }} />
       <Paragraph>
-        Drag a tab or the six-dot handle into its own pane to float, over another pane to merge or to an edge to split.
-        Click the handle for keyboard-accessible actions. Choose Examples or press Ctrl or ⌘ with K to change screens.
+        Drag a tab or the six-dot handle to an edge to split, or into another pane to merge.
+        Drop in the center of its own pane to float. The handle also opens a menu.
+        Use Examples or press Ctrl or ⌘ with K to change screens.
       </Paragraph>
       <Heading as="h2">Screens</Heading>
       <div class="filter-label">

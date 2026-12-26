@@ -6,6 +6,23 @@ under `src/pages` and loads on demand.
 The component index keeps its filter in the hash, for example
 `#/components?q=vertical`. Refreshing the page or navigating back restores it.
 
+## Rieul example
+
+The [screen inventory](../../research/rieul/README.md) describes the workflows
+and the boundaries between the app and iu. The guide at `#/rieul` and the
+picker in `rieul.html` read the same [screen list](src/rieul/screens.ts).
+Each entry builds an in-memory [workspace](src/rieul/workspace.ts). Use
+`rieul.html#/studio` for splits and `rieul.html#/floating` for window placement.
+
+Run `pnpm review` at the workspace root to build both offline pages. Open
+`dist/review/iu.html#/rieul` with `rieul.html` in the same folder. The workspace
+page also works independently. It embeds fonts, scenes and the Rieul credit.
+
+The production interaction tests are `tests/dock.test.mjs` and
+`tests/rieul.test.mjs`. They accept the same `IU_BROWSER` selection as the
+design suite. `tests/rieul-dev.test.mjs` loads every screen against iu source
+and checks for development diagnostics.
+
 ## Adding component documentation
 
 For a standalone example, default-export the component from
