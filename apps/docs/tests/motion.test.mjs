@@ -498,7 +498,7 @@ test('component motion', async (t) => {
         ['skeleton'],
         ['spinner'],
         ['carousel', 'Next'],
-        ['stepper', '2. Details'],
+        ['stepper', '3. Delivery'],
         ['progress', 'Advance'],
         ['chart', 'Forecast'],
         ['calendar', 'Next'],

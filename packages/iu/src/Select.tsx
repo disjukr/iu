@@ -1,4 +1,5 @@
-import { createEffect, onSettled, createSignal, createUniqueId, For, createMemo } from 'solid-js';
+import { observeWidth } from './measure.js';
+import { onSettled, createSignal, createUniqueId, For, createMemo } from 'solid-js';
 import searchIcon from '@iconify-icons/material-symbols/search';
 import check from '@iconify-icons/material-symbols/check';
 import expandMore from '@iconify-icons/material-symbols/expand-more';
@@ -45,24 +46,13 @@ function Picker(p: PickerProps) {
   const grid = p.mode === 'grid',
     combo = p.mode === 'combo',
     popup = combo || p.mode === 'select';
+  let column: number | undefined;
   const [capacity, size] = createSignal(Infinity);
   const cols = () => (grid ? Math.max(1, Math.min(capacity(), Math.floor(p.columns ?? 3))) : 1);
   if (grid)
-    createEffect(anchor, (node) => {
-      if (!node) return;
-      let frame = 0;
-      let capacity = 0;
-      const observer = new ResizeObserver(([entry]) => {
-        const em = parseFloat(getComputedStyle(node).fontSize);
-        const next = Math.max(1, Math.floor((entry.contentRect.width + em * .5) / (em * 6.75)));
-        if (capacity === next) return;
-        capacity = next;
-        // Redistributing cells changes the height of the observed grid.
-        cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(() => { column = undefined; size(next); });
-      });
-      observer.observe(node);
-      return () => { observer.disconnect(); cancelAnimationFrame(frame); };
+    observeWidth(anchor, (em) => {
+      column = undefined;
+      size(Math.max(1, Math.floor((em + 0.5) / 6.5)));
     });
   let composing = false;
   const [boundary, attach] = createSignal<HTMLDivElement>();
@@ -114,7 +104,6 @@ function Picker(p: PickerProps) {
   let buffer = '',
     lastKey = 0;
   // Keep the visual column through short rows and disabled grid cells.
-  let column: number | undefined;
   function gridMove(e: KeyboardEvent) {
     if (!grid || !e.key.startsWith('Arrow')) return false;
     const items = options(),

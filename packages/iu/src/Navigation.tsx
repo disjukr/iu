@@ -1,35 +1,120 @@
-import { For, createSignal, createEffect, createUniqueId, createMemo } from 'solid-js';
+import { For, createSignal, createEffect, createUniqueId, createMemo, onSettled } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { Link } from './Content.js';
 import { Button } from './Button.js';
-import { Collapsible } from './Disclosure.js';
-import { state, aria, clamp, disclosure, type Box, type OpenProps, type ValueProps } from './state.js';
+import check from '@iconify-icons/material-symbols/check';
+import chevronLeft from '@iconify-icons/material-symbols/chevron-left';
+import chevronRight from '@iconify-icons/material-symbols/chevron-right';
+import more from '@iconify-icons/material-symbols/more-horiz';
+import expandMore from '@iconify-icons/material-symbols/expand-more';
+import { Icon } from './Icon.js';
+import { Floating } from './Floating.js';
+import * as n from './navigation.css.js';
+import { state, move, aria, clamp, disclosure, type Box, type OpenProps, type ValueProps } from './state.js';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
+import { observeWidth } from './measure.js';
 import { choiceMotion } from './choiceMotion.js';
 export type Destination = {
   label: string;
   href: string;
   icon?: JSX.Element;
   current?: boolean;
+  onClick?: JSX.EventHandler<HTMLAnchorElement, MouseEvent>;
   disabled?: boolean;
 };
-export type BreadcrumbsProps = { label?: string; items: readonly Destination[] };
-export function Breadcrumbs(p: BreadcrumbsProps) {
+export type BreadcrumbsProps = { label?: string; items: readonly Destination[]; maxItems?: number };
+type Submenu = { label: string; links: readonly Destination[]; content?: JSX.Element };
+function NavGroup(p: Submenu & { compact?: boolean }) {
+  const [open, show] = createSignal(false);
+  const [anchor, ref] = createSignal<HTMLButtonElement>();
+  const id = 'iu-nav-' + createUniqueId();
   return (
-    <nav aria-label={p.label ?? 'Breadcrumbs'}>
-      <ol class={s.row} style={{ 'list-style': 'none' }}>
-        <For each={p.items}>
-          {(d, i) => (
-            <li class={s.row}>
-              {i() > 0 && <span aria-hidden="true">/</span>}
+    <>
+      <button
+        type="button"
+        aria-expanded={aria(open())}
+        aria-controls={id}
+        ref={ref}
+        aria-label={p.label}
+        class={[p.compact ? n.more : n.menuTrigger, !p.compact && s.expandTrigger]}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            show(true);
+          }
+        }}
+        onClick={() => show(!open())}
+      >
+        {p.compact ? (
+          <Icon icon={more} size="1.25em" />
+        ) : (
+          <>
+            {p.label}
+            <Icon icon={expandMore} size="1.125em" />
+          </>
+        )}
+      </button>
+      <Floating
+        anchor={anchor()}
+        role="group"
+        label={p.label}
+        id={id}
+        open={open()}
+        focus
+        class={n.panel}
+        close={() => show(false)}
+      >
+        <div class={n.section} onKeyDown={(e) => move(e, e.currentTarget, 'a[href]', 'y')}>
+          {p.content && <div class={n.extra}>{p.content}</div>}
+          <For each={p.links}>
+            {(d) => (
               <Link
                 href={d.href}
                 disabled={d.disabled}
-                aria-current={i() === p.items.length - 1 ? 'page' : undefined}
+                aria-current={d.current ? 'page' : undefined}
+                onClick={(e) => {
+                  d.onClick?.(e);
+                  show(false);
+                }}
               >
+                {d.icon}
                 {d.label}
               </Link>
+            )}
+          </For>
+        </div>
+      </Floating>
+    </>
+  );
+}
+
+export function Breadcrumbs(p: BreadcrumbsProps) {
+  const limit = () => Math.max(3, p.maxItems ?? 4);
+  const visible = createMemo(() => {
+    if (p.items.length <= limit()) return p.items;
+    return [p.items[0], null, ...p.items.slice(2 - limit())];
+  });
+  return (
+    <nav aria-label={p.label ?? 'Breadcrumbs'}>
+      <ol class={n.trail}>
+        <For each={visible()}>
+          {(d, i) => (
+            <li>
+              {i() > 0 && <Icon icon={chevronRight} size="1.0625em" />}
+              {d ? (
+                <Link
+                  href={d.href}
+                  disabled={d.disabled}
+                  onClick={d.onClick}
+                  aria-current={i() === visible().length - 1 ? 'page' : undefined}
+                >
+                  {d.icon}
+                  {d.label}
+                </Link>
+              ) : (
+                <NavGroup compact label="Show parent pages" links={p.items.slice(1, 2 - limit())} />
+              )}
             </li>
           )}
         </For>
@@ -37,27 +122,21 @@ export function Breadcrumbs(p: BreadcrumbsProps) {
     </nav>
   );
 }
-export type BottomNavigationProps = BreadcrumbsProps;
+export type BottomNavigationProps = Omit<BreadcrumbsProps, 'maxItems'>;
 export function BottomNavigation(p: BottomNavigationProps) {
   return (
     <nav
+      ref={choiceMotion(() => p.items.find((d) => d.current)?.href)}
       aria-label={p.label ?? 'Primary'}
-      class={[s.row, s.panel]}
-      style={{
-        position: 'sticky',
-        bottom: 0,
-        'justify-content': 'space-around',
-        'padding-block-end': 'max(.5em,env(safe-area-inset-bottom))',
-      }}
+      class={[s.choices, n.bottom]}
     >
       <For each={p.items}>
         {(d) => (
           <Link
-            class={s.item}
             href={d.href}
+            onClick={d.onClick}
             disabled={d.disabled}
             aria-current={d.current ? 'page' : undefined}
-            style={{ 'flex-direction': 'column' }}
           >
             {d.icon}
             {d.label}
@@ -69,29 +148,22 @@ export function BottomNavigation(p: BottomNavigationProps) {
 }
 export type NavigationMenuProps = {
   label: string;
-  items: readonly (Destination | { label: string; links: readonly Destination[]; content?: JSX.Element })[];
+  items: readonly (Destination | Submenu)[];
 };
 export function NavigationMenu(p: NavigationMenuProps) {
   return (
-    <nav aria-label={p.label} class={s.row}>
+    <nav aria-label={p.label} class={n.menu}>
       <For each={p.items}>
         {(item) =>
           'links' in item ? (
-            <Collapsible label={item.label}>
-              <div class={[s.panel, s.stack]}>
-                {item.content}
-                <For each={item.links}>
-                  {(d) => (
-                    <Link href={d.href} disabled={d.disabled} aria-current={d.current ? 'page' : undefined}>
-                      {d.icon}
-                      {d.label}
-                    </Link>
-                  )}
-                </For>
-              </div>
-            </Collapsible>
+            <NavGroup {...item} />
           ) : (
-            <Link href={item.href} disabled={item.disabled} aria-current={item.current ? 'page' : undefined}>
+            <Link
+              href={item.href}
+              disabled={item.disabled}
+              onClick={item.onClick}
+              aria-current={item.current ? 'page' : undefined}
+            >
               {item.icon}
               {item.label}
             </Link>
@@ -112,20 +184,21 @@ export function Sidebar(p: SidebarProps) {
   });
   const id = 'iu-sidebar-' + createUniqueId();
   return (
-    <aside class={[s.stack, p.class]} id={p.id} dir={p.dir} style={{ gap: 0 }}>
-      <Button
+    <aside class={[n.side, p.class]} id={p.id} dir={p.dir}>
+      <button
+        type="button"
+        class={[n.sideTrigger, s.expandTrigger]}
         disabled={p.disabled}
         aria-expanded={aria(open())}
         aria-controls={id}
         onClick={() => set(!open())}
       >
         {p.label}
-      </Button>
+        <Icon icon={expandMore} size="1.25em" />
+      </button>
       <nav id={id} aria-label={p.label} class={motion.fold} hidden={!open()} inert={!open()}>
         <div class={motion.foldBody}>
-          <div class={s.stack} style={{ 'padding-block-start': '.625em' }}>
-            {p.children}
-          </div>
+          <div class={n.sideBody}>{p.children}</div>
         </div>
       </nav>
     </aside>
@@ -136,33 +209,70 @@ export function Pagination(p: PaginationProps) {
   const [v, set] = state(p, 1),
     total = () => Math.max(1, Math.floor(p.pages)),
     page = () => clamp(v(), 1, total());
-  const visible = () =>
-    Array.from(new Set([1, page() - 1, page(), page() + 1, total()])).filter((x) => x >= 1 && x <= total());
+  const [element, attach] = createSignal<HTMLElement>();
+  const [small, compact] = createSignal(false);
+  observeWidth(element, (width) => compact(width < 18));
+  // Keep previous and next in place at both ends of the result set.
+  const pages = createMemo(() => {
+    const count = total(),
+      at = page();
+    const from = (start: number, length: number) => Array.from({ length }, (_, i) => start + i);
+    if (small() && count > 5) {
+      if (at <= 3) return [1, 2, 3, null, count];
+      if (at >= count - 2) return [1, null, ...from(count - 2, 3)];
+      return [1, null, at, null, count];
+    }
+    if (count <= 7) return from(1, count);
+    if (at <= 4) return [...from(1, 5), null, count];
+    if (at >= count - 3) return [1, null, ...from(count - 4, 5)];
+    return [1, null, at - 1, at, at + 1, null, count];
+  });
   return (
-    <nav ref={choiceMotion(page)} class={[s.row, s.choices]} aria-label={p.label ?? 'Pagination'}>
-      <Button disabled={p.disabled || page() === 1} onClick={() => set(page() - 1)}>
-        Previous
-      </Button>
-      <For each={visible()}>
-        {(n, i) => (
-          <>
-            {n - visible()[i() - 1] > 1 && <span aria-hidden="true">…</span>}
+    <nav
+      ref={[choiceMotion(page), attach]}
+      class={[s.choices, n.paging]}
+      aria-label={p.label ?? 'Pagination'}
+    >
+      <button
+        type="button"
+        aria-label="Previous"
+        title="Previous"
+        class={n.page}
+        disabled={p.disabled || page() === 1}
+        onClick={() => set(page() - 1)}
+      >
+        <Icon icon={chevronLeft} size="1.5em" />
+      </button>
+      <For each={pages()}>
+        {(number) =>
+          number == null ? (
+            <span aria-hidden="true" class={n.ellipsis}>
+              …
+            </span>
+          ) : (
             <button
               type="button"
-              class={s.item}
+              class={n.page}
               disabled={p.disabled}
-              aria-label={'Page ' + n}
-              aria-current={page() === n ? 'page' : undefined}
-              onClick={() => set(n)}
+              aria-label={'Page ' + number}
+              aria-current={page() === number ? 'page' : undefined}
+              onClick={() => set(number)}
             >
-              {n}
+              {number}
             </button>
-          </>
-        )}
+          )
+        }
       </For>
-      <Button disabled={p.disabled || page() === total()} onClick={() => set(page() + 1)}>
-        Next
-      </Button>
+      <button
+        type="button"
+        aria-label="Next"
+        title="Next"
+        class={n.page}
+        disabled={p.disabled || page() === total()}
+        onClick={() => set(page() + 1)}
+      >
+        <Icon icon={chevronRight} size="1.5em" />
+      </button>
     </nav>
   );
 }
@@ -173,29 +283,37 @@ export type StepperProps = ValueProps<number> & {
 };
 export function Stepper(p: StepperProps) {
   const [v, set] = state(p, 0);
+  const current = () => clamp(v(), 0, Math.max(0, p.steps.length - 1));
   return (
-    <ol
-      ref={choiceMotion(v)}
-      class={[s.row, s.choices]}
-      aria-label={p.label ?? 'Steps'}
-      style={{ 'list-style': 'none' }}
-    >
-      <For each={p.steps}>
-        {(label, i) => (
-          <li>
-            <button
-              type="button"
-              class={s.item}
-              aria-current={i() === v() ? 'step' : undefined}
-              disabled={p.disabled || (p.linear && i() > v() + 1)}
-              onClick={() => set(i())}
-            >
-              {i() + 1}. {label}
-            </button>
-          </li>
-        )}
-      </For>
-    </ol>
+    <div class={n.stepContainer}>
+      <ol class={n.steps} aria-label={p.label ?? 'Steps'}>
+        <For each={p.steps}>
+          {(label, i) => (
+            <li class={n.step} data-reached={aria(i() <= current())}>
+              <button
+                type="button"
+                class={n.stepButton}
+                aria-current={i() === current() ? 'step' : undefined}
+                data-complete={aria(i() < current())}
+                aria-label={`${i() + 1}. ${label}`}
+                disabled={p.disabled || (p.linear && i() > current() + 1)}
+                onClick={() => set(i())}
+              >
+                <span aria-hidden="true" class={[n.number, i() < current() && motion.confirmedIcon]}>
+                  {i() < current() ? <Icon icon={check} size="1.125em" /> : i() + 1}
+                </span>
+                <span class={n.name}>{label}</span>
+              </button>
+            </li>
+          )}
+        </For>
+      </ol>
+      {!!p.steps.length && (
+        <div class={n.compactLabel} aria-hidden="true">
+          {current() + 1} / {p.steps.length} · {p.steps[current()]}
+        </div>
+      )}
+    </div>
   );
 }
 export type CarouselProps = ValueProps<number> & {
@@ -254,41 +372,121 @@ export function Carousel(p: CarouselProps) {
 }
 export type OverflowListProps = { items: readonly JSX.Element[]; max?: number; label?: string };
 export function OverflowList(p: OverflowListProps) {
-  const n = () => Math.max(0, p.max ?? 3),
-    [open, set] = createSignal(false);
+  const max = () => Math.max(0, Math.floor(p.max ?? 3));
+  const [open, set] = createSignal(false),
+    [limit, fit] = createSignal(max());
+  const hidden = (i: number) => !open() && i >= limit();
+  const extra = () => p.items.length - limit();
+  let root: HTMLDivElement, trigger: HTMLButtonElement;
+  createEffect(
+    () => ({ items: p.items, max: max(), expanded: open() }),
+    ({ items, max, expanded }) => {
+      if (expanded && items.length > max) return;
+      const parts = Array.from(root.querySelectorAll<HTMLElement>(':scope > [data-part]'));
+      let frame = 0;
+      function measure() {
+        const gap = parseFloat(getComputedStyle(root).columnGap) || 0;
+        const width = root.clientWidth;
+        let count = 0,
+          used = 0;
+        for (const part of parts) {
+          if (count === max) break;
+          const reserve = count < parts.length - 1 ? trigger.offsetWidth + gap : 0;
+          used += part.getBoundingClientRect().width + (count ? gap : 0);
+          if (used + reserve > width + 0.25) break;
+          count++;
+        }
+        const focused = root.ownerDocument.activeElement;
+        const moveFocus = !expanded && parts.slice(count).some((item) => item.contains(focused));
+        const firstHidden = parts[limit()];
+        fit(count);
+        if (count === parts.length && expanded) set(false);
+        if (moveFocus) onSettled(() => trigger.focus());
+        else if (focused === trigger && count === parts.length) {
+          onSettled(() => firstHidden?.querySelector<HTMLElement>('button:enabled,a[href]')?.focus());
+        }
+      }
+      measure();
+      const resize = new ResizeObserver(() => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(measure);
+      });
+      for (const el of [root, ...parts, trigger]) resize.observe(el);
+      return () => {
+        resize.disconnect();
+        cancelAnimationFrame(frame);
+      };
+    },
+  );
   return (
-    <div class={s.row}>
+    <div
+      class={n.overflow}
+      ref={(el) => {
+        root = el;
+      }}
+    >
       <For each={p.items}>
         {(item, i) => (
-          <span class={i() >= n() && motion.fade} hidden={i() >= n() && !open()}>
+          <span
+            data-part=""
+            class={[n.overflowItem, hidden(i()) && n.measured, i() >= limit() && motion.fade]}
+            inert={hidden(i())}
+          >
             {item}
           </span>
         )}
       </For>
-      {n() < p.items.length && (
-        <Button aria-expanded={aria(open())} onClick={() => set(!open())}>
-          {open() ? 'Show less' : (p.label ?? `${p.items.length - n()} more`)}
-        </Button>
-      )}
+      <Button
+        variant="ghost"
+        padding="fit"
+        ref={(el) => {
+          trigger = el;
+        }}
+        class={extra() <= 0 && n.measured}
+        inert={extra() <= 0}
+        aria-expanded={aria(open())}
+        onClick={() => set(!open())}
+      >
+        {open() ? 'Show less' : (p.label ?? `${Math.max(0, extra())} more`)}
+      </Button>
     </div>
   );
 }
-export type TableOfContentsProps = { target: string; label?: string; selector?: string };
+export type TableOfContentsProps = { target: string; label?: string; selector?: string; offset?: number };
+function scrollingParent(el: Element) {
+  for (let node: Element | null = el; node && node !== document.body; node = node.parentElement) {
+    if (/^(auto|scroll)$/.test(getComputedStyle(node).overflowY)) return node;
+  }
+  return undefined;
+}
 export function TableOfContents(p: TableOfContentsProps) {
   const [headings, set] = createSignal<HTMLElement[]>([]),
     [active, select] = createSignal('');
-  let navigation: HTMLElement;
+  let navigation: HTMLElement, scroller: Element | undefined;
+  const offset = () => p.offset ?? (scroller ? 8 : 80);
+  const top = () => (scroller?.getBoundingClientRect().top ?? 0) + offset();
   const id = 'iu-heading-' + createUniqueId();
   createEffect(
     () => [p.target, p.selector],
     ([target, selector]) => {
       const parent = document.querySelector(target!);
       if (!parent) return;
+      scroller = scrollingParent(parent);
       const assigned = new Map<HTMLElement, string>();
       let list: HTMLElement[] = [],
         count = 0;
       function scroll() {
-        select((list.filter((el) => el.getBoundingClientRect().top <= 80).at(-1) ?? list[0])?.id ?? '');
+        const edge = top() + 1;
+        const atEnd =
+          scroller &&
+          scroller.scrollTop > 0 &&
+          scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1;
+        select(
+          (atEnd
+            ? list.at(-1)
+            : (list.filter((el) => el.getBoundingClientRect().top <= edge).at(-1) ?? list[0])
+          )?.id ?? '',
+        );
       }
       function scan() {
         list = Array.from(parent!.querySelectorAll<HTMLElement>(selector ?? 'h2,h3,h4'));
@@ -307,9 +505,11 @@ export function TableOfContents(p: TableOfContentsProps) {
       });
       observer.observe(parent, { childList: true, subtree: true, characterData: true });
       window.addEventListener('scroll', scroll, true);
+      window.addEventListener('resize', scroll);
       return () => {
         observer.disconnect();
         window.removeEventListener('scroll', scroll, true);
+        window.removeEventListener('resize', scroll);
         assigned.forEach((value, node) => {
           if (node.id === value) node.removeAttribute('id');
         });
@@ -321,17 +521,22 @@ export function TableOfContents(p: TableOfContentsProps) {
       ref={(el) => {
         navigation = el;
       }}
-      class={s.stack}
+      class={n.toc}
       aria-label={p.label ?? 'On this page'}
     >
       {headings().map((h) => (
         <Link
           href={'#' + encodeURIComponent(h.id)}
           aria-current={active() === h.id ? 'location' : undefined}
-          style={{ 'padding-inline-start': Math.max(0, Number(h.tagName[1]) - 2) + 'em' }}
+          style={{
+            'padding-inline-start': 0.75 + Math.max(0, (Number(h.tagName[1]) || 2) - 2) * 1.125 + 'em',
+          }}
           onClick={(e) => {
             e.preventDefault();
-            h.scrollIntoView();
+            const delta = h.getBoundingClientRect().top - top();
+            const behavior = matchMedia(motion.allowed).matches ? 'smooth' : 'instant';
+            (scroller ?? window).scrollBy({ top: delta, behavior });
+            select(h.id);
             if (!h.hasAttribute('tabindex')) {
               h.tabIndex = -1;
               h.addEventListener('blur', () => h.removeAttribute('tabindex'), { once: true });

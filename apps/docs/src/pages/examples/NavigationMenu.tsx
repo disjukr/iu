@@ -1,15 +1,27 @@
 import { NavigationMenu } from 'iu';
 export default function Example() {
-  const destinations = [
-    { href: '#/introduction', label: 'Overview' },
-    { href: '#/components', label: 'Components', current: true },
-  ];
   return (
     <NavigationMenu
-      label="Site"
+      label="Library"
       items={[
-        { label: 'Guides', links: destinations },
-        { label: 'Colors', href: '#/colors' },
+        { href: '#/introduction', label: 'Overview', current: true },
+        {
+          label: 'Guides',
+          links: [
+            { href: '#/getting-started', label: 'Getting started' },
+            { href: '#/typography', label: 'Typography' },
+            { href: '#/colors', label: 'Colors' },
+          ],
+        },
+        {
+          label: 'Library',
+          links: [
+            { href: '#/components/button', label: 'Button' },
+            { href: '#/components/checkbox', label: 'Checkbox' },
+            { href: '#/components/switch', label: 'Switch' },
+            { href: '#/components', label: 'All components' },
+          ],
+        },
       ]}
     />
   );

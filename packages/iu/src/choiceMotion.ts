@@ -9,7 +9,7 @@ export function choiceMotion(value: () => unknown) {
   createEffect(value, () => {
     const before = active;
     active = group.querySelector<HTMLElement>(
-      ':scope > button:is([aria-selected=true],[aria-checked=true],[aria-pressed=true],[aria-current]), :scope > li > button[aria-current]',
+      ':scope > button:is([aria-selected=true],[aria-checked=true],[aria-pressed=true],[aria-current]), :scope > li > button[aria-current], :scope > a[aria-current]',
     );
     if (!active || !before?.isConnected || before === active) return;
     const preference = matchMedia(allowed);

@@ -1,4 +1,4 @@
-import { danger, hover, ink, pressed, quiet, rule, selection } from './material.js';
+import { danger, frost, hover, ink, lift, pressed, quiet, rule, selection } from './material.js';
 import { rtlStyle } from './direction.js';
 import { createGlobalVar, style, globalStyle } from '@vanilla-extract/css';
 import { vars, focusRing } from './root.css.js';
@@ -116,7 +116,7 @@ export const choices = style({
     },
   },
 });
-globalStyle(`${choices} > button${chosen}, ${choices} > li > button${chosen}`, {
+globalStyle(`${choices} > :is(button, a)${chosen}, ${choices} > li > button${chosen}`, {
   '@supports': {
     [anchorSupport]: {
       anchorName: '--iu-choice',
@@ -227,13 +227,15 @@ export const disclosurePanel = style({ padding: '.125em calc(.5em + 1px) 1em', o
 export const link = style([
   focusRing,
   {
-    color: focus,
-    textDecoration: 'underline',
-    textUnderlineOffset: '.16em',
+    color: `light-dark(${colors.blue[8]}, ${colors.blue[3]})`,
+    textDecorationLine: 'underline',
+    textDecorationThickness: 'max(1px, .06em)',
+    textDecorationColor: 'color-mix(in srgb, currentColor 62%, transparent)',
+    textUnderlineOffset: '.16em', textDecorationSkipInk: 'auto',
     overflowWrap: 'anywhere',
-    '@media': { [allowed]: { transition: `text-underline-offset ${quick}, color ${quick}` } },
+    '@media': { [allowed]: { transition: `text-underline-offset ${quick}, text-decoration-color ${quick}, color ${quick}` } },
     selectors: {
-      '&:hover:not([aria-disabled=true])': { textUnderlineOffset: '.25em' },
+      '&:hover:not([aria-disabled=true])': { textUnderlineOffset: '.22em', textDecorationColor: 'currentColor' },
       '&[aria-disabled=true]': { opacity: 0.55, cursor: 'not-allowed' },
     },
   },
@@ -287,12 +289,6 @@ export const scroller = style([
 export const grid = style({ display: 'grid', gap: '.75em', minInlineSize: 0 });
 export const columns = style({ columnGap: '1em' });
 globalStyle(`${columns} > *`, { breakInside: 'avoid', marginBlockEnd: '1em' });
-export const shell = style({
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0,auto) minmax(0,1fr)',
-  gap: '1em',
-  '@media': { '(max-width: 40em)': { gridTemplateColumns: 'minmax(0,1fr)' } },
-});
 export const quote = style({
   marginBlock: '.75em',
   marginInline: '1em',
@@ -304,13 +300,12 @@ export const mark = style({
   paddingInline: '.125em',
 });
 export const key = style({
-  fontFamily: 'monospace',
-  fontSize: '.9em',
-  padding: '.1em .4em',
-  border: line,
-  borderBottomWidth: 2,
-  borderRadius: '.35em',
-  backgroundColor: surface,
+  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', verticalAlign: '.07em',
+  minInlineSize: '1.75em', minBlockSize: '1.75em', fontFamily: 'inherit',
+  fontSize: '.8125em', fontVariantNumeric: 'tabular-nums', fontWeight: 550,
+  lineHeight: 1, padding: '.25em .4375em', color: quiet,
+  border: rule, borderBlockEndColor: ink(25), borderRadius: '.375em',
+  backgroundColor: frost, boxShadow: lift, whiteSpace: 'nowrap',
 });
 export const divider = style({
   border: 0,

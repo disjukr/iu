@@ -89,7 +89,7 @@ export const examples: DocPage[] = [
     'overflow-list',
     'Layout',
     'Fold extra items behind a disclosure.',
-    'max defaults to 3 visible items. label replaces the overflow count.',
+    'max defaults to 3. Fewer items appear when space is limited. label replaces the overflow count.',
     'Enter or Space expands the rest of the list.',
   ),
   example(
@@ -281,7 +281,7 @@ export const examples: DocPage[] = [
     'breadcrumbs',
     'Navigation',
     'Trace a path through a hierarchy.',
-    'items are ordered from root to current location. label names the navigation.',
+    'items run from root to current page. maxItems defaults to 4. Open the ellipsis to reach hidden parents.',
     'The final item is marked as the current page.',
   ),
   example(
@@ -290,7 +290,7 @@ export const examples: DocPage[] = [
     'Navigation',
     'Combine direct links and expandable groups.',
     'Give items either an href or a links array. content adds a custom panel.',
-    'Activate a group with Enter or Space, then Tab through its links.',
+    'Enter, Space or Down opens the group. Use arrows or Tab to move. Escape returns to the trigger.',
   ),
   example(
     'Pagination',
@@ -321,7 +321,7 @@ export const examples: DocPage[] = [
     'table-of-contents',
     'Navigation',
     'Build an outline from document headings.',
-    'target selects the container. selector defaults to h2, h3 and h4.',
+    'target selects the container. selector defaults to h2, h3 and h4. offset reserves pixels for a fixed header.',
     'Links move focus to the heading and keep the current hash route.',
   ),
   example(

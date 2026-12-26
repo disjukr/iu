@@ -1,6 +1,7 @@
 import { omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import type { Box } from './state.js';
+import { shell } from './navigation.css.js';
 import * as f from './field.css.js';
 import * as s from './primitives.css.js';
 type Div = Omit<JSX.IntrinsicElements['div'], 'style' | 'class'> & Box;
@@ -81,13 +82,13 @@ export function ScrollArea(p: ScrollAreaProps) {
 export type AppShellProps = Box & { header?: JSX.Element; navigation?: JSX.Element; footer?: JSX.Element };
 export function AppShell(p: AppShellProps) {
   return (
-    <div id={p.id} class={[s.shell, p.class]} dir={p.dir}>
-      {p.header && <header style={{ 'grid-column': '1/-1' }}>{p.header}</header>}
+    <div id={p.id} class={[shell, p.class]} dir={p.dir}>
+      {p.header && <header>{p.header}</header>}
       {p.navigation && <aside>{p.navigation}</aside>}
-      <div role="main" style={{ 'min-width': 0, 'grid-column': p.navigation ? 'auto' : '1/-1' }}>
+      <div role="main" style={{ 'grid-column': p.navigation ? undefined : '1/-1' }}>
         {p.children}
       </div>
-      {p.footer && <footer style={{ 'grid-column': '1/-1' }}>{p.footer}</footer>}
+      {p.footer && <footer>{p.footer}</footer>}
     </div>
   );
 }

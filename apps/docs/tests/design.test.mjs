@@ -425,6 +425,76 @@ test('component design in real layouts', async (t) => {
       await expect(chosen.getByRole('option', { name: 'Support' })).toBeVisible();
     });
 
+    await t.test('navigation groups keep the current location available at small widths', async () => {
+      await open('navigation-menu');
+      const guides = sample.getByRole('button', { name: 'Guides' });
+      await guides.press('ArrowDown');
+      const first = sample.getByRole('link', { name: 'Getting started' });
+      await expect(first).toBeFocused();
+      await first.press('ArrowDown');
+      await expect(sample.getByRole('link', { name: 'Typography' })).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(guides).toBeFocused();
+      await open('breadcrumbs');
+      const more = sample.getByRole('button', { name: 'Show parent pages' });
+      await more.click();
+      await expect(sample.getByRole('link', { name: 'Components' })).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(sample.locator('[aria-current=page]')).toHaveText('Masked field');
+      await expect(more).toBeFocused();
+      await open('bottom-navigation');
+      await sample.getByRole('link', { name: '저장' }).click();
+      await expect(sample.locator('[aria-current=page]')).toHaveText('저장');
+      await expect(sample.getByRole('status')).toHaveText('저장한 문서');
+    });
+
+    await t.test('pagination stays still at ellipses and step changes preserve drafts', async () => {
+      await open('pagination');
+      const next = sample.getByRole('button', { name: 'Next' });
+      const previous = sample.getByRole('button', { name: 'Previous' });
+      await expect(previous).toBeDisabled();
+      const before = await next.boundingBox();
+      await sample.getByRole('button', { name: 'Page 5', exact: true }).click();
+      assert.deepEqual(await next.boundingBox(), before);
+      await sample.getByRole('button', { name: 'Page 24' }).click();
+      await expect(next).toBeDisabled();
+      await expect(sample.locator('output')).toHaveText('231–237 of 237 photos');
+      assert.deepEqual(await next.boundingBox(), before);
+      await open('stepper');
+      await expect(sample.getByRole('button', { name: '4. Review' })).toBeDisabled();
+      await sample.getByLabel('Street address').fill('34 Pine Street');
+      await sample.getByRole('button', { name: 'Continue' }).click();
+      await sample.getByRole('button', { name: 'Back' }).click();
+      await expect(sample.getByLabel('Street address')).toHaveValue('34 Pine Street');
+    });
+
+    await t.test('overflow resizes around its button and outline scrolls locally', async () => {
+      await page.setViewportSize({ width: 700, height: 840 });
+      await open('overflow-list');
+      const toggle = sample.getByRole('button');
+      const visible = sample.getByRole('link');
+      await expect.poll(() => visible.count()).toBeGreaterThan(3);
+      await visible.last().focus();
+      await page.setViewportSize({ width: 320, height: 840 });
+      await expect(toggle).toBeFocused();
+      await expect.poll(() => visible.count()).toBeLessThan(3);
+      const positions = await sample.locator('a:visible,button:visible').evaluateAll(items => items.map(el => el.getBoundingClientRect().top));
+      assert.ok(Math.max(...positions) - Math.min(...positions) < 4);
+      await toggle.press('Space');
+      await expect(visible).toHaveCount(12);
+      await toggle.press('Enter');
+      await expect.poll(() => visible.count()).toBeLessThan(3);
+      await page.setViewportSize({ width: 390, height: 840 });
+      await open('table-of-contents');
+      const route = page.url();
+      const returns = sample.getByRole('link', { name: 'Returns' });
+      await returns.click();
+      await expect(sample.getByRole('heading', { name: 'Returns' })).toBeFocused();
+      await expect(returns).toHaveAttribute('aria-current', 'location');
+      assert.ok(await sample.locator('article').evaluate(el => el.scrollTop > 0));
+      assert.equal(page.url(), route);
+    });
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();
