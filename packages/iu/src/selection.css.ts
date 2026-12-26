@@ -6,8 +6,10 @@ import { allowed, feedback, quick } from './motion.css.js';
 // The label supplies the hit area. Center the mark on the first line, including
 // when a long description takes a second line or the user increases line height.
 export const selectionLabel = style({
-  display: 'inline-flex',
-  alignItems: 'flex-start',
+  display: 'inline-grid',
+  gridTemplateColumns: 'auto minmax(0, 1fr)',
+  alignContent: 'center',
+  alignItems: 'center',
   columnGap: '.5em',
   verticalAlign: 'middle',
   maxInlineSize: '100%',
@@ -42,7 +44,7 @@ export const mark = style({
     },
     '&:checked::before': { transform: 'scale(1)', opacity: 1 },
     '&:disabled': { opacity: .55 },
-    [`${selectionLabel} > &`]: { marginBlockStart: 'max(0px, (1lh - 1.25em) / 2)' },
+    [`${selectionLabel} > &`]: { alignSelf: 'start', marginBlockStart: 'max(0px, (1lh - 1.25em) / 2)' },
   },
   '@media': {
     [allowed]: {
@@ -53,11 +55,19 @@ export const mark = style({
   },
 });
 
+// Custom padding can make the mark taller than one line.
+export const customMark = {
+  boxSizing: 'content-box',
+  inlineSize: '1em',
+  blockSize: '1em',
+  selectors: { [`${selectionLabel} > &`]: { alignSelf: 'center', marginBlockStart: 0 } },
+} as const;
+
 export const markPaddings = styleVariants({
   fit: {
     inlineSize: '1em', blockSize: '1em',
     selectors: { [`${selectionLabel} > &`]: { marginBlockStart: 'max(0px, (1lh - 1em) / 2)' } },
   },
   normal: {},
-  custom: { boxSizing: 'content-box', inlineSize: '1em', blockSize: '1em' },
+  custom: customMark,
 });

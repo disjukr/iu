@@ -5,7 +5,7 @@ import { colors } from './tokens.js';
 import { alpha } from './color.js';
 import { ink } from './material.js';
 import { allowed, feedback, standard, quick } from './motion.css.js';
-import { selectionLabel } from './selection.css.js';
+import { customMark, selectionLabel } from './selection.css.js';
 
 export const switchInput = style({
   appearance: 'none',
@@ -40,7 +40,7 @@ export const switchInput = style({
       backgroundColor: `light-dark(${colors.white}, ${colors.gray[9]})`,
     },
     '&:disabled': { opacity: .55 },
-    [`${selectionLabel} > &`]: { marginBlockStart: 'max(0px, (1lh - 1.5em) / 2)' },
+    [`${selectionLabel} > &`]: { alignSelf: 'start', marginBlockStart: 'max(0px, (1lh - 1.5em) / 2)' },
   },
   '@media': {
     [allowed]: {
@@ -65,5 +65,5 @@ export const paddings = styleVariants({
     selectors: { [`${selectionLabel} > &`]: { marginBlockStart: 'max(0px, (1lh - 1.125em) / 2)' } },
   },
   normal: {},
-  custom: { boxSizing: 'content-box', inlineSize: '2em', blockSize: '1em' },
+  custom: { ...customMark, inlineSize: '2em' },
 });

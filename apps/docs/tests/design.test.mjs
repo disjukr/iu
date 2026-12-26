@@ -20,6 +20,33 @@ test('component design in real layouts', async (t) => {
       await page.evaluate(() => document.fonts.ready);
     };
 
+    await t.test('radio dots and labels stay centered across padding sizes', async () => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      try {
+        await open('radio');
+        const radios = page.locator('#radio .component-grid input');
+        await expect(radios).toHaveCount(3);
+        for (const radio of await radios.all()) {
+          await radio.check();
+          const offset = await radio.evaluate((input) => {
+            const center = (el) => {
+              const rect = el.getBoundingClientRect();
+              return rect.top + rect.height / 2;
+            };
+            const dot = getComputedStyle(input, '::before');
+            return [
+              center(input) - center(input.nextElementSibling),
+              center(input) - center(input.closest('.component-grid')),
+              parseFloat(dot.left), parseFloat(dot.right), parseFloat(dot.top), parseFloat(dot.bottom),
+            ];
+          });
+          assert.ok(offset.every((px) => Math.abs(px) < 0.1), String(offset));
+        }
+      } finally {
+        await page.setViewportSize({ width: 390, height: 840 });
+      }
+    });
+
     await t.test('a wrapped label and its mark form one target aligned to the first line', async () => {
       await open('checkbox');
       const box = page.locator('[lang=ko] input');
