@@ -1,4 +1,4 @@
-import { compactStyle } from './density.js';
+import { compactStyle, compactControl, compactRow } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { alpha } from './color.js';
 import { colors } from './tokens.js';
@@ -294,3 +294,26 @@ compactStyle(`${toolbar} > [aria-label]:has(> svg:only-child)`, {
   paddingInline: '.1875em',
   '@media': { '(pointer: coarse)': { minInlineSize: '36px' } },
 });
+
+compactStyle(tab, { ...compactControl, padding: '.25em .625em', borderRadius: 0 });
+compactStyle(`${segments}, ${toggles}`, { gap: '.0625em', padding: '.125em', borderRadius: '.5em' });
+compactStyle(segment, { ...compactRow, minInlineSize: '3.625em' });
+compactStyle(toggle, {
+  ...compactRow,
+  minInlineSize: 'max(24px, 1.75em)',
+  '@media': { '(pointer: coarse)': { minBlockSize: '36px', minInlineSize: '36px' } },
+});
+compactStyle(score, {
+  blockSize: '2em',
+  inlineSize: '2em',
+  '@media': { '(pointer: coarse)': { blockSize: '2.5em', inlineSize: '2.5em' } },
+});
+compactStyle(tagText, { paddingBlock: '.125em' });
+compactStyle(`${tagAction}, ${tagAction}[aria-pressed]`, {
+  ...compactRow,
+  minInlineSize: '24px',
+  paddingInline: '.25em',
+});
+compactStyle(`${tagAction}[aria-pressed]`, { paddingInline: '.5em' });
+compactStyle(tags, { padding: '.125em .375em', gap: '.25em' });
+compactStyle(`${tags} > input[type=text]`, { minBlockSize: '1.5em', paddingBlock: 0 });

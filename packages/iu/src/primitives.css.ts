@@ -1,3 +1,4 @@
+import { compactStyle, compactControl, compactRow } from './density.js';
 import { danger, frost, hover, ink, lift, linkInk, pressed, quiet, rule, selection } from './material.js';
 import { rtlStyle } from './direction.js';
 import { style, globalStyle } from '@vanilla-extract/css';
@@ -367,3 +368,12 @@ globalStyle(`${dial} > svg`, {
   '@media': { [allowed]: { transition: `transform ${standard}` } },
 });
 globalStyle(`${dial}[aria-expanded=true] > svg`, { transform: 'rotate(45deg)' });
+
+compactStyle(stack, { gap: '.375em' });
+compactStyle(row, { gap: '.375em' });
+compactStyle(panel, { padding: '.75em' });
+compactStyle(popupList, { gap: 0 });
+compactStyle(option, compactRow);
+compactStyle(disclosure, { ...compactControl, padding: '.25em .5em' });
+compactStyle(disclosurePanel, { paddingBlock: '.125em .625em' });
+compactStyle(`${cascader}, ${transfer}`, { gap: '.375em' });

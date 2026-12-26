@@ -1,3 +1,4 @@
+import { compactStyle, compactControl } from './density.js';
 import { style, styleVariants } from '@vanilla-extract/css';
 import { normalPadding } from './button.css.js';
 import { vars } from './root.css.js';
@@ -65,3 +66,8 @@ export const inner = style({
   border: 'none', borderRadius: 0, padding: '0.375em 0', lineHeight: 1.375, outline: 'none',
   selectors: { '&::placeholder': { color: quiet, opacity: 1 }, '&:disabled': { cursor: 'not-allowed' } },
 });
+
+compactStyle(paddings.normal, compactControl);
+compactStyle(inputLabel, { gap: '.25em' });
+compactStyle(compound, { ...compactControl, gap: '.25em', padding: '0 .625em' });
+compactStyle(inner, { paddingBlock: '.1875em' });

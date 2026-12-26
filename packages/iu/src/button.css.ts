@@ -1,3 +1,4 @@
+import { compactStyle, compactControl } from './density.js';
 import type { StyleRule } from '@vanilla-extract/css';
 import { createVar, style, styleVariants } from '@vanilla-extract/css';
 import { focusRing, vars } from './root.css.js';
@@ -153,4 +154,12 @@ export const paddings = styleVariants({
     },
   },
   custom: {},
+});
+
+// Explicit fit and custom padding are owned by the caller.
+compactStyle(paddings.normal, { ...compactControl, paddingInline: '.75em' });
+compactStyle(`${paddings.normal}[aria-label]:has(> svg:only-child)`, {
+  minInlineSize: 'max(28px, 2em)',
+  paddingInline: '.3125em',
+  '@media': { '(pointer: coarse)': { minInlineSize: '40px' } },
 });

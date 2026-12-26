@@ -1,3 +1,4 @@
+import { compactStyle, compactRow } from './density.js';
 import { globalStyle, style, styleVariants } from '@vanilla-extract/css';
 import { ink, labelText, lift, quiet, well } from './material.js';
 import { vars } from './root.css.js';
@@ -70,4 +71,12 @@ export const markPaddings = styleVariants({
   },
   normal: {},
   custom: customMark,
+});
+
+compactStyle(roomyLabel, { ...compactRow, paddingInline: 0, columnGap: '.375em' });
+compactStyle(group, { gap: 0 });
+compactStyle(`${group} > legend`, { marginBlockEnd: '.25em' });
+compactStyle(markPaddings.normal, { inlineSize: '1.125em', blockSize: '1.125em' });
+compactStyle(`${selectionLabel} > ${markPaddings.normal}`, {
+  marginBlockStart: 'max(0px, (1lh - 1.125em) / 2)',
 });

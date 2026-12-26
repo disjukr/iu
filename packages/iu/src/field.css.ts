@@ -1,3 +1,4 @@
+import { compactStyle, compactControl } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { vars } from './root.css.js';
 import { input, inputLabel, label } from './input.css.js';
@@ -181,3 +182,21 @@ export const matches = style({
   borderRadius: '.75em',
 });
 globalStyle(`${matches} [role=option]`, { justifyContent: 'space-between' });
+
+compactStyle(form, { gap: '.75em' });
+compactStyle(field, { gap: '.25em' });
+compactStyle(set, { gap: '.125em' });
+compactStyle(`${set} > label + label`, { marginBlockStart: 0 });
+compactStyle(`${set} > legend, ${areaLabel}, ${group} > ${inputLabel} > ${label}`, {
+  marginBlockEnd: '.25em',
+});
+compactStyle(`${group}::before`, { borderRadius: '.375em' });
+compactStyle(addon, { padding: '.125em' });
+compactStyle(action, {
+  inlineSize: 'max(24px, 1.75em)',
+  blockSize: 'max(24px, 1.75em)',
+  '@media': { '(pointer: coarse)': { inlineSize: '36px', blockSize: '36px' } },
+});
+compactStyle(pin, { gap: '.25em' });
+compactStyle(`${pin} > ${digit}`, { fontSize: '1em', maxInlineSize: '2em', padding: '.25em 0' });
+compactStyle(title, compactControl);

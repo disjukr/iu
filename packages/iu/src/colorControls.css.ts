@@ -1,3 +1,4 @@
+import { compactStyle } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { alpha } from './color.js';
 import { rtlStyle } from './direction.js';
@@ -169,3 +170,9 @@ export const knob = style([
 
 export const hex = style({ fontVariantNumeric: 'tabular-nums', letterSpacing: '.0125em', direction: 'ltr' });
 export const number = style({ color: quiet, fontVariantNumeric: 'tabular-nums', fontWeight: 500 });
+
+compactStyle(`${picker}, ${channels}`, { gap: '.5em' });
+compactStyle(sample, {
+  '@media': { '(pointer: fine)': { minBlockSize: '2em', minInlineSize: '2em', padding: '.125em' } },
+});
+compactStyle(channelRail, { '@media': { '(pointer: fine)': { blockSize: '1.75em' } } });

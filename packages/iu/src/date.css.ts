@@ -1,3 +1,4 @@
+import { compactStyle, compactRow } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { colors } from './tokens.js';
 import { vars, focusRing } from './root.css.js';
@@ -262,3 +263,20 @@ export const relative = style([
 globalStyle(`${popup} ${day}`, { blockSize: 'clamp(2.25em,5.25dvh,2.625em)' });
 globalStyle(`${popup} ${header}`, { marginBlockEnd: '.125em' });
 globalStyle(`${popup} ${caption}`, { paddingBlock: '.375em' });
+
+compactStyle(calendar, { maxInlineSize: '18em' });
+compactStyle(header, { marginBlockEnd: '.125em' });
+compactStyle(`${caption}, ${popup} ${caption}`, { paddingBlock: '.25em' });
+compactStyle(`${day}, ${popup} ${day}`, {
+  blockSize: 'max(28px, 2em)',
+  '@media': { '(pointer: coarse)': { blockSize: 'max(36px, 2.25em)' } },
+});
+compactStyle(`${day} > span`, { inlineSize: '1.875em', blockSize: '1.875em' });
+compactStyle(`${inputs}, ${layout}`, { gap: '.5em' });
+compactStyle(field, { gap: '.25em' });
+compactStyle(control, { paddingInline: '.5em .125em' });
+compactStyle(segment, { minBlockSize: '1.75em', paddingBlock: 0 });
+compactStyle(trigger, { padding: '.25em' });
+compactStyle(popup, { padding: '.625em' });
+compactStyle(slots, { gap: 0 });
+compactStyle(slot, compactRow);

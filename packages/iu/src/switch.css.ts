@@ -1,3 +1,4 @@
+import { compactStyle } from './density.js';
 import { style, styleVariants } from '@vanilla-extract/css';
 import { rtlStyle } from './direction.js';
 import { vars } from './root.css.js';
@@ -66,4 +67,9 @@ export const paddings = styleVariants({
   },
   normal: {},
   custom: { ...customMark, inlineSize: '2em' },
+});
+
+compactStyle(paddings.normal, { inlineSize: '2.25em', blockSize: '1.25em' });
+compactStyle(`${selectionLabel} > ${paddings.normal}`, {
+  marginBlockStart: 'max(0px, (1lh - 1.25em) / 2)',
 });

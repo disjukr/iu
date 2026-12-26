@@ -62,6 +62,30 @@ test('compact spacing across component boundaries', async (t) => {
       await expect(sample.getByRole('treeitem', { name: '2026' })).toBeVisible();
     });
 
+    await t.test('a compact form preserves the typed value and keeps joined actions within the field', async () => {
+      await open('button');
+      const name = sample.getByRole('textbox');
+      const save = sample.getByRole('button', { name: 'Save changes' });
+      await name.fill('최종찬 · 편집자');
+      assert.equal(await height(name), 40);
+      await toggle.click();
+      assert.equal(await height(name), 32);
+      assert.equal(await height(save), 32);
+      await expect(name).toHaveValue('최종찬 · 편집자');
+      await open('number-field');
+      const count = sample.getByRole('spinbutton');
+      assert.equal(await height(count), 32);
+      const plus = sample.getByRole('button').last();
+      const box = await count.boundingBox();
+      const hit = await plus.boundingBox();
+      assert.ok(hit.width >= 24 && hit.height >= 24);
+      assert.equal(hit.y + hit.height / 2, box.y + box.height / 2);
+      const before = Number(await count.inputValue());
+      await plus.click();
+      await expect(count).toHaveValue(String(before + 1));
+      await toggle.click();
+    });
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

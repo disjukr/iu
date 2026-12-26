@@ -1,4 +1,4 @@
-import { compactStyle } from './density.js';
+import { compactStyle, compactControl } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { colors } from './tokens.js';
 import { vars } from './root.css.js';
@@ -201,3 +201,13 @@ compactStyle(`${treeRow} > ${treeExpander}`, {
   marginBlock: '-1px',
   '@media': { '(pointer: coarse)': { inlineSize: '32px', blockSize: '32px' } },
 });
+
+compactStyle(field, { gap: '.25em' });
+compactStyle(trigger, compactControl);
+compactStyle(native, { lineHeight: 1.25 });
+compactStyle(`${native}[multiple] option`, { padding: '.1875em .5em' });
+compactStyle(combo, { padding: '.125em .5em', gap: '.25em' });
+compactStyle(`${combo} > input`, { minBlockSize: '1.5em', paddingBlock: 0 });
+compactStyle(`${popup}, ${list}`, { padding: '.1875em', borderRadius: '.625em' });
+compactStyle(tiles, { gap: '.25em' });
+compactStyle(`${tiles} > ${option}`, { minBlockSize: '4.5em', paddingBlock: '.5em', gap: '.25em' });

@@ -1,3 +1,4 @@
+import { compactStyle } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { rtlStyle } from './direction.js';
 import { alpha } from './color.js';
@@ -90,3 +91,5 @@ export const lower = style({ clipPath: before });
 export const upper = style({ clipPath: after });
 rtlStyle(lower, { clipPath: 'inset(0 0 0 calc(100% - var(--iu-split)))' });
 rtlStyle(upper, { clipPath: 'inset(0 var(--iu-split) 0 0)' });
+
+compactStyle(rail, { '@media': { '(pointer: fine)': { blockSize: '2em' } } });
