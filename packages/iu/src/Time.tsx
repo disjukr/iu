@@ -1,6 +1,8 @@
-import { createEffect, createSignal } from 'solid-js';
+import { createEffect, createSignal, createUniqueId } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import type { Box } from './state.js';
+import * as f from './date.css.js';
+import { Floating } from './Floating.js';
 import * as d from './data.css.js';
 import * as s from './primitives.css.js';
 function duration(ms: number) {
@@ -22,11 +24,17 @@ export function Timer(p: TimerProps) {
       }
       if (!running) return;
       const start = performance.now();
-      const tick = () => set(total + performance.now() - start);
-      const id = setInterval(tick, 250);
+      let id: ReturnType<typeof setTimeout>;
+      function tick() {
+        clearTimeout(id);
+        const ms = total + performance.now() - start;
+        set(ms);
+        if (!document.hidden) id = setTimeout(tick, 1000 - (((elapsed ?? 0) + ms) % 1000));
+      }
+      tick();
       document.addEventListener('visibilitychange', tick);
       return () => {
-        clearInterval(id);
+        clearTimeout(id);
         document.removeEventListener('visibilitychange', tick);
         total += performance.now() - start;
         set(total);
@@ -36,11 +44,11 @@ export function Timer(p: TimerProps) {
   return (
     <span
       id={p.id}
-      class={p.class}
+      class={[f.clock, p.class]}
+      dir={p.dir ?? 'ltr'}
       role="timer"
       aria-live="off"
       aria-label={p.label}
-      style={{ 'font-variant-numeric': 'tabular-nums' }}
     >
       {duration((p.elapsed ?? 0) + read())}
     </span>
@@ -87,6 +95,9 @@ export type TimestampProps = Box & {
 export function Timestamp(p: TimestampProps) {
   const clock = now(() => (p.relative ? 10000 : 0));
   const date = () => new Date(p.value);
+  const [open, show] = createSignal(false),
+    [button, ref] = createSignal<HTMLButtonElement>();
+  const id = 'iu-time-' + createUniqueId();
   const valid = () => Number.isFinite(date().getTime());
   const full = () =>
     valid()
@@ -107,15 +118,53 @@ export function Timestamp(p: TimestampProps) {
     );
   }
   return (
-    <time
-      id={p.id}
-      class={p.class}
-      dir={p.dir}
-      datetime={valid() ? date().toISOString() : undefined}
-      title={full()}
-      aria-label={full()}
-    >
-      {display()}
-    </time>
+    <>
+      {p.relative && valid() ? (
+        <>
+          <button
+            type="button"
+            class={f.relative}
+            ref={ref}
+            aria-haspopup="dialog"
+            aria-expanded={open() ? 'true' : 'false'}
+            aria-controls={id}
+            onClick={() => show(!open())}
+          >
+            <time
+              id={p.id}
+              dir={p.dir}
+              class={[f.time, p.class]}
+              datetime={date().toISOString()}
+              aria-label={full()}
+            >
+              {display()}
+            </time>
+          </button>
+          <Floating
+            anchor={button()}
+            open={open()}
+            id={id}
+            role="dialog"
+            label={full()}
+            placement="top"
+            close={() => show(false)}
+            focus
+          >
+            {full()}
+          </Floating>
+        </>
+      ) : (
+        <time
+          id={p.id}
+          class={[f.time, p.class]}
+          dir={p.dir}
+          datetime={valid() ? date().toISOString() : undefined}
+          title={full()}
+          aria-label={full()}
+        >
+          {full()}
+        </time>
+      )}
+    </>
   );
 }

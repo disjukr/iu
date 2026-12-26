@@ -1,4 +1,17 @@
-import { Calendar } from 'iu';
+import { createSignal } from 'solid-js';
+import { Calendar, Stack, Text, type DateSelection } from 'iu';
 export default function Example() {
-  return <Calendar label="Stay" range defaultValue={['2026-06-10', '2026-06-14']} />;
+  const [stay, select] = createSignal<DateSelection>(['2026-06-10', '2026-06-14']);
+  const nights = () => {
+    const [start, end] = stay();
+    return !end ? 'Choose a check-out date' : (Date.parse(end) - Date.parse(start)) / 86400000 + ' nights';
+  };
+  return (
+    <Stack>
+      <Calendar label="Stay" range value={stay()} onValueChange={select} />
+      <output>
+        <Text size="sm">{nights()}</Text>
+      </output>
+    </Stack>
+  );
 }

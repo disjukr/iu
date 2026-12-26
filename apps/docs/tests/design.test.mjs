@@ -804,6 +804,86 @@ test('component design in real layouts', async (t) => {
       },
     );
 
+    await t.test('range ends connect across a month and date fields reject a reversed stay', async () => {
+      await open('calendar');
+      const day = (name) => sample.getByRole('gridcell', { name });
+      await day(/June 30,/).click();
+      await day(/July 2,/).click();
+      await expect(sample.getByRole('gridcell', { selected: true })).toHaveCount(3);
+      await expect(day(/June 30,/)).toHaveAttribute('data-span', 'start');
+      await expect(day(/July 1,/)).toHaveAttribute('data-span', 'middle');
+      await expect(day(/July 2,/)).toHaveAttribute('data-span', 'end');
+      await expect(day(/July 2,/)).toBeFocused();
+      await open('date-field');
+      const start = sample.getByLabel('Stay start');
+      await start.fill('2024-02-29');
+      await start.blur();
+      await expect(sample.getByRole('alert')).toHaveCount(0);
+      const end = sample.getByLabel('Stay end');
+      await end.focus();
+      await end.fill('2024-02-28');
+      await end.blur();
+      await expect(end).toHaveAttribute('aria-invalid', 'true');
+      await end.fill('2024-03-02');
+      await expect(sample.getByRole('alert')).toHaveCount(0);
+    });
+    await t.test('pickers start on the committed value and skip unavailable time slots', async () => {
+      await open('date-picker');
+      const choose = sample.getByRole('button', { name: 'Choose Start date' });
+      await choose.click();
+      await expect(sample.getByRole('gridcell', { name: /June 10,/ })).toBeFocused();
+      await sample.getByRole('gridcell', { name: /June 12,/ }).press('Enter');
+      await expect(sample.getByRole('dialog')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(choose).toBeFocused();
+      await open('time-picker');
+      await sample.getByRole('button').click();
+      const exact = sample.getByRole('option', { name: '10:10' });
+      await expect(exact).toBeFocused();
+      await expect(exact).toBeInViewport();
+      await exact.press('ArrowDown');
+      await expect(sample.getByRole('option', { name: '10:45' })).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(sample.locator('input')).toHaveValue('10:45');
+    });
+    await t.test('choosing the end of an overnight event is atomic', async () => {
+      await open('date-time-picker');
+      const end = sample.getByRole('button', { name: 'Choose Recording end' });
+      const value = sample.getByLabel('Recording end', { exact: true });
+      await end.click();
+      await sample.getByRole('gridcell', { name: /June 12,/ }).click();
+      await page.keyboard.press('Escape');
+      await expect(value).toHaveValue('2026-06-11T01:00');
+      await end.click();
+      await sample.getByRole('gridcell', { name: /June 10,/ }).click();
+      await expect(sample.getByRole('option', { name: '23:00' })).toBeDisabled();
+      await sample.getByRole('gridcell', { name: /June 12,/ }).click();
+      await sample.getByRole('option', { name: '02:30' }).click();
+      await expect(value).toHaveValue('2026-06-12T02:30');
+      await expect(end).toBeFocused();
+    });
+
+    await t.test(
+      'a relative timestamp exposes its zone and the timer carries into hours without a jump',
+      async () => {
+        await open('timestamp');
+        const trigger = sample.getByRole('button');
+        await trigger.press('Enter');
+        await expect(sample.getByRole('dialog')).toContainText(/GMT\+9|KST/);
+        await page.keyboard.press('Escape');
+        await expect(trigger).toBeFocused();
+        await open('timer');
+        const clock = sample.getByRole('timer');
+        const width = (await clock.boundingBox()).width;
+        await expect(clock).toHaveText(/01:00:0[0-9]/, { timeout: 4500 });
+        await sample.getByRole('button', { name: 'Pause' }).click();
+        assert.equal((await clock.boundingBox()).width, width);
+        await sample.getByRole('button', { name: 'Reset' }).click();
+        await expect(clock).toHaveText('00:00:00');
+        await expect(sample.getByRole('button', { name: 'Resume' })).toBeVisible();
+      },
+    );
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

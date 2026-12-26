@@ -826,7 +826,7 @@ export const examples: DocPage[] = [
     'Data display',
     'Display a date in a chosen time zone.',
     'value accepts a Date, ISO string or epoch milliseconds. locale and timeZone default to en-US and UTC.',
-    'relative starts after hydration. The full date remains the accessible label.',
+    'relative starts after hydration. Press Enter or tap the relative time to read the full date and zone.',
   ),
   example(
     'Calendar',
@@ -850,7 +850,7 @@ export const examples: DocPage[] = [
     'Date and time',
     'Choose dates, months or years in a popup.',
     'granularity defaults to day. month uses YYYY-MM and year uses YYYY. range adds an end field.',
-    'Type into the field or open the calendar. Escape returns to Choose.',
+    'Type a date or press Alt+Down to open the calendar on the current date. Use isDateDisabled to exclude days. Escape restores focus.',
   ),
   example(
     'DateTimePicker',
@@ -858,7 +858,7 @@ export const examples: DocPage[] = [
     'Date and time',
     'Choose local dates and times together.',
     'timeZone labels the wall time without converting it. The app resolves DST and converts to an instant. Values use YYYY-MM-DDTHH:mm.',
-    'Choose a day and then a time. range adds paired controls.',
+    'Choosing a time commits the day and time together. Escape discards the draft. range adds paired controls.',
   ),
   example(
     'TimeField',
@@ -874,7 +874,7 @@ export const examples: DocPage[] = [
     'Date and time',
     'Choose from suggested local times.',
     'interval sets the suggestion spacing in minutes and defaults to 30. range adds an end field.',
-    'Type a time or Tab through the suggestions. Escape dismisses the popup.',
+    'Type a time or use arrows to skip unavailable times. isTimeDisabled marks unavailable slots. Escape dismisses the popup.',
   ),
   example(
     'ColorArea',
