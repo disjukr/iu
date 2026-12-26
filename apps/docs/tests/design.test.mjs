@@ -604,6 +604,8 @@ test('component design in real layouts', async (t) => {
         await button('Edit members').click();
         const search = sample.getByRole('searchbox');
         await expect(search).toBeFocused();
+        await page.mouse.click(5, 5);
+        await expect(search).toBeVisible();
         await search.fill('noah');
         await expect(sample.getByRole('checkbox')).toHaveCount(1);
         await sample.getByText('Noah Chen').click();
@@ -628,6 +630,53 @@ test('component design in real layouts', async (t) => {
         }
       },
     );
+    await t.test('only a click that starts and ends on the drawer backdrop dismisses it', async () => {
+      await open('drawer');
+      const trigger = sample.getByRole('button', { name: 'Show filters' });
+      const drawer = sample.getByRole('dialog');
+      const unread = drawer.getByRole('checkbox', { name: 'Unread only' });
+      try {
+        for (const width of [390, 910]) {
+          await page.setViewportSize({ width, height: 840 });
+          await trigger.click();
+          await expect(unread).not.toBeChecked();
+          await unread.check();
+          const heading = await drawer.getByRole('heading').boundingBox();
+          await page.mouse.move(heading.x + 5, heading.y + 5);
+          await page.mouse.down();
+          await page.mouse.move(12, 12, { steps: 4 });
+          await page.mouse.up();
+          await expect(unread).toBeChecked();
+          await page.mouse.click(12, 12);
+          await expect(drawer).toBeHidden();
+          await expect(trigger).toBeFocused();
+          await expect(sample.locator('output')).toHaveText('All messages');
+        }
+      } finally {
+        await page.setViewportSize({ width: 390, height: 840 });
+      }
+    });
+    await t.test('tapping the drawer backdrop does not activate links behind it', async () => {
+      const touch = await browser.newPage({
+        viewport: { width: 390, height: 840 },
+        hasTouch: true,
+        reducedMotion: 'reduce',
+      });
+      try {
+        await touch.goto(server.resolvedUrls.local[0] + '#/components/drawer');
+        const link = await touch.getByRole('link', { name: 'iu home' }).boundingBox();
+        const trigger = touch.getByRole('button', { name: 'Show filters' });
+        await trigger.tap();
+        const drawer = touch.getByRole('dialog');
+        await expect(drawer).toBeVisible();
+        await touch.touchscreen.tap(link.x + link.width / 2, link.y + link.height / 2);
+        await expect(drawer).toBeHidden();
+        await expect(trigger).toBeFocused();
+        await expect(touch).toHaveURL(/#\/components\/drawer$/);
+      } finally {
+        await touch.close();
+      }
+    });
     await t.test('keyboard access to profiles, dynamic focus boundaries and hidden file labels', async () => {
       await open('hover-card');
       const name = sample.getByRole('button', { name: '최종찬' });

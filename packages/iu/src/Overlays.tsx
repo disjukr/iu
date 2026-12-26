@@ -165,6 +165,14 @@ function Surface(p: SurfaceProps) {
     },
   );
   const close = () => set(false);
+  // Keep the backdrop in place through click. Dismissing on pointerup can
+  // send the following touch-generated click to a link underneath in WebKit.
+  let pressedOutside = false;
+  function outside(el: HTMLDialogElement, e: MouseEvent) {
+    if (e.target !== el) return false;
+    const { left, right, top, bottom } = el.getBoundingClientRect();
+    return e.clientX < left || e.clientX >= right || e.clientY < top || e.clientY >= bottom;
+  }
   return (
     <>
       {p.trigger != null && (
@@ -195,6 +203,16 @@ function Surface(p: SurfaceProps) {
         onCancel={(e) => {
           e.preventDefault();
           if (!p.alert) set(false);
+        }}
+        onPointerDown={(e) => {
+          pressedOutside = !!p.edge && p.modal !== false && outside(e.currentTarget, e);
+        }}
+        onClick={(e) => {
+          if (pressedOutside && outside(e.currentTarget, e)) {
+            e.stopPropagation();
+            close();
+          }
+          pressedOutside = false;
         }}
         onKeyDown={(e) => {
           if (e.key === 'Escape' && p.modal === false) set(false);

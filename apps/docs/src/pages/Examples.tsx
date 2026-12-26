@@ -788,7 +788,7 @@ export const examples: DocPage[] = [
     'Overlays',
     'Open a panel along a screen edge.',
     'edge defaults to end. Choose start, top, bottom or auto to dock at the bottom on small screens and the end on larger ones.',
-    'Start and end follow document direction. Escape returns to the trigger.',
+    'Start and end follow document direction. Press Escape or click the backdrop to close and return to the trigger.',
   ),
   example(
     'FocusTrap',
