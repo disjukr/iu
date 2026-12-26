@@ -495,6 +495,84 @@ test('component design in real layouts', async (t) => {
       assert.equal(page.url(), route);
     });
 
+    await t.test('lateral menu navigation, shortcuts and pointer actions return to the trigger', async () => {
+      await open('menubar');
+      const item = name => sample.getByRole('menuitem', { name, exact: true });
+      await item('File').press('ArrowDown');
+      await expect(item('New')).toBeFocused();
+      await page.keyboard.press('ArrowRight');
+      await expect(item('Bold')).toBeFocused();
+      await page.keyboard.press('Control+b');
+      await expect(item('Edit')).toBeFocused();
+      await expect(sample.locator('p')).toHaveCSS('font-weight', '700');
+
+      await open('menu-button');
+      const actions = sample.getByRole('button', { name: 'Actions' });
+      await actions.click();
+      await page.keyboard.press('F2');
+      const name = sample.getByRole('textbox', { name: 'File name' });
+      await expect(name).toBeFocused();
+      await name.fill('New notes');
+      await name.press('Enter');
+      await expect(sample.getByText('New notes')).toBeVisible();
+      await open('context-menu');
+      const file = sample.getByRole('group', { name: 'File' });
+      await file.click({ button: 'right', position: { x: (await file.boundingBox()).width - 5, y: 8 } });
+      const menu = sample.getByRole('menu');
+      await expect(menu).toBeVisible();
+      await expect.poll(async () => {
+        const rect = await menu.boundingBox();
+        return rect.x + rect.width;
+      }).toBeLessThanOrEqual(390);
+      await page.keyboard.press('End');
+      await expect(item('Move to trash')).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(file).toBeFocused();
+    });
+
+    await t.test('command selection leaves the search field in place and remembers recent choices', async () => {
+      await open('command-palette');
+      const trigger = sample.getByRole('button', { name: 'Find command' });
+      await trigger.click();
+      const search = sample.getByRole('combobox');
+      await expect(search).toBeFocused();
+      await search.press('ArrowDown');
+      await expect(search).toBeFocused();
+      await expect(sample.getByRole('option', { selected: true })).toHaveAccessibleName('Rename');
+      const bounds = await search.boundingBox();
+      await search.fill('nothing like this');
+      await expect(sample.getByRole('status')).toHaveText('No commands');
+      assert.deepEqual(await search.boundingBox(), bounds);
+      await search.fill('회의');
+      await search.dispatchEvent('compositionstart');
+      await search.press('Enter');
+      await expect(search).toBeFocused();
+      await search.dispatchEvent('compositionend');
+      await search.press('Enter');
+      await expect(trigger).toBeFocused();
+      await expect(sample.getByText('회의록', { exact: true }).first()).toBeVisible();
+      await trigger.click();
+      await expect(sample.getByRole('option').first()).toHaveAccessibleName('회의록');
+      await page.keyboard.press('Escape');
+      await expect(trigger).toBeFocused();
+    });
+
+    await t.test('removing an earlier filter keeps the condition being edited', async () => {
+      await open('power-search');
+      const action = name => sample.getByRole('button', { name });
+      await action('Edit Status is Open').click();
+      const input = sample.getByLabel('Value');
+      await expect(input).toBeFocused();
+      await input.fill('Closed');
+      await action('Remove Owner is Mina').click();
+      await expect(input).toBeFocused();
+      await expect(input).toHaveValue('Closed');
+      await input.press('Enter');
+      await expect(action('Edit Status is Closed')).toBeVisible();
+      await expect(action('Edit Status is Open')).toHaveCount(0);
+      await expect(sample.locator('output')).toHaveText('1 matching ticket');
+    });
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

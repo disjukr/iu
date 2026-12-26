@@ -577,7 +577,7 @@ export const examples: DocPage[] = [
     'menu-button',
     'Actions',
     'Open a list of actions.',
-    'label names the button. Each action supplies label and onSelect.',
+    'label names the button. Give each action a label and onSelect. shortcut adds a key combination and danger separates destructive actions.',
     'Open with Down. Use arrows or initial letters and Escape to return.',
   ),
   example(
@@ -593,7 +593,7 @@ export const examples: DocPage[] = [
     'command-palette',
     'Actions',
     'Filter commands in a dialog.',
-    'actions supply command labels and callbacks. placeholder hints at the search syntax.',
+    'Each action has a label and callback. Optional shortcuts use aria-keyshortcuts syntax. Recent commands appear first.',
     'Type to filter, use arrows to move and Enter to run a command.',
   ),
   example(

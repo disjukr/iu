@@ -19,7 +19,15 @@ export type OpenProps = {
   disabled?: boolean;
 };
 export type Option = { value: string; label: string; disabled?: boolean; icon?: JSX.Element };
-export type Action = { label: string; disabled?: boolean; onSelect: () => void; icon?: JSX.Element };
+export type Action = {
+  label: string;
+  disabled?: boolean;
+  onSelect: () => void;
+  icon?: JSX.Element;
+  /** A key combination in aria-keyshortcuts format, active while this list is open. */
+  shortcut?: string;
+  danger?: boolean;
+};
 export function state<T>(p: ValueProps<T>, initial: T) {
   const start = p.defaultValue === undefined ? initial : p.defaultValue;
   const [local, set] = createSignal<T>(() => start);

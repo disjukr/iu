@@ -146,7 +146,7 @@ test('component motion', async (t) => {
       await expect(items.first()).toBeFocused();
       await page.keyboard.press('ArrowDown');
       await page.keyboard.press('Enter');
-      await expect(demo.locator('output')).toHaveText('Rename');
+      await expect(demo.locator('output')).toHaveText('New folder');
       await expect(trigger).toBeFocused();
       await expect(menu).toBeHidden();
     });

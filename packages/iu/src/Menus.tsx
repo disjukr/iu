@@ -1,18 +1,59 @@
-import { For, createSignal, createUniqueId } from 'solid-js';
+import { For, createMemo, createSignal, createUniqueId, onSettled } from 'solid-js';
 import type { JSX } from '@solidjs/web';
+import expand from '@iconify-icons/material-symbols/expand-more';
+import searchIcon from '@iconify-icons/material-symbols/search';
+import { KeyboardKey } from './Content.js';
+import { inner } from './input.css.js';
+import * as m from './menu.css.js';
 import add from '@iconify-icons/material-symbols/add';
 import { Button } from './Button.js';
 import { Floating } from './Floating.js';
 import { Icon } from './Icon.js';
 import { Dialog } from './Overlays.js';
-import { TextField } from './Fields.js';
-import { aria, disclosure, move, type Action, type OpenProps } from './state.js';
+import { aria, disclosure, move, rtl, type Action, type OpenProps } from './state.js';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
 export type MenuButtonProps = OpenProps & { label: string; actions: readonly Action[] };
 export type ContextMenuProps = MenuButtonProps & { children: JSX.Element };
+function shortcut(e: KeyboardEvent, actions: readonly Action[]) {
+  if (e.isComposing || e.keyCode === 229) return;
+  const actual = [
+    e.ctrlKey && 'control',
+    e.metaKey && 'meta',
+    e.shiftKey && 'shift',
+    e.altKey && 'alt',
+    e.key.toLowerCase(),
+  ].filter(Boolean);
+  return actions.find((action) => {
+    if (action.disabled || !action.shortcut) return false;
+    const keys = action.shortcut.toLowerCase().split('+');
+    return keys.length === actual.length && keys.every((key) => actual.includes(key));
+  });
+}
+function Caption(p: { action: Action }) {
+  return (
+    <>
+      {p.action.icon}
+      <span>{p.action.label}</span>
+      {p.action.shortcut && (
+        <span class={m.hint} aria-hidden="true">
+          <For each={p.action.shortcut.split('+')}>
+            {(key) => <KeyboardKey>{key === 'Control' ? 'Ctrl' : key}</KeyboardKey>}
+          </For>
+        </span>
+      )}
+    </>
+  );
+}
 function Actions(
-  p: MenuButtonProps & { context?: boolean; children?: JSX.Element; bar?: boolean; dial?: boolean },
+  p: MenuButtonProps & {
+    context?: boolean;
+    children?: JSX.Element;
+    bar?: boolean;
+    dial?: boolean;
+    tab?: number;
+    point?: () => void;
+  },
 ) {
   const [open, set] = disclosure(p),
     [anchor, ref] = createSignal<HTMLElement>(),
@@ -26,6 +67,7 @@ function Actions(
     'aria-controls': id,
     'aria-haspopup': 'menu' as const,
     onKeyDown(e: KeyboardEvent) {
+      if (e.isComposing || e.keyCode === 229) return;
       if (
         (p.context && (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) ||
         (!p.context && ['ArrowDown', 'ArrowUp'].includes(e.key))
@@ -37,21 +79,42 @@ function Actions(
       }
     },
   };
+  function run(action: Action) {
+    if (action.disabled || p.disabled) return;
+    set(false);
+    anchor()?.focus({ preventScroll: true });
+    action.onSelect();
+  }
   function key(e: KeyboardEvent & { currentTarget: HTMLElement }) {
+    if (e.isComposing || e.keyCode === 229) return;
+    const action = shortcut(e, p.actions);
+    if (action) {
+      e.preventDefault();
+      run(action);
+      return;
+    }
     move(e, e.currentTarget, 'button', 'y');
     if (p.bar && ['ArrowRight', 'ArrowLeft'].includes(e.key)) {
-      const bar = anchor()?.closest<HTMLElement>('[role=menubar]');
-      if (bar) {
-        set(false);
-        anchor()?.focus();
-        anchor()?.dispatchEvent(new KeyboardEvent('keydown', { key: e.key, bubbles: true }));
+      const button = anchor();
+      const bar = button?.closest<HTMLElement>('[role=menubar]');
+      if (bar && button) {
+        e.preventDefault();
+        e.stopPropagation();
+        const buttons = Array.from(bar.querySelectorAll<HTMLElement>(':scope > button:enabled'));
+        const offset = (e.key === 'ArrowRight' ? 1 : -1) * (rtl(bar) ? -1 : 1);
+        const next = buttons[(buttons.indexOf(button) + offset + buttons.length) % buttons.length];
+        if (next && next !== button) {
+          set(false);
+          next.focus();
+          next.click();
+        }
       }
     }
     if (e.key === 'Tab') {
       set(false);
       anchor()?.focus();
     }
-    if (e.key.length === 1 && e.key !== ' ') {
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1 && e.key !== ' ') {
       const list = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
       const start = list.indexOf(e.target as HTMLButtonElement) + 1;
       [...list.slice(start), ...list.slice(0, start)]
@@ -68,7 +131,7 @@ function Actions(
           tabindex={p.disabled ? -1 : 0}
           role="group"
           aria-label={p.label}
-          class={s.panel}
+          class={m.context}
           onContextMenu={(e) => {
             if (!p.disabled) {
               e.preventDefault();
@@ -83,8 +146,12 @@ function Actions(
         <Button
           ref={ref}
           {...trigger}
-          class={p.dial && s.dial}
-          variant={p.dial ? 'primary' : 'secondary'}
+          class={p.dial ? s.dial : !p.bar && s.expandTrigger}
+          variant={p.dial ? 'primary' : p.bar ? 'ghost' : 'secondary'}
+          tabindex={p.tab}
+          aria-label={p.label}
+          title={p.dial ? p.label : undefined}
+          onFocus={() => p.point?.()}
           role={p.bar ? 'menuitem' : undefined}
           disabled={p.disabled}
           onClick={() => {
@@ -92,13 +159,14 @@ function Actions(
             set(!open());
           }}
         >
-          {p.dial && <Icon icon={add} />}
-          {p.label}
+          {p.dial ? <Icon icon={add} size="1.25em" /> : p.label}
+          {!p.bar && !p.dial && <Icon icon={expand} size="1.125em" />}
         </Button>
       )}
       <Floating
         anchor={anchor()}
         point={point()}
+        class={[p.dial ? m.shortcuts : m.flyout, p.bar && m.barPanel]}
         placement={p.dial ? 'top-end' : undefined}
         role="menu"
         id={id}
@@ -113,17 +181,15 @@ function Actions(
               <button
                 role="menuitem"
                 type="button"
-                class={s.item}
+                class={m.action}
+                aria-label={action.label}
+                data-danger={aria(action.danger)}
+                aria-keyshortcuts={action.shortcut}
                 tabindex={-1}
                 disabled={action.disabled}
-                onClick={() => {
-                  set(false);
-                  anchor()?.focus();
-                  action.onSelect();
-                }}
+                onClick={() => run(action)}
               >
-                {action.icon}
-                {action.label}
+                <Caption action={action} />
               </button>
             )}
           </For>
@@ -140,64 +206,148 @@ export function ContextMenu(p: ContextMenuProps) {
 }
 export type MenubarProps = { label: string; menus: readonly MenuButtonProps[] };
 export function Menubar(p: MenubarProps) {
+  const [index, setIndex] = createSignal(0);
+  const active = () =>
+    p.menus[index()] && !p.menus[index()].disabled ? index() : p.menus.findIndex((menu) => !menu.disabled);
   return (
     <div
-      class={s.row}
+      class={m.bar}
       role="menubar"
       aria-label={p.label}
-      onKeyDown={(e) => move(e, e.currentTarget, ':scope > button', 'x', true)}
+      onKeyDown={(e) => move(e, e.currentTarget, ':scope > button', 'x')}
     >
-      <For each={p.menus}>{(m) => <Actions {...m} bar />}</For>
+      <For each={p.menus}>
+        {(menu, i) => <Actions {...menu} bar point={() => setIndex(i())} tab={i() === active() ? 0 : -1} />}
+      </For>
     </div>
   );
 }
 export type SpeedDialProps = MenuButtonProps;
 export function SpeedDial(p: SpeedDialProps) {
   return (
-    <div style={{ position: 'fixed', 'inset-inline-end': '1em', 'inset-block-end': '1em', 'z-index': 5 }}>
+    <div class={m.fab}>
       <Actions {...p} dial />
     </div>
   );
 }
 export type CommandPaletteProps = MenuButtonProps & { placeholder?: string };
 export function CommandPalette(p: CommandPaletteProps) {
-  const [open, set] = disclosure(p),
-    [query, search] = createSignal('');
-  const matches = () =>
-    p.actions.filter((a) => a.label.toLocaleLowerCase().includes(query().trim().toLocaleLowerCase()));
-  function run(a?: Action) {
-    if (a && !a.disabled) {
-      set(false);
+  const [open, set] = disclosure(p);
+  const [query, search] = createSignal('');
+  const [cursor, point] = createSignal<Action>();
+  const [recent, remember] = createSignal<string[]>([]);
+  const id = 'iu-commands-' + createUniqueId();
+  const matches = createMemo(() => {
+    const term = query().trim().toLowerCase();
+    if (term) return p.actions.filter((a) => a.label.toLowerCase().includes(term));
+    const history = recent().flatMap((name) => p.actions.filter((a) => a.label === name));
+    return [...history, ...p.actions.filter((a) => !history.includes(a))];
+  });
+  const enabled = () => matches().filter((a) => !a.disabled);
+  const current = () => enabled().find((a) => a === cursor()) ?? enabled()[0];
+  const activeId = () => current() && id + '-' + matches().indexOf(current());
+  let composing = false;
+  function change(value: boolean) {
+    set(value);
+    if (!value) {
       search('');
-      a.onSelect();
+      point(undefined);
+      composing = false;
+    }
+  }
+  function run(action?: Action) {
+    if (!action || action.disabled || p.disabled) return;
+    remember([action.label, ...recent().filter((name) => name !== action.label)].slice(0, 3));
+    change(false);
+    action.onSelect();
+  }
+  function key(e: KeyboardEvent) {
+    if (composing || e.isComposing || e.keyCode === 229) return;
+    const direct = shortcut(e, p.actions);
+    if (direct || e.key === 'Enter') {
+      e.preventDefault();
+      run(direct ?? current());
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const items = enabled();
+      if (!items.length) return;
+      const next = items.indexOf(current()) + (e.key === 'ArrowDown' ? 1 : -1);
+      point(items[(next + items.length) % items.length]);
+      onSettled(() => document.getElementById(activeId()!)?.scrollIntoView({ block: 'nearest' }));
     }
   }
   return (
-    <Dialog title={p.label} trigger={p.label} open={open()} onOpenChange={set} disabled={p.disabled}>
-      <div
-        class={s.stack}
-        onKeyDown={(e) => {
-          if (e.isComposing) return;
-          if (e.key === 'Enter' && e.target instanceof HTMLInputElement) {
-            e.preventDefault();
-            run(matches().find((a) => !a.disabled));
-          } else move(e, e.currentTarget, 'input,button', 'y');
-        }}
-      >
-        <TextField
-          aria-label="Find command"
-          placeholder={p.placeholder}
-          value={query()}
-          onValueChange={search}
-        />
-        <For each={matches()} fallback={<span role="status">No commands</span>}>
-          {(a) => (
-            <button type="button" class={s.item} disabled={a.disabled} onClick={() => run(a)}>
-              {a.icon}
-              {a.label}
-            </button>
-          )}
-        </For>
+    <Dialog
+      class={m.palette}
+      title={p.label}
+      trigger={
+        <>
+          <Icon icon={searchIcon} size="1.125em" />
+          {p.label}
+        </>
+      }
+      open={open()}
+      onOpenChange={change}
+      disabled={p.disabled}
+    >
+      <div class={s.stack}>
+        <div class={m.paletteInput}>
+          <Icon icon={searchIcon} size="1.25em" />
+          <input
+            role="combobox"
+            type="text"
+            aria-label="Find command"
+            aria-controls={id}
+            aria-expanded="true"
+            aria-autocomplete="list"
+            aria-activedescendant={activeId()}
+            placeholder={p.placeholder ?? 'Search commands'}
+            class={inner}
+            autocomplete="off"
+            value={query()}
+            onKeyDown={key}
+            onInput={(e) => {
+              search(e.currentTarget.value);
+              point(undefined);
+            }}
+            onCompositionStart={() => {
+              composing = true;
+            }}
+            onCompositionEnd={() => {
+              composing = false;
+            }}
+          />
+        </div>
+        <div role="listbox" aria-label="Commands" id={id} class={m.results}>
+          <For
+            each={matches()}
+            fallback={
+              <span class={m.empty} role="status">
+                No commands
+              </span>
+            }
+          >
+            {(a, i) => (
+              <div
+                role="option"
+                id={id + '-' + i()}
+                aria-label={a.label}
+                aria-keyshortcuts={a.shortcut}
+                aria-disabled={aria(a.disabled)}
+                data-danger={aria(a.danger)}
+                aria-selected={aria(current() === a)}
+                class={m.action}
+                onPointerDown={(e) => e.preventDefault()}
+                onPointerMove={() => {
+                  if (!a.disabled) point(a);
+                }}
+                onClick={() => run(a)}
+              >
+                <Caption action={a} />
+              </div>
+            )}
+          </For>
+        </div>
       </div>
     </Dialog>
   );

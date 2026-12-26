@@ -272,8 +272,8 @@ test(
         await expect(example).toHaveAttribute('dir', 'rtl');
         if (name === 'SpeedDial') {
           await example.getByRole('button', { name: 'Actions' }).click();
-          await page.getByRole('menuitem', { name: 'Rename' }).click();
-          await expect(example.locator('output')).toHaveText('Rename');
+          await page.getByRole('menuitem', { name: 'Folder' }).click();
+          await expect(example.locator('output')).toHaveText('New folder');
         }
         await expect(page.locator('main pre.shiki').last()).toContainText("from 'iu'");
         const excess = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

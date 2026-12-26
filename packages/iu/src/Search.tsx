@@ -2,7 +2,10 @@ import { createSignal, createUniqueId, For, omit, onSettled, createMemo } from '
 import { Textarea, type TextareaProps, TextField } from './Fields.js';
 import { Select } from './Select.js';
 import { Button } from './Button.js';
-import { Tag } from './Choices.js';
+import close from '@iconify-icons/material-symbols/close';
+import { Icon } from './Icon.js';
+import * as m from './menu.css.js';
+import * as motion from './motion.css.js';
 import { state, aria, type Option, type ValueProps } from './state.js';
 import { Floating } from './Floating.js';
 import * as f from './field.css.js';
@@ -203,9 +206,13 @@ export function PowerSearch(p: PowerSearchProps) {
   const facet = () => p.fields.find((o) => o.value === field()),
     current = () => operator() || facet()?.operators[0] || '';
   const id = 'iu-values-' + createUniqueId();
+  let input: HTMLInputElement;
+  const title = (token: FilterToken) => p.fields.find((o) => o.value === token.field)?.label ?? token.field;
+  const caption = (token: FilterToken) => [title(token), token.operator, token.value].join(' ');
   function clear() {
     edit(-1);
     write('');
+    onSettled(() => input.focus());
   }
   function save() {
     if (!current() || !draft().trim() || !facet() || p.disabled) return;
@@ -214,31 +221,55 @@ export function PowerSearch(p: PowerSearchProps) {
     clear();
   }
   return (
-    <div class={s.stack} role="search">
-      <div class={s.row}>
-        <For each={tokens()}>
-          {(t, i) => (
-            <Tag
-              label={[p.fields.find((o) => o.value === t.field)?.label ?? t.field, t.operator, t.value].join(
-                ' ',
-              )}
-              disabled={p.disabled}
-              selected={i() === editing()}
-              onSelectedChange={() => {
-                pick(t.field);
-                op(t.operator);
-                write(t.value);
-                edit(i());
-              }}
-              onRemove={() => {
-                set(tokens().filter((_, j) => j !== i()));
-                clear();
-              }}
-            />
-          )}
-        </For>
-      </div>
-      <div class={s.row}>
+    <div class={m.filters} role="search">
+      {!!tokens().length && (
+        <div class={s.row}>
+          <For each={tokens()}>
+            {(t, i) => (
+              <span class={[m.filter, motion.enter]}>
+                <Button
+                  variant="ghost"
+                  padding="custom"
+                  disabled={p.disabled}
+                  aria-label={'Edit ' + caption(t)}
+                  aria-pressed={aria(i() === editing())}
+                  onClick={() => {
+                    if (i() === editing()) return clear();
+                    pick(t.field);
+                    op(t.operator);
+                    write(t.value);
+                    edit(i());
+                    onSettled(() => {
+                      input.focus();
+                      input.select();
+                    });
+                  }}
+                >
+                  {title(t)} <span class={m.operator}>{t.operator}</span> {t.value}
+                </Button>
+                <Button
+                  variant="ghost"
+                  padding="custom"
+                  disabled={p.disabled}
+                  aria-label={'Remove ' + caption(t)}
+                  onClick={() => {
+                    const index = i();
+                    set(tokens().filter((_, j) => j !== index));
+                    if (editing() === index) clear();
+                    else {
+                      if (editing() > index) edit(editing() - 1);
+                      onSettled(() => input.focus());
+                    }
+                  }}
+                >
+                  <Icon icon={close} size="1.125em" />
+                </Button>
+              </span>
+            )}
+          </For>
+        </div>
+      )}
+      <div class={m.builder}>
         <Select
           native
           label="Field"
@@ -261,12 +292,21 @@ export function PowerSearch(p: PowerSearchProps) {
         />
         <TextField
           label="Value"
+          ref={(el) => {
+            input = el;
+          }}
           list={id}
           disabled={p.disabled}
           value={draft()}
           onValueChange={write}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.isComposing) {
+            if (e.isComposing || e.keyCode === 229) return;
+            if (e.key === 'Escape' && editing() >= 0) {
+              e.preventDefault();
+              e.stopPropagation();
+              clear();
+            }
+            if (e.key === 'Enter') {
               e.preventDefault();
               save();
             }
@@ -277,12 +317,22 @@ export function PowerSearch(p: PowerSearchProps) {
             <option value={x} />
           ))}
         </datalist>
-        <Button disabled={p.disabled || !current() || !draft().trim()} onClick={save}>
+      </div>
+      <div class={s.row}>
+        <Button
+          variant={p.onSearch ? 'secondary' : 'primary'}
+          disabled={p.disabled || !current() || !draft().trim()}
+          onClick={save}
+        >
           {editing() < 0 ? 'Add filter' : 'Update filter'}
         </Button>
-        {editing() >= 0 && <Button onClick={clear}>Cancel</Button>}
+        {editing() >= 0 && (
+          <Button variant="ghost" onClick={clear}>
+            Cancel
+          </Button>
+        )}
         {p.onSearch && (
-          <Button disabled={p.disabled} onClick={() => p.onSearch?.(tokens())}>
+          <Button variant="primary" disabled={p.disabled} onClick={() => p.onSearch?.(tokens())}>
             Search
           </Button>
         )}

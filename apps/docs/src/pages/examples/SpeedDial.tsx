@@ -1,20 +1,39 @@
+import note from '@iconify-icons/material-symbols/note-add-outline';
+import folder from '@iconify-icons/material-symbols/create-new-folder-outline';
+import list from '@iconify-icons/material-symbols/checklist';
 import { createSignal } from 'solid-js';
-import { SpeedDial } from 'iu';
+import { Icon, SpeedDial, Stack, Text } from 'iu';
 export default function Example() {
-  const [text, setText] = createSignal('');
-  const actions = ['Open', 'Rename', 'Archive'].map((label) => ({ label, onSelect: () => setText(label) }));
+  const [created, add] = createSignal('');
   return (
     <div
       style={{
         contain: 'layout',
-        'min-block-size': '4.75em',
-        'padding-inline-end': '9em',
+        'min-block-size': '15em',
+        'padding-inline-end': '5em',
         display: 'grid',
-        'align-items': 'center',
+        'align-content': 'start',
       }}
     >
-      <SpeedDial label="Actions" actions={actions} />
-      <output>{text()}</output>
+      <Stack gap="1em">
+        <strong>My workspace</strong>
+        <Text>Research</Text>
+        <Text>Field notes</Text>
+        <Text>Print checklist</Text>
+        <output>{created()}</output>
+      </Stack>
+      <SpeedDial
+        label="Actions"
+        actions={[
+          { label: 'Note', icon: <Icon icon={note} size="1.25em" />, onSelect: () => add('New note') },
+          { label: 'Folder', icon: <Icon icon={folder} size="1.25em" />, onSelect: () => add('New folder') },
+          {
+            label: 'Checklist',
+            icon: <Icon icon={list} size="1.25em" />,
+            onSelect: () => add('New checklist'),
+          },
+        ]}
+      />
     </div>
   );
 }
