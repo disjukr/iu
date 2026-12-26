@@ -16,7 +16,7 @@ export default function Example() {
       {on() && (
         <FloatingPanel
           title="Inspector"
-          defaultValue={{ x: 48, y: 80, width: 292, height: 210 }}
+          defaultValue={{ x: 48, y: 80, width: 292, height: 176 }}
           onClose={() => {
             setOn(false);
             onSettled(() => trigger.focus());

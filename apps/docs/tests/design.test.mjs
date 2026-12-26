@@ -716,8 +716,23 @@ test('component design in real layouts', async (t) => {
       await button('Open inspector').click();
       const panel = sample.getByRole('region', { name: 'Inspector' });
       const x = (await panel.boundingBox()).x;
-      await button('Move Inspector').press('ArrowLeft');
+      const move = button('Move Inspector');
+      const close = button('Close');
+      const bar = await move.locator('..').boundingBox();
+      const hit = await close.boundingBox();
+      const icon = await close.locator('svg').boundingBox();
+      assert.ok(bar.height <= 36 && hit.width >= 32 && hit.height >= 32);
+      assert.ok(icon.width >= 24 && icon.height >= 24);
+      assert.equal(icon.y + icon.height / 2, bar.y + bar.height / 2);
+      await move.press('ArrowLeft');
       await expect.poll(async () => (await panel.boundingBox()).x).toBe(x - 10);
+      await page.mouse.move(bar.x + 115, bar.y + 18);
+      await page.mouse.down();
+      await page.mouse.move(bar.x + 145, bar.y + 38, { steps: 3 });
+      await page.mouse.up();
+      await expect.poll(async () => (await panel.boundingBox()).x).toBe(x + 20);
+      await move.locator('span').evaluate((title) => (title.textContent = title.textContent.repeat(12)));
+      await expect.poll(async () => (await close.boundingBox()).width).toBe(hit.width);
       await page.setViewportSize({ width: 290, height: 220 });
       try {
         await expect(button('Close')).toBeInViewport({ ratio: 1 });

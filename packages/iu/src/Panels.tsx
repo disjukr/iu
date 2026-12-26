@@ -166,7 +166,7 @@ export function FloatingPanel(p: FloatingPanelProps) {
           <Icon icon={resizeIcon} />
         ) : (
           <>
-            <Icon icon={drag} size="1.125em" />
+            <Icon icon={drag} />
             <span>{p.title}</span>
           </>
         )}
@@ -196,8 +196,14 @@ export function FloatingPanel(p: FloatingPanelProps) {
       <div class={o.bar}>
         {handle(false)}
         {p.onClose && (
-          <Button variant="ghost" padding="fit" aria-label="Close" onClick={() => p.onClose?.()}>
-            <Icon icon={closeIcon} size="1.125em" />
+          <Button
+            class={o.panelClose}
+            variant="ghost"
+            padding="custom"
+            aria-label="Close"
+            onClick={() => p.onClose?.()}
+          >
+            <Icon icon={closeIcon} size="1.5em" />
           </Button>
         )}
       </div>

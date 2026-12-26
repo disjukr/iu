@@ -136,20 +136,27 @@ export const compactPanel = style([
 ]);
 export const bar = style({
   display: 'flex',
-  alignItems: 'center',
-  gap: '.25em',
-  borderBlockEnd: rule,
-  paddingInlineEnd: '.375em',
-  backgroundColor: ink(3),
+  minBlockSize: '2.25em',
+  paddingInlineEnd: '.125em',
+  boxShadow: `inset 0 -1px ${ink(14)}`,
+});
+export const panelClose = style({
+  alignSelf: 'center',
+  flexShrink: 0,
+  inlineSize: '2.25em',
+  blockSize: '2em',
+  selectors: { '&:focus-visible': { outlineOffset: '-2px' } },
+  '@media': { '(pointer: coarse)': { inlineSize: '2.5em', blockSize: '2.5em' } },
 });
 export const handle = style([
   focusRing,
   {
     display: 'flex',
     flex: 1,
+    minInlineSize: 0,
     alignItems: 'center',
-    gap: '.5em',
-    padding: '.75em',
+    gap: '.375em',
+    paddingInline: '.625em',
     font: 'inherit',
     fontWeight: 600,
     background: 'transparent',
@@ -175,7 +182,13 @@ export const handle = style([
     },
   },
 ]);
-globalStyle(`${handle} > span`, { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' });
+globalStyle(`${handle} > span`, {
+  fontSize: '.875em',
+  lineHeight: 1.4,
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+});
 export const panelBody = style({
   overflow: 'auto',
   overscrollBehavior: 'contain',
