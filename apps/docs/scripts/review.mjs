@@ -10,7 +10,7 @@ import { exampleBuild } from '../../../scripts/example-build.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const folder = resolve(root, '../../dist/review');
 await mkdir(folder, { recursive: true });
-const brandLicense = await readFile(resolve(root, 'src/rieul/rieul.LICENSE.txt'), 'utf8');
+const rieulLicense = await readFile(resolve(root, 'src/rieul/rieul.LICENSE.txt'), 'utf8');
 
 for (const [input, name] of [
   ['rieul.html', 'rieul'],
@@ -61,7 +61,7 @@ for (const [input, name] of [
   await writeFile(resolve(folder, name + '.html'), html);
   await writeFile(
     resolve(folder, name + '-licenses.md'),
-    get('licenses.md') + (name === 'rieul' ? '\n\n# Rieul mark and capability names\n\n' + brandLicense : ''),
+    get('licenses.md') + (name === 'rieul' ? '\n\n# Rieul mark, capability names and workbench wallpaper\n\n' + rieulLicense : ''),
   );
   console.log('dist/review/' + name + '.html', Math.round(Buffer.byteLength(html) / 1024) + ' KiB');
 }

@@ -42,7 +42,7 @@
 | 터미널 | `terminal` | [Applications.tsx](../../apps/docs/src/rieul/Applications.tsx) |
 | 프로세스·창 | `processes`, `process`, `windows`, `window` | [System.tsx](../../apps/docs/src/rieul/System.tsx) |
 
-등록, 승인, 화면 공유, 업데이트, 앱 실행과 터미널 응답은 예시 데이터로 재현한다. 주소를 입력해도 외부 기기에 접속하지 않는다. `native`는 데몬 쪽 창을 브라우저에서 재구성했다. PDF는 인쇄 안내서 두 쪽을 조판한 예시이며, 바이너리와 큰 파일은 일부 샘플 바이트만 보여 준다. 로고와 기능 이름의 출처는 [Rieul 라이선스](../../apps/docs/src/rieul/rieul.LICENSE.txt)에 적었다.
+등록, 승인, 화면 공유, 업데이트, 앱 실행과 터미널 응답은 예시 데이터로 재현한다. 주소를 입력해도 외부 기기에 접속하지 않는다. `native`는 데몬 쪽 창을 브라우저에서 재구성했다. PDF는 인쇄 안내서 두 쪽을 조판한 예시이며, 바이너리와 큰 파일은 일부 샘플 바이트만 보여 준다. 로고, 기능 이름, 만화경 배경 렌더러와 셰이더의 출처는 [Rieul 라이선스](../../apps/docs/src/rieul/rieul.LICENSE.txt)에 적었다.
 
 ## 조사 범위
 
