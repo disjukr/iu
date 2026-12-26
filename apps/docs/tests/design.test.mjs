@@ -1063,6 +1063,67 @@ test('component design in real layouts', async (t) => {
       await expect(first).toHaveAttribute('data-mounted', 'original');
     });
 
+    await t.test('avatar initials hold the photo size and the overflow opens a complete roster', async () => {
+      await open('avatar');
+      await expect(sample.getByText('AH')).toBeVisible();
+      await expect(sample.getByRole('img')).toHaveCount(0);
+      await expect(sample.locator('img')).toHaveCount(1);
+      const dimensions = await sample.getByText('AH').locator('..').boundingBox();
+      assert.equal(dimensions.width, 40);
+      assert.equal(dimensions.height, 40);
+      await open('avatar-group');
+      const all = sample.getByRole('button', { name: 'Show all 13 people' });
+      await expect(all).toHaveText('+10');
+      await all.press('Enter');
+      const roster = sample.getByRole('dialog', { name: 'Contributors' });
+      await expect(roster.getByRole('listitem')).toHaveCount(13);
+      await page.keyboard.press('Escape');
+      await expect(all).toBeFocused();
+      await sample.evaluate((el) => (el.style.maxWidth = '120px'));
+      await expect(all).toHaveText('+11');
+      assert.ok(await sample.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+    });
+
+    await t.test('image recovery and sizing keep the controls below a reserved frame', async () => {
+      await open('image');
+      const toggle = sample.getByRole('button', { name: 'Simulate error' });
+      await expect(sample.locator('img')).toHaveCSS('opacity', '1');
+      const y = (await toggle.boundingBox()).y;
+      await toggle.click();
+      await expect(sample.getByText('Preview unavailable')).toBeVisible();
+      assert.equal((await toggle.boundingBox()).y, y);
+      await toggle.click();
+      await expect(sample.locator('img')).toHaveCSS('opacity', '1');
+      assert.equal((await toggle.boundingBox()).y, y);
+      await open('qr-code');
+      const code = sample.getByRole('img');
+      await expect(code.locator('rect')).toHaveCSS('fill', 'rgb(255, 255, 255)');
+      await expect(code.locator('path')).toHaveCSS('fill', 'rgb(0, 0, 0)');
+    });
+
+    await t.test(
+      'carousel stops at its edges and supports swiping and keyboard navigation in RTL',
+      async () => {
+        await open('carousel');
+        const deck = sample.locator('[aria-roledescription=slide]').first().locator('..');
+        const position = sample.getByRole('status');
+        await deck.press('End');
+        await expect(position).toHaveText('3 / 3');
+        await expect(sample.getByRole('button', { name: 'Next' })).toBeDisabled();
+        await deck.press('Home');
+        await expect(position).toHaveText('1 / 3');
+        await page.getByRole('button', { name: 'RTL', exact: true }).click();
+        await deck.press('ArrowLeft');
+        await expect(position).toHaveText('2 / 3');
+        const r = await deck.boundingBox();
+        await page.mouse.move(r.x + 40, r.y + 50);
+        await page.mouse.down();
+        await page.mouse.move(r.x + 154, r.y + 52, { steps: 5 });
+        await page.mouse.up();
+        await expect(position).toHaveText('3 / 3');
+      },
+    );
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

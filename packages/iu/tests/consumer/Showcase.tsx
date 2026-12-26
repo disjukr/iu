@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import { render } from '@solidjs/web';
-import { root, DataTable, Image, Markdown, TextField, ToggleButton, Stack, type JSX } from 'iu';
+import { root, Carousel, DataTable, Image, Markdown, TextField, ToggleButton, Stack, type JSX } from 'iu';
 import 'iu/styles.css';
 import './reset.css';
 
@@ -24,6 +24,8 @@ render(
           />
           <p>Below the preview</p>
         </Stack>
+      ) : name === 'Slideshow' ? (
+        <Carousel label="News" slides={['First','Second','Third']} autoPlay={1000} loop />
       ) : name === 'InteractiveTable' ? (
         <DataTable
           label="Files"

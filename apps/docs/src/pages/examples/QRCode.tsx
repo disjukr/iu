@@ -1,9 +1,15 @@
-import { Link, QRCode, Stack } from 'iu';
+import { Link, QRCode, CopyButton, Stack, Text } from 'iu';
 export default function Example() {
+  const href = 'https://github.com/disjukr/iu';
   return (
-    <Stack>
-      <QRCode label="Example website" value="https://example.org" />
-      <Link href="https://example.org">Example website</Link>
+    <Stack align="center" gap=".75em">
+      <QRCode label="Scan to open the iu repository" value={href} size={185} />
+      <Stack direction="row" align="center" gap=".5em" wrap justify="center">
+        <Text size="sm">
+          <Link href={href}>github.com/disjukr/iu</Link>
+        </Text>
+        <CopyButton text={href} padding="fit" variant="ghost" aria-label="Copy repository link" />
+      </Stack>
     </Stack>
   );
 }

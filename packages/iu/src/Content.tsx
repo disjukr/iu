@@ -5,7 +5,11 @@ import warning from '@iconify-icons/material-symbols/error-outline';
 import info from '@iconify-icons/material-symbols/info-outline';
 import close from '@iconify-icons/material-symbols/close';
 import * as f from './feedback.css.js';
-import { Show, createSignal, omit, For, onSettled } from 'solid-js';
+import { Floating } from './Floating.js';
+import person from '@iconify-icons/material-symbols/person-outline';
+import { observeWidth } from './measure.js';
+import * as m from './media.css.js';
+import { Show, createSignal, createUniqueId, omit, For, onSettled } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import type { Box } from './state.js';
 import * as d from './data.css.js';
@@ -202,6 +206,8 @@ export type ImageProps = Omit<Native<'img'>, 'alt' | 'src' | 'onLoad' | 'onError
   alt: string;
   fallback?: JSX.Element;
   placeholder?: JSX.Element;
+  /** Keep the same corners during loading, failure and recovery. */
+  radius?: string;
   onError?: () => void;
   onLoad?: () => void;
 };
@@ -229,20 +235,22 @@ export function Image(p: ImageProps) {
     <>
       {state() === 'failed' ? (
         <span
-          role="img"
-          aria-label={p.alt}
-          class={s.imageFallback}
-          style={
-            sized()
-              ? { 'inline-size': p.width + 'px', 'aspect-ratio': p.width + ' / ' + p.height }
-              : undefined
-          }
+          role={p.alt ? 'img' : undefined}
+          aria-hidden={!p.alt ? 'true' : undefined}
+          aria-label={p.alt || undefined}
+          class={[m.imageFallback, p.class]}
+          style={{
+            'inline-size': sized() ? p.width + 'px' : undefined,
+            'aspect-ratio': sized() ? p.width + ' / ' + p.height : undefined,
+            'border-radius': p.radius,
+          }}
         >
           {p.fallback ?? p.alt}
         </span>
       ) : (
         <img
-          {...omit(p, 'placeholder', 'fallback', 'onLoad', 'onError', 'ref')}
+          {...omit(p, 'placeholder', 'fallback', 'onLoad', 'onError', 'ref', 'class', 'radius')}
+          class={[m.image, p.class]}
           ref={[p.ref, checkImage]}
           onLoad={() => finish('loaded')}
           onError={() => finish('failed')}
@@ -252,11 +260,15 @@ export function Image(p: ImageProps) {
   );
   return (
     <>
-      {p.placeholder != null ? (
-        <span class={s.imageFrame}>
+      {p.placeholder != null || p.radius != null ? (
+        <span class={m.imageFrame} style={{ 'border-radius': p.radius }}>
           {content()}
-          {state() === 'loading' && (
-            <span class={s.imagePlaceholder} style={{ contain: sized() ? 'size' : undefined }}>
+          {state() === 'loading' && p.placeholder != null && (
+            <span
+              class={m.imagePlaceholder}
+              aria-hidden="true"
+              style={{ contain: sized() ? 'size' : undefined }}
+            >
               {p.placeholder}
             </span>
           )}
@@ -267,50 +279,102 @@ export function Image(p: ImageProps) {
     </>
   );
 }
-export type AvatarProps = Box & { name: string; src?: string };
+export type AvatarProps = Box & {
+  name: string;
+  src?: string;
+  /** Hide a duplicate name beside visible text. */ decorative?: boolean;
+};
+let segments: Intl.Segmenter | undefined;
+const firstLetter = (word: string) =>
+  typeof Intl.Segmenter === 'function'
+    ? (segments ??= new Intl.Segmenter('en')).segment(word)[Symbol.iterator]().next().value?.segment
+    : Array.from(word)[0];
 export function Avatar(p: AvatarProps) {
-  const initials = () =>
-    p.name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((w) => Array.from(w)[0])
-      .join('')
-      .toLocaleUpperCase();
+  const initials = () => p.name.trim().split(/\s+/).slice(0, 2).map(firstLetter).join('').toUpperCase();
   return (
-    <span id={p.id} dir={p.dir} class={[s.avatar, p.class]} role="img" aria-label={p.name} title={p.name}>
-      {p.src ? (
-        <Image
-          src={p.src}
-          alt=""
-          style={{ width: '100%', height: '100%', 'object-fit': 'cover' }}
-          fallback={initials()}
-        />
-      ) : (
-        initials()
-      )}
+    <span
+      id={p.id}
+      dir={p.dir}
+      class={[m.avatar, p.class]}
+      role={p.decorative ? undefined : 'img'}
+      aria-label={p.decorative ? undefined : p.name}
+      aria-hidden={p.decorative ? 'true' : undefined}
+      title={p.decorative ? undefined : p.name}
+    >
+      <span class={m.initials} aria-hidden="true">
+        {initials() || <Icon icon={person} size="1.375em" />}
+      </span>
+      {p.src && <Image src={p.src} alt="" fallback={false} />}
     </span>
   );
 }
-export type AvatarGroupProps = Box & { items: readonly AvatarProps[]; max?: number };
+export type AvatarGroupProps = Box & { items: readonly AvatarProps[]; max?: number; label?: string };
 export function AvatarGroup(p: AvatarGroupProps) {
-  const n = () => Math.max(0, p.max ?? p.items.length);
+  const [capacity, fit] = createSignal(Infinity);
+  const [open, show] = createSignal(false);
+  const [anchor, attach] = createSignal<HTMLButtonElement>();
+  const id = 'iu-people-' + createUniqueId();
+  const [root, ref] = createSignal<HTMLDivElement>();
+  // The first circle is 2.5em. Overlap each subsequent one by half an em.
+  observeWidth(root, (width) => fit(Math.max(1, Math.floor((width - 0.5) / 2))));
+  const count = () =>
+    Math.max(
+      0,
+      Math.min(
+        Math.floor(p.max ?? p.items.length),
+        p.items.length > capacity() ? capacity() - 1 : capacity(),
+      ),
+    );
+  const extra = () => p.items.length - count();
   return (
-    <div id={p.id} dir={p.dir} class={[s.row, p.class]}>
-      {p.items.slice(0, n()).map((a) => (
-        <Avatar {...a} />
-      ))}
-      {p.items.length > n() && (
-        <span
-          class={s.avatar}
-          role="img"
-          aria-label={p.items
-            .slice(n())
-            .map((a) => a.name)
-            .join(', ')}
-        >
-          +{p.items.length - n()}
-        </span>
+    <div
+      id={p.id}
+      dir={p.dir}
+      class={[m.avatars, p.class]}
+      ref={ref}
+      role="group"
+      aria-label={p.label ?? 'People'}
+    >
+      <For each={p.items.slice(0, count())}>{(a) => <Avatar {...a} />}</For>
+      {extra() > 0 && (
+        <>
+          <button
+            type="button"
+            class={m.peopleButton}
+            ref={attach}
+            aria-label={`Show all ${p.items.length} people`}
+            aria-haspopup="dialog"
+            aria-controls={id}
+            aria-expanded={open() ? 'true' : 'false'}
+            onClick={() => show(!open())}
+          >
+            <span class={m.initials} dir="ltr">
+              +{extra()}
+            </span>
+          </button>
+          <Floating
+            anchor={anchor()}
+            open={open()}
+            id={id}
+            role="dialog"
+            class={m.people}
+            label={p.label ?? 'People'}
+            close={() => show(false)}
+            focus
+            placement="bottom-end"
+          >
+            <ul>
+              <For each={p.items}>
+                {(item) => (
+                  <li>
+                    <Avatar name={item.name} src={item.src} decorative />
+                    <bdi>{item.name}</bdi>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </Floating>
+        </>
       )}
     </div>
   );

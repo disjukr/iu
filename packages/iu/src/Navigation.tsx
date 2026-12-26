@@ -2,6 +2,9 @@ import { For, createSignal, createEffect, createUniqueId, createMemo, onSettled 
 import type { JSX } from '@solidjs/web';
 import { Link } from './Content.js';
 import { Button } from './Button.js';
+import pause from '@iconify-icons/material-symbols/pause';
+import play from '@iconify-icons/material-symbols/play-arrow';
+import * as media from './media.css.js';
 import check from '@iconify-icons/material-symbols/check';
 import chevronLeft from '@iconify-icons/material-symbols/chevron-left';
 import chevronRight from '@iconify-icons/material-symbols/chevron-right';
@@ -10,7 +13,17 @@ import expandMore from '@iconify-icons/material-symbols/expand-more';
 import { Icon } from './Icon.js';
 import { Floating } from './Floating.js';
 import * as n from './navigation.css.js';
-import { state, move, aria, clamp, disclosure, type Box, type OpenProps, type ValueProps } from './state.js';
+import {
+  state,
+  move,
+  rtl,
+  aria,
+  clamp,
+  disclosure,
+  type Box,
+  type OpenProps,
+  type ValueProps,
+} from './state.js';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
 import { observeWidth } from './measure.js';
@@ -320,24 +333,108 @@ export type CarouselProps = ValueProps<number> & {
   label: string;
   slides: readonly JSX.Element[];
   loop?: boolean;
+  /** Optional time between slides, in milliseconds. Stays paused after interaction. */
+  autoPlay?: number;
 };
 export function Carousel(p: CarouselProps) {
   const [v, set] = state(p, 0),
     last = () => p.slides.length - 1;
   const position = createMemo<{ active: number; previous?: number }>((previous) => {
-    const active = clamp(v(), 0, last());
+    const active = clamp(Math.floor(v()), 0, last());
     return previous?.active === active ? previous : { active, previous: previous?.active };
   });
   const index = () => position().active;
   const [backward, setBackward] = createSignal(false);
-  function go(step: number) {
+  let drag: { id: number; x: number; y: number } | undefined;
+  const [paused, pauseSlides] = createSignal(false);
+  const [reduced, reduce] = createSignal(false);
+  const automatic = () => Boolean(p.autoPlay && p.autoPlay > 0 && last() > 0 && !p.disabled);
+  const playing = () => automatic() && !paused() && !reduced() && !!(p.loop || index() < last());
+  createEffect(automatic, (enabled) => {
+    if (!enabled) return;
+    const mediaQuery = matchMedia('(prefers-reduced-motion: reduce)');
+    const adapt = () => {
+      reduce(mediaQuery.matches);
+      if (mediaQuery.matches) pauseSlides(true);
+    };
+    const suspend = () => {
+      if (document.hidden) pauseSlides(true);
+    };
+    adapt();
+    suspend();
+    mediaQuery.addEventListener('change', adapt);
+    document.addEventListener('visibilitychange', suspend);
+    return () => {
+      mediaQuery.removeEventListener('change', adapt);
+      document.removeEventListener('visibilitychange', suspend);
+    };
+  });
+  createEffect(
+    () => ({ active: index(), run: playing(), delay: p.autoPlay }),
+    ({ run, delay }) => {
+      if (!run || !delay) return;
+      const timer = setTimeout(() => go(1, true), Math.max(1000, delay));
+      return () => clearTimeout(timer);
+    },
+  );
+  function go(step: number, auto = false) {
+    if (p.disabled || last() < 1) return;
+    if (!auto) pauseSlides(true);
     setBackward(step < 0);
     set(p.loop ? (index() + step + p.slides.length) % p.slides.length : clamp(index() + step, 0, last()));
   }
   return (
-    <section class={s.stack} aria-label={p.label} aria-roledescription="carousel">
+    <section
+      class={media.carousel}
+      aria-label={p.label}
+      aria-roledescription="carousel"
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse' && automatic()) pauseSlides(true);
+      }}
+      onFocusIn={(e) => {
+        if (automatic() && !(e.target as Element).closest('[data-playback]')) pauseSlides(true);
+      }}
+    >
       <div
-        class={motion.deck}
+        class={[motion.deck, media.carouselDeck]}
+        tabindex={p.disabled || last() < 1 ? undefined : 0}
+        onDragStart={(e) => {
+          if (e.target instanceof HTMLImageElement) e.preventDefault();
+        }}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget || e.altKey || e.ctrlKey || e.metaKey) return;
+          const direction = rtl(e.currentTarget) ? -1 : 1;
+          if (e.key === 'ArrowRight') go(direction);
+          else if (e.key === 'ArrowLeft') go(-direction);
+          else if (e.key === 'Home') go(-index());
+          else if (e.key === 'End') go(last() - index());
+          else return;
+          e.preventDefault();
+        }}
+        onPointerDown={(e) => {
+          if (
+            p.disabled ||
+            last() < 1 ||
+            !e.isPrimary ||
+            e.button !== 0 ||
+            e.target.closest('a,button,input,textarea,select,[contenteditable]')
+          )
+            return;
+          pauseSlides(true);
+          drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerUp={(e) => {
+          if (!drag || drag.id !== e.pointerId) return;
+          const dx = e.clientX - drag.x,
+            dy = e.clientY - drag.y;
+          drag = undefined;
+          if (Math.abs(dx) > Math.max(32, Math.abs(dy) * 1.5))
+            go((dx < 0 ? 1 : -1) * (rtl(e.currentTarget) ? -1 : 1));
+        }}
+        onLostPointerCapture={() => {
+          drag = undefined;
+        }}
         data-backward={aria(p.loop ? backward() : index() < (position().previous ?? 0))}
       >
         <For each={p.slides}>
@@ -356,15 +453,45 @@ export function Carousel(p: CarouselProps) {
           )}
         </For>
       </div>
-      <div class={s.row}>
-        <Button disabled={p.disabled || last() < 1 || (!p.loop && !index())} onClick={() => go(-1)}>
-          Previous
+      <div class={media.carouselNav}>
+        {automatic() && !reduced() && (
+          <Button
+            data-playback=""
+            variant="ghost"
+            padding="custom"
+            class={media.playback}
+            aria-label={playing() ? 'Pause slideshow' : 'Play slideshow'}
+            onClick={() => {
+              const wasPlaying = playing();
+              if (!wasPlaying && index() === last() && !p.loop) go(-index());
+              pauseSlides(wasPlaying);
+            }}
+          >
+            <Icon icon={playing() ? pause : play} size="1.25em" />
+          </Button>
+        )}
+        <Button
+          aria-label="Previous"
+          class={media.arrow}
+          padding="custom"
+          disabled={p.disabled || last() < 1}
+          aria-disabled={aria(!p.loop && !index())}
+          onClick={() => go(-1)}
+        >
+          <Icon icon={chevronLeft} size="1.375em" />
         </Button>
-        <span role="status" dir="ltr">
+        <span role="status" class={media.position} aria-live={playing() ? 'off' : 'polite'} dir="ltr">
           {last() < 0 ? 0 : index() + 1} / {p.slides.length}
         </span>
-        <Button disabled={p.disabled || last() < 1 || (!p.loop && index() === last())} onClick={() => go(1)}>
-          Next
+        <Button
+          aria-label="Next"
+          class={media.arrow}
+          padding="custom"
+          disabled={p.disabled || last() < 1}
+          aria-disabled={aria(!p.loop && index() === last())}
+          onClick={() => go(1)}
+        >
+          <Icon icon={chevronRight} size="1.375em" />
         </Button>
       </div>
     </section>

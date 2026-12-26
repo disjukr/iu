@@ -283,17 +283,6 @@ export const key = style({
   border: rule, borderBlockEndColor: ink(25), borderRadius: '.375em',
   backgroundColor: frost, boxShadow: lift, whiteSpace: 'nowrap',
 });
-export const imageFrame = style({
-  display: 'inline-grid',
-  gridTemplateColumns: 'minmax(0, 1fr)',
-  inlineSize: 'fit-content',
-  maxInlineSize: '100%',
-});
-globalStyle(`${imageFrame} > *`, { gridArea: '1 / 1', maxInlineSize: '100%' });
-globalStyle(`${imageFrame} > img:not(:last-child)`, { opacity: 0 });
-globalStyle(`${imageFrame} > img:last-child`, {
-  '@media': { [allowed]: { transition: `opacity ${quick}`, '@starting-style': { opacity: 0 } } },
-});
 export const cropSelection = style({
   position: 'absolute',
   border: `2px solid ${focus}`,
@@ -303,29 +292,6 @@ export const cropSelection = style({
     ':active > &:not([data-disabled])': { boxShadow: `0 0 0 100vmax ${alpha(colors.black, 0.32)}` },
   },
   '@media': { [allowed]: { transition: `box-shadow ${quick}` } },
-});
-export const imagePlaceholder = style({ display: 'grid', placeItems: 'center', overflow: 'hidden' });
-export const imageFallback = style([
-  fade,
-  {
-    display: 'inline-grid',
-    maxInlineSize: '100%',
-    placeItems: 'center',
-    overflowWrap: 'anywhere',
-  },
-]);
-export const avatar = style({
-  display: 'inline-grid',
-  flexShrink: 0,
-  placeItems: 'center',
-  inlineSize: '2.5em',
-  blockSize: '2.5em',
-  borderRadius: '50%',
-  backgroundColor: tint,
-  color: text,
-  overflow: 'hidden',
-  fontWeight: 600,
-  verticalAlign: 'middle',
 });
 const panelBase = `light-dark(${colors.white}, ${colors.gray[9]})`;
 const panelBlur = `blur(${vars.glass.blur}) saturate(120%)`;

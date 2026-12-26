@@ -1,5 +1,6 @@
 import { createMemo, createEffect, createSignal, For } from 'solid-js';
 import type { JSX } from '@solidjs/web';
+import * as m from './media.css.js';
 import { encode } from 'uqr';
 import { colors } from './tokens.js';
 import { Icon } from './Icon.js';
@@ -30,13 +31,9 @@ export function QRCode(p: QRCodeProps) {
           viewBox={'0 0 ' + qr()!.size + ' ' + qr()!.size}
           width={p.size ?? 160}
           height={p.size ?? 160}
-          style={{
-            'max-width': '100%',
-            height: 'auto',
-            background: colors.white,
-            'shape-rendering': 'crispEdges',
-          }}
+          class={m.qr}
         >
+          <rect width="100%" height="100%" fill={colors.white} />
           <path fill={colors.black} d={qr()!.path} />
         </svg>
       ) : (
