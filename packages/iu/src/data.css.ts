@@ -378,7 +378,7 @@ compactStyle(selectionTarget, {
   '@media': { '(pointer: coarse)': { inlineSize: '2.25em', blockSize: '2.25em' } },
 });
 compactStyle(header, { paddingInline: '.5rem 1rem' });
-compactStyle(`${cell}, ${viewport} [role=listitem]`, { paddingInline: '.5rem' });
+compactStyle([cell, `${viewport} [role=listitem]`], { paddingInline: '.5rem' });
 compactStyle(chart, { rowGap: '.375em' });
 
 compactStyle(statistic, { gap: '.125em' });

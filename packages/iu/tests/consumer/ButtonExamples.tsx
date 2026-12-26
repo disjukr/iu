@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js';
-import { Button, ButtonGroup, root } from 'iu';
+import { Button, ButtonGroup, Toolbar, root } from 'iu';
 
 export function ButtonExamples() {
   const linkProps = { href: '#button-sizing', target: '_self' };
@@ -27,6 +27,11 @@ export function ButtonExamples() {
     <div id="button-sizing">
       <Button padding="fit">Fit</Button><Button padding="normal">Normal</Button><Button padding="custom" class="custom-size">Custom</Button>
     </div>
+    <Toolbar id="compact-sizing" label="Toolbar sizing" density="compact">
+      <Button padding="fit">Fit</Button>
+      <Button>Normal</Button>
+      <Button padding="custom" class="custom-size">Custom</Button>
+    </Toolbar>
     <div id="inline-buttons">
       <p id="inline-reference">Text before a button after.</p>
       <p class="inline-sample" lang="ko">Profile에서 <Button padding="fit">설정 변경</Button>을 선택하세요.</p>

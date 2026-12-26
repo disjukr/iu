@@ -5,8 +5,12 @@ import { root, unroot } from './root.css.js';
 // normal region starts fresh. @scope keeps the component's selector specificity.
 const compactScope = `([data-density="compact"]) to (.${root}, .${unroot}, [data-density="normal"])`;
 
-export function compactStyle(selector: string, rule: GlobalStyleRule) {
-  globalStyle(selector, { '@scope': { [compactScope]: rule } });
+export function compactStyle(selector: string | string[], rule: GlobalStyleRule) {
+  // An unqualified selector in @scope matches descendants only. Include the
+  // component itself when it owns data-density, without raising specificity.
+  const selectors = Array.isArray(selector) ? selector : [selector];
+  const targets = selectors.map((s) => `:where(:scope, :scope *)${s}`).join(', ');
+  globalStyle(targets, { '@scope': { [compactScope]: rule } });
 }
 
 // Keep form values at their inherited size. Match a button to its adjacent

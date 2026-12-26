@@ -24,6 +24,24 @@ test('compact spacing across component boundaries', async (t) => {
     };
     const height = async (element) => Math.round((await element.boundingBox()).height);
 
+    await t.test('local density includes the component itself and its direct children', async () => {
+      for (const [slug, role, expected] of [
+        ['menubar', 'menubar', 32],
+        ['toolbar', 'toolbar', 34],
+        ['tree-view', 'tree', 100],
+      ]) {
+        await open(slug, false);
+        const control = sample.getByRole(role);
+        const normal = await height(control);
+        await control.evaluate((el) => (el.dataset.density = 'compact'));
+        assert.equal(await height(control), expected, slug);
+        await control.evaluate((el) => delete el.dataset.density);
+        assert.equal(await height(control), normal, slug);
+        await toggle.click();
+        assert.equal(await height(control), expected, slug);
+      }
+    });
+
     await t.test('menus, popup actions and toolbars inherit the chosen spacing', async () => {
       await open('menubar', false);
       const bar = sample.getByRole('menubar');

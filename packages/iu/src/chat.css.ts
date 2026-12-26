@@ -334,7 +334,7 @@ globalStyle(`${call}[data-state=running]:not(:has(${payload})) ${decisions}`, { 
 
 compactStyle(composer, { padding: '.25em', borderRadius: '1.125em' });
 compactStyle(composeRow, { gap: '.375em' });
-compactStyle(`${entry} textarea, ${entry} textarea:focus, ${entry} textarea[readonly]`, {
+compactStyle([`${entry} textarea`, `${entry} textarea:focus`, `${entry} textarea[readonly]`], {
   '@media': { '(pointer: fine)': { minBlockSize: '2em', paddingBlock: '.25em' } },
 });
 compactStyle(send, { '@media': { '(pointer: fine)': { inlineSize: '2em', blockSize: '2em' } } });
@@ -345,6 +345,6 @@ compactStyle(messageBody, { gap: '.1875em' });
 compactStyle(`${actions} > button`, { ...compactRow, minInlineSize: '1.75em', paddingInline: '.375em' });
 compactStyle(heading, { ...compactRow, paddingInline: '.25em' });
 compactStyle(call, { paddingBlock: '.125em' });
-compactStyle(`button${latest}`, { ...compactControl, borderRadius: '3em' });
+compactStyle(`${latest}:is(button)`, { ...compactControl, borderRadius: '3em' });
 
 compactStyle(event, { gap: '.5em' });

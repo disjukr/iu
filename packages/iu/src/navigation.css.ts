@@ -357,11 +357,11 @@ globalStyle(`${overflow} > ${overflowItem}${measured}`, {
 });
 
 compactStyle(`${shell} > :is(header,footer)`, { padding: '.5em .75em' });
-compactStyle(`${shell} > aside, ${side}`, { padding: '.25em' });
-compactStyle(`${shell} > [data-content], ${extra}`, { padding: '.75em' });
-compactStyle(`${sideBody}, ${section}, ${toc}`, { gap: 0 });
+compactStyle([`${shell} > aside`, side], { padding: '.25em' });
+compactStyle([`${shell} > [data-content]`, extra], { padding: '.75em' });
+compactStyle([sideBody, section, toc], { gap: 0 });
 compactStyle(sideBody, { paddingBlockStart: '.125em' });
-compactStyle(`${sideTrigger}, ${menuTrigger}`, { ...compactRow, gap: '.375em' });
+compactStyle([sideTrigger, menuTrigger], { ...compactRow, gap: '.375em' });
 compactStyle(menu, { gap: '.125em' });
 compactStyle(panel, { padding: '.1875em', borderRadius: '.625em' });
 compactStyle(`${trail} > li > a`, { paddingBlock: '.125em' });
@@ -375,6 +375,6 @@ compactStyle(paging, { '@media': { '(pointer: fine)': { gridAutoColumns: 'minmax
 compactStyle(page, { '@media': { '(pointer: fine)': { minBlockSize: '2em' } } });
 compactStyle(stepButton, { gap: '.25em', paddingBlock: '.125em' });
 compactStyle(number, { inlineSize: '1.75em', blockSize: '1.75em' });
-compactStyle(`${step}:not(:first-child)::before, ${step}:not(:first-child)::after`, {
+compactStyle([`${step}:not(:first-child)::before`, `${step}:not(:first-child)::after`], {
   insetBlockStart: 'calc(1em - 1px)',
 });

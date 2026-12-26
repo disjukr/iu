@@ -171,7 +171,7 @@ export const knob = style([
 export const hex = style({ fontVariantNumeric: 'tabular-nums', letterSpacing: '.0125em', direction: 'ltr' });
 export const number = style({ color: quiet, fontVariantNumeric: 'tabular-nums', fontWeight: 500 });
 
-compactStyle(`${picker}, ${channels}`, { gap: '.5em' });
+compactStyle([picker, channels], { gap: '.5em' });
 compactStyle(sample, {
   '@media': { '(pointer: fine)': { minBlockSize: '2em', minInlineSize: '2em', padding: '.125em' } },
 });

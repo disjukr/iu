@@ -1,6 +1,7 @@
 import { compactStyle, compactControl, compactRow } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { alpha } from './color.js';
+import { paddings as buttonPaddings } from './button.css.js';
 import { colors } from './tokens.js';
 import { focusRing, vars } from './root.css.js';
 import { anchorSupport, disclosure, item, row } from './primitives.css.js';
@@ -283,20 +284,22 @@ globalStyle(`${tags} > input[type=text]`, {
 });
 
 compactStyle(toolbar, { gap: '.125em', padding: '.125em', borderRadius: '.5625em' });
-compactStyle(`${toolbar} > :is(button, a[href])`, {
+// Keep the padding chosen by callers, including icon-only actions.
+const toolbarAction = `${toolbar} > :is(button, a[href]):not(:where(${buttonPaddings.fit}, ${buttonPaddings.custom}))`;
+compactStyle(toolbarAction, {
   minBlockSize: 'max(28px, 1.75em)',
   padding: '0 .5em',
   borderRadius: '.375em',
   '@media': { '(pointer: coarse)': { minBlockSize: '36px' } },
 });
-compactStyle(`${toolbar} > [aria-label]:has(> svg:only-child)`, {
+compactStyle(`${toolbarAction}[aria-label]:has(> svg:only-child)`, {
   minInlineSize: 'max(28px, 1.75em)',
   paddingInline: '.1875em',
   '@media': { '(pointer: coarse)': { minInlineSize: '36px' } },
 });
 
 compactStyle(tab, { ...compactControl, padding: '.25em .625em', borderRadius: 0 });
-compactStyle(`${segments}, ${toggles}`, { gap: '.0625em', padding: '.125em', borderRadius: '.5em' });
+compactStyle([segments, toggles], { gap: '.0625em', padding: '.125em', borderRadius: '.5em' });
 compactStyle(segment, { ...compactRow, minInlineSize: '3.625em' });
 compactStyle(toggle, {
   ...compactRow,
@@ -309,7 +312,7 @@ compactStyle(score, {
   '@media': { '(pointer: coarse)': { blockSize: '2.5em', inlineSize: '2.5em' } },
 });
 compactStyle(tagText, { paddingBlock: '.125em' });
-compactStyle(`${tagAction}, ${tagAction}[aria-pressed]`, {
+compactStyle([tagAction, `${tagAction}[aria-pressed]`], {
   ...compactRow,
   minInlineSize: '24px',
   paddingInline: '.25em',

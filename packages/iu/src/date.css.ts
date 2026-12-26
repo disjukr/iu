@@ -266,13 +266,13 @@ globalStyle(`${popup} ${caption}`, { paddingBlock: '.375em' });
 
 compactStyle(calendar, { maxInlineSize: '18em' });
 compactStyle(header, { marginBlockEnd: '.125em' });
-compactStyle(`${caption}, ${popup} ${caption}`, { paddingBlock: '.25em' });
-compactStyle(`${day}, ${popup} ${day}`, {
+compactStyle([caption, `${popup} ${caption}`], { paddingBlock: '.25em' });
+compactStyle([day, `${popup} ${day}`], {
   blockSize: 'max(28px, 2em)',
   '@media': { '(pointer: coarse)': { blockSize: 'max(36px, 2.25em)' } },
 });
 compactStyle(`${day} > span`, { inlineSize: '1.875em', blockSize: '1.875em' });
-compactStyle(`${inputs}, ${layout}`, { gap: '.5em' });
+compactStyle([inputs, layout], { gap: '.5em' });
 compactStyle(field, { gap: '.25em' });
 compactStyle(control, { paddingInline: '.5em .125em' });
 compactStyle(segment, { minBlockSize: '1.75em', paddingBlock: 0 });

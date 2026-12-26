@@ -112,13 +112,17 @@ try {
     await expect(link).toHaveAttribute('data-clicked', '#button-sizing');
     await expect(page).toHaveURL(/#button-sizing$/);
     assert.equal(await button.getAttribute('padding'), null);
-    const measureButtons = () => page.locator('#button-sizing button').evaluateAll(buttons => buttons.map(button => {
+    const measureButtons = (id = 'button-sizing') => page.locator(`#${id} button`).evaluateAll(buttons => buttons.map(button => {
       const s = getComputedStyle(button);
       return [s.fontSize, s.minHeight, s.paddingLeft, s.borderRadius].map(parseFloat);
     }));
     const original = await measureButtons();
     assert.deepEqual(original.map(values => values[0]), [16, 16, 16]);
     assert.deepEqual(original.map(values => values[1]), [24, 40, 64]);
+    const compact = await measureButtons('compact-sizing');
+    assert.equal(compact[1][1], 28);
+    assert.deepEqual(compact[0], original[0]);
+    assert.deepEqual(compact[2], original[2]);
     await page.locator('#button-sizing').evaluate(el => { el.style.fontSize = '32px'; });
     const scaled = await measureButtons();
     assert.deepEqual(scaled, original.map(values => values.map(value => value * 2)));

@@ -317,7 +317,7 @@ compactStyle(avatar, { inlineSize: '2em', blockSize: '2em' });
 compactStyle(avatars, { minBlockSize: '2em' });
 compactStyle(peopleButton, { minInlineSize: '2em', blockSize: '2em', paddingInline: '.25em' });
 compactStyle(`${people} li`, { gap: '.5em', paddingBlock: '.25em' });
-compactStyle(`${carouselNav}, ${viewerContent}, ${cropper}`, { gap: '.5em' });
-compactStyle(`${arrow}, ${playback}, ${tool}`, {
+compactStyle([carouselNav, viewerContent, cropper], { gap: '.5em' });
+compactStyle([arrow, playback, tool], {
   '@media': { '(pointer: fine)': { inlineSize: '2em', blockSize: '2em' } },
 });

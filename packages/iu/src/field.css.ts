@@ -187,7 +187,7 @@ compactStyle(form, { gap: '.75em' });
 compactStyle(field, { gap: '.25em' });
 compactStyle(set, { gap: '.125em' });
 compactStyle(`${set} > label + label`, { marginBlockStart: 0 });
-compactStyle(`${set} > legend, ${areaLabel}, ${group} > ${inputLabel} > ${label}`, {
+compactStyle([`${set} > legend`, areaLabel, `${group} > ${inputLabel} > ${label}`], {
   marginBlockEnd: '.25em',
 });
 compactStyle(`${group}::before`, { borderRadius: '.375em' });
