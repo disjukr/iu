@@ -4,6 +4,9 @@ import { Heading, Icon, Paragraph, Text, glass, root } from 'iu';
 import { createMemo, createSignal, For, onCleanup, Loading, onSettled } from 'solid-js';
 import { render } from '@solidjs/web';
 import { components, matchesSearch, pages } from './catalog';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/noto-sans-kr';
+import '@fontsource-variable/noto-sans';
 import 'iu/styles.css';
 import './styles.css';
 

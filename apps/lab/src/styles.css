@@ -1,4 +1,4 @@
-:root { font-family: system-ui, sans-serif; color: #171a20; background: #eef1f5; }
+:root { background: #eef1f5; }
 body {
   margin: 0;
   min-height: 100vh;
@@ -9,7 +9,7 @@ body {
 }
 .lab { max-width: 960px; margin: 0 auto; padding: 24px; }
 .lab-header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-.lab-header h1 { margin: 0; font-size: 24px; }
+.lab-header h1 { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.25; }
 .lab-header h1 span { color: #495057; font-weight: 400; }
 .lab-header code { font-size: 13px; color: #495057; }
 .experiment { padding: 24px; }

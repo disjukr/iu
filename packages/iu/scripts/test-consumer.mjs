@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { chromium, expect } from '@playwright/test';
 import { preview } from 'vite';
-import { vars } from '../dist/index.js';
+import { typography, vars } from '../dist/index.js';
 import { verifyShowcase } from './verify-showcase.mjs';
 const root = process.cwd();
 const dir = mkdtempSync(join(tmpdir(), 'iu-consumer-'));
@@ -42,7 +42,7 @@ try {
     });
     const { default: assert } = await import('node:assert/strict');
     assert.deepEqual(style.slice(0, 7), ['border-box', '0px', '0px', '16px', 'normal', 'none', 'rgb(33, 37, 41)']);
-    assert.match(style[7], /Inter Variable.*Noto Sans KR.*Noto Sans.*system-ui, sans-serif$/);
+    assert.equal(style[7], typography.fontFamily);
     assert.equal(await page.locator('#app-style').evaluate(el => getComputedStyle(el).marginTop), '31px');
     await page.keyboard.press('Tab');
     assert.equal(await page.locator('#focus').evaluate(el => getComputedStyle(el).outlineStyle), 'solid');

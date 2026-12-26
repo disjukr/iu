@@ -35,9 +35,24 @@ An inner `root` starts a new scope. Explicit component classes and application
 styles still apply inside `unroot`.
 Requires a browser with CSS `@scope` support.
 
-The default font stack is `"Inter Variable", "Noto Sans KR", "Noto Sans", system-ui, sans-serif`.
-Your app can load fonts under those family names. When they are unavailable,
-iu uses the operating system’s UI font before the browser’s generic sans serif.
+## Fonts
+
+Your app supplies its fonts. The default stack is `"Inter Variable", "Noto Sans KR Variable", "Noto Sans KR", "Noto Sans Variable", "Noto Sans", system-ui, sans-serif`.
+Without web fonts or local copies, iu uses the operating system’s UI font.
+
+To match the documentation and lab, install the three variable fonts and
+import them once in your app’s entry point.
+
+```sh
+pnpm add @fontsource-variable/inter @fontsource-variable/noto-sans-kr @fontsource-variable/noto-sans
+```
+
+```ts
+import '@fontsource-variable/inter';
+import '@fontsource-variable/noto-sans-kr';
+import '@fontsource-variable/noto-sans';
+import 'iu/styles.css';
+```
 
 ## API
 
