@@ -21,5 +21,8 @@ export function GettingStarted() {
           <Paragraph>Import <Code>iu/styles.css</Code> once in your application entry point, then apply <Code>root</Code> to the area that uses iu. Your app supplies the <a href="#/typography">fonts</a>.</Paragraph>
           <CodeBlock code={setup} />
           <Paragraph><Code>root</Code> sets tokens, typography, and a subtree reset. <Code>unroot</Code> clears those defaults; a nested <Code>root</Code> resumes them. Requires CSS <Code>@scope</Code> support.</Paragraph>
+          <Heading as="h2">Compact spacing</Heading>
+          <Paragraph>Set <Code>data-density="compact"</Code> on the root or any region inside it. Use <Code>data-density="normal"</Code> to restore the default in part of the layout.</Paragraph>
+          <Paragraph>Try the Compact spacing control above the <a href="#/components/menubar">menu bar</a>, <a href="#/components/tree-view">tree view</a> or <a href="#/components/data-grid">data grid</a>. The setting follows you between examples.</Paragraph>
         </section>;
 }

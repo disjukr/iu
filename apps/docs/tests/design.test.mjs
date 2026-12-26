@@ -13,10 +13,12 @@ test('component design in real layouts', async (t) => {
     page.setDefaultTimeout(4000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    const compact = process.env.IU_DENSITY === 'compact';
     const sample = page.locator('.example');
     const open = async (name) => {
       await page.goto(server.resolvedUrls.local[0] + '#/components/' + name);
       await page.locator('main #' + name + ' .example').waitFor();
+      if (compact) await page.locator('.preview .demo').evaluate((el) => (el.dataset.density = 'compact'));
       await page.evaluate(() => document.fonts.ready);
     };
 
@@ -70,7 +72,7 @@ test('component design in real layouts', async (t) => {
       await sample.getByText('Next business day', { exact: false }).click();
       const radio = sample.getByRole('radio').last();
       await expect(radio).toBeChecked();
-      await expect(radio).toHaveCSS('width', '20px');
+      await expect(radio).toHaveCSS('width', compact ? '18px' : '20px');
       await radio.press('ArrowUp');
       await expect(sample.getByRole('radio').first()).toBeChecked();
 
@@ -90,7 +92,7 @@ test('component design in real layouts', async (t) => {
       const action = sample.getByRole('button', { name: 'Continue' });
       const original = await field.boundingBox();
       const button = await action.boundingBox();
-      assert.equal(original.height, 40);
+      assert.equal(original.height, compact ? 32 : 40);
       assert.equal(button.height, original.height);
       assert.ok(Math.abs(original.y - button.y) < 1);
       await field.fill('incorrect');
@@ -508,7 +510,8 @@ test('component design in real layouts', async (t) => {
       await expect(sample.getByLabel('Street address')).toHaveValue('34 Pine Street');
     });
 
-    await t.test('overflow resizes around its button and outline scrolls locally', async () => {
+    await t.test('overflow resizes around its button and outline scrolls locally', async (subtest) => {
+      subtest.after(() => page.setViewportSize({ width: 390, height: 840 }));
       await page.setViewportSize({ width: 700, height: 840 });
       await open('overflow-list');
       const toggle = sample.getByRole('button');
@@ -825,14 +828,15 @@ test('component design in real layouts', async (t) => {
       await grid.evaluate((el) => {
         el.scrollTop = 10000;
       });
-      await expect(grid.locator('[aria-rowindex="230"]')).toHaveCount(1);
+      const row = Math.floor(10000 / (compact ? 32 : 44)) + 2;
+      await expect(grid.locator(`[aria-rowindex="${row}"]`)).toHaveCount(1);
       await expect(field).toBeFocused();
       await expect(field).toHaveValue('New recording');
       await page.keyboard.press('Escape');
       await expect(first).toBeFocused();
       await expect(first).toHaveText('Market 0001');
       await first.press('PageDown');
-      await expect(grid.locator('[data-cell="5-0"]')).toBeFocused();
+      await expect(grid.locator(`[data-cell="${compact ? 7 : 5}-0"]`)).toBeFocused();
       const width = grid.getByRole('separator', { name: 'Resize Recording' });
       await width.press('ArrowRight');
       await expect(width).toHaveAttribute('aria-valuenow', '198');
@@ -1185,8 +1189,8 @@ test('component design in real layouts', async (t) => {
       await expect(sample.getByRole('img')).toHaveCount(0);
       await expect(sample.locator('img')).toHaveCount(1);
       const dimensions = await sample.getByText('AH').locator('..').boundingBox();
-      assert.equal(dimensions.width, 40);
-      assert.equal(dimensions.height, 40);
+      assert.equal(dimensions.width, compact ? 32 : 40);
+      assert.equal(dimensions.height, dimensions.width);
       await open('avatar-group');
       const all = sample.getByRole('button', { name: 'Show all 13 people' });
       await expect(all).toHaveText('+10');
@@ -1200,7 +1204,7 @@ test('component design in real layouts', async (t) => {
       await page.keyboard.press('Escape');
       await expect(all).toBeFocused();
       await sample.evaluate((el) => (el.style.maxWidth = '120px'));
-      await expect(all).toHaveText('+11');
+      await expect(all).toHaveText(compact ? '+10' : '+11');
       assert.ok(await sample.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
     });
 

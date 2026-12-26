@@ -32,6 +32,8 @@ test('component motion', async (t) => {
     const visit = async (slug) => {
       await page.goto(server.resolvedUrls.local[0] + '#/components/' + slug);
       await page.locator('main section#' + slug + ' .example').waitFor();
+      if (process.env.IU_DENSITY === 'compact')
+        await page.locator('.preview .demo').evaluate((el) => (el.dataset.density = 'compact'));
     };
     const moved = async (locator, property, times = 1) => {
       await expect
@@ -185,9 +187,12 @@ test('component motion', async (t) => {
         if (slug === 'tabs') await moved(demo.getByRole('tabpanel'), 'translate');
         await track.evaluate((el) => {
           el.dir = 'rtl';
-          el.style.width = '145px';
+          // Force the first two controls onto different rows at both densities.
+          el.style.width = '112px';
         });
         await settle(track);
+        const [first, second] = await controls.evaluateAll((els) => els.map((el) => el.offsetTop));
+        assert.ok(second > first, slug);
         await controls.nth(1).press('ArrowRight');
         await movedMarker(track, 'top');
         await expect(controls.first()).toBeFocused();

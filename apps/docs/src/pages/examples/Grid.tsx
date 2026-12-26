@@ -2,7 +2,7 @@ import { Grid, Stack, Text, AspectRatio } from 'iu';
 import { scenes } from './scenes';
 export default function Example() {
   return (
-    <Grid columns={3} minWidth="9em" gap="1.125em">
+    <Grid columns={3} minWidth="9em">
       {scenes.map((scene) => (
         <Stack gap=".375em">
           <AspectRatio ratio={4 / 3}>

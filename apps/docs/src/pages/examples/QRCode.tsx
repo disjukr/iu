@@ -2,7 +2,7 @@ import { Link, QRCode, CopyButton, Stack, Text } from 'iu';
 export default function Example() {
   const href = 'https://github.com/disjukr/iu';
   return (
-    <Stack align="center" gap=".75em">
+    <Stack align="center">
       <QRCode label="Scan to open the iu repository" value={href} size={185} />
       <Stack direction="row" align="center" gap=".5em" wrap justify="center">
         <Text size="sm">

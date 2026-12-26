@@ -3,7 +3,7 @@ import language from '@iconify-icons/material-symbols/language';
 import { Icon, Separator, Stack, Text } from 'iu';
 export default function Example() {
   return (
-    <Stack gap=".875em">
+    <Stack>
       <Stack direction="row" align="center" gap=".75em">
         <Icon icon={notifications} size="1.25em" />
         <Stack gap=".125em">

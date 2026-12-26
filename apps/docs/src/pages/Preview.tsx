@@ -30,16 +30,18 @@ export function Preview(props: PreviewProps) {
           ))}
         </Heading>
         <div class="preview-controls" role="group" aria-label="Example settings">
-          <Button
-            variant="ghost"
-            padding="fit"
-            aria-label="Compact spacing"
-            title="Compact spacing"
-            aria-pressed={compact() ? 'true' : 'false'}
-            onClick={() => setCompact((value) => !value)}
-          >
-            <Icon icon={density} size="1.25em" />
-          </Button>
+          {!['AspectRatio', 'Link', 'Text'].includes(props.name) && (
+            <Button
+              variant="ghost"
+              padding="fit"
+              aria-label="Compact spacing"
+              title="Compact spacing"
+              aria-pressed={compact() ? 'true' : 'false'}
+              onClick={() => setCompact((value) => !value)}
+            >
+              <Icon icon={density} size="1.25em" />
+            </Button>
+          )}
           <Button
             variant="ghost"
             padding="fit"
