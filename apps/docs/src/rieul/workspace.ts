@@ -269,6 +269,13 @@ export function workspace(screen: Screen) {
       return true;
     });
   }
+  function focusWorkspace() {
+    const next =
+      document.querySelector<HTMLElement>('[data-pane][data-focused] [role=tab][aria-selected=true]') ??
+      document.querySelector<HTMLElement>('.r-machines button:enabled') ??
+      document.querySelector<HTMLElement>('.r-rail-title button:enabled');
+    next?.focus({ preventScroll: true });
+  }
   function close(sheets: Sheet[], end = false) {
     for (const tab of atRisk(sheets)) tab.buffer()!.value = undefined;
     const removed = new Set(sheets);
@@ -283,14 +290,15 @@ export function workspace(screen: Screen) {
       }
     }
     dock.value = sheets.reduce((v, t) => updateDock(v, { type: 'close', tab: t.id }), dock.value);
-    tabs.value = tabs.value.filter((t) => !removed.has(t));
+    const remaining = tabs.value.filter((t) => !removed.has(t));
+    tabs.value = remaining;
+    if (!remaining.length) showRail.value = true;
     closing.value = undefined;
     onSettled(() => {
-      const pane = document.querySelector<HTMLElement>('[data-pane][data-focused]');
-      const next =
-        pane?.querySelector<HTMLElement>('[role=tab][aria-selected=true]') ??
-        pane?.querySelector<HTMLElement>('button:enabled');
-      next?.focus({ preventScroll: true });
+      // The native dialog keeps everything outside it inert until close.
+      const dialog = document.querySelector('dialog[open]');
+      if (dialog) dialog.addEventListener('close', focusWorkspace, { once: true });
+      else focusWorkspace();
     });
   }
   function requestClose(ids: readonly string[]) {

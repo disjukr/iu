@@ -137,6 +137,10 @@ export function Logo() {
 export function Rail(p: Chrome) {
   const ws = p.ws;
   const small = () => ws.compactRail.value;
+  const empty = () => ws.machines.value.length === 0;
+  const add = () => {
+    ws.dialog.value = { type: 'add', host: ws.current() };
+  };
   return (
     <aside class="r-rail" aria-label="Machines">
       <div class="r-rail-top">
@@ -167,25 +171,14 @@ export function Rail(p: Chrome) {
         )}
       </div>
       <div class="r-rail-title">
-        {!small() && <h2>Machines</h2>}
-        <IconButton
-          icon="add"
-          label="Add machine"
-          onClick={() => {
-            ws.dialog.value = { type: 'add', host: ws.current() };
-          }}
-        />
+        {!small() && <h2>{empty() ? 'No machines' : 'Machines'}</h2>}
+        {(!empty() || small()) && <IconButton icon="add" label="Add machine" onClick={add} />}
       </div>
       <div class="r-machines">
         <For each={ws.machines.value}>{(host) => <MachineGroup ws={ws} host={host} />}</For>
-        {!ws.machines.value.length && p.mobile && (
-          <Button
-            variant="primary"
-            onClick={() => {
-              ws.dialog.value = { type: 'add', host: ws.current() };
-            }}
-          >
-            Add your first machine
+        {empty() && !small() && (
+          <Button variant="primary" onClick={add}>
+            <Glyph name="add" /> Add machine
           </Button>
         )}
       </div>

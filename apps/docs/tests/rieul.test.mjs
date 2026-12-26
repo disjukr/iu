@@ -28,7 +28,10 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
     const status = (text) => page.getByText(text, { exact: true });
     const dock = page.getByRole('group', { name: 'Workspace', exact: true });
     const screen = async (id) => {
-      await page.goto(url + 'rieul.html#/' + id);
+      const path = url + 'rieul.html#/' + id;
+      // A repeated hash does not reset the workspace after navigating folders or changing tabs.
+      if (page.url() === path) await page.reload();
+      else await page.goto(path);
       await expect(page).toHaveTitle(screens.find(([key]) => key === id)[1] + ' · Rieul · iu');
       await expect(page.locator('.r-shell')).toBeVisible();
     };
@@ -357,9 +360,50 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       },
     );
 
+    await t.test('the wallpaper shows through empty and floating-only workspaces', async () => {
+      const stage = page.locator('.r-stage');
+      const windows = dock.locator('[data-pane][data-floating]');
+      const wallpaper = async () => {
+        await expect(dock.locator('[data-pane]:not([data-floating])')).toHaveCount(0);
+        await expect(stage).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+        await expect(stage).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+        await expect(stage).toHaveCSS('box-shadow', 'none');
+        await expect(stage).toHaveCSS('backdrop-filter', 'none');
+      };
+      await screen('files');
+      await expect(stage).toHaveCSS('backdrop-filter', /blur/);
+      const bounds = await dock.boundingBox();
+      await button('Pane 1 actions').click();
+      await menu('Float pane').click();
+      await wallpaper();
+      await expect(dock.getByRole('tablist')).toHaveCount(1);
+      await expect(windows).toHaveCSS('backdrop-filter', /blur/);
+      assert.deepEqual(await dock.boundingBox(), bounds);
+      await button('Pane 1 actions').click();
+      await menu('Dock tab').click();
+      await expect(stage).toHaveCSS('backdrop-filter', /blur/);
+      const position = await windows.boundingBox();
+      await tab('Field notes').press('Delete');
+      await wallpaper();
+      assert.deepEqual(await windows.boundingBox(), position);
+      await expect(windows.getByRole('tab', { selected: true })).toBeFocused();
+      await button('Pane 1 actions').click();
+      await menu('Close pane').click();
+      await button('Detach').click();
+      await wallpaper();
+      await expect(dock.getByRole('tablist')).toHaveCount(0);
+      await expect(dock.getByRole('button')).toHaveCount(0);
+      await expect(button('Studio Mac')).toBeFocused();
+      await button('Files').click();
+      await expect(stage).toHaveCSS('backdrop-filter', /blur/);
+      await expect(tab('Field notes')).toBeVisible();
+      assert.deepEqual(await dock.boundingBox(), bounds);
+    });
+
     await t.test('register, pair, rename and remove a machine', async () => {
       await screen('empty');
-      await button('Add machine').first().click();
+      await expect(dock.locator('[data-pane]')).toHaveCount(0);
+      await button('Add machine').click();
       await field('Name').fill('Workshop');
       await field('URL').fill('https://workshop.example.invalid:9012');
       await button('Continue').click();
@@ -379,6 +423,7 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       await menu('Remove machine').click();
       await button('Remove machine').click();
       await expect(status('No machines')).toBeVisible();
+      await expect(button('Add machine')).toBeFocused();
       await screen('expired');
       await button('Restart pairing').click();
       await expect(status('83')).toBeVisible();
@@ -734,6 +779,13 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
         await expect(tab('Apps')).toHaveAttribute('aria-selected', 'true');
         await button('Split below').click();
         await expect(dock.getByRole('separator')).toHaveAttribute('aria-orientation', 'horizontal');
+        await screen('files');
+        await button('Pane 1 actions').click();
+        await menu('Close pane').click();
+        await button('Detach').click();
+        await expect(button('Studio Mac')).toBeVisible();
+        await button('Files').click();
+        await expect(tab('Field notes')).toBeVisible();
         await page.setViewportSize({ width: 1280, height: 820 });
       },
     );

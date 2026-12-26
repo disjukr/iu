@@ -8,7 +8,7 @@ import 'iu/styles.css';
 import './style.css';
 import { groups, readScreen, screens, type Screen } from './screens';
 import { workspace, type Workspace } from './workspace';
-import { Blank, Glyph, IconButton, MachineImage, More, Row } from './ui';
+import { IconButton, MachineImage, More, Row } from './ui';
 import { Rail, toolMenu } from './Rail';
 import { MachineDialogs } from './Machines';
 import { ToolPanel } from './ToolPanel';
@@ -159,24 +159,6 @@ function Workbench(p: { ws: Workspace; mobile: boolean }) {
       onCloseRequest={(id) => ws.requestClose([id])}
       controls={controls}
       actions={actions}
-      empty={
-        ws.machines.value.length ? (
-          <Blank title="Open a tool" icon="apps">
-            <More icon="add" label="Choose a tool" actions={toolMenu(ws, ws.current())} />
-          </Blank>
-        ) : (
-          <Blank title="No machines" icon="desktop">
-            <Button
-              variant="primary"
-              onClick={() => {
-                ws.dialog.value = { type: 'add', host: ws.current() };
-              }}
-            >
-              <Glyph name="add" /> Add machine
-            </Button>
-          </Blank>
-        )
-      }
     >
       {(id) => (
         <Show when={ws.byId(id)} keyed>
