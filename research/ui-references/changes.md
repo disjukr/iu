@@ -4,7 +4,7 @@
 
 [레퍼런스 조사](README.md)의 수치와 캡처는 조사 시점의 기록이다. 아래는 `dd4278b` 이후 구현과 예제에서 확인할 수 있는 동작이다.
 
-- [공통 재질](../../packages/iu/src/material.ts)과 [유리 표면](../../packages/iu/src/root.css.ts)에서 테마별 글자색, 경계, 빛 반사와 흐림을 정한다. 글꼴은 앱에서 불러온다.
+- [공통 재질](../../packages/iu/src/material.ts)과 [유리 표면](../../packages/iu/src/root.css.ts)에서 테마별 글자색, 경계, 투명도와 흐림을 정한다. 표면 안쪽에 흰 줄을 긋던 그림자를 제거했다. 바깥 그림자와 배경 흐림, 키보드 포커스 표시는 유지한다. 글꼴은 앱에서 불러온다.
 - [동작 설정](../../packages/iu/src/motion.css.ts)은 시스템의 동작 줄이기를 따른다. 선택 결과가 위치, 표식이나 글자로도 남는지 확인한다.
 - [조작과 배치](../../apps/docs/tests/design.test.mjs), [전환과 동작 줄이기](../../apps/docs/tests/motion.test.mjs), [문서 탐색과 예제](../../apps/docs/tests/site.test.mjs)는 `pnpm test`에 포함된다.
 

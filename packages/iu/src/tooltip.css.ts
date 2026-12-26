@@ -22,7 +22,7 @@ export const tooltip = style({
   borderRadius: '.625em',
   backgroundColor: `light-dark(${alpha(colors.gray[9], 0.94)}, ${alpha(colors.gray[0], 0.96)})`,
   color: `light-dark(${colors.gray[0]}, ${colors.gray[9]})`,
-  boxShadow: `0 0.25em 0.75em ${alpha(colors.blue[9], 0.14)}, inset 0 1px 0 ${alpha(colors.white, 0.16)}`,
+  boxShadow: `0 0.25em 0.75em ${alpha(colors.blue[9], 0.14)}`,
   WebkitBackdropFilter: `blur(${vars.glass.blur})`,
   backdropFilter: `blur(${vars.glass.blur})`,
   font: 'inherit',
@@ -63,5 +63,5 @@ export const arrow = style({
 export const customColor = style({
   backgroundColor: `color-mix(in srgb, ${tint} 35%, light-dark(${colors.gray[9]}, ${colors.gray[0]}))`,
   borderColor: `color-mix(in srgb, ${tint} 35%, ${alpha(colors.white, 0.3)})`,
-  boxShadow: `0 0.25em 0.75em color-mix(in srgb, ${tint} 18%, transparent), inset 0 1px 0 ${alpha(colors.white, 0.16)}`,
+  boxShadow: `0 0.25em 0.75em color-mix(in srgb, ${tint} 18%, transparent)`,
 });

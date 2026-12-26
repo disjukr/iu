@@ -3,7 +3,7 @@ import { globalStyle, style } from '@vanilla-extract/css';
 import { alpha } from './color.js';
 import { colors } from './tokens.js';
 import { vars } from './root.css.js';
-import { caution, danger, dangerFill, frost, ink, quiet, rule, glint, glassFilter, success } from './material.js';
+import { caution, danger, dangerFill, frost, ink, quiet, rule, glassFilter, success } from './material.js';
 import { allowed, feedback, quick, spin, standard } from './motion.css.js';
 import { surfacePanel } from './primitives.css.js';
 
@@ -99,7 +99,6 @@ export const alert = style({
   minInlineSize: 0,
   overflowWrap: 'anywhere',
   backgroundColor: frost,
-  boxShadow: glint,
   border: rule,
   borderRadius: vars.glass.radius,
   backdropFilter: glassFilter,

@@ -5,7 +5,7 @@ import { colors } from './tokens.js';
 import { rtlStyle } from './direction.js';
 import { vars, focusRing } from './root.css.js';
 import { allowed, fade, feedback, quick } from './motion.css.js';
-import { glint, hover, ink, quiet } from './material.js';
+import { hover, ink, quiet } from './material.js';
 
 export const imageFrame = style({
   display: 'inline-grid',
@@ -55,7 +55,7 @@ const avatarBase = {
   blockSize: rowHeight,
   borderRadius: '50%',
   backgroundColor: `light-dark(${colors.gray[2]},${colors.gray[7]})`,
-  boxShadow: `inset 0 0 0 1px ${ink(8)}, ${glint}`,
+  boxShadow: `inset 0 0 0 1px ${ink(8)}`,
   color: vars.color.text,
   overflow: 'hidden',
   fontWeight: 600,

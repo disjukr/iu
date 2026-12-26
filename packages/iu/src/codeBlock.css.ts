@@ -2,14 +2,13 @@ import { compactStyle, rowHeight } from './density.js';
 import { fallbackVar, style, styleVariants } from '@vanilla-extract/css';
 import { vars } from './root.css.js';
 import { alpha } from './color.js';
-import { glassFilter, glint, rule, quiet } from './material.js';
+import { glassFilter, rule, quiet } from './material.js';
 import { codeFontFamily, colors } from './tokens.js';
 
 const surface = style({
   border: `1px solid light-dark(${colors.gray[3]}, ${colors.gray[8]})`,
   borderRadius: '0.625em',
   backgroundColor: `light-dark(${alpha(colors.white, 0.94)}, ${alpha(colors.gray[9], 0.92)})`,
-  boxShadow: glint,
   WebkitBackdropFilter: glassFilter,
   backdropFilter: glassFilter,
 });

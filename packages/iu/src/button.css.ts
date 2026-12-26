@@ -90,7 +90,7 @@ export const variants = styleVariants({
     color: `light-dark(${colors.gray[0]}, ${colors.gray[9]})`,
     background: `linear-gradient(145deg, light-dark(${colors.gray[8]}, ${colors.gray[0]}), light-dark(${colors.gray[9]}, ${colors.blue[0]}))`,
     borderColor: `light-dark(${alpha(colors.white, 0.2)}, ${alpha(colors.white, 0.6)})`,
-    boxShadow: `0 1px 2px ${alpha(colors.black, .12)}, inset 0 1px 0 ${alpha(colors.white, .15)}`,
+    boxShadow: `0 1px 2px ${alpha(colors.black, .12)}`,
     selectors: { '&:hover:not(:disabled)': { background: `linear-gradient(145deg, light-dark(${colors.gray[7]}, ${colors.white}), light-dark(${colors.gray[8]}, ${colors.gray[0]}))` } },
   },
   secondary: secondaryRules,
@@ -124,7 +124,7 @@ export const customFilled = style({
   color: `light-dark(${colors.gray[0]}, ${colors.gray[9]})`,
   background: `linear-gradient(145deg, color-mix(in srgb, ${tint} 35%, light-dark(${colors.gray[9]}, ${colors.gray[0]})), color-mix(in srgb, ${tint} 25%, light-dark(${colors.gray[9]}, ${colors.gray[0]})))`,
   borderColor: `color-mix(in srgb, ${tint} 35%, ${alpha(colors.white, 0.3)})`,
-  boxShadow: `0 0.25em 0.75em color-mix(in srgb, ${tint} 18%, transparent), inset 0 1px 0 ${alpha(colors.white, 0.16)}`,
+  boxShadow: `0 0.25em 0.75em color-mix(in srgb, ${tint} 18%, transparent)`,
   selectors: { '&:hover:not(:disabled)': { background: `linear-gradient(145deg, color-mix(in srgb, ${tint} 35%, light-dark(${colors.gray[9]}, ${colors.gray[0]})), color-mix(in srgb, ${tint} 35%, light-dark(${colors.gray[9]}, ${colors.gray[0]})))` } },
 });
 

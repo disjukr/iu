@@ -3,11 +3,11 @@ import { globalStyle, style } from '@vanilla-extract/css';
 import { alpha } from './color.js';
 import { colors } from './tokens.js';
 import { vars, focusRing } from './root.css.js';
-import { glint, hover, ink, quiet, rule } from './material.js';
+import { hover, ink, quiet, rule } from './material.js';
 import { allowed, feedback } from './motion.css.js';
 import { surfacePanel } from './primitives.css.js';
 
-const depth = `${glint}, 0 2px 4px ${alpha(colors.black, 0.08)}, 0 18px 55px ${alpha(colors.black, 0.18)}`;
+const depth = `0 2px 4px ${alpha(colors.black, 0.08)}, 0 18px 55px ${alpha(colors.black, 0.18)}`;
 export const modal = style([
   surfacePanel,
   {

@@ -9,7 +9,6 @@ import {
   frost,
   glassFilter,
   selection,
-  glint,
   rule,
   hover,
   danger,
@@ -25,7 +24,7 @@ export const composer = style({
   borderRadius: '1.375em',
   boxShadow: `${lift},0 4px 16px ${ink(5)}`,
   selectors: {
-    '&:has(textarea:focus)': { borderColor: vars.color.focus, boxShadow: `${glint},0 0 0 3px ${selection}` },
+    '&:has(textarea:focus)': { borderColor: vars.color.focus, boxShadow: `0 0 0 3px ${selection}` },
   },
   '@media': {
     [allowed]: { transition: feedback },

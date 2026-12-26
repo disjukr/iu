@@ -5,7 +5,7 @@ import { vars, focusRing } from './root.css.js';
 import { rtlStyle } from './direction.js';
 import { allowed, feedback, quick, standard } from './motion.css.js';
 import { compound, inner } from './input.css.js';
-import { quiet, rule, glint, hover, ink, labelText, selection, lift } from './material.js';
+import { quiet, rule, hover, ink, labelText, selection, lift } from './material.js';
 
 export const calendar = style({
   inlineSize: '100%',
@@ -236,7 +236,7 @@ export const slot = style([
       '&:focus-visible': { outlineOffset: '-2px' },
       '&:hover:not(:disabled)': { backgroundColor: hover },
       '&:disabled': { textDecoration: 'line-through', opacity: 0.5, cursor: 'not-allowed' },
-      '&[aria-selected=true]': { backgroundColor: selection, boxShadow: glint },
+      '&[aria-selected=true]': { backgroundColor: selection },
     },
     '@media': { [allowed]: { transition: feedback } },
   },

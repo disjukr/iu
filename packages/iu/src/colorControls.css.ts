@@ -27,7 +27,7 @@ export const swatch = style({
       position: 'absolute',
       inset: 0,
       borderRadius: 'inherit',
-      boxShadow: `inset 0 0 0 1px ${alpha(colors.black, 0.16)}, inset 0 0 0 2px ${alpha(colors.white, 0.14)}`,
+      boxShadow: `inset 0 0 0 1px ${alpha(colors.black, 0.16)}`,
     },
   },
   '@media': { '(forced-colors: active)': { forcedColorAdjust: 'none' } },
@@ -93,7 +93,7 @@ export const plane = style([
     borderRadius: '.625em',
     inlineSize: '100%',
     maxInlineSize: '21em',
-    boxShadow: `inset 0 0 0 1px ${alpha(colors.black, 0.14)}, inset 0 0 0 2px ${alpha(colors.white, 0.15)}`,
+    boxShadow: `inset 0 0 0 1px ${alpha(colors.black, 0.14)}`,
     selectors: {
       '&[aria-disabled=true]': { cursor: 'default', opacity: 0.5 },
       '&[data-wheel]': { borderRadius: '50%', aspectRatio: '1', maxInlineSize: '15em', boxShadow: 'none' },

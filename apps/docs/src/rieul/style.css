@@ -13,7 +13,7 @@ body { background: #c2d6e2; }
   --sheet: light-dark(rgb(255 255 255 / 76%), rgb(26 30 39 / 85%));
   --mist: light-dark(rgb(255 255 255 / 38%), rgb(206 222 255 / 6%));
   --line: light-dark(rgb(255 255 255 / 75%), rgb(255 255 255 / 15%));
-  --soft: 0 1px 2px #1428410c, inset 0 1px 0 var(--line);
+  --soft: 0 1px 2px #1428410c;
   --accent: light-dark(#185bb2, #97c6ff);
   --select: light-dark(#488af31c, #77aff62e);
   --danger: light-dark(#c81e36, #ff8c98);

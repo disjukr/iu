@@ -23,6 +23,39 @@ test('component design in real layouts', async (t) => {
       await page.evaluate(() => document.fonts.ready);
     };
 
+    await t.test('filled controls and glass keep their outer shadows without a white top edge', async () => {
+      const outerShadow = async (element) => {
+        await expect(element).toBeVisible();
+        await expect(element).not.toHaveCSS('box-shadow', 'none');
+        await expect(element).not.toHaveCSS('box-shadow', /inset/);
+      };
+      for (const slug of ['checkbox', 'radio', 'button', 'tooltip', 'dialog']) {
+        await open(slug);
+        for (const theme of ['light', 'dark']) {
+          await page.locator('main .demo').evaluateAll((panels, name) => {
+            for (const panel of panels) panel.dataset.theme = name;
+          }, theme);
+          await outerShadow(page.locator('.preview .demo'));
+          if (slug === 'button') {
+            for (const name of ['Save changes', 'Secondary', 'Danger', 'Custom color'])
+              await outerShadow(page.getByRole('button', { name, exact: true }));
+          } else if (slug === 'tooltip') {
+            await sample.getByRole('button', { name: 'Save', exact: true }).focus();
+            await outerShadow(page.getByRole('tooltip'));
+            await page.keyboard.press('Escape');
+            await page.locator('.preview-controls button').first().focus();
+          } else if (slug === 'dialog') {
+            await sample.getByRole('button', { name: 'Edit members' }).click();
+            await outerShadow(page.getByRole('dialog'));
+            await page.keyboard.press('Escape');
+          } else {
+            await outerShadow(sample.locator('input:checked').first());
+            await outerShadow(sample.locator('input:not(:checked)').last());
+          }
+        }
+      }
+    });
+
     await t.test('radio dots and labels stay centered across padding sizes', async () => {
       await page.setViewportSize({ width: 1440, height: 900 });
       try {

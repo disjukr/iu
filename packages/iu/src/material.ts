@@ -24,8 +24,7 @@ export const caution = accent(colors.orange[9], 50, colors.orange[2]);
 export const success = accent(colors.teal[9], 56, colors.teal[2]);
 export const well = `light-dark(${alpha(colors.white, .65)}, ${alpha(colors.black, .17)})`;
 export const frost = `light-dark(${alpha(colors.white, .56)}, ${alpha(colors.gray[6], .14)})`;
-export const glint = `inset 0 1px 0 light-dark(${alpha(colors.white, .86)}, ${alpha(colors.white, .12)})`;
-export const lift = `${glint}, 0 1px 2px ${alpha(colors.black, .08)}`;
+export const lift = `0 1px 2px ${alpha(colors.black, .08)}`;
 export const glassFilter = `blur(${vars.glass.blur}) saturate(130%)`;
 export const raisedGlass = {
   backgroundColor: vars.color.surface,

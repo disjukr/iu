@@ -13,7 +13,7 @@ const defaults = {
   glass: {
     blur: '20px',
     radius: '0.875em',
-    shadow: `0 1px 3px ${alpha(colors.black, .05)}, 0 12px 32px light-dark(${alpha(colors.blue[9], .07)}, ${alpha(colors.black, .22)}), inset 0 1px 0 light-dark(${alpha(colors.white, .68)}, ${alpha(colors.white, .09)})`,
+    shadow: `0 1px 3px ${alpha(colors.black, .05)}, 0 12px 32px light-dark(${alpha(colors.blue[9], .07)}, ${alpha(colors.black, .22)})`,
   },
   font: typography,
 };

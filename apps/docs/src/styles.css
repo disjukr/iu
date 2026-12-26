@@ -165,7 +165,6 @@ main .demo {
   background: rgba(255, 255, 255, .48);
   border: 1px solid var(--line);
   border-radius: 10px;
-  box-shadow: inset 0 1px 0 var(--quiet);
 }
 .preview .profile-name { display: flex; align-items: end; max-inline-size: 28em; gap: 12px; }
 .preview .profile-name label { flex: 1; }
