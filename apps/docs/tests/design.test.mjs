@@ -1124,6 +1124,64 @@ test('component design in real layouts', async (t) => {
       },
     );
 
+    await t.test(
+      'the viewer zooms at a point, bounds panning and returns to the opened thumbnail',
+      async () => {
+        await open('image-viewer');
+        const trigger = sample.getByRole('button', { name: 'Open Last train' });
+        await trigger.click();
+        const viewport = sample.getByRole('group', { name: 'Image viewport' });
+        const img = viewport.getByRole('img');
+        await expect(img).toHaveAccessibleName(/red train/);
+        await viewport.dblclick({ position: { x: 44, y: 44 } });
+        await expect(img).toHaveCSS('scale', '2');
+        const panX = () => img.evaluate((el) => parseFloat(getComputedStyle(el).translate));
+        const x = await panX();
+        assert.ok(x > 0);
+        for (let i = 0; i < 5; i++) await viewport.press('ArrowRight');
+        assert.ok((await panX()) > x);
+        assert.ok((await panX()) <= (await viewport.boundingBox()).width / 2 + 1);
+        await viewport.press('0');
+        await expect(img).toHaveCSS('scale', '1');
+        await viewport.press('ArrowLeft');
+        await expect(img).toHaveAccessibleName(/sailboat/);
+        await sample.getByRole('button', { name: 'Actual size' }).click();
+        assert.ok(Math.abs((await img.boundingBox()).width - 960) < 2);
+        await sample.getByRole('button', { name: 'Fit to frame' }).click();
+        await expect(img).toHaveCSS('scale', '1');
+        await page.keyboard.press('Escape');
+        await expect(trigger).toBeFocused();
+      },
+    );
+
+    await t.test('crop handles, exact pixel output and reset agree with the aspect-ratio lock', async () => {
+      await open('image-cropper');
+      const area = sample.getByRole('group', { name: 'Crop area' });
+      const apply = sample.getByRole('button', { name: 'Apply crop' });
+      await apply.click();
+      const result = sample.getByRole('img', { name: 'Cropped preview' });
+      await expect(result).toHaveAttribute('viewBox', '240 60 480 480');
+      await sample.getByRole('button', { name: 'Zoom in' }).click();
+      await area.press('Shift+ArrowRight');
+      await apply.click();
+      await expect(result).toHaveAttribute('viewBox', '384 108 384 384');
+      const handle = area.locator('[data-corner="se"]');
+      const r = await handle.boundingBox();
+      await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(r.x - 34, r.y - 34, { steps: 4 });
+      await page.mouse.up();
+      await apply.click();
+      const [x, y, w, h] = (await result.getAttribute('viewBox')).split(' ').map(Number);
+      assert.deepEqual([x, y], [384, 108]);
+      assert.ok(w === h && w < 384 && w > 0);
+      await sample.getByRole('button', { name: 'Reset crop' }).click();
+      await sample.getByRole('button', { name: /Adjust crop/ }).click();
+      await sample.getByRole('slider', { name: 'Top', exact: true }).press('Home');
+      await apply.click();
+      await expect(result).toHaveAttribute('viewBox', '240 0 480 480');
+    });
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

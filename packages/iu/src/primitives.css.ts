@@ -283,16 +283,6 @@ export const key = style({
   border: rule, borderBlockEndColor: ink(25), borderRadius: '.375em',
   backgroundColor: frost, boxShadow: lift, whiteSpace: 'nowrap',
 });
-export const cropSelection = style({
-  position: 'absolute',
-  border: `2px solid ${focus}`,
-  boxShadow: `0 0 0 100vmax ${alpha(colors.black, 0.5)}`,
-  selectors: {
-    '&:not([data-disabled])': { cursor: 'move' },
-    ':active > &:not([data-disabled])': { boxShadow: `0 0 0 100vmax ${alpha(colors.black, 0.32)}` },
-  },
-  '@media': { [allowed]: { transition: `box-shadow ${quick}` } },
-});
 const panelBase = `light-dark(${colors.white}, ${colors.gray[9]})`;
 const panelBlur = `blur(${vars.glass.blur}) saturate(120%)`;
 export const surfacePanel = style([
@@ -327,7 +317,3 @@ globalStyle(`${dial} > svg`, {
   '@media': { [allowed]: { transition: `transform ${standard}` } },
 });
 globalStyle(`${dial}[aria-expanded=true] > svg`, { transform: 'rotate(45deg)' });
-export const range = style([
-  focusRing,
-  { inlineSize: '100%', accentColor: focus, minBlockSize: '1.5em', cursor: 'pointer', appearance: 'auto' },
-]);

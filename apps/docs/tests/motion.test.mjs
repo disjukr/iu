@@ -311,7 +311,7 @@ test('component motion', async (t) => {
         await page.mouse.up();
       }
       await button('Next').click();
-      await expect(image).toHaveAccessibleName('Evening');
+      await expect(image).toHaveAccessibleName('A red train crosses a high bridge against a pink evening sky.');
       await moved(image, 'opacity');
       await expect(image).toHaveCSS('scale', '1');
       await page.keyboard.press('Escape');

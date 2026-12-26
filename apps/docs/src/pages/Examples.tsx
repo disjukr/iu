@@ -999,8 +999,8 @@ export const examples: DocPage[] = [
     'image-cropper',
     'Media',
     'Select a rectangular image region.',
-    'Set width and height to reserve the image area. Crop values use percentages. onCrop returns source pixel coordinates.',
-    'Drag to move or use the four keyboard-accessible sliders.',
+    'Set width and height to reserve space. aspectRatio locks the result in source pixels. Values are percentages and onCrop returns the source pixel rectangle.',
+    'Drag a corner to resize or use the sliders under Adjust crop. Move the frame with the arrow keys. Hold Shift for larger steps.',
   ),
   example(
     'ImageViewer',
@@ -1008,7 +1008,7 @@ export const examples: DocPage[] = [
     'Media',
     'Inspect images in a gallery dialog.',
     'Each image takes src, alt and optional width and height. value is a zero-based index.',
-    'Focus the viewport to navigate with arrows. Plus and minus zoom. Arrows pan while zoomed.',
+    'Swipe or press the arrow keys to browse. Double-click a detail to zoom, then drag to pan. Use + and − to zoom, 0 to fit or 1:1 for the original size.',
   ),
   example(
     'SignaturePad',

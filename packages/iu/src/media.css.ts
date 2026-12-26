@@ -1,4 +1,5 @@
 import { globalStyle, style } from '@vanilla-extract/css';
+import { alpha } from './color.js';
 import { colors } from './tokens.js';
 import { rtlStyle } from './direction.js';
 import { vars, focusRing } from './root.css.js';
@@ -167,4 +168,146 @@ export const playback = style({
   inlineSize: '2.5em',
   blockSize: '2.5em',
   selectors: { 'button&': { borderRadius: '50%' } },
+});
+
+export const viewer = style({ selectors: { 'dialog&': { width: 'min(56em,calc(100vw - 1.5em))' } } });
+export const viewerContent = style({
+  containerType: 'inline-size',
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0,1fr)',
+  gap: '1em',
+});
+export const viewport = style([
+  focusRing,
+  {
+    borderRadius: '.75em',
+    display: 'grid',
+    placeItems: 'center',
+    aspectRatio: '8 / 5',
+    width: '100%',
+    maxBlockSize: 'max(9em, min(57dvh, calc(100dvh - 13em)))',
+    gridTemplate: 'minmax(0,1fr) / minmax(0,1fr)',
+    backgroundColor: ink(7),
+    overflow: 'hidden',
+    touchAction: 'none',
+    userSelect: 'none',
+    cursor: 'zoom-in',
+    selectors: { '&[data-zoomed]': { cursor: 'grab' }, '&[data-zoomed]:active': { cursor: 'grabbing' } },
+  },
+]);
+export const photo = style({
+  selectors: {
+    [`${viewport} > &`]: { display: 'block', width: '100%', height: '100%', objectFit: 'scale-down' },
+  },
+});
+export const controls = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '.125em',
+  flexWrap: 'wrap',
+  justifyContent: 'center',
+});
+export const viewerControls = style({
+  display: 'flex',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  justifyContent: 'space-between',
+  gap: '.375em .5em',
+  '@container': { '(max-width: 19.5em)': { justifyContent: 'center' } },
+});
+export const zoomLevel = style({
+  fontVariantNumeric: 'tabular-nums',
+  minInlineSize: '3.75em',
+  minBlockSize: '2.75em',
+  selectors: { 'button&': { fontSize: '.875em' } },
+});
+export const tool = style({
+  inlineSize: '2.5em',
+  blockSize: '2.5em',
+  fontVariantNumeric: 'tabular-nums',
+  selectors: { 'button&': { borderRadius: '.625em', padding: 0 } },
+});
+
+export const cropper = style({ display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: '.75em' });
+export const stage = style([
+  focusRing,
+  {
+    position: 'relative',
+    overflow: 'hidden',
+    borderRadius: '.75em',
+    touchAction: 'none',
+    userSelect: 'none',
+    backgroundColor: ink(7),
+  },
+]);
+globalStyle(`${stage} img`, { display: 'block', width: '100%', height: 'auto', pointerEvents: 'none' });
+const mask = (amount: number) =>
+  `0 0 0 1px ${alpha(colors.black, 0.28)},0 0 0 100vmax ${alpha(colors.black, amount)}`;
+export const cropSelection = style({
+  position: 'absolute',
+  border: `1px solid ${colors.white}`,
+  boxShadow: mask(0.5),
+  selectors: {
+    '&:not([data-disabled])': { cursor: 'move' },
+    ':active > &:not([data-disabled])': { boxShadow: mask(0.32) },
+    '&::before, &::after': {
+      content: '""',
+      position: 'absolute',
+      borderColor: alpha(colors.white, 0.55),
+      borderStyle: 'solid',
+      opacity: 0.45,
+      pointerEvents: 'none',
+    },
+    '&::before': { inset: '0 33.3333%', borderWidth: '0 1px' },
+    '&::after': { inset: '33.3333% 0', borderWidth: '1px 0' },
+    ':active > &::before, :active > &::after': { opacity: 1 },
+  },
+  '@media': { [allowed]: { transition: `box-shadow ${quick}` } },
+});
+export const handle = style({
+  position: 'absolute',
+  display: 'grid',
+  placeItems: 'center',
+  width: '2em',
+  height: '2em',
+  zIndex: 1,
+  selectors: {
+    '&[data-corner^=n]': { top: '-1em' },
+    '&[data-corner^=s]': { bottom: '-1em' },
+    '&[data-corner$=w]': { left: '-1em' },
+    '&[data-corner$=e]': { right: '-1em' },
+    '&:is([data-corner=se],[data-corner=nw])': { cursor: 'nwse-resize' },
+    '&:is([data-corner=ne],[data-corner=sw])': { cursor: 'nesw-resize' },
+    '&::before': {
+      content: '""',
+      height: '.875em',
+      width: '.875em',
+      backgroundColor: colors.white,
+      borderRadius: '50%',
+      boxShadow: `0 1px 5px ${alpha(colors.black, 0.35)}`,
+    },
+    '&:hover::before': { scale: '1.12' },
+    [`${cropSelection}[data-disabled] > &`]: { display: 'none' },
+  },
+  '@media': { [allowed]: { selectors: { '&::before': { transition: `scale ${quick}` } } } },
+});
+export const cropBar = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: '.375em',
+  flexWrap: 'wrap',
+});
+export const axes = style({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,9em),1fr))',
+  gap: '.75em 1.375em',
+});
+export const dimensions = style({
+  display: 'inline-block',
+  fontSize: '.875em',
+  fontWeight: 450,
+  marginInlineStart: '.375em',
+  fontVariantNumeric: 'tabular-nums',
+  color: quiet,
 });

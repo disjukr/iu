@@ -11,10 +11,16 @@ export async function verifyShowcase(page, url) {
   await expect(page.locator('[data-example="Image"] img')).toHaveCSS('opacity', '1');
   const cropper = page.locator('[data-example="ImageCropper"]');
   await cropper.getByRole('button', { name: 'Apply crop' }).click();
-  await expect(cropper.locator('output')).toHaveText('{"x":32,"y":18,"width":256,"height":144}');
+  await expect(cropper.locator('output').last()).toHaveText('480 × 480 px · x 240, y 60');
+  await expect(cropper.getByRole('img', { name: 'Cropped preview' })).toHaveAttribute(
+    'viewBox',
+    '240 60 480 480',
+  );
   const hydrated = page.locator('[data-example="Tabs"]');
   await hydrated.getByRole('tab').last().click();
-  await expect(hydrated.getByRole('tabpanel').getByRole('switch', { name: 'Two-step sign-in' })).toBeChecked();
+  await expect(
+    hydrated.getByRole('tabpanel').getByRole('switch', { name: 'Two-step sign-in' }),
+  ).toBeChecked();
   await visit('Tabs');
   await demo.getByRole('tab').first().press('ArrowRight');
   await expect(demo.getByRole('tab').last()).toBeFocused();
@@ -287,6 +293,14 @@ export async function verifyShowcase(page, url) {
   await expect(preview).toHaveCSS('opacity', '1');
   expect(await below.boundingBox()).toEqual(beforeLoad);
   await page.unroute('**/delayed.svg');
+  await visit('PortraitCrop');
+  await get('Apply crop').click();
+  expect(JSON.parse(await page.locator('body').getAttribute('data-crop'))).toEqual({
+    x: 30,
+    y: 330,
+    width: 240,
+    height: 240,
+  });
   await visit('Image');
   const simulateError = get('Simulate error');
   const belowImage = await simulateError.boundingBox();
@@ -296,16 +310,16 @@ export async function verifyShowcase(page, url) {
   await simulateError.click();
   await expect(demo.locator('img')).toHaveCSS('opacity', '1');
   expect(await simulateError.boundingBox()).toEqual(belowImage);
-  await page.mouse.move(1,page.viewportSize().height - 1);
+  await page.mouse.move(1, page.viewportSize().height - 1);
   await visit('Slideshow');
   await expect(demo.getByRole('status')).toHaveText('2 / 3');
   await get('Pause slideshow').press('Enter');
   await expect(get('Play slideshow')).toBeVisible();
   await get('Play slideshow').press('Enter');
   await expect(get('Pause slideshow')).toBeVisible();
-  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(get('Pause slideshow')).toHaveCount(0);
-  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(get('Play slideshow')).toBeVisible();
   await get('Play slideshow').press('Enter');
   await get('Next').focus();
@@ -313,9 +327,12 @@ export async function verifyShowcase(page, url) {
   await visit('ImageViewer');
   await get('Open gallery').click();
   await get('Zoom in').click();
-  await expect(get('150%')).toBeVisible();
+  await expect(demo.getByText('150%', { exact: true })).toBeVisible();
   await get('Next').click();
-  await expect(demo.getByRole('img')).toHaveAttribute('alt', 'Evening');
+  await expect(demo.getByRole('img')).toHaveAttribute(
+    'alt',
+    'A red train crosses a high bridge against a pink evening sky.',
+  );
   await visit('ChatComposer');
   await text.fill('Hello');
   await key('Enter');
