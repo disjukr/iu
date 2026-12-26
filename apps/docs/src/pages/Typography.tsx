@@ -3,9 +3,22 @@ import { Button, Card, Code, CodeBlock, Heading, Paragraph, Prose, Text, root, t
 export function Typography() {
   return <section id="typography">
           <Heading as="h1" size="xl">Typography</Heading>
-          <Card variant="glass" class="type-specimen"><Text as="p" size="sm">Aa</Text><Text>The quick brown fox jumps over the lazy dog.</Text></Card>
+          <Card variant="glass" class="type-specimen">
+            <Text as="p" size="sm">Aa</Text>
+            <div>
+              <Text>The quick brown fox jumps over the lazy dog.</Text>
+              <Text lang="ko">다람쥐 헌 쳇바퀴에 타고파. 0123456789</Text>
+            </div>
+          </Card>
           <dl class="specs"><div><dt>Font family</dt><dd>{typography.fontFamily}</dd></div><div><dt>Size / Line height</dt><dd>{typography.fontSize} / {typography.lineHeight}</dd></div><div><dt>Weight</dt><dd>{typography.fontWeight}</dd></div></dl>
-          <Paragraph>Load fonts in your app. This site uses system fonts.</Paragraph>
+          <Paragraph>To use these fonts, install them and import them once in your app’s entry point.</Paragraph>
+          <div class="font-setup">
+            <CodeBlock copyable language="shellscript" code="pnpm add @fontsource-variable/inter @fontsource-variable/noto-sans-kr @fontsource-variable/noto-sans" />
+            <CodeBlock copyable code={`import '@fontsource-variable/inter';
+import '@fontsource-variable/noto-sans-kr';
+import '@fontsource-variable/noto-sans';
+import 'iu/styles.css';`} />
+          </div>
           <Heading as="h2">Heading, Paragraph, and Text</Heading>
           <Paragraph>Use Heading and Paragraph for document spacing. Text renders a span by default and applies the same body sizes without adding margins.</Paragraph>
           <Card variant="glass" class={[root, 'demo']}>

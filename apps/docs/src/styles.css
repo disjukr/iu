@@ -96,12 +96,14 @@ main > section > p { max-inline-size: 75ch; }
 .swatches { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); flex: 1; gap: 4px; }
 .swatch { height: 56px; border-radius: 4px; padding: 4px; display: flex; flex-direction: column; justify-content: space-between; font: 10px ui-monospace, monospace; }
 .swatch small { font-size: 8px; }
-.type-specimen { padding: 32px 0; display: flex; align-items: center; gap: 32px; }
-.type-specimen p { font-size: 64px; letter-spacing: -4px; color: #212529; margin: 0; line-height: 1; }
-.type-specimen span { font-size: 16px; color: var(--secondary); }
-.specs { font-size: 13px; }
+.type-specimen { padding: 24px; display: flex; align-items: center; gap: 24px; }
+.type-specimen p { flex: none; font-size: 64px; letter-spacing: -0.05em; line-height: 1.25; }
+.type-specimen > div { display: grid; gap: 4px; color: var(--secondary); word-break: keep-all; }
+.specs { margin: 16px 0; font-size: 13px; }
 .specs div { display: grid; grid-template-columns: 145px minmax(0, 1fr); border-top: 1px solid #e9ecef; padding: 14px 0; gap: 12px; }
-.specs dt { color: var(--secondary); } .specs dd { margin: 0; overflow-wrap: anywhere; }
+.specs dt { color: var(--secondary); } .specs dd { margin: 0; overflow-wrap: anywhere; text-wrap: balance; }
+.font-setup { display: grid; gap: 12px; font-size: 14px; }
+.font-setup pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 main .demo {
   padding: 24px;
@@ -152,8 +154,9 @@ main .demo {
   .component-card { padding: 14px 16px; }
   main .demo { padding: 16px; }
   .demo-header { margin-block-end: 16px; }
-  .type-specimen { gap: 24px; }
+  .type-specimen { padding: 16px; gap: 16px; }
   .type-specimen p { font-size: 48px; }
+  .specs div:first-child { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .swatch { height: 40px; }
   .palette-name { width: 44px; }
   .palette-row { gap: 8px; }
