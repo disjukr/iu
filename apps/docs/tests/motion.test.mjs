@@ -331,6 +331,29 @@ test('component motion', async (t) => {
       await moved(demo.getByRole('article', { name: 'You' }), 'translate');
     });
 
+    await t.test(
+      'mobile navigation closes to keyboard input immediately and restores the desktop sidebar',
+      async () => {
+        await visit('chat-message');
+        const menu = page.getByRole('button', { name: 'Documentation', exact: true });
+        const nav = page.locator('#docs-navigation');
+        const layout = page.locator('.layout');
+        await menu.click();
+        await moved(layout, 'grid-template-rows');
+        await settle(layout);
+        await expect(nav.locator('[aria-current=page]')).toBeInViewport();
+        await page.getByLabel('Search documentation').press('Escape');
+        await expect(menu).toBeFocused();
+        await expect(nav).toHaveJSProperty('inert', true);
+        await moved(layout, 'grid-template-rows', 2);
+        await page.setViewportSize({ width: 1120, height: 816 });
+        await expect(nav).toHaveJSProperty('inert', false);
+        await expect(nav.getByRole('searchbox')).toBeVisible();
+        await page.setViewportSize({ width: 390, height: 816 });
+        await expect(nav).toHaveJSProperty('inert', true);
+      },
+    );
+
     await t.test('reduced motion skips transitions and looping indicators', async () => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       for (const [slug, trigger] of [

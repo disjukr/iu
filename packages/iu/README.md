@@ -68,6 +68,19 @@ function Profile() {
 }
 ```
 
+### Motion
+
+The shared stylesheet animates feedback and short transitions when the system
+allows motion. With reduced motion enabled, controls immediately show the new
+state and loading indicators stay still. Dragging, resizing, typing and scrolling
+always follow direct input.
+
+Keep overlays mounted and use `open` or `defaultOpen` for entry and exit.
+Closing makes the content inert immediately. A quick reopen cancels pending
+cleanup. Carousel slides share a grid cell so that the tallest slide reserves
+space for the controls. Use `dir="rtl"` on the containing region to mirror
+horizontal motion.
+
 ### Integration boundaries
 
 - Date and time controls exchange ISO-style strings. Ranges use a pair of

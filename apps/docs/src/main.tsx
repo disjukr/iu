@@ -1,3 +1,4 @@
+import expandMore from '@iconify-icons/material-symbols/expand-more';
 import chevronRight from '@iconify-icons/material-symbols/chevron-right';
 import { Heading, Icon, Paragraph, Text, glass, root } from 'iu';
 import { createMemo, createSignal, For, onCleanup, Loading, onSettled } from 'solid-js';
@@ -48,6 +49,15 @@ function App() {
   const [path, setPath] = createSignal(route());
   const [query, setQuery] = createSignal('');
   const [menuOpen, setMenuOpen] = createSignal(false);
+  const mobile = matchMedia('(max-width: 700px)');
+  const [compact, setCompact] = createSignal(mobile.matches);
+  function changeLayout() {
+    setCompact(mobile.matches);
+    setMenuOpen(false);
+    onSettled(showActiveLink);
+  }
+  mobile.addEventListener('change', changeLayout);
+  onCleanup(() => mobile.removeEventListener('change', changeLayout));
   let main: HTMLElement | undefined;
   let sections: HTMLDivElement;
   let toggle: HTMLButtonElement;
@@ -107,26 +117,30 @@ function App() {
     <header class="header" onKeyDown={dismissMenu}>
       <div class="header-inner">
         <a href="#/introduction" class="wordmark" aria-label="iu home">iu<span>Documentation</span></a>
-        <button class="menu-toggle" type="button" aria-expanded={menuOpen() ? 'true' : 'false'} aria-controls="docs-navigation" ref={el => { toggle = el; }} onClick={toggleMenu}>Documentation</button>
+        <button class="menu-toggle" type="button" aria-expanded={menuOpen() ? 'true' : 'false'} aria-controls="docs-navigation" ref={el => { toggle = el; }} onClick={toggleMenu}>
+          Documentation <Icon icon={expandMore} />
+        </button>
       </div>
     </header>
-    <div class="layout">
-      <nav id="docs-navigation" onClick={selectLink} onKeyDown={dismissMenu} class={['sidebar', menuOpen() && 'menu-open']} aria-label="Documentation navigation">
-        <label class="search-label" for="docs-search">Search documentation</label>
-        <input id="docs-search" class="search" type="search" value={query()} onInput={event => {
-          setQuery(event.currentTarget.value);
-          sections.scrollTop = 0;
-          if (!event.currentTarget.value) onSettled(showActiveLink);
-        }} />
-        <a href="#/components" aria-current={path() === '/components' ? 'page' : undefined}>All components</a>
-        <div class="nav-sections" ref={el => { sections = el; }}>
-          {groups().map(group => <div class="nav-group" hidden={!results().some(page => page.group === group)}>
-            <Heading as="h2" class="nav-label">{group}</Heading>
-            {results().filter(page => page.group === group).sort((a, b) => a.kind === 'component' && b.kind === 'component' ? a.title.localeCompare(b.title) : 0).map(page =>
-              <a href={`#${page.path}`} aria-current={path() === page.path ? 'page' : undefined}>{page.title}</a>)}
-          </div>)}
+    <div class={['layout', menuOpen() && 'menu-open']}>
+      <nav id="docs-navigation" onClick={selectLink} onKeyDown={dismissMenu} inert={compact() && !menuOpen()} class="sidebar" aria-label="Documentation navigation">
+        <div class="nav-content">
+          <label class="search-label" for="docs-search">Search documentation</label>
+          <input id="docs-search" class="search" type="search" value={query()} onInput={event => {
+            setQuery(event.currentTarget.value);
+            sections.scrollTop = 0;
+            if (!event.currentTarget.value) onSettled(showActiveLink);
+          }} />
+          <a href="#/components" aria-current={path() === '/components' ? 'page' : undefined}>All components</a>
+          <div class="nav-sections" ref={el => { sections = el; }}>
+            {groups().map(group => <div class="nav-group" hidden={!results().some(page => page.group === group)}>
+              <Heading as="h2" class="nav-label">{group}</Heading>
+              {results().filter(page => page.group === group).sort((a, b) => a.kind === 'component' && b.kind === 'component' ? a.title.localeCompare(b.title) : 0).map(page =>
+                <a href={`#${page.path}`} aria-current={path() === page.path ? 'page' : undefined}>{page.title}</a>)}
+            </div>)}
+          </div>
+          {query().trim() && <Text as="p" size="sm" role="status">{results().length ? `${results().length} results` : 'No matching documentation.'}</Text>}
         </div>
-        {query().trim() && <Text as="p" size="sm" role="status">{results().length ? `${results().length} results` : 'No matching documentation.'}</Text>}
       </nav>
       <main id="content" ref={el => { main = el; }} tabindex={-1}>
         <Loading fallback={<Text as="p" size="sm" role="status">Loading documentation…</Text>}>{path() === '/components' ? <ComponentIndex /> : current() ? current()!.render() : <section><Heading as="h1" size="xl">Page not found</Heading><Paragraph>This documentation page does not exist.</Paragraph><a href="#/components">Browse components</a></section>}</Loading>

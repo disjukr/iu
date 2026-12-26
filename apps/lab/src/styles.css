@@ -13,6 +13,9 @@ body {
 .lab-header h1 span { color: #495057; font-weight: 400; }
 .lab-header code { font-size: 13px; color: #495057; }
 .experiment { padding: 24px; }
+@media (prefers-reduced-motion: no-preference) {
+  .experiment { transition: background-color 140ms, border-color 140ms, color 140ms, box-shadow 140ms; }
+}
 .experiment-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
 .experiment-header button { font-size: 14px; }
 .experiment :is(.experiment-header, .button-samples) > h2 { font-size: 20px; font-weight: 600; }
