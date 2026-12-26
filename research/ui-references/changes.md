@@ -137,8 +137,8 @@
 
 | 예제 | 화면에서 확인할 점 |
 | --- | --- |
-| [Dialog](../../apps/docs/src/pages/examples/Dialog.tsx) | 구성원 검색, 선택, 저장을 하나의 대화상자에 놓았다. 목록이 길어도 저장과 취소는 화면에 남는다. |
-| [AlertDialog](../../apps/docs/src/pages/examples/AlertDialog.tsx) | 제목과 확인 버튼에 보관할 대상을 명시했다. 작업을 끝낸 뒤 같은 자리에서 복원할 수 있다. |
+| [Dialog](../../apps/docs/src/pages/examples/Dialog.tsx) | 목록이 길어도 저장과 취소는 화면에 남는다. 흐린 배경을 클릭하면 변경을 저장하지 않고 대화상자가 닫힌다. |
+| [AlertDialog](../../apps/docs/src/pages/examples/AlertDialog.tsx) | 흐린 배경을 누르면 취소된다. 확인을 누른 뒤에는 요청이 끝날 때까지 버튼과 배경 클릭을 모두 잠근다. |
 | [Drawer](../../apps/docs/src/pages/examples/Drawer.tsx) | 필터를 고른 뒤 바깥을 누르면 변경을 적용하지 않고 닫힌다. 안에서 시작해 바깥에서 끝난 드래그에는 열린 채로 남는다. |
 | [Popover](../../apps/docs/src/pages/examples/Popover.tsx) | 단축키와 관련 링크를 버튼 곁에 표시한다. Esc로 닫고 시작 위치로 돌아간다. |
 | [Tooltip](../../apps/docs/src/pages/TooltipPage.tsx) | 도구의 이름과 부가 설명을 나눴다. 마우스를 올리거나 키보드로 이동해 열고 Esc로 닫는다. |

@@ -788,7 +788,7 @@ export const examples: DocPage[] = [
     'Overlays',
     'Present a focused task.',
     'Supply a title and trigger. The optional actions function receives close and stays in view while the body scrolls.',
-    'Escape dismisses and restores focus. The browser contains focus in modal dialogs.',
+    'Press Escape or click the modal backdrop to close and return to the trigger.',
   ),
   example(
     'AlertDialog',
@@ -796,7 +796,7 @@ export const examples: DocPage[] = [
     'Overlays',
     'Request an explicit decision.',
     'Return a promise from onConfirm to lock both actions while saving. Set errorLabel for a failed request.',
-    'Focus starts on Cancel. Escape leaves the decision pending.',
+    'Focus starts on Cancel. Clicking the backdrop cancels unless a request is pending. Escape leaves the dialog open.',
   ),
   example(
     'Drawer',

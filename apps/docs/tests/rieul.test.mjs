@@ -293,7 +293,8 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       await field('Path').fill('/Users');
       await field('Path').press('Enter');
       await expect(role('alertdialog', 'Discard changes?')).toBeVisible();
-      await button('Cancel').click();
+      await page.mouse.click(5, 5);
+      await expect(role('alertdialog', 'Discard changes?')).toBeHidden();
       await expect(field('File contents')).toHaveValue('# Updated print list');
       await button('Parent folder').click();
       await expect(role('alertdialog', 'Discard changes?')).toBeVisible();

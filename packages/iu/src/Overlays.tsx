@@ -133,17 +133,19 @@ export type DialogProps = OpenProps &
     actions?: (close: () => void) => JSX.Element;
   };
 type SurfaceProps = DialogProps & {
-  alert?: boolean;
+  alert?: { cancel: (close: () => void) => void };
   edge?: 'start' | 'end' | 'top' | 'bottom' | 'auto';
 };
 function Surface(p: SurfaceProps) {
   const id = 'iu-dialog-' + createUniqueId(),
     [open, set] = disclosure(p),
     [node, ref] = createSignal<HTMLDialogElement>();
+  let pressedOutside = false;
   createEffect(
     () => ({ el: node(), show: open() && !p.disabled, modal: p.modal !== false }),
     ({ el, show, modal }) => {
       if (!el || !show) return;
+      pressedOutside = false;
       const previous = el.ownerDocument.activeElement;
       const body = el.querySelector<HTMLElement>('#' + CSS.escape(id + '-body'));
       if (body) body.scrollTop = 0;
@@ -170,7 +172,6 @@ function Surface(p: SurfaceProps) {
   const close = () => set(false);
   // Keep the backdrop in place through click. Dismissing on pointerup can
   // send the following touch-generated click to a link underneath in WebKit.
-  let pressedOutside = false;
   function outside(el: HTMLDialogElement, e: MouseEvent) {
     if (e.target !== el) return false;
     const { left, right, top, bottom } = el.getBoundingClientRect();
@@ -208,12 +209,16 @@ function Surface(p: SurfaceProps) {
           if (!p.alert) set(false);
         }}
         onPointerDown={(e) => {
-          pressedOutside = !!p.edge && p.modal !== false && outside(e.currentTarget, e);
+          pressedOutside = p.modal !== false && e.isPrimary && e.button === 0 && outside(e.currentTarget, e);
+        }}
+        onPointerCancel={() => {
+          pressedOutside = false;
         }}
         onClick={(e) => {
-          if (pressedOutside && outside(e.currentTarget, e)) {
+          if (pressedOutside && e.button === 0 && outside(e.currentTarget, e)) {
             e.stopPropagation();
-            close();
+            if (p.alert) p.alert.cancel(close);
+            else close();
           }
           pressedOutside = false;
         }}
@@ -263,6 +268,11 @@ export type AlertDialogProps = Omit<DialogProps, 'modal' | 'actions'> & {
 export function AlertDialog(p: AlertDialogProps) {
   const [busy, setBusy] = createSignal(false);
   const [failed, fail] = createSignal(false);
+  function cancel(close: () => void) {
+    if (busy()) return;
+    p.onCancel?.();
+    close();
+  }
   async function confirm(close: () => void) {
     if (busy()) return;
     setBusy(true);
@@ -279,20 +289,14 @@ export function AlertDialog(p: AlertDialogProps) {
   return (
     <Surface
       {...p}
-      alert
+      alert={{ cancel }}
       onOpenChange={(open) => {
         fail(false);
         p.onOpenChange?.(open);
       }}
       actions={(close) => (
         <>
-          <Button
-            disabled={busy()}
-            onClick={() => {
-              p.onCancel?.();
-              close();
-            }}
-          >
+          <Button disabled={busy()} onClick={() => cancel(close)}>
             {p.cancelLabel ?? 'Cancel'}
           </Button>
           <Button variant="primary" loading={busy()} onClick={() => confirm(close)}>

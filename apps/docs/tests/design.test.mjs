@@ -668,8 +668,12 @@ test('component design in real layouts', async (t) => {
         await button('Edit members').click();
         const search = sample.getByRole('searchbox');
         await expect(search).toBeFocused();
+        await sample.getByText('Noah Chen').click();
         await page.mouse.click(5, 5);
-        await expect(search).toBeVisible();
+        await expect(search).toBeHidden();
+        await expect(button('Edit members')).toBeFocused();
+        await expect(sample.locator('output')).toHaveText('Jun Seo');
+        await button('Edit members').click();
         await search.fill('noah');
         await expect(sample.getByRole('checkbox')).toHaveCount(1);
         await sample.getByText('Noah Chen').click();
@@ -694,6 +698,31 @@ test('component design in real layouts', async (t) => {
         }
       },
     );
+    await t.test('modal backdrops dismiss without committing an action', async () => {
+      for (const [slug, name, role] of [
+        ['alert-dialog', 'Archive', 'alertdialog'],
+        ['command-palette', 'Find command', 'dialog'],
+        ['image-viewer', 'Open gallery', 'dialog'],
+      ]) {
+        await open(slug);
+        const trigger = sample.getByRole('button', { name, exact: true });
+        await trigger.click();
+        const dialog = sample.getByRole(role);
+        await expect(dialog).toBeVisible();
+        if (role === 'alertdialog') {
+          await page.keyboard.press('Escape');
+          await expect(dialog).toBeVisible();
+        }
+        await dialog.getByRole('heading').click();
+        await page.mouse.click(4, 4, { button: 'right' });
+        await expect(dialog).toBeVisible();
+        await page.mouse.click(4, 4);
+        await expect(dialog).toBeHidden();
+        await expect(trigger).toBeFocused();
+        if (role === 'alertdialog') await expect(sample.locator('output')).toHaveText('Active');
+      }
+    });
+
     await t.test('only a click that starts and ends on the drawer backdrop dismisses it', async () => {
       await open('drawer');
       const trigger = sample.getByRole('button', { name: 'Show filters' });
