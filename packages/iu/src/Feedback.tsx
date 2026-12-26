@@ -1,9 +1,10 @@
-import { createEffect, createSignal } from 'solid-js';
+import { createEffect, createSignal, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { vars } from './root.css.js';
 import { clamp, disclosure, type Box, type OpenProps } from './state.js';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
+import * as progress from './progress.css.js';
 import { presence } from './presence.js';
 export type SpinnerProps = Box & { label?: string };
 export function Spinner(p: SpinnerProps) {
@@ -55,13 +56,15 @@ export function LoadingOverlay(p: LoadingOverlayProps) {
 export type ProgressProps = Box & { label: string; value?: number; max?: number; circular?: boolean };
 export function Progress(p: ProgressProps) {
   const max = () => Math.max(1, p.max ?? 100),
-    value = () => (p.value === undefined ? undefined : clamp(p.value, 0, max()));
+    value = () => (p.value === undefined ? undefined : clamp(p.value, 0, max())),
+    percent = () => ((value() ?? 0) / max()) * 100;
   return (
     <>
       {p.circular ? (
         <span
           id={p.id}
           class={p.class}
+          dir={p.dir}
           role="progressbar"
           aria-label={p.label}
           aria-valuemin={0}
@@ -74,6 +77,7 @@ export function Progress(p: ProgressProps) {
             <svg width="2em" height="2em" viewBox="0 0 36 36" aria-hidden="true">
               <circle cx="18" cy="18" r="15" fill="none" stroke={s.tint} stroke-width="4" />
               <circle
+                class={progress.ring}
                 cx="18"
                 cy="18"
                 r="15"
@@ -81,7 +85,7 @@ export function Progress(p: ProgressProps) {
                 stroke={vars.color.focus}
                 stroke-width="4"
                 pathLength="100"
-                stroke-dasharray={`${((value() ?? 0) * 100) / max()} 100`}
+                stroke-dasharray={`${percent()} 100`}
                 transform="rotate(-90 18 18)"
               />
             </svg>
@@ -90,12 +94,12 @@ export function Progress(p: ProgressProps) {
       ) : (
         <progress
           id={p.id}
-          class={p.class}
+          class={[progress.line, p.class]}
           dir={p.dir}
           aria-label={p.label}
           max={max()}
           value={value()}
-          style={{ 'accent-color': vars.color.focus, 'max-width': '100%', appearance: 'auto' }}
+          style={{ [progress.fill.slice(4, -1)]: percent() + '%' }}
         />
       )}
     </>
@@ -105,16 +109,12 @@ export type MeterProps = JSX.IntrinsicElements['meter'] & { label: string; value
 export function Meter(p: MeterProps) {
   return (
     <meter
-      id={p.id}
-      class={p.class}
+      {...omit(p, 'label', 'class', 'min', 'max', 'value')}
+      class={[progress.meter, p.class]}
       aria-label={p.label}
       min={p.min ?? 0}
       max={p.max ?? 100}
-      low={p.low}
-      high={p.high}
-      optimum={p.optimum}
       value={p.value}
-      style={{ 'max-width': '100%', appearance: 'auto' }}
     />
   );
 }

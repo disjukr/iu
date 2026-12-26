@@ -202,9 +202,9 @@ test('charts handle one-sided ranges, zeros and custom renderers', () => {
   const chart = (...values) => renderComponent('Chart', {
     label: 'Changes', data: values.map((value, i) => ({ label: 'Row ' + i, value })),
   });
-  assert.match(chart(0.1, 0.2), /margin-inline-start:0%;inline-size:50%/);
-  assert.match(chart(-2, -8), /margin-inline-start:75%;inline-size:25%/);
-  assert.match(chart(0, 0), /inline-size:0%/);
+  assert.match(chart(0.1, 0.2), /--iu-chart-zero:0%.*--iu-chart-value:50%/);
+  assert.match(chart(-2, -8), /--iu-chart-zero:100%.*--iu-chart-value:-25%/);
+  assert.match(chart(0, 0), /--iu-chart-value:0%/);
   assert.doesNotMatch(chart(NaN, Infinity, 0), /NaN|Infinity/);
   const custom = renderComponent('Chart', {
     label: 'Total', data: [{ label: 'April', value: 20 }], render: () => 'Drawing',

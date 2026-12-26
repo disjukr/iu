@@ -40,6 +40,9 @@ export async function verifyShowcase(page, url) {
   await details.press('Space');
   await expect(demo.getByText('Last updated on Monday.')).toBeHidden();
   await visit('Chart');
+  await demo.evaluate(async (el) => {
+    await Promise.allSettled(el.getAnimations({ subtree: true }).map((animation) => animation.finished));
+  });
   for (const direction of ['ltr', 'rtl']) {
     await demo.evaluate((el, dir) => (el.dir = dir), direction);
     const [april, may, june] = await demo

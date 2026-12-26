@@ -1,5 +1,5 @@
 import { rtlStyle } from './direction.js';
-import { style, globalStyle, keyframes } from '@vanilla-extract/css';
+import { createGlobalVar, style, globalStyle, keyframes } from '@vanilla-extract/css';
 import { vars, focusRing } from './root.css.js';
 import { colors } from './tokens.js';
 import { input, paddings } from './input.css.js';
@@ -286,7 +286,16 @@ export const selectableRow = style({
     '&:is(:hover, :focus-within, :has(> td:first-child input:checked))': { backgroundColor: tint },
   },
 });
+// Interpolate one shared zero and a signed distance per bar. Logical layout
+// can then mirror instantly and values can pass smoothly through zero.
+const zero = createGlobalVar('iu-chart-zero', { syntax: '<percentage>', inherits: true, initialValue: '0%' });
+const delta = createGlobalVar('iu-chart-delta', {
+  syntax: '<percentage>',
+  inherits: false,
+  initialValue: '0%',
+});
 export const chart = style({
+  '@media': { [allowed]: { transition: `--iu-chart-zero ${standard}` } },
   display: 'grid',
   gridTemplateColumns: 'fit-content(32%) minmax(0, 1fr) fit-content(30%)',
   gap: '.5em .75em',
@@ -305,7 +314,16 @@ export const bar = style({
   display: 'block',
   blockSize: '1em',
   backgroundColor: focus,
-  '@media': { '(forced-colors: active)': { backgroundColor: 'CanvasText', forcedColorAdjust: 'none' } },
+  vars: { [delta]: 'var(--iu-chart-value)' },
+  marginInlineStart: `calc(${zero} + min(0%, ${delta}))`,
+  inlineSize: `max(${delta}, -1 * ${delta})`,
+  '@media': {
+    '(forced-colors: active)': { backgroundColor: 'CanvasText', forcedColorAdjust: 'none' },
+    [allowed]: {
+      transition: `--iu-chart-delta ${standard}`,
+      '@starting-style': { vars: { [delta]: '0%' } },
+    },
+  },
 });
 const rotate = keyframes({ to: { transform: 'rotate(360deg)' } });
 export const spinner = style({

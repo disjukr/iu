@@ -63,27 +63,26 @@ export function Chart(p: ChartProps) {
     <figure class={s.stack}>
       <figcaption>{p.label}</figcaption>
       {p.render ? <div aria-hidden="true">{p.render(p.data)}</div> : null}
-      <dl class={p.render ? s.hidden : s.chart}>
-        <For each={p.data}>
+      <dl
+        class={p.render ? s.hidden : s.chart}
+        style={p.render ? undefined : { '--iu-chart-zero': (-scale().min / scale().range) * 100 + '%' }}
+      >
+        <For each={p.data} keyed={false}>
           {(d) => (
             <div>
-              <dt>{d.label}</dt>
+              <dt>{d().label}</dt>
               <dd>
                 {!p.render && (
                   <span aria-hidden="true">
-                    {Number.isFinite(d.value) && (
+                    {Number.isFinite(d().value) && (
                       <span
                         class={s.bar}
-                        style={{
-                          'margin-inline-start':
-                            ((Math.min(0, d.value) - scale().min) / scale().range) * 100 + '%',
-                          'inline-size': (Math.abs(d.value) / scale().range) * 100 + '%',
-                        }}
+                        style={{ '--iu-chart-value': (d().value / scale().range) * 100 + '%' }}
                       />
                     )}
                   </span>
                 )}
-                {Number.isFinite(d.value) ? d.value : '—'}
+                {Number.isFinite(d().value) ? d().value : '—'}
               </dd>
             </div>
           )}

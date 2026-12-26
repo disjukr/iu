@@ -163,6 +163,46 @@ test('component motion', async (t) => {
       },
     );
 
+    await t.test('values update immediately while progress and chart bars ease into place', async () => {
+      await visit('progress');
+      const line = demo.getByRole('progressbar', { name: 'Upload' });
+      const ring = demo.getByRole('progressbar', { name: 'Indexing' });
+      const pending = demo.getByRole('progressbar', { name: 'Connecting' });
+      await expect(pending).not.toHaveAttribute('value');
+      await expect(pending).not.toHaveCSS('animation-name', 'none');
+      await settle(demo);
+      await button('Advance').click();
+      await expect(line).toHaveJSProperty('value', 60);
+      await expect(ring).toHaveAttribute('aria-valuenow', '60');
+      await moved(line, 'background-size', 2);
+      await moved(ring.locator('circle').last(), 'stroke-dasharray', 2);
+      await expect(line).toHaveCSS('background-size', '60% 100%');
+      await visit('chart');
+      const bars = demo.locator('dd [aria-hidden] > span');
+      await moved(bars.first(), '--iu-chart-delta');
+      await settle(demo);
+      await button('Forecast').click();
+      await moved(bars.last(), '--iu-chart-delta', 2);
+      await settle(demo);
+      for (const dir of ['ltr', 'rtl']) {
+        await demo.evaluate((el, direction) => {
+          el.dir = direction;
+        }, dir);
+        const [positive, negative] = await bars.evaluateAll(
+          (elements, direction) =>
+            elements.map((el, index) => {
+              const rect = el.getBoundingClientRect();
+              return (direction === 'rtl') === (index === 1) ? rect.left : rect.right;
+            }),
+          dir,
+        );
+        assert.ok(Math.abs(positive - negative) < 1, dir);
+      }
+      await visit('meter');
+      await demo.getByRole('slider').press('End');
+      await expect(demo.getByRole('meter')).toHaveJSProperty('value', 100);
+    });
+
     await t.test('reduced motion skips transitions and looping indicators', async () => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       for (const [slug, trigger] of [
@@ -174,6 +214,8 @@ test('component motion', async (t) => {
         ['spinner'],
         ['carousel', 'Next'],
         ['stepper', '2. Details'],
+        ['progress', 'Advance'],
+        ['chart', 'Forecast'],
       ]) {
         await visit(slug);
         if (trigger) await button(trigger).click();
