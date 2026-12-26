@@ -269,12 +269,21 @@ export function DockLayout(p: DockLayoutProps) {
           const active = el.querySelector<HTMLElement>('[role=tab][aria-selected=true]');
           if (active) reveal(active);
         };
-        const observer = new ResizeObserver(measure);
+        // A title change can make the picker appear or disappear, which
+        // resizes the observed strip. Apply that change after this delivery.
+        let frame = 0;
+        const observer = new ResizeObserver(() => {
+          cancelAnimationFrame(frame);
+          frame = requestAnimationFrame(measure);
+        });
         observer.observe(viewport);
         observer.observe(el);
         for (const item of Array.from(el.children)) observer.observe(item);
         measure();
-        return () => observer.disconnect();
+        return () => {
+          observer.disconnect();
+          cancelAnimationFrame(frame);
+        };
       },
     );
     const choices = createMemo(() =>
