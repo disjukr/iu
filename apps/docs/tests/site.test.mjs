@@ -16,7 +16,7 @@ test('docs support independent pages, search, history, and mobile navigation', a
     await page.goto(url);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('iu component library');
     const expectGlass = async (surface) => {
-      await expect(surface).toHaveCSS('backdrop-filter', 'blur(20px) saturate(1.2)');
+      await expect(surface).toHaveCSS('backdrop-filter', 'blur(20px) saturate(1.45)');
       await expect(surface).not.toHaveCSS('box-shadow', 'none');
       await expect(surface).toHaveCSS('border-top-width', '1px');
     };

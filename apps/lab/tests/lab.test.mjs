@@ -16,8 +16,8 @@ test('lab runs iu experiments with state, theme, and keyboard focus', async () =
       page.getByRole('button', { name, exact: true }).evaluate(el => el.getBoundingClientRect().height),
     ));
     assert.ok(sizeHeights[0] < sizeHeights[1] && sizeHeights[1] < sizeHeights[2]);
-    await expect(page.locator('.experiment')).toHaveCSS('background-color', 'rgba(248, 249, 250, 0.64)');
-    await expect(page.locator('.experiment')).toHaveCSS('backdrop-filter', 'blur(20px) saturate(1.2)');
+    await expect(page.locator('.experiment')).toHaveCSS('background-color', 'rgba(248, 249, 250, 0.7)');
+    await expect(page.locator('.experiment')).toHaveCSS('backdrop-filter', 'blur(20px) saturate(1.45)');
     const primary = page.getByRole('button', { name: 'Primary', exact: true });
     const secondary = page.getByRole('button', { name: 'Secondary', exact: true });
     await expect(primary).toHaveCSS('color', 'rgb(248, 249, 250)');
@@ -35,7 +35,7 @@ test('lab runs iu experiments with state, theme, and keyboard focus', async () =
     await expect(primary).toHaveCSS('background-image', 'linear-gradient(145deg, rgb(248, 249, 250), rgb(231, 245, 255))');
     await expect(page.getByRole('button', { name: 'Custom primary', exact: true })).toHaveCSS('color', 'rgb(33, 37, 41)');
     await page.getByRole('button', { name: 'Dark theme on' }).click();
-    await expect(page.locator('.experiment')).toHaveCSS('background-color', 'rgba(248, 249, 250, 0.64)');
+    await expect(page.locator('.experiment')).toHaveCSS('background-color', 'rgba(248, 249, 250, 0.7)');
     await expect(primary).toHaveCSS('color', 'rgb(248, 249, 250)');
     await counter.focus();
     await page.keyboard.press('Tab');

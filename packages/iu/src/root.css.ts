@@ -5,7 +5,7 @@ import { alpha } from './color.js';
 const defaults = {
   color: {
     text: `light-dark(${colors.gray[9]}, ${colors.gray[0]})`,
-    surface: `light-dark(${alpha(colors.gray[0], 0.64)}, ${alpha(colors.gray[9], 0.78)})`,
+    surface: `light-dark(${alpha(colors.gray[0], 0.70)}, ${alpha(colors.gray[9], 0.78)})`,
     border: `light-dark(${alpha(colors.white, 0.8)}, ${alpha(colors.blue[2], 0.18)})`,
     focus: `light-dark(${colors.blue[7]}, ${colors.blue[3]})`,
   },
@@ -94,6 +94,6 @@ export const glass = style({
   border: `1px solid ${vars.color.border}`,
   borderRadius: vars.glass.radius,
   boxShadow: vars.glass.shadow,
-  WebkitBackdropFilter: `blur(${vars.glass.blur}) saturate(120%)`,
-  backdropFilter: `blur(${vars.glass.blur}) saturate(120%)`,
+  WebkitBackdropFilter: `blur(${vars.glass.blur}) saturate(145%)`,
+  backdropFilter: `blur(${vars.glass.blur}) saturate(145%)`,
 });

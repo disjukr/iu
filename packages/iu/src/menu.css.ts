@@ -208,7 +208,7 @@ globalStyle(`${filter} > button:first-child`, {
   textAlign: 'start',
 });
 globalStyle(`${filter} > button:last-child`, { flexShrink: 0 });
-export const operator = style({ color: quiet, fontWeight: 400 });
+export const operator = style({ fontWeight: 400 });
 
 globalStyle(`${shortcuts}[popover]`, {
   backgroundColor: 'transparent',

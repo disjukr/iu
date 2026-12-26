@@ -2,11 +2,10 @@ import { globalStyle, style } from '@vanilla-extract/css';
 import { alpha } from './color.js';
 import { colors } from './tokens.js';
 import { vars } from './root.css.js';
-import { caution, danger, frost, ink, quiet, rule, glint, glassFilter } from './material.js';
+import { caution, danger, frost, ink, quiet, rule, glint, glassFilter, success } from './material.js';
 import { allowed, feedback, quick, spin, standard } from './motion.css.js';
 import { surfacePanel } from './primitives.css.js';
 
-const success = `light-dark(color-mix(in srgb, ${colors.teal[9]} 75%, ${colors.gray[9]}), ${colors.teal[2]})`;
 export const badge = style({
   display: 'inline-flex',
   justifyContent: 'center',
@@ -22,7 +21,7 @@ export const badge = style({
   fontVariantNumeric: 'tabular-nums',
   verticalAlign: 'middle',
   color: vars.color.text,
-  backgroundColor: `color-mix(in srgb, currentColor 10%, light-dark(transparent, ${alpha(colors.black, .3)}))`,
+  backgroundColor: `color-mix(in srgb, currentColor 10%, light-dark(${alpha(colors.white, .25)}, ${alpha(colors.black, .3)}))`,
   borderRadius: '1em',
   overflowWrap: 'anywhere',
   selectors: {

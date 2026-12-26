@@ -1353,9 +1353,10 @@ test('component design in real layouts', async (t) => {
     await t.test('small text stays legible over the rendered glass in either theme', async () => {
       // Sample the composite below the text. A CSS background-color alone misses
       // the gradient, the backdrop and the fill of a translucent badge.
-      async function contrast(label) {
+      async function contrast(label, backdrop) {
         const png = await label.screenshot({
-          style: '.example * { -webkit-text-fill-color: transparent !important; }',
+          style: `.preview { background: ${backdrop}; }
+                  .example * { -webkit-text-fill-color: transparent !important; }`,
         });
         return label.evaluate(async (element, source) => {
           const image = new Image();
@@ -1383,14 +1384,22 @@ test('component design in real layouts', async (t) => {
         ['badge', ['Delayed']],
         ['text', ['Field notes · 04']],
         ['field', ['Already taken. Try mina27.']],
-        ['markdown', ['track list', 'const']],
+        ['power-search', ['is']],
+        ['segmented-control', ['Day', 'Month']],
+        ['sidebar', ['Getting started', 'Components']],
+        ['markdown', ['track list', 'const', 'Size']],
       ]) {
         await open(slug);
         for (const theme of ['light', 'dark']) {
           if (theme === 'dark') await page.getByRole('button', { name: 'Dark theme' }).click();
+          const scope =
+            slug === 'power-search' ? sample.getByRole('button', { name: 'Edit Owner is Mina' }) : sample;
           for (const label of labels) {
-            const ratio = await contrast(sample.getByText(label, { exact: true }));
-            assert.ok(ratio >= 4.5, `${theme} ${label} contrast is ${ratio.toFixed(2)}`);
+            // Exercise the docs background and the opposite end of the range under the glass.
+            for (const backdrop of ['transparent', theme === 'dark' ? 'white' : 'black']) {
+              const ratio = await contrast(scope.getByText(label, { exact: true }), backdrop);
+              assert.ok(ratio >= 4.5, `${theme} over ${backdrop} · ${label} contrast is ${ratio.toFixed(2)}`);
+            }
           }
         }
       }
