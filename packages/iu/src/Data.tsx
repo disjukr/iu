@@ -140,27 +140,29 @@ export function DataTable<T>(p: DataTableProps<T>) {
           <tr>
             {p.selectable && (
               <th scope="col" style={{ width: '1%' }}>
-                <Checkbox
-                  padding="fit"
-                  aria-label="Select all visible rows"
-                  disabled={p.disabled || !rows().length}
-                  checked={all()}
-                  indeterminate={!all() && rows().some((r) => checked().has(p.rowKey(r)))}
-                  onChange={(e) => {
-                    const input = e.currentTarget;
-                    if (p.value !== undefined)
-                      onSettled(() => {
-                        input.checked = all();
-                        input.indeterminate = !all() && rows().some((row) => checked().has(p.rowKey(row)));
-                      });
-                    const keys = rows().map(p.rowKey);
-                    set(
-                      all()
-                        ? selected().filter((k) => !keys.includes(k))
-                        : [...new Set([...selected(), ...keys])],
-                    );
-                  }}
-                />
+                <label class={d.selectionTarget}>
+                  <Checkbox
+                    padding="fit"
+                    aria-label="Select all visible rows"
+                    disabled={p.disabled || !rows().length}
+                    checked={all()}
+                    indeterminate={!all() && rows().some((r) => checked().has(p.rowKey(r)))}
+                    onChange={(e) => {
+                      const input = e.currentTarget;
+                      if (p.value !== undefined)
+                        onSettled(() => {
+                          input.checked = all();
+                          input.indeterminate = !all() && rows().some((row) => checked().has(p.rowKey(row)));
+                        });
+                      const keys = rows().map(p.rowKey);
+                      set(
+                        all()
+                          ? selected().filter((k) => !keys.includes(k))
+                          : [...new Set([...selected(), ...keys])],
+                      );
+                    }}
+                  />
+                </label>
               </th>
             )}
             <For each={p.columns}>
@@ -207,20 +209,22 @@ export function DataTable<T>(p: DataTableProps<T>) {
               <tr class={p.selectable && !p.disabled && d.selectableRow} onClick={(e) => selectRow(e, row)}>
                 {p.selectable && (
                   <td>
-                    <Checkbox
-                      padding="fit"
-                      disabled={p.disabled}
-                      aria-label={'Select ' + p.rowKey(row)}
-                      checked={checked().has(p.rowKey(row))}
-                      onChange={(e) => {
-                        const input = e.currentTarget;
-                        set(toggle(selected(), p.rowKey(row)));
-                        if (p.value !== undefined)
-                          onSettled(() => {
-                            input.checked = checked().has(p.rowKey(row));
-                          });
-                      }}
-                    />
+                    <label class={d.selectionTarget}>
+                      <Checkbox
+                        padding="fit"
+                        disabled={p.disabled}
+                        aria-label={'Select ' + p.rowKey(row)}
+                        checked={checked().has(p.rowKey(row))}
+                        onChange={(e) => {
+                          const input = e.currentTarget;
+                          set(toggle(selected(), p.rowKey(row)));
+                          if (p.value !== undefined)
+                            onSettled(() => {
+                              input.checked = checked().has(p.rowKey(row));
+                            });
+                        }}
+                      />
+                    </label>
                   </td>
                 )}
                 <For each={p.columns}>

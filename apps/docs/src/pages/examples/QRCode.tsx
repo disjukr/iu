@@ -6,7 +6,9 @@ export default function Example() {
       <QRCode label="Scan to open the iu repository" value={href} size={185} />
       <Stack direction="row" align="center" gap=".5em" wrap justify="center">
         <Text size="sm">
-          <Link href={href}>github.com/disjukr/iu</Link>
+          <Link href={href} style={{ display: 'inline-block', 'padding-block': '.5em' }}>
+            github.com/disjukr/iu
+          </Link>
         </Text>
         <CopyButton text={href} padding="fit" variant="ghost" aria-label="Copy repository link" />
       </Stack>

@@ -487,6 +487,8 @@ test('component design in real layouts', async (t) => {
       const toggle = sample.getByRole('button');
       const visible = sample.getByRole('link');
       await expect.poll(() => visible.count()).toBeGreaterThan(3);
+      assert.ok((await visible.first().boundingBox()).height >= 30);
+      assert.ok((await toggle.boundingBox()).height >= 30);
       await visible.last().focus();
       await page.setViewportSize({ width: 320, height: 840 });
       await expect(toggle).toBeFocused();
@@ -690,7 +692,17 @@ test('component design in real layouts', async (t) => {
         const checkbox = sample.getByRole('checkbox', { name: 'Select all visible rows' });
         const top = async () => (await table.boundingBox()).y;
         const start = await top();
-        await checkbox.check();
+        const header = table.locator('thead label');
+        const row = table.locator('tbody label').first();
+        const edge = { position: { x: 3, y: 3 } };
+        const target = await header.boundingBox();
+        assert.ok(target.width >= 32 && target.height >= 32);
+        await header.click(edge);
+        await expect(checkbox).toBeChecked();
+        await row.click(edge);
+        await expect(sample.getByText('4 selected')).toBeVisible();
+        await expect(checkbox).toBeChecked({ indeterminate: true });
+        await row.click(edge);
         await expect(sample.getByText('5 selected')).toBeVisible();
         assert.equal(await top(), start);
         await sample.getByRole('button', { name: 'Next' }).click();

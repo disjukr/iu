@@ -325,6 +325,12 @@ export const stepContainer = style({ containerType: 'inline-size' });
 
 export const overflow = style([row, { position: 'relative', gap: '.5em' }]);
 export const overflowItem = style({ flexShrink: 0, maxInlineSize: '100%', overflowWrap: 'anywhere' });
+globalStyle(`${overflowItem} > a:only-child`, {
+  display: 'inline-block',
+  verticalAlign: 'middle',
+  paddingBlock: '.25em',
+});
+globalStyle(`${overflow} > button`, { minBlockSize: '2em' });
 export const measured = style({
   position: 'absolute',
   visibility: 'hidden',

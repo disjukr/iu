@@ -157,6 +157,19 @@ globalStyle(`${table} > :is(thead,tbody,tfoot) > tr > [data-numeric]`, {
   whiteSpace: 'nowrap',
 });
 globalStyle(`${table} :is(th,td) > input[type=checkbox]`, { display: 'block', fontSize: '1rem' });
+// Use the space around the compact mark without widening the selection column.
+export const selectionTarget = style({
+  display: 'grid',
+  placeItems: 'center',
+  fontSize: '1rem',
+  inlineSize: '2.25em',
+  blockSize: '2.25em',
+  margin: '-.625em',
+  selectors: {
+    '&:has(> input:enabled)': { cursor: 'pointer' },
+    '&:has(> input:disabled)': { cursor: 'not-allowed' },
+  },
+});
 export const sortButton = style([
   item,
   {
