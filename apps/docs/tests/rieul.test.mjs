@@ -41,6 +41,15 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
           ]);
       await expect.poll(sizes, { message: selector }).toEqual([height]);
     };
+    // Native touch input exercises pointer capture, long presses and browser panning.
+    const touchInput = async (page) => {
+      const session = await page.context().newCDPSession(page);
+      return (type, x, y) =>
+        session.send('Input.dispatchTouchEvent', {
+          type,
+          touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
+        });
+    };
     const fileRows = [
       '.r-file-nav',
       '.r-file-path',
@@ -111,19 +120,13 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
         await expect(touch.getByRole('tablist')).toHaveCount(4);
         await expect(touch.locator('[data-pane][data-focused]')).toBeInViewport({ ratio: 0.98 });
         if (engine === chromium) {
-          // Native touch input exercises pointer capture and browser panning.
           await touch.goto(url + 'rieul.html#/files');
           const strip = touch.getByRole('tablist');
           const item = touch.getByRole('tab', { name: 'Field notes' });
           await expect(item).toBeInViewport({ ratio: 0.95 });
           const a = await item.boundingBox(),
             b = await touch.getByRole('tabpanel').boundingBox();
-          const cdp = await touch.context().newCDPSession(touch);
-          const send = (type, x, y) =>
-            cdp.send('Input.dispatchTouchEvent', {
-              type,
-              touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
-            });
+          const send = await touchInput(touch);
           const x = a.x + a.width / 2,
             y = a.y + a.height / 2;
           await send('touchStart', x, y);
@@ -206,6 +209,50 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
         await sameHeight(page, '.r-app', 40);
       },
     );
+
+    if (engine === chromium) {
+      await t.test('touch distinguishes holding a file from tapping it or scrolling the list', async () => {
+        const touch = await browser.newPage({
+          viewport: { width: 390, height: 520 },
+          hasTouch: true,
+          reducedMotion: 'reduce',
+        });
+        touch.on('pageerror', (e) => errors.push([touch.url(), e.message]));
+        try {
+          await touch.goto(url + 'rieul.html#/files');
+          const send = await touchInput(touch);
+          const file = touch.getByRole('button', { name: 'Courtyard.svg', exact: true });
+          const popup = touch.getByRole('menu', { name: 'Courtyard.svg', exact: true });
+          const bounds = await file.boundingBox();
+          const x = bounds.x + bounds.width / 2,
+            y = bounds.y + bounds.height / 2;
+          await send('touchStart', x, y);
+          await expect(popup).toBeVisible();
+          await send('touchEnd');
+          await sameHeight(popup, '[role=menuitem]', 40);
+          await expect(touch.getByRole('dialog')).toHaveCount(0);
+          await popup.getByRole('menuitem', { name: 'Rename' }).tap();
+          await expect(touch.getByRole('textbox', { name: 'File name' })).toHaveValue('Courtyard.svg');
+          await touch.touchscreen.tap(5, 5);
+          await expect(file).toBeFocused();
+          await file.tap();
+          await expect(touch.getByRole('dialog', { name: 'Properties' })).toBeVisible();
+          await touch.touchscreen.tap(5, 5);
+          await expect(touch.getByRole('dialog')).toHaveCount(0);
+          await send('touchStart', x, y);
+          await send('touchMove', x, y - 40);
+          await send('touchMove', x, y - 80);
+          await expect
+            .poll(() => touch.locator('.r-dir-table').evaluate((el) => el.scrollTop))
+            .toBeGreaterThan(0);
+          await send('touchEnd');
+          await expect(touch.getByRole('menu')).toHaveCount(0);
+          await expect(touch.getByRole('dialog')).toHaveCount(0);
+        } finally {
+          await touch.close();
+        }
+      });
+    }
 
     await t.test(
       'file context actions follow the pointer and the keyboard target without a modal',

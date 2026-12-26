@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createSignal, onSettled, untrack } from 'solid-js';
+import { For, Show, createMemo, createSignal, onCleanup, onSettled, untrack } from 'solid-js';
 import {
   AlertDialog,
   Button,
@@ -186,12 +186,10 @@ export function Files(p: PanelProps) {
       action('Trash', 'trash', () => navigate('trash')),
     ];
   }
-  function openMenu(element: HTMLElement, file?: Entry, event?: MouseEvent) {
-    event?.preventDefault();
-    event?.stopPropagation();
+  function openMenu(element: HTMLElement, file?: Entry, point?: MenuAnchor['point']) {
     if (file) select(file.id);
     setMenuFile(file);
-    setMenu({ element, point: event && { x: event.clientX, y: event.clientY } });
+    setMenu({ element, point });
   }
   function pick(entry: Entry) {
     select(entry.id);
@@ -300,12 +298,47 @@ export function Files(p: PanelProps) {
     );
   }
   function table() {
+    // Touch browsers may send only a click after a long press. A native
+    // contextmenu wins when available, and moving a finger leaves scrolling to the browser.
+    let hold: { x: number; y: number; timer: number } | undefined;
+    function cancelHold() {
+      if (hold) window.clearTimeout(hold.timer);
+      hold = undefined;
+    }
+    onCleanup(cancelHold);
+    function showMenu(e: MouseEvent & { currentTarget: HTMLElement }) {
+      const row = (e.target as Element).closest<HTMLElement>('tr[data-file]');
+      const element = row?.querySelector<HTMLButtonElement>('.r-filename') ?? e.currentTarget;
+      const file = get(row?.dataset.file);
+      const point = { x: e.clientX, y: e.clientY };
+      const show = () => openMenu(element, file, point);
+      if (e.type === 'contextmenu') {
+        cancelHold();
+        e.preventDefault();
+        e.stopPropagation();
+        show();
+      } else {
+        hold = { ...point, timer: window.setTimeout(show, 550) };
+      }
+    }
     return (
       <div
         class="r-dir-table"
         tabindex={-1}
-        onContextMenu={(e) => openMenu(e.currentTarget, undefined, e)}
-        onScroll={() => setMenu(undefined)}
+        onContextMenu={showMenu}
+        onPointerDown={(e) => {
+          cancelHold();
+          if (e.isPrimary && e.pointerType === 'touch' && !e.target.closest('thead')) showMenu(e);
+        }}
+        onPointerMove={(e) => {
+          if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 10) cancelHold();
+        }}
+        onPointerUp={cancelHold}
+        onPointerCancel={cancelHold}
+        onScroll={() => {
+          cancelHold();
+          setMenu(undefined);
+        }}
       >
         <Table aria-label={trash() ? 'Trash' : 'Files'} class="r-table">
           <thead>
@@ -340,12 +373,10 @@ export function Files(p: PanelProps) {
             <For each={listing()} keyed={(entry) => entry.id}>
               {(file) => (
                 <tr
+                  data-file={file().id}
                   data-selected={selected() === file().id || undefined}
-                  onClick={() => pick(file())}
-                  onDblClick={() => !narrow() && open(file())}
-                  onContextMenu={(e) =>
-                    openMenu(e.currentTarget.querySelector<HTMLButtonElement>('.r-filename')!, file(), e)
-                  }
+                  onClick={() => !menu() && pick(file())}
+                  onDblClick={() => !menu() && !narrow() && open(file())}
                 >
                   <td data-column="name">
                     <button

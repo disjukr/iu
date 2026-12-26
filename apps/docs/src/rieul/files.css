@@ -107,6 +107,7 @@
 }
 @media (pointer: coarse) {
   .r-directory .r-filename { font-size: 14px; }
+  .r-dir-table tbody { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .r-crumbs > button, .r-table tbody td { transition: background-color .14s; }
