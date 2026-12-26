@@ -84,7 +84,7 @@ export function Accordion(p: AccordionProps) {
                 <button
                   type="button"
                   data-accordion=""
-                  class={s.disclosure}
+                  class={c.accordionTrigger}
                   id={id}
                   aria-controls={id + '-panel'}
                   disabled={p.disabled || o.disabled}

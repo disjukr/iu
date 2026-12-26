@@ -1454,11 +1454,29 @@ test('component design in real layouts', async (t) => {
       }
     });
 
-    await t.test('accordion navigation follows the document heading level', async () => {
+    await t.test('accordion hover follows the outer corners while headings support arrow navigation', async () => {
       await open('accordion');
       await expect(sample.getByRole('heading', { level: 2 })).toHaveCount(3);
       const profile = sample.getByRole('button', { name: 'Profile' });
       const security = sample.getByRole('button', { name: 'Security' });
+      const billing = sample.getByRole('button', { name: 'Billing' });
+      const corners = async (button) => {
+        await button.hover();
+        return button.evaluate((el) => {
+          const css = getComputedStyle(el);
+          return [
+            css.borderTopLeftRadius,
+            css.borderTopRightRadius,
+            css.borderBottomRightRadius,
+            css.borderBottomLeftRadius,
+          ].map((radius) => parseFloat(radius) > 0);
+        });
+      };
+      assert.deepEqual(await corners(profile), [true, true, false, false]);
+      assert.deepEqual(await corners(security), [false, false, false, false]);
+      assert.deepEqual(await corners(billing), [false, false, true, true]);
+      await billing.click();
+      assert.deepEqual(await corners(billing), [false, false, false, false]);
       await profile.press('ArrowDown');
       await expect(security).toBeFocused();
       await security.press('Enter');

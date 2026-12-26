@@ -11,6 +11,19 @@ const hc = '(forced-colors: active)';
 
 export const accordion = style({});
 globalStyle(`${accordion} > div + div`, { borderBlockStart: rule });
+// Round only the outer corners. The fill meets adjacent rows and content flush.
+export const accordionTrigger = style([
+  disclosure,
+  {
+    selectors: {
+      [`${accordion} > :not(:first-child) > * > &`]: { borderStartStartRadius: 0, borderStartEndRadius: 0 },
+      [`${accordion} > :not(:last-child) > * > &, &[aria-expanded=true]`]: {
+        borderEndStartRadius: 0,
+        borderEndEndRadius: 0,
+      },
+    },
+  },
+]);
 export const details = style([
   disclosure,
   {
