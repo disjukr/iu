@@ -1,23 +1,46 @@
+import { Preview } from './Preview';
 import close from '@iconify-icons/material-symbols/close';
-import { Button, Code, CodeBlock, Heading, Icon, Paragraph, colors, glass, root } from 'iu';
+import { Button, Code, CodeBlock, Heading, Icon, Input, Paragraph, colors, glass, root } from 'iu';
 import { createSignal, onCleanup } from 'solid-js';
 
 export function ButtonPage() {
   const [count, setCount] = createSignal(0);
-  const [dark, setDark] = createSignal(false);
+  const [name, setName] = createSignal('Mina Park');
+  const [original, setOriginal] = createSignal('Mina');
   const [saved, setSaved] = createSignal(false);
   const [saveState, setSaveState] = createSignal<'idle' | 'saving' | 'done'>('idle');
   let timer: ReturnType<typeof setTimeout>;
   function save() {
     setSaveState('saving');
-    timer = setTimeout(() => setSaveState('done'), 1200);
+    timer = setTimeout(() => {
+      setOriginal(name());
+      setSaveState('done');
+    }, 1200);
   }
   onCleanup(() => clearTimeout(timer));
   return <section id="button">
           <Heading as="h1" size="xl">Button</Heading>
           <Paragraph>Trigger an action with a native button. Choose a variant to express its importance.</Paragraph>
-          <Heading as="h2">Examples</Heading>
-          <div class={`${root} ${glass} demo`} data-theme={dark() ? 'dark' : 'light'}>
+          <Preview title="Profile">
+            <form onSubmit={event => { event.preventDefault(); save(); }}>
+              <Input label="Display name" required value={name()} disabled={saveState() === 'saving'}
+                onInput={event => { setName(event.currentTarget.value); setSaveState('idle'); }} />
+              <div class="demo-actions">
+                <Button variant="primary" type="submit" loading={saveState() === 'saving'}>Save changes</Button>
+                <Button variant="ghost" disabled={saveState() === 'saving'}
+                  onClick={() => { setName(original()); setSaveState('idle'); }}>Cancel</Button>
+                <span class="confirmation" role="status">
+                  {saveState() === 'done' && <>Saved
+                    <Button variant="ghost" aria-label="Dismiss confirmation" padding="fit" onClick={() => setSaveState('idle')}>
+                      <Icon icon={close} />
+                    </Button>
+                  </>}
+                </span>
+              </div>
+            </form>
+          </Preview>
+          <Heading as="h2">Variants and padding</Heading>
+          <div class={`${root} ${glass} demo`}>
             <div class="demo-actions">
               <Button variant="primary" onClick={() => setCount(value => value + 1)}>Clicks <output aria-live="polite">{count()}</output></Button>
               <Button>Secondary</Button>
@@ -32,30 +55,16 @@ export function ButtonPage() {
               <Button>Normal</Button>
               <Button padding="custom" style={{ padding: '1em 2em' }}>Custom padding</Button>
             </div>
-            <div class="demo-actions" style={{ gap: '.5em' }}>
-              <Button loading={saveState() === 'saving'} onClick={save}>Save changes</Button>
-              <span role="status">{saveState() === 'done' && 'Saved'}</span>
-              {saveState() === 'done' && (
-                <Button variant="ghost" aria-label="Dismiss confirmation" style={{ width: '2.5em', padding: 0 }} onClick={() => setSaveState('idle')}>
-                  <Icon icon={close} />
-                </Button>
-              )}
-            </div>
-            <div class="demo-actions">
-              <Button aria-pressed={dark() ? 'true' : 'false'} onClick={() => setDark(value => !value)}>Dark theme {dark() ? 'on' : 'off'}</Button>
-            </div>
           </div>
           <Heading as="h3" size="sm">Inline buttons in flowing text</Heading>
           <Paragraph>Use <Code>padding="fit"</Code> to place actions inside a paragraph. The buttons follow the text baseline and keep the surrounding line spacing as the paragraph wraps.</Paragraph>
-          <div class={`${root} ${glass} demo`} data-theme={dark() ? 'dark' : 'light'}>
+          <div class={`${root} ${glass} demo`}>
             <Paragraph class="inline-button-paragraph">
-              When you need to step away from a document, choose{' '}
-              <Button padding="fit" variant="primary" onClick={() => setSaved(value => !value)}>{saved() ? 'Draft saved' : 'Save draft'}</Button>
-              {' '}to keep your progress. These actions sit alongside the words in the paragraph, even as the text continues onto several lines. You can{' '}
+              Choose{' '}
+              <Button padding="fit" variant="primary" onClick={() => setSaved(true)}>{saved() ? 'Draft saved' : 'Save draft'}</Button>
+              {' '}to finish later, or{' '}
               <Button padding="fit" onClick={() => setSaved(false)}>Edit again</Button>
-              {' '}to make a few more changes, or choose{' '}
-              <Button padding="fit" variant="ghost" onClick={() => setSaved(true)}>Continue later</Button>
-              {' '}and return when you are ready. As the screen gets narrower, the words and buttons wrap together while the spacing between lines stays consistent.
+              {' '}to continue writing.
             </Paragraph>
           </div>
           <CodeBlock code={`<p>

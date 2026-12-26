@@ -1,18 +1,16 @@
+import { Preview } from './Preview';
 import { createSignal } from 'solid-js';
-import { Button, Code, CodeBlock, Heading, Input, Paragraph, glass, root } from 'iu';
+import { Button, Code, CodeBlock, Heading, Input, Paragraph } from 'iu';
 
 export function InputPage() {
-  const [dark, setDark] = createSignal(false);
   const [submitted, setSubmitted] = createSignal('');
 
   return <section id="input">
     <Heading as="h1" size="xl">Input</Heading>
     <Paragraph>Enter text in a native form field. Use <Code>label</Code> to give the field a visible name.</Paragraph>
 
-    <Heading as="h2">Examples</Heading>
-    <div class={[root, glass, 'demo']} data-theme={dark() ? 'dark' : 'light'}>
-      <Button onClick={() => setDark(value => !value)} aria-pressed={dark() ? 'true' : 'false'}>Dark theme</Button>
-      <form onSubmit={event => {
+    <Preview title="Sign in">
+      <form onInput={() => setSubmitted('')} onSubmit={event => {
         event.preventDefault();
         setSubmitted(String(new FormData(event.currentTarget).get('email')));
       }}>
@@ -20,16 +18,18 @@ export function InputPage() {
           <Input label="Email" type="email" name="email" placeholder="name@example.com" autocomplete="email" required />
           <Button type="submit" variant="primary">Continue</Button>
         </div>
-        <output>{submitted() && `Submitted: ${submitted()}`}</output>
+        <output class="hint">{submitted() && `Submitted: ${submitted()}`}</output>
       </form>
-      <div class="demo-actions">
-        <Input label="Read only" value="Read only value" readonly />
-        <Input label="Disabled" value="Disabled value" disabled />
+    </Preview>
+    <Heading as="h2">Field states</Heading>
+    <div class="component-grid">
+      <Input label="Read only" value="accounts@example.com" readonly />
+      <Input label="Disabled" value="archive@example.com" disabled />
+      <div>
         <Input label="Invalid email" type="email" value="example" aria-invalid="true" aria-describedby="input-error" />
+        <Paragraph size="sm" id="input-error">Include an @ sign and domain.</Paragraph>
       </div>
-      <Paragraph id="input-error">Enter an email address with an @ sign.</Paragraph>
     </div>
-
     <Heading as="h2">Padding</Heading>
     <div class="component-grid" style={{ 'align-items': 'start' }}>
       <Input label="Fit" padding="fit" />

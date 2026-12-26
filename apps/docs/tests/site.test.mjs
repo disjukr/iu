@@ -78,7 +78,7 @@ test('docs support independent pages, search, history, and mobile navigation', a
     await expect(page.locator('nav a[href="#/components/button"]')).toBeVisible();
     await expect(page.locator('nav a[href="#/components/button-group"]')).toHaveCount(0);
     await page.getByLabel('Search documentation').fill('no-such-component');
-    await expect(page.getByRole('status')).toHaveText('No matching documentation.');
+    await expect(page.locator('#docs-navigation').getByRole('status')).toHaveText('No matching documentation.');
     await page.getByLabel('Search documentation').fill('');
     await page.locator('nav a[href="#/components/button"]').click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Button');

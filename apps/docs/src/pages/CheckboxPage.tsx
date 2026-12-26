@@ -1,31 +1,38 @@
+import { Preview } from './Preview';
 import { createSignal } from 'solid-js';
-import { Button, Checkbox, Code, CodeBlock, Heading, Paragraph, glass, root } from 'iu';
+import { Button, Checkbox, Code, CodeBlock, Heading, Paragraph } from 'iu';
 
 export function CheckboxPage() {
-  const [dark, setDark] = createSignal(false);
   const [saved, setSaved] = createSignal('');
   const [email, setEmail] = createSignal(true);
   const [sms, setSms] = createSignal(false);
 
   return <section id="checkbox">
     <Heading as="h1" size="xl">Checkbox</Heading>
-    <Paragraph>Use a checkbox for an independent on or off choice. Set <Code>label</Code> to display text beside the control.</Paragraph>
-
-    <Heading as="h2">Grouped choices</Heading>
-    <Paragraph>Use a fieldset and legend to name related checkboxes. The parent checkbox shows a mixed state while only some options are selected.</Paragraph>
-    <fieldset>
-      <legend>Notification channels</legend>
-      <div class="demo-actions">
-        <Checkbox label="All channels" checked={email() && sms()} indeterminate={email() !== sms()} onChange={event => {
-          setEmail(event.currentTarget.checked);
-          setSms(event.currentTarget.checked);
-        }} />
-        <Checkbox label="Email" checked={email()} onChange={event => setEmail(event.currentTarget.checked)} />
-        <Checkbox label="SMS" checked={sms()} onChange={event => setSms(event.currentTarget.checked)} />
-        <Checkbox label="Push notifications" disabled />
-      </div>
-    </fieldset>
-
+    <Paragraph>Choose one or more options before saving.</Paragraph>
+    <Preview title="Notification channels">
+      <form onSubmit={event => {
+        event.preventDefault();
+        const channels = new FormData(event.currentTarget).getAll('channel');
+        setSaved(channels.length ? 'Saved for ' + channels.join(' and ') : 'Notifications off');
+      }} onInput={() => setSaved('')}>
+        <fieldset class="options" aria-label="Notification channels">
+          <Checkbox label="All available channels" checked={email() && sms()} indeterminate={email() !== sms()} onChange={event => {
+            setEmail(event.currentTarget.checked);
+            setSms(event.currentTarget.checked);
+          }} />
+          <div class="options" style={{ 'padding-inline-start': '1.75em' }}>
+            <Checkbox name="channel" value="email" label="Email" checked={email()} onChange={event => setEmail(event.currentTarget.checked)} />
+            <Checkbox name="channel" value="SMS" label="SMS" checked={sms()} onChange={event => setSms(event.currentTarget.checked)} />
+            <Checkbox label="Push notifications" disabled />
+          </div>
+        </fieldset>
+        <div class="demo-actions">
+          <Button variant="primary" type="submit">Save preferences</Button>
+          <output>{saved()}</output>
+        </div>
+      </form>
+    </Preview>
     <Heading as="h2">Padding</Heading>
     <Paragraph>Use <Code>fit</Code> for compact layouts, <Code>normal</Code> for the default, or <Code>custom</Code> to set your own padding.</Paragraph>
     <div class="component-grid">
@@ -34,22 +41,10 @@ export function CheckboxPage() {
       <Checkbox padding="custom" style={{ padding: '0.375em' }} label="Custom" checked />
     </div>
 
-    <Heading as="h2">Alongside a button</Heading>
-    <div class={`${root} ${glass} demo`} data-theme={dark() ? 'dark' : 'light'}>
-      <Button aria-pressed={dark() ? 'true' : 'false'} onClick={() => setDark(value => !value)}>Dark theme</Button>
-      <form onSubmit={event => {
-        event.preventDefault();
-        const updates = new FormData(event.currentTarget).has('updates');
-        setSaved(updates ? 'Email updates enabled.' : 'Email updates disabled.');
-      }}>
-        <div class="code-action-row">
-          <Checkbox name="updates" label="Email updates" />
-          <Button type="submit">Save preferences</Button>
-        </div>
-        <output>{saved()}</output>
-      </form>
+    <Heading as="h2">Wrapping labels</Heading>
+    <div style={{ 'max-inline-size': '17em' }} lang="ko">
+      <Checkbox label="참여 중인 프로젝트에 새 댓글이 달리면 이메일로 알림 받기" />
     </div>
-
     <Heading as="h2">Usage</Heading>
     <CodeBlock code={`import { Checkbox } from 'iu';
 

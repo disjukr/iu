@@ -109,10 +109,38 @@ main .demo {
   padding: 24px;
   margin-block: 24px;
 }
-.demo-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-block-end: 24px; }
-.demo-header h2 { margin: 0; }
-.demo-header button { min-block-size: 32px; font-size: 14px; }
-.demo-header button[aria-pressed=true] { box-shadow: inset 0 0 0 1px currentColor; }
+.demo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block-end: 12px;
+  margin-block-end: 20px;
+  border-block-end: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.demo-header h2 { margin: 0; font-size: 14px; font-weight: 550; }
+.preview-controls { display: flex; gap: 4px; }
+.preview-controls button { min-block-size: 32px; min-inline-size: 32px; padding: 0; font-size: 14px; }
+.preview-controls [aria-pressed=true] { background-color: color-mix(in srgb, currentColor 12%, transparent); }
+.preview .demo-actions { gap: 10px; }
+.preview .demo-actions:not(:first-child) { margin-top: 16px; }
+.preview .demo-actions > label:has(input[type=email],input[type=text]) { flex: 1 1 10em; }
+.preview .example > fieldset { display: grid; }
+.preview legend { font-size: .875em; font-weight: 550; margin-block-end: 8px; }
+.preview .options { display: grid; row-gap: 2px; }
+.preview .settings > label {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  padding-block: 14px;
+  gap: 16px;
+}
+.preview .settings > label + label { border-block-start: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
+.preview .settings > label:first-child { padding-block-start: 0; }
+.preview .settings > label:last-child { padding-block-end: 0; }
+.preview .hint { display: block; color: color-mix(in srgb, currentColor 72%, transparent); font-size: .875em; }
+.preview .demo-actions .confirmation { display: inline-flex; align-items: center; gap: 4px; }
+.preview output:not(:empty) { font-variant-numeric: tabular-nums; }
 .inline-button-paragraph { max-inline-size: 34em; }
 .demo-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 .demo-actions:not(:first-child) { margin-top: 24px; }

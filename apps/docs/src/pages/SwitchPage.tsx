@@ -1,26 +1,23 @@
+import { Preview } from './Preview';
 import { createSignal } from 'solid-js';
-import { Button, Code, CodeBlock, Heading, Paragraph, Switch, glass, root } from 'iu';
+import { Button, Code, CodeBlock, Heading, Paragraph, Switch } from 'iu';
 
 export function SwitchPage() {
   const [updates, setUpdates] = createSignal(false);
   const [previews, setPreviews] = createSignal(false);
-  const [dark, setDark] = createSignal(false);
 
+  const [sound, setSound] = createSignal(false);
   return <section id="switch">
     <Heading as="h1" size="xl">Switch</Heading>
     <Paragraph>Use a switch for a setting that takes effect as soon as it changes.</Paragraph>
 
-    <Heading as="h2">Examples</Heading>
-    <div class={`${root} ${glass} demo`} data-theme={dark() ? 'dark' : 'light'}>
-      <Button aria-pressed={dark() ? 'true' : 'false'} onClick={() => setDark(value => !value)}>Dark theme</Button>
-      <div class="demo-actions">
+    <Preview title="Notifications">
+      <div class="settings">
         <Switch label="Live updates" checked={updates()} onChange={event => setUpdates(event.currentTarget.checked)} />
-        <Switch aria-label="Sound effects" checked />
-        <Switch label="Background sync" disabled />
+        <Switch label="Sound effects" checked={sound()} onChange={event => setSound(event.currentTarget.checked)} />
+        <Switch label={<>Background sync <span class="hint">Managed by your organization</span></>} checked disabled />
       </div>
-      <output>{updates() ? 'Live updates are on.' : 'Live updates are off.'}</output>
-    </div>
-
+    </Preview>
     <Heading as="h2">Padding</Heading>
     <Paragraph>Use <Code>fit</Code> for a compact track, <Code>normal</Code> for the default, or <Code>custom</Code> to set padding yourself.</Paragraph>
     <div class="component-grid">

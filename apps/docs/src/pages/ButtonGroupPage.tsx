@@ -1,14 +1,29 @@
-import { Button, ButtonGroup, Code, CodeBlock, Heading, Paragraph, glass, root } from 'iu';
+import undo from '@iconify-icons/material-symbols/undo';
+import redo from '@iconify-icons/material-symbols/redo';
+import { createSignal } from 'solid-js';
+import { Button, ButtonGroup, Code, CodeBlock, Heading, Icon, Paragraph } from 'iu';
+import { Preview } from './Preview';
 
 export function ButtonGroupPage() {
+  const history = ['May', 'May report', 'May sales report'];
+  const [step, setStep] = createSignal(1);
   return <section id="button-group">
           <Heading as="h1" size="xl">ButtonGroup</Heading>
           <Paragraph>Join related actions into a shared visual boundary, horizontally or vertically.</Paragraph>
-          <Heading as="h2">Examples</Heading>
-          <div class={`${root} ${glass} demo demo-actions`}>
-            <ButtonGroup aria-label="History"><Button>Undo</Button><Button>Redo</Button><Button disabled>Restore</Button></ButtonGroup>
-            <ButtonGroup orientation="vertical" aria-label="File actions"><Button>Save</Button><Button>Save as</Button></ButtonGroup>
-          </div>
+          <Preview title="Document history">
+            <div class="demo-actions">
+              <ButtonGroup aria-label="History">
+                <Button disabled={step() === 0} onClick={() => setStep(step() - 1)}><Icon icon={undo} />Undo</Button>
+                <Button disabled={step() === history.length - 1} onClick={() => setStep(step() + 1)}><Icon icon={redo} />Redo</Button>
+              </ButtonGroup>
+              <output>{history[step()]}</output>
+            </div>
+          </Preview>
+          <Heading as="h2">Vertical actions</Heading>
+          <ButtonGroup orientation="vertical" aria-label="File actions">
+            <Button href={'data:text/plain,' + encodeURIComponent(history[step()])} download="title.txt">Download text</Button>
+            <Button href={'data:application/json,' + encodeURIComponent(JSON.stringify({ title: history[step()] }))} download="title.json">Download JSON</Button>
+          </ButtonGroup>
           <Heading as="h2">Usage</Heading>
           <CodeBlock code={`import { Button, ButtonGroup } from 'iu';
 

@@ -1,15 +1,28 @@
+import { Preview } from './Preview';
 import { createSignal } from 'solid-js';
-import { Button, Code, CodeBlock, Heading, Paragraph, Radio, RadioGroup, glass, root } from 'iu';
+import { Button, Code, CodeBlock, Heading, Paragraph, Radio, RadioGroup } from 'iu';
 
 export function RadioPage() {
-  const [dark, setDark] = createSignal(false);
   const [applied, setApplied] = createSignal('');
   return <section id="radio">
     <Heading as="h1" size="xl">Radio</Heading>
-    <Paragraph>Choose one option in a RadioGroup. Set the label prop to give each radio an accessible name and align its text with the control.</Paragraph>
-
+    <Paragraph>Choose one option from a named group.</Paragraph>
+    <Preview title="Shipping">
+      <form onSubmit={event => {
+        event.preventDefault();
+        setApplied(String(new FormData(event.currentTarget).get('delivery')));
+      }} onInput={() => setApplied('')}>
+        <RadioGroup legend="Delivery method" name="delivery">
+          <Radio value="Standard" checked label={<>Standard <span class="hint">3–5 business days · Free</span></>} />
+          <Radio value="Express" label={<>Express <span class="hint">Next business day · $12</span></>} />
+        </RadioGroup>
+        <div class="demo-actions">
+          <Button type="submit" variant="primary">Continue</Button>
+          <output>{applied() && applied() + ' delivery selected'}</output>
+        </div>
+      </form>
+    </Preview>
     <Heading as="h2">Padding</Heading>
-    <Paragraph>Padding changes the space inside the outer circle around the selection dot. Use <Code>fit</Code> for compact radios, <Code>normal</Code> for the default spacing, or <Code>custom</Code> to set padding yourself.</Paragraph>
     <RadioGroup legend="Compare radio padding">
       <div class="component-grid">
         <Radio padding="fit" value="fit" checked label="Fit" />
@@ -17,24 +30,6 @@ export function RadioPage() {
         <Radio padding="custom" value="custom" style={{ padding: '0.375em' }} label="Custom" />
       </div>
     </RadioGroup>
-
-    <Heading as="h2">Alongside a button</Heading>
-    <div class={`${root} ${glass} demo`} data-theme={dark() ? 'dark' : 'light'}>
-      <Button aria-pressed={dark() ? 'true' : 'false'} onClick={() => setDark(value => !value)}>Dark theme</Button>
-      <form onSubmit={event => {
-        event.preventDefault();
-        setApplied(String(new FormData(event.currentTarget).get('layout')));
-      }}>
-        <RadioGroup legend="Layout" name="layout">
-          <div class="code-action-row">
-            <Radio value="Compact" checked label="Compact" />
-            <Radio value="Comfortable" label="Comfortable" />
-            <Button type="submit">Apply layout</Button>
-          </div>
-        </RadioGroup>
-        <output>{applied() && `Applied layout: ${applied()}`}</output>
-      </form>
-    </div>
 
     <Heading as="h2">Usage</Heading>
     <CodeBlock code={`import { Radio, RadioGroup } from 'iu';

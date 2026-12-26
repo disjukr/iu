@@ -1,5 +1,6 @@
-import { createSignal, lazy } from 'solid-js';
-import { Button, CodeBlock, Heading, Paragraph, Stack, glass, root, type JSX } from 'iu';
+import { lazy } from 'solid-js';
+import { CodeBlock, Heading, Paragraph, type JSX } from 'iu';
+import { Preview } from './Preview';
 import type { DocPage } from '../catalog';
 
 const demos = import.meta.glob<{ default: () => JSX.Element }>('./examples/*.tsx');
@@ -19,38 +20,13 @@ function example(
     const [{ default: Demo }, code] = await Promise.all([demos[file](), sources[file]()]);
     return {
       default: () => {
-        const [dark, setDark] = createSignal(false),
-          [rtl, setRtl] = createSignal(false);
         return (
           <section id={slug}>
             <Heading as="h1" size="xl">
               {title}
             </Heading>
             <Paragraph>{description}</Paragraph>
-            <div class={[root, glass, 'demo']} data-theme={dark() ? 'dark' : 'light'}>
-              <div class="demo-header">
-                <Heading as="h2" size="xs">Example</Heading>
-                <Stack direction="row" gap="0.5em" wrap>
-                  <Button
-                    padding="fit"
-                    aria-pressed={dark() ? 'true' : 'false'}
-                    onClick={() => setDark(!dark())}
-                  >
-                    Dark theme
-                  </Button>
-                  <Button
-                    padding="fit"
-                    aria-pressed={rtl() ? 'true' : 'false'}
-                    onClick={() => setRtl(!rtl())}
-                  >
-                    RTL
-                  </Button>
-                </Stack>
-              </div>
-              <div class="example" dir={rtl() ? 'rtl' : 'ltr'}>
-                <Demo />
-              </div>
-            </div>
+            <Preview><Demo /></Preview>
             <Heading as="h2">Usage</Heading>
             <CodeBlock copyable code={code} aria-label={title + ' example'} />
             <Heading as="h2">Props</Heading>

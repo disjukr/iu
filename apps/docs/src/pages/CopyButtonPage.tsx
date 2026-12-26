@@ -1,26 +1,26 @@
+import { Preview } from './Preview';
 import { createSignal } from 'solid-js';
-import { CodeBlock, CopyButton, Heading, Paragraph, colors, glass, root } from 'iu';
+import { CodeBlock, CopyButton, Heading, Input, Paragraph, root } from 'iu';
 
 export function CopyButtonPage() {
   const [text, setText] = createSignal('pnpm install');
+  const [failed, setFailed] = createSignal(false);
+  let source!: HTMLInputElement;
   return <section id="copy-button">
     <Heading as="h1" size="xl">CopyButton</Heading>
     <Paragraph>Copy text to the clipboard with a button. Material Symbols icons and a live status announcement provide feedback for success, progress, and failure.</Paragraph>
-    <Heading as="h2">Examples</Heading>
-    <div class={`${root} ${glass} demo`}>
-      <label class="search-label" for="copy-source">Text to copy</label>
-      <input id="copy-source" class="search" value={text()} onInput={event => setText(event.currentTarget.value)} />
-      <div class="demo-actions">
-        <CopyButton text={text} variant="primary">Copy</CopyButton>
-        <CopyButton text={text} color={colors.violet[6]}>Copy text</CopyButton>
-        <CopyButton text={text} aria-label="Copy current text" tooltip="Copy the current text" />
-        <CopyButton text={text} disabled>Copy</CopyButton>
+    <Preview title="Install command">
+      <div class="demo-actions" style={{ 'align-items': 'end' }}>
+        <Input ref={source} label="Text to copy" value={text()} onInput={event => { setText(event.currentTarget.value); setFailed(false); }} />
+        <CopyButton text={text} aria-label="Copy current text" tooltip="Copy the current text"
+          onCopy={() => setFailed(false)} onCopyError={() => { setFailed(true); source.select(); }} />
       </div>
-    </div>
+      {failed() && <p role="alert">Copy failed. Copy the selected text with your keyboard or try again.</p>}
+    </Preview>
     <Heading as="h3" size="sm">Alongside source code</Heading>
     <div class={`${root} code-action-row`}>
       <CodeBlock code={text()} language="shellscript" />
-      <CopyButton text={text} padding="normal">{state => state === 'copied' ? 'Copied' : 'Copy'}</CopyButton>
+      <CopyButton text={text} padding="normal" style={{ 'min-inline-size': '7em' }}>{state => state === 'copied' ? 'Copied' : 'Copy'}</CopyButton>
     </div>
     <Heading as="h2">Usage</Heading>
     <CodeBlock code={`import { CopyButton } from 'iu';
