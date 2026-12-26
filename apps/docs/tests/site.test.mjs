@@ -22,6 +22,35 @@ test('docs support independent pages, search, history, and mobile navigation', a
     };
     await expect(page.locator('.header')).toHaveCSS('backdrop-filter', 'blur(20px)');
     await expectGlass(page.locator('#introduction'));
+    const collection = page.getByRole('region', { name: 'Print collection' });
+    const overview = page.locator('#introduction');
+    const theme = overview.getByRole('button', { name: 'Dark theme' });
+    const expand = overview.getByRole('button', { name: 'Expand print' });
+    const print = overview.getByRole('link', { name: 'Download print' });
+    await expectGlass(overview.locator('.print-tools'));
+    await expect(print).toHaveAttribute('download', 'Crossing.svg');
+    await collection.getByRole('button', { name: 'Next', exact: true }).press('Enter');
+    await expect(print).toHaveAttribute('download', 'The courtyard.svg');
+    await theme.press('Space');
+    await expand.press('Enter');
+    const viewer = overview.getByRole('dialog');
+    await expect(viewer).toHaveAccessibleName('The courtyard');
+    await expect(viewer).toHaveCSS('color-scheme', 'dark');
+    await viewer.getByRole('button', { name: 'Next', exact: true }).press('Enter');
+    await expect(viewer).toHaveAccessibleName('Before dawn');
+    await page.keyboard.press('Escape');
+    await expect(expand).toBeFocused();
+    await expect(collection.getByRole('status')).toHaveText('3 / 5');
+    await expect(print).toHaveAttribute('download', 'Before dawn.svg');
+    const [svg] = await Promise.all([page.waitForEvent('download'), print.click()]);
+    assert.equal(svg.suggestedFilename(), 'Before dawn.svg');
+    assert.equal(await svg.failure(), null);
+    await theme.press('Space');
+    for (const width of [320, 390, 720, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      assert.ok(await overview.evaluate(el => el.scrollWidth <= el.clientWidth));
+      await expect(collection.getByRole('button', { name: 'Next', exact: true })).toBeInViewport();
+    }
     const getStarted = page.getByRole('link', { name: 'Get started', exact: true });
     await expect(getStarted).toHaveAttribute('href', '#/getting-started');
     await getStarted.click();
