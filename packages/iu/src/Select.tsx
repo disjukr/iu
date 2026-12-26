@@ -1,4 +1,7 @@
 import { onSettled, createSignal, createUniqueId, For, createMemo } from 'solid-js';
+import check from '@iconify-icons/material-symbols/check';
+import expandMore from '@iconify-icons/material-symbols/expand-more';
+import { Icon } from './Icon.js';
 import { Button } from './Button.js';
 import { Floating } from './Floating.js';
 import { Input } from './Input.js';
@@ -120,13 +123,12 @@ function Picker(p: ComboboxProps & { mode: 'list' | 'combo' | 'select' | 'grid';
   function option(o: Option, i: () => number) {
     return (
       <div
-        class={s.item}
+        class={s.option}
         id={id + '-' + i()}
         role={grid ? 'gridcell' : 'option'}
         aria-disabled={aria(o.disabled || p.disabled)}
         aria-selected={aria(values().includes(o.value))}
-        data-active={current() === o ? 'true' : 'false'}
-        style={{ 'text-decoration': current() === o ? 'underline' : 'none', opacity: o.disabled ? 0.5 : 1 }}
+        data-cursor={current() === o ? 'true' : undefined}
         onPointerDown={(e) => e.preventDefault()}
         onClick={() => {
           if (!p.disabled && !o.disabled) {
@@ -137,6 +139,11 @@ function Picker(p: ComboboxProps & { mode: 'list' | 'combo' | 'select' | 'grid';
       >
         {o.icon}
         {o.label}
+        {!grid && (
+          <span class={s.optionMark}>
+            <Icon icon={check} />
+          </span>
+        )}
       </div>
     );
   }
@@ -261,6 +268,7 @@ function Picker(p: ComboboxProps & { mode: 'list' | 'combo' | 'select' | 'grid';
                   onClick={() => (open() ? close() : show(true))}
                 >
                   {labels() || p.placeholder || 'Choose'}
+                  <Icon icon={expandMore} />
                 </Button>
               )}
               <Floating
@@ -280,7 +288,7 @@ function Picker(p: ComboboxProps & { mode: 'list' | 'combo' | 'select' | 'grid';
               id={id}
               ref={ref}
               aria-required={aria(p.required)}
-              class={[s.popupList, s.panel, focusRing]}
+              class={[s.popupList, s.panel, !current() && focusRing]}
               role={grid ? 'grid' : 'listbox'}
               tabindex={p.disabled ? -1 : 0}
               aria-label={p.label}

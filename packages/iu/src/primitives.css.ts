@@ -71,13 +71,41 @@ export const item = style([
     minBlockSize: '2.25em',
     overflowWrap: 'anywhere',
     selectors: {
-      '&:hover:not(:disabled)': { backgroundColor: tint },
+      '&:hover:not(:disabled, [aria-disabled=true])': { backgroundColor: tint },
       '&:is([aria-pressed=true],[aria-selected=true],[aria-checked=true],[aria-current],[data-active=true])':
         { backgroundColor: tint, borderColor: focus, color: focus },
-      '&:disabled': { cursor: 'not-allowed', opacity: 0.5 },
+      '&:is(:disabled, [aria-disabled=true])': { cursor: 'not-allowed', opacity: 0.5 },
     },
   },
 ]);
+export const treeExpander = style({
+  display: 'grid',
+  placeItems: 'center',
+  flexShrink: 0,
+  inlineSize: '1.75em',
+  blockSize: '1.75em',
+  selectors: {
+    '[aria-expanded=true] > &': { transform: 'rotate(90deg)' },
+    '[aria-expanded=false]:dir(rtl) > &': { transform: 'rotate(180deg)' },
+  },
+});
+export const option = style([
+  item,
+  {
+    selectors: {
+      '&[aria-selected=true]': { color: text },
+      ':is([role=listbox], [role=grid]):is(:focus, :popover-open) &[data-cursor=true]': {
+        outline: `2px solid ${focus}`,
+        outlineOffset: -2,
+      },
+    },
+  },
+]);
+export const optionMark = style({
+  flexShrink: 0,
+  marginInlineStart: 'auto',
+  selectors: { '[aria-selected=false] > &': { visibility: 'hidden' } },
+});
 export const disclosure = style([item, { inlineSize: '100%', fontWeight: 600 }]);
 globalStyle(`${disclosure} > svg:last-child`, { marginInlineStart: 'auto' });
 globalStyle(`${disclosure}[aria-expanded=true] > svg:last-child`, { transform: 'rotate(180deg)' });
@@ -182,6 +210,22 @@ globalStyle(`${table} > :is(thead,tbody,tfoot) > tr > :is(th,td)`, {
   verticalAlign: 'middle',
 });
 globalStyle(`${table} th`, { fontWeight: 600, backgroundColor: tint });
+export const sortButton = style([
+  item,
+  {
+    inlineSize: '100%',
+    borderRadius: 0,
+    minBlockSize: '2.75em',
+    paddingInline: 'calc(.75em - 1px)',
+    selectors: { '&:focus-visible': { outlineOffset: -2 } },
+  },
+]);
+export const selectableRow = style({
+  cursor: 'pointer',
+  selectors: {
+    '&:is(:hover, :focus-within, :has(> td:first-child input:checked))': { backgroundColor: tint },
+  },
+});
 export const chart = style({
   display: 'grid',
   gridTemplateColumns: 'fit-content(32%) minmax(0, 1fr) fit-content(30%)',

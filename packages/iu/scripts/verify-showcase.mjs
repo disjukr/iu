@@ -141,10 +141,34 @@ export async function verifyShowcase(page, url) {
   await key('Enter');
   await expect(demo.locator('output')).toHaveText('Support');
   await visit('Listbox');
+  const design = demo.getByRole('option', { name: 'Design' });
+  await expect(design).toHaveAttribute('aria-selected', 'false');
+  await expect(design).toHaveCSS('outline-style', 'none');
+  await expect(design.locator('svg')).toBeHidden();
   await demo.getByRole('listbox').press('End');
+  const support = demo.getByRole('option', { name: 'Support' });
+  await expect(support).toHaveCSS('outline-style', 'solid');
   await key('Space');
   await expect(demo.getByRole('option', { selected: true })).toHaveText('Support');
+  await key('ArrowUp');
+  await expect(support).toHaveCSS('outline-style', 'none');
+  await expect(support.locator('svg')).toBeVisible();
+  await expect(demo.getByRole('option', { name: 'Legal' })).toHaveCSS('cursor', 'not-allowed');
   await visit('TreeView');
+  const treeRows = demo.getByRole('treeitem');
+  const offsets = await treeRows.evaluateAll((nodes) =>
+    nodes.map((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(
+        Array.from(node.childNodes).find(
+          (child) => child.nodeType === Node.TEXT_NODE && child.textContent.trim(),
+        ),
+      );
+      return range.getBoundingClientRect().left;
+    }),
+  );
+  expect(offsets[0]).toEqual(offsets[3]);
+  expect(offsets[1]).toBeGreaterThan(offsets[0]);
   await demo.getByRole('treeitem').first().press('ArrowRight');
   await expect(demo.getByRole('treeitem', { name: 'Reports' })).toBeFocused();
   await key('Space');
@@ -152,15 +176,38 @@ export async function verifyShowcase(page, url) {
   await key('ArrowLeft');
   await key('ArrowLeft');
   await expect(demo.getByRole('treeitem')).toHaveCount(2);
+  await treeRows.first().locator('svg').click();
+  await expect(treeRows).toHaveCount(4);
+  await expect(treeRows.first()).toHaveAttribute('aria-selected', 'false');
   await visit('Cascader');
   await combo.first().selectOption('work');
   await expect(combo).toHaveCount(2);
   await visit('DataTable');
+  const table = demo.getByRole('table', { name: 'Projects' });
+  const project = demo.getByRole('checkbox', { name: 'Select Project 1' });
+  const tablePosition = () => table.evaluate((el) => el.getBoundingClientRect().top);
+  const top = await tablePosition();
+  await table.getByText('Project 1', { exact: true }).click();
+  await expect(project).toBeChecked();
+  await expect(project).toBeFocused();
+  expect(await tablePosition()).toEqual(top);
+  await key('Space');
+  await expect(project).not.toBeChecked();
   await demo.getByRole('searchbox').fill('Mina');
   await demo.getByRole('checkbox').first().check();
   await expect(demo.getByText('2 selected')).toBeVisible();
   await get('Name').click();
   await expect(demo.getByRole('columnheader', { name: /Name/ })).toHaveAttribute('aria-sort', 'ascending');
+  await get('Name').click();
+  await expect(demo.getByRole('columnheader', { name: /Name/ })).toHaveAttribute('aria-sort', 'descending');
+  await get('Clear selection').click();
+  await expect(table.getByRole('checkbox', { checked: true })).toHaveCount(0);
+  await visit('InteractiveTable');
+  const noteRow = demo.getByRole('checkbox', { name: 'Select Notes' });
+  await get('Open').click();
+  await expect(noteRow).not.toBeChecked();
+  await demo.getByText('Notes', { exact: true }).click();
+  await expect(noteRow).toBeChecked();
   await visit('DataGrid');
   const cell = demo.getByRole('gridcell');
   await expect.poll(() => cell.count()).toBeLessThan(40);

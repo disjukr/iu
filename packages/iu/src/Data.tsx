@@ -1,7 +1,11 @@
 import { Checkbox } from './Checkbox.js';
-import { onSettled, For, createMemo, createSignal, omit } from 'solid-js';
+import { onSettled, For, createMemo, createSignal, createUniqueId, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
+import arrowDownward from '@iconify-icons/material-symbols/arrow-downward';
+import arrowUpward from '@iconify-icons/material-symbols/arrow-upward';
+import unfoldMore from '@iconify-icons/material-symbols/unfold-more';
 import { Button } from './Button.js';
+import { Icon } from './Icon.js';
 import { Input } from './Input.js';
 import { focusRing } from './root.css.js';
 import { state, clamp, rtl, aria, toggle, focusAfter, type ValueProps } from './state.js';
@@ -36,6 +40,7 @@ export type DataTableProps<T> = ValueProps<readonly string[]> & {
   filterable?: boolean;
 };
 export function DataTable<T>(p: DataTableProps<T>) {
+  const title = 'iu-table-' + createUniqueId();
   const [selected, set] = state(p, []),
     [filter, search] = createSignal(''),
     [sort, order] = createSignal<{ col: Column<T>; desc: boolean }>();
@@ -61,8 +66,39 @@ export function DataTable<T>(p: DataTableProps<T>) {
     return result;
   });
   const all = () => rows().length > 0 && rows().every((r) => selected().includes(p.rowKey(r)));
+  function selectRow(event: MouseEvent & { currentTarget: HTMLTableRowElement; target: Element }, item: T) {
+    const row = event.currentTarget;
+    if (!p.selectable || p.disabled || event.defaultPrevented) return;
+    const control = event.target.closest(
+      'a, button, input, label, select, textarea, summary, [contenteditable], [tabindex], [role]',
+    );
+    if (control && row.contains(control)) return;
+    const selection = row.ownerDocument.getSelection();
+    if (selection && !selection.isCollapsed && selection.containsNode(row, true)) return;
+    row
+      .querySelector<HTMLInputElement>('td:first-child input[type=checkbox]')
+      ?.focus({ preventScroll: true });
+    set(toggle(selected(), p.rowKey(item)));
+  }
   return (
     <div class={s.stack}>
+      <div
+        class={s.row}
+        style={{ 'justify-content': 'space-between', 'min-block-size': p.selectable ? '2em' : undefined }}
+      >
+        <strong id={title}>{p.label}</strong>
+        {p.selectable && selected().length > 0 && (
+          <div class={s.row} role="group" aria-label="Selection actions">
+            <span role="status" class={s.muted} dir="auto">
+              {selected().length} selected
+            </span>
+            {p.selectionActions?.(selected())}
+            <Button padding="fit" aria-label="Clear selection" disabled={p.disabled} onClick={() => set([])}>
+              Clear
+            </Button>
+          </div>
+        )}
+      </div>
       {p.filterable !== false && (
         <Input
           label="Filter"
@@ -72,21 +108,13 @@ export function DataTable<T>(p: DataTableProps<T>) {
           onInput={(e) => search(e.currentTarget.value)}
         />
       )}
-      {p.selectable && selected().length > 0 && (
-        <div class={s.row} role="group" aria-label="Selection actions">
-          <span role="status">{selected().length} selected</span>
-          {p.selectionActions?.(selected())}
-          <Button disabled={p.disabled} onClick={() => set([])}>
-            Clear selection
-          </Button>
-        </div>
-      )}
-      <Table caption={p.label}>
+      <Table aria-labelledby={title}>
         <thead>
           <tr>
             {p.selectable && (
-              <th scope="col">
+              <th scope="col" style={{ width: '1%' }}>
                 <Checkbox
+                  padding="fit"
                   aria-label="Select all visible rows"
                   disabled={p.disabled || !rows().length}
                   checked={all()}
@@ -113,6 +141,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
               {(col) => (
                 <th
                   scope="col"
+                  style={{ padding: col.sortable === false ? undefined : 0 }}
                   aria-sort={
                     sort()?.col.key === col.key ? (sort()?.desc ? 'descending' : 'ascending') : undefined
                   }
@@ -122,12 +151,20 @@ export function DataTable<T>(p: DataTableProps<T>) {
                   ) : (
                     <button
                       type="button"
-                      class={s.item}
+                      class={s.sortButton}
                       disabled={p.disabled}
                       onClick={() => order({ col, desc: sort()?.col.key === col.key && !sort()?.desc })}
                     >
                       {col.label}
-                      {sort()?.col.key === col.key ? (sort()?.desc ? ' ↓' : ' ↑') : ''}
+                      <Icon
+                        icon={
+                          sort()?.col.key === col.key
+                            ? sort()?.desc
+                              ? arrowDownward
+                              : arrowUpward
+                            : unfoldMore
+                        }
+                      />
                     </button>
                   )}
                 </th>
@@ -145,10 +182,11 @@ export function DataTable<T>(p: DataTableProps<T>) {
             }
           >
             {(row) => (
-              <tr>
+              <tr class={p.selectable && !p.disabled && s.selectableRow} onClick={(e) => selectRow(e, row)}>
                 {p.selectable && (
                   <td>
                     <Checkbox
+                      padding="fit"
                       disabled={p.disabled}
                       aria-label={'Select ' + p.rowKey(row)}
                       checked={selected().includes(p.rowKey(row))}

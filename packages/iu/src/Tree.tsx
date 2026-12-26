@@ -1,4 +1,6 @@
 import { For, createSignal, createUniqueId, createMemo } from 'solid-js';
+import chevronRight from '@iconify-icons/material-symbols/chevron-right';
+import { Icon } from './Icon.js';
 import { Input } from './Input.js';
 import { Button } from './Button.js';
 import { Floating } from './Floating.js';
@@ -107,6 +109,7 @@ export function TreeView(p: TreeViewProps) {
       }}
       class={s.stack}
       role="tree"
+      style={{ gap: '.125em' }}
       aria-label={p.label}
       aria-multiselectable={aria(p.multiple)}
       onKeyDown={key}
@@ -129,7 +132,10 @@ export function TreeView(p: TreeViewProps) {
               aria-expanded={branch() ? aria(open()) : undefined}
               disabled={p.disabled || n().disabled}
               tabindex={active()?.node.value === n().value ? 0 : -1}
-              style={{ 'margin-inline-start': r().level - 1 + 'em' }}
+              style={{
+                'padding-inline-start': (r().level - 1) * 1.5 + 0.25 + 'em',
+                'padding-block': '.25em',
+              }}
               onFocus={() => point(n().value)}
               onClick={(e) => {
                 if (branch() && (e.target as HTMLElement).closest('[data-expand]'))
@@ -137,11 +143,9 @@ export function TreeView(p: TreeViewProps) {
                 else choose(n());
               }}
             >
-              {branch() && (
-                <span data-expand="" aria-hidden="true" style={{ padding: '.25em' }}>
-                  {open() ? '−' : '+'}
-                </span>
-              )}
+              <span class={s.treeExpander} data-expand="" aria-hidden="true">
+                {branch() && <Icon icon={chevronRight} />}
+              </span>
               {n().icon}
               {n().label}
             </button>

@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import { render } from '@solidjs/web';
-import { root, Image, Markdown, TextField, ToggleButton, Stack, type JSX } from 'iu';
+import { root, DataTable, Image, Markdown, TextField, ToggleButton, Stack, type JSX } from 'iu';
 import 'iu/styles.css';
 import './reset.css';
 
@@ -24,6 +24,17 @@ render(
           />
           <p>Below the preview</p>
         </Stack>
+      ) : name === 'InteractiveTable' ? (
+        <DataTable
+          label="Files"
+          selectable
+          rows={[{ title: 'Notes', action: 'Open' }]}
+          rowKey={(row) => row.title}
+          columns={[
+            { key: 'title', label: 'Title' },
+            { key: 'action', label: 'Action', render: (row) => <button type="button">{row.action}</button> },
+          ]}
+        />
       ) : Demo ? (
         <Demo />
       ) : (

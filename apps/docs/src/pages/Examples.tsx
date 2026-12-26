@@ -800,7 +800,7 @@ export const examples: DocPage[] = [
     'Data display',
     'Sort, filter and select rows.',
     'rowKey supplies stable IDs. selectable enables selectionActions. filterable defaults to true.',
-    'Activate column headings to change sort order. Select all affects filtered rows.',
+    'Activate a column heading to sort. Click a row or press Space on its checkbox to select it. Select all affects filtered rows.',
   ),
   example(
     'DataGrid',
