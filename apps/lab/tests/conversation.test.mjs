@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { chromium, expect } from '@playwright/test';
 import { preview } from 'vite';
+import { assertExampleFonts } from '../../../scripts/assert-example-fonts.mjs';
 
 test('draft, composition, late responses and reading position', async () => {
   const server = await preview({ configFile: false, preview: { host: '127.0.0.1', port: 0 } });
@@ -34,6 +35,7 @@ test('draft, composition, late responses and reading position', async () => {
     await click('Send');
     await expect(lab.getByRole('alert')).toContainText('could not');
     await expect(draft).toHaveValue(/한글/);
+    await assertExampleFonts(page);
     await lab
       .locator('input[type=file]')
       .setInputFiles({ name: 'test.png', mimeType: 'image/png', buffer: Buffer.from('test') });

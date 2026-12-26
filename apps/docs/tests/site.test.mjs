@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { chromium, expect } from '@playwright/test';
 import { preview } from 'vite';
+import { assertExampleFonts } from '../../../scripts/assert-example-fonts.mjs';
 
 test('docs support independent pages, search, history, and mobile navigation', async () => {
   const server = await preview({ preview: { host: '127.0.0.1', port: 0 } });
@@ -117,6 +118,8 @@ test('docs support independent pages, search, history, and mobile navigation', a
     await expect(express).toBeChecked();
     await expect(standard).not.toBeChecked();
     await page.getByRole('link', { name: 'Read the typography guide' }).click();
+    await expect(page.locator('.type-specimen [lang="ko"]')).toBeVisible();
+    await assertExampleFonts(page);
     const profile = page.getByRole('article', { name: 'Profile settings' });
     await expect(profile.getByRole('heading', { name: 'Profile settings' })).toHaveCSS('font-size', '24px');
     const sectionHeading = page.getByRole('heading', { name: 'Section heading', level: 2, exact: true });
