@@ -5,6 +5,7 @@ import { Button } from './Button.js';
 import { Collapsible } from './Disclosure.js';
 import { state, aria, clamp, disclosure, type Box, type OpenProps, type ValueProps } from './state.js';
 import * as s from './primitives.css.js';
+import * as motion from './motion.css.js';
 export type Destination = {
   label: string;
   href: string;
@@ -110,7 +111,7 @@ export function Sidebar(p: SidebarProps) {
   });
   const id = 'iu-sidebar-' + createUniqueId();
   return (
-    <aside class={[s.stack, p.class]} id={p.id} dir={p.dir}>
+    <aside class={[s.stack, p.class]} id={p.id} dir={p.dir} style={{ gap: 0 }}>
       <Button
         disabled={p.disabled}
         aria-expanded={aria(open())}
@@ -119,8 +120,12 @@ export function Sidebar(p: SidebarProps) {
       >
         {p.label}
       </Button>
-      <nav id={id} aria-label={p.label} hidden={!open()}>
-        <div class={s.stack}>{p.children}</div>
+      <nav id={id} aria-label={p.label} class={motion.fold} hidden={!open()} inert={!open()}>
+        <div class={motion.foldBody}>
+          <div class={s.stack} style={{ 'padding-block-start': '.625em' }}>
+            {p.children}
+          </div>
+        </div>
       </nav>
     </aside>
   );

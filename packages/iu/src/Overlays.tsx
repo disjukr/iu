@@ -6,6 +6,7 @@ import { root, vars } from './root.css.js';
 import { Button } from './Button.js';
 import { Link } from './Content.js';
 import * as s from './primitives.css.js';
+import * as motion from './motion.css.js';
 export type PortalProps = Box & { mount?: Element };
 export function Portal(p: PortalProps) {
   const [ready, set] = createSignal(false);
@@ -136,7 +137,9 @@ function Surface(p: SurfaceProps) {
         ref={ref}
         id={p.id ?? id}
         dir={p.dir}
-        class={[s.modal, p.class]}
+        class={[s.modal, motion.dialog, p.class]}
+        data-edge={p.edge}
+        inert={!open() || p.disabled}
         role={p.alert ? 'alertdialog' : 'dialog'}
         aria-labelledby={id + '-title'}
         aria-describedby={p.alert ? id + '-body' : undefined}

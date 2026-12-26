@@ -1,0 +1,104 @@
+import { createVar, globalStyle, keyframes, style } from '@vanilla-extract/css';
+
+// Components stay in their final state unless motion is enabled.
+export const allowed = '(prefers-reduced-motion: no-preference)';
+export const ease = 'cubic-bezier(.2, 0, 0, 1)';
+export const quick = `140ms ${ease}`;
+export const standard = `200ms ${ease}`;
+export const feedback = `background-color ${quick}, border-color ${quick}, color ${quick}, box-shadow ${quick}`;
+
+export const fade = style({
+  '@media': { [allowed]: { transition: `opacity ${quick}`, '@starting-style': { opacity: 0 } } },
+});
+
+export const enter = style({
+  '@media': {
+    [allowed]: {
+      transition: `opacity ${quick}, translate ${standard}`,
+      '@starting-style': { opacity: 0, translate: '0 .25em' },
+    },
+  },
+});
+
+// A grid track follows the content's natural height, including wrapped or async content.
+// Inert removes descendant controls from focus as soon as the disclosure closes.
+export const fold = style({
+  '@media': {
+    [allowed]: {
+      display: 'grid',
+      gridTemplateRows: '1fr',
+      transition: `grid-template-rows ${standard}, opacity ${quick}, visibility 200ms`,
+      selectors: {
+        '&[hidden]': {
+          gridTemplateRows: '0fr',
+          opacity: 0,
+          visibility: 'hidden',
+          pointerEvents: 'none',
+        },
+      },
+    },
+  },
+});
+export const foldBody = style({
+  '@media': { [allowed]: { minBlockSize: 0, overflow: 'clip', overflowClipMargin: '4px' } },
+});
+
+// Keep native top-layer geometry and focus management. Browsers without discrete
+// transitions still show/hide the surface using the native open state.
+const offset = createVar();
+const zoom = createVar();
+function layer(closed: string, duration: string) {
+  const from = { opacity: 0, translate: offset, scale: zoom };
+  return style({
+    vars: { [offset]: '0 0', [zoom]: '1' },
+    '@media': {
+      [allowed]: {
+        transition: `opacity ${quick}, translate ${duration}, scale ${duration}, display ${duration} allow-discrete, overlay ${duration} allow-discrete`,
+        selectors: { [closed]: { ...from, pointerEvents: 'none' } },
+        '@starting-style': from,
+      },
+    },
+  });
+}
+
+export const tooltip = layer('&:not(:popover-open)', quick);
+export const popover = layer('&:not(:popover-open)', quick);
+globalStyle(`${popover}[data-side=bottom]`, { vars: { [offset]: '0 -.25em' } });
+globalStyle(`${popover}[data-side=top]`, { vars: { [offset]: '0 .25em' } });
+globalStyle(`${popover}[data-side=left]`, { vars: { [offset]: '.25em 0' } });
+globalStyle(`${popover}[data-side=right]`, { vars: { [offset]: '-.25em 0' } });
+export const dialog = layer('&:not([open])', standard);
+globalStyle(`${dialog}:not([data-edge])`, { vars: { [offset]: '0 .5em', [zoom]: '.98' } });
+globalStyle(`${dialog}[data-edge=top]`, { vars: { [offset]: '0 -100%' } });
+globalStyle(`${dialog}[data-edge=bottom]`, { vars: { [offset]: '0 100%' } });
+globalStyle(`${dialog}[data-edge=start]:dir(ltr), ${dialog}[data-edge=end]:dir(rtl)`, {
+  vars: { [offset]: '-100% 0' },
+});
+globalStyle(`${dialog}[data-edge=end]:dir(ltr), ${dialog}[data-edge=start]:dir(rtl)`, {
+  vars: { [offset]: '100% 0' },
+});
+globalStyle(`${dialog}::backdrop`, {
+  '@media': {
+    [allowed]: {
+      transition: `opacity ${standard}, display ${standard} allow-discrete, overlay ${standard} allow-discrete`,
+      '@starting-style': { opacity: 0 },
+    },
+  },
+});
+globalStyle(`${dialog}:not([open])::backdrop`, { opacity: 0, pointerEvents: 'none' });
+
+export const notice = style({
+  '@media': {
+    [allowed]: {
+      transition: `opacity ${quick}, translate ${standard}`,
+      '@starting-style': { opacity: 0, translate: '0 .75em' },
+      selectors: { '&[inert]': { opacity: 0, translate: '0 .5em', pointerEvents: 'none' } },
+    },
+  },
+});
+export const overlay = style([fade, { selectors: { '&[inert]': { opacity: 0, pointerEvents: 'none' } } }]);
+
+const pulse = keyframes({ '0%, 100%': { opacity: 1 }, '50%': { opacity: 0.55 } });
+export const skeleton = style({
+  '@media': { [allowed]: { animation: `${pulse} 1.6s ease-in-out infinite` } },
+});

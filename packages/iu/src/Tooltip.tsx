@@ -3,6 +3,7 @@ import type { JSX } from '@solidjs/web';
 import { arrow, autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import type { Placement } from '@floating-ui/dom';
 import * as styles from './tooltip.css.js';
+import * as motion from './motion.css.js';
 
 export type TooltipTriggerProps = {
   ref: (element: HTMLElement) => void;
@@ -122,7 +123,7 @@ export function Tooltip(props: TooltipProps) {
   };
   return <>{props.children(trigger)}<div
     ref={setSurface} id={id()} role="tooltip" popover="manual"
-    class={[styles.tooltip, props.color && styles.customColor, props.class]} style={tooltipStyle(props.color, props.style)}
+    class={[styles.tooltip, motion.tooltip, props.color && styles.customColor, props.class]} style={tooltipStyle(props.color, props.style)}
     onPointerEnter={() => { hovered = true; clearTimer(); }}
     onPointerLeave={() => { hovered = false; closeLater(); }}
   >{props.content}<span ref={setArrowElement} class={styles.arrow} aria-hidden="true" /></div></>;

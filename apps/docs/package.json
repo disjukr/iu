@@ -8,7 +8,7 @@
     "build": "vite build",
     "check": "tsc --noEmit",
     "preview": "vite preview",
-    "test": "node --test tests/site.test.mjs"
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@iconify-icons/material-symbols": "2.0.9",

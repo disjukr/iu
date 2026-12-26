@@ -14,6 +14,7 @@ import {
   type Option,
 } from './state.js';
 import * as s from './primitives.css.js';
+import * as motion from './motion.css.js';
 export type Section = Option & { content: JSX.Element };
 export type CollapsibleProps = OpenProps & Box & { label: JSX.Element };
 export function Collapsible(p: CollapsibleProps) {
@@ -32,8 +33,10 @@ export function Collapsible(p: CollapsibleProps) {
         {p.label}
         <Icon icon={expandMore} />
       </button>
-      <div class={s.disclosurePanel} hidden={!open()} id={id}>
-        {p.children}
+      <div class={motion.fold} hidden={!open()} inert={!open()} id={id}>
+        <div class={motion.foldBody}>
+          <div class={s.disclosurePanel}>{p.children}</div>
+        </div>
       </div>
     </div>
   );
@@ -75,13 +78,16 @@ export function Accordion(p: AccordionProps) {
                 </button>
               </h3>
               <div
-                class={s.disclosurePanel}
+                class={motion.fold}
                 role="region"
                 aria-labelledby={id}
                 id={id + '-panel'}
                 hidden={!open()}
+                inert={!open()}
               >
-                {o.content}
+                <div class={motion.foldBody}>
+                  <div class={s.disclosurePanel}>{o.content}</div>
+                </div>
               </div>
             </div>
           );
@@ -135,6 +141,7 @@ export function Tabs(p: TabsProps) {
         {(o, i) => (
           <div
             role="tabpanel"
+            class={motion.enter}
             tabindex={0}
             hidden={selected() !== o}
             id={id + '-panel-' + i()}

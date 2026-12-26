@@ -2,6 +2,8 @@ import { createEffect, createSignal } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { autoUpdate, computePosition, flip, offset, shift, type Placement } from '@floating-ui/dom';
 import * as s from './primitives.css.js';
+import * as motion from './motion.css.js';
+import { presence } from './presence.js';
 
 export const focusable =
   'button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]';
@@ -23,6 +25,7 @@ type FloatingProps = {
 const layers: HTMLElement[] = [];
 export function Floating(p: FloatingProps) {
   const [panel, ref] = createSignal<HTMLDivElement>();
+  const present = presence(() => p.open, panel);
   createEffect(
     () => ({ node: panel(), anchor: p.anchor, show: p.open, placement: p.placement, point: p.point }),
     ({ node, anchor, show, placement, point }) => {
@@ -32,15 +35,21 @@ export function Floating(p: FloatingProps) {
       const target = point
         ? { contextElement: anchor, getBoundingClientRect: () => new DOMRect(point.x, point.y, 0, 0) }
         : anchor;
+      node.dataset.side = (placement ?? 'bottom-start').split('-')[0];
       node.showPopover();
       layers.push(node);
       const stop = autoUpdate(target, node, async () => {
-        const { x, y } = await computePosition(target, node, {
+        const {
+          x,
+          y,
+          placement: side,
+        } = await computePosition(target, node, {
           placement: placement ?? 'bottom-start',
           strategy: 'fixed',
           middleware: [offset(5), flip(), shift({ padding: 6 })],
         });
         if (live) {
+          node.dataset.side = side.split('-')[0];
           node.style.left = x + 'px';
           node.style.top = y + 'px';
         }
@@ -85,11 +94,12 @@ export function Floating(p: FloatingProps) {
       aria-label={p.label}
       popover="manual"
       tabindex={-1}
-      class={s.surfacePanel}
+      class={[s.surfacePanel, motion.popover]}
+      inert={!p.open}
       onPointerEnter={() => p.onEnter?.()}
       onPointerLeave={() => p.onLeave?.()}
     >
-      {p.open && p.children}
+      {present() && p.children}
     </div>
   );
 }

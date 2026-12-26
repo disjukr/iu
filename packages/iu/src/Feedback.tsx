@@ -3,6 +3,8 @@ import type { JSX } from '@solidjs/web';
 import { vars } from './root.css.js';
 import { clamp, disclosure, type Box, type OpenProps } from './state.js';
 import * as s from './primitives.css.js';
+import * as motion from './motion.css.js';
+import { presence } from './presence.js';
 export type SpinnerProps = Box & { label?: string };
 export function Spinner(p: SpinnerProps) {
   return <span id={p.id} class={[s.spinner, p.class]} role="status" aria-label={p.label ?? 'Loading'} />;
@@ -12,7 +14,7 @@ export function Skeleton(p: SkeletonProps) {
   return (
     <span
       id={p.id}
-      class={p.class}
+      class={[motion.skeleton, p.class]}
       aria-hidden="true"
       style={{
         display: 'block',
@@ -26,13 +28,24 @@ export function Skeleton(p: SkeletonProps) {
 }
 export type LoadingOverlayProps = SpinnerProps & { loading: boolean };
 export function LoadingOverlay(p: LoadingOverlayProps) {
+  let cover: HTMLDivElement | undefined;
+  const present = presence(
+    () => p.loading,
+    () => cover,
+  );
   return (
     <div id={p.id} dir={p.dir} class={p.class} style={{ position: 'relative' }}>
       <div inert={p.loading} aria-busy={p.loading ? 'true' : 'false'}>
         {p.children}
       </div>
-      {p.loading && (
-        <div class={s.cover}>
+      {present() && (
+        <div
+          class={[s.cover, motion.overlay]}
+          inert={!p.loading}
+          ref={(el) => {
+            cover = el;
+          }}
+        >
           <Spinner label={p.label} />
         </div>
       )}
@@ -116,6 +129,14 @@ export function Toast(p: ToastProps) {
   });
   const [hover, setHover] = createSignal(false),
     [focus, setFocus] = createSignal(false);
+  let toast: HTMLDivElement | undefined;
+  const present = presence(open, () => toast);
+  createEffect(open, (show) => {
+    if (!show) {
+      setHover(false);
+      setFocus(false);
+    }
+  });
   createEffect(
     () => (open() && !hover() && !focus() && !p.disabled ? (p.duration ?? 5000) : 0),
     (ms) => {
@@ -126,9 +147,13 @@ export function Toast(p: ToastProps) {
   );
   return (
     <div role={p.urgent ? 'alert' : 'status'} id={p.id} dir={p.dir}>
-      {open() && (
+      {present() && (
         <div
-          class={[s.surfacePanel, s.row, p.class]}
+          ref={(el) => {
+            toast = el;
+          }}
+          inert={!open()}
+          class={[s.surfacePanel, s.row, motion.notice, p.class]}
           style={{ 'inset-block-end': '1em', 'inset-inline-end': '1em' }}
           onPointerEnter={() => setHover(true)}
           onPointerLeave={() => setHover(false)}

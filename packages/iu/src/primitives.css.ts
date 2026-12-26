@@ -2,6 +2,7 @@ import { style, globalStyle, keyframes } from '@vanilla-extract/css';
 import { vars, focusRing } from './root.css.js';
 import { colors } from './tokens.js';
 import { input, paddings } from './input.css.js';
+import { allowed, feedback, quick, standard } from './motion.css.js';
 const { text, surface, focus } = vars.color;
 export const line = `1px solid color-mix(in srgb, ${text} 24%, transparent)`;
 export const tint = `color-mix(in srgb, ${focus} 12%, transparent)`;
@@ -45,6 +46,7 @@ export const fileDrop = style([
     borderRadius: '.5em',
     backgroundColor: surface,
     cursor: 'pointer',
+    '@media': { [allowed]: { transition: feedback } },
     overflowWrap: 'anywhere',
     selectors: {
       '&:hover:has(input:enabled)': { backgroundColor: tint },
@@ -70,6 +72,7 @@ export const item = style([
     padding: '.4em .7em',
     minBlockSize: '2.25em',
     overflowWrap: 'anywhere',
+    '@media': { [allowed]: { transition: feedback } },
     selectors: {
       '&:hover:not(:disabled, [aria-disabled=true])': { backgroundColor: tint },
       '&:is([aria-pressed=true],[aria-selected=true],[aria-checked=true],[aria-current],[data-active=true])':
@@ -84,6 +87,7 @@ export const treeExpander = style({
   flexShrink: 0,
   inlineSize: '1.75em',
   blockSize: '1.75em',
+  '@media': { [allowed]: { transition: `transform ${standard}` } },
   selectors: {
     '[aria-expanded=true] > &': { transform: 'rotate(90deg)' },
     '[aria-expanded=false]:dir(rtl) > &': { transform: 'rotate(180deg)' },
@@ -104,10 +108,14 @@ export const option = style([
 export const optionMark = style({
   flexShrink: 0,
   marginInlineStart: 'auto',
-  selectors: { '[aria-selected=false] > &': { visibility: 'hidden' } },
+  selectors: { '[aria-selected=false] > &': { opacity: 0, visibility: 'hidden', scale: '.8' } },
+  '@media': { [allowed]: { transition: `opacity ${quick}, scale ${quick}, visibility 140ms` } },
 });
 export const disclosure = style([item, { inlineSize: '100%', fontWeight: 600 }]);
-globalStyle(`${disclosure} > svg:last-child`, { marginInlineStart: 'auto' });
+globalStyle(`${disclosure} > svg:last-child`, {
+  marginInlineStart: 'auto',
+  '@media': { [allowed]: { transition: `transform ${standard}` } },
+});
 globalStyle(`${disclosure}[aria-expanded=true] > svg:last-child`, { transform: 'rotate(180deg)' });
 export const disclosurePanel = style({ padding: '.25em calc(.7em + 1px) .5em', overflowWrap: 'anywhere' });
 export const link = style([
@@ -222,6 +230,7 @@ export const sortButton = style([
 ]);
 export const selectableRow = style({
   cursor: 'pointer',
+  '@media': { [allowed]: { transition: `background-color ${quick}` } },
   selectors: {
     '&:is(:hover, :focus-within, :has(> td:first-child input:checked))': { backgroundColor: tint },
   },
