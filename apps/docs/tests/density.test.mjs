@@ -58,6 +58,8 @@ test('compact spacing across component boundaries', async (t) => {
         ['data-grid', '[role=row]'],
         ['dock-layout', '[data-pane] > :first-child, [role=tablist], [role=tab]'],
         ['calendar', 'button, [role=row], [role=gridcell]'],
+        ['code-block', 'span[title="SaveButton.tsx"]'],
+        ['virtualizer', 'button, [role=listitem][aria-posinset="2"]'],
         ['pagination', 'nav, button'],
       ];
       for (const compact of [false, true]) {
@@ -220,6 +222,28 @@ test('compact spacing across component boundaries', async (t) => {
         await expect(touch.getByRole('treeitem', { name: '2026' })).toBeVisible();
       },
     );
+
+    await t.test('mixed virtual rows follow controls through density and font changes', async () => {
+      await open('virtualizer', false);
+      const earlier = sample.getByRole('button', { name: 'Load earlier' });
+      const log = sample.getByRole('list', { name: 'Activity' });
+      const item = (n) => log.getByRole('listitem').filter({ hasText: '#' + n });
+      await expect.poll(() => height(item(101))).toBe(2 * normalHeight);
+      await log.evaluate((el, h) => (el.scrollTop = 81 * h), normalHeight);
+      const offset = () => log.evaluate((el) => el.scrollTop);
+      await expect(item(165)).toBeInViewport();
+      await toggle.click();
+      await expect.poll(offset).toBe(81 * compactHeight);
+      await expect(item(165)).toBeInViewport();
+      await sample.evaluate((el) => (el.style.fontSize = '20px'));
+      const larger = await height(earlier);
+      assert.ok(larger > compactHeight);
+      await expect.poll(() => height(item(166))).toBe(larger);
+      assert.equal(await height(item(165)), larger * 2);
+      await expect.poll(offset).toBe(81 * larger);
+      await sample.evaluate((el) => el.style.removeProperty('font-size'));
+      await expect.poll(offset).toBe(81 * compactHeight);
+    });
 
     await t.test('grid density keeps the visible record and the bottom edge in place', async () => {
       await open('data-grid', false);

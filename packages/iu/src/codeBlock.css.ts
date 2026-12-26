@@ -120,7 +120,10 @@ export const caption = style({
   fontSize: '.8125em',
   fontWeight: 550,
   color: quiet,
-  padding: '.75em 1.125em',
+  minBlockSize: rowHeight,
+  // Align the filename with the copy action without wrapping long filenames.
+  lineHeight: rowHeight,
+  paddingInline: '1.125em',
   whiteSpace: 'nowrap',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
@@ -131,8 +134,9 @@ export const copyButton = style({
       gridColumn: 2,
       gridRow: 1,
       marginInlineEnd: '.25em',
-      minBlockSize: '2em',
-      minInlineSize: '2em',
+      minBlockSize: `calc(${rowHeight} - 2px)`,
+      minInlineSize: rowHeight,
+      padding: 0,
     },
   },
 });
@@ -150,4 +154,4 @@ export const compactCopyButton = style({
 
 compactStyle(paddings.normal, { paddingInline: '.75em' });
 compactStyle(sourcePadding, { padding: '.5em .75em' });
-compactStyle(caption, { padding: '.5em .875em' });
+compactStyle(caption, { paddingInline: '.875em' });

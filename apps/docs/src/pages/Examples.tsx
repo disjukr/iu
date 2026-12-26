@@ -779,7 +779,7 @@ export const examples: DocPage[] = [
     'virtualizer',
     'Collections',
     'Render a window into a large collection.',
-    'Set a fixed rowHeight or supply getRowHeight for mixed heights. Explicit heights override density. height defaults to 320 and overscan to 3.',
+    'getRowHeight(index, rowHeight) can return a multiple of the current single-line height. Set rowHeight to override density. height defaults to 320 and overscan to 3.',
     'Decrease firstIndex when adding earlier entries. Item renderers receive the absolute index and the list keeps your scroll position.',
   ),
   example(

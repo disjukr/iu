@@ -5,7 +5,7 @@ export const rowHeights = { normal: 40, compact: 28 } as const;
 export const touchHeights = { normal: 44, compact: 40 } as const;
 export const coarsePointer = '(pointer: coarse)';
 const fontSize = parseFloat(typography.fontSize);
-export const rowEm = { normal: rowHeights.normal / fontSize, compact: rowHeights.compact / fontSize };
+const rowEm = { normal: rowHeights.normal / fontSize, compact: rowHeights.compact / fontSize };
 
 export function rowVariables(heights: typeof rowHeights | typeof touchHeights) {
   // Keep the same baseline when an item uses smaller type. Let enlarged text scale up.

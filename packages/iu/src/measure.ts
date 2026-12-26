@@ -1,48 +1,51 @@
 import { createEffect, createSignal } from 'solid-js';
 import { root, unroot } from './root.css.js';
-import { coarsePointer, rowEm, rowHeights, touchHeights } from './rowHeight.js';
 
-// Portals and virtual rows need the same boundary as the stylesheet.
+// Portals and controls need the same boundary as the stylesheet.
 export function isCompact(node: Element) {
   return node.closest(`.${root}, .${unroot}, [data-density="normal"], [data-density="compact"]`)
     ?.getAttribute('data-density') === 'compact';
 }
 
+function watchDensity(node: HTMLElement, update: () => void) {
+  const observer = new MutationObserver(update);
+  for (let el: HTMLElement | null = node; el; el = el.parentElement) {
+    observer.observe(el, { attributes: true, attributeFilter: ['data-density', 'class'] });
+    if (el.classList.contains(root) || el.classList.contains(unroot)) break;
+  }
+  update();
+  return () => observer.disconnect();
+}
+
 export function observeCompact(element: () => HTMLElement | undefined) {
   const [compact, set] = createSignal(false);
   createEffect(element, (node) => {
-    if (!node) return;
-    const update = () => set(isCompact(node));
-    const observer = new MutationObserver(update);
-    for (let el: HTMLElement | null = node; el; el = el.parentElement) {
-      observer.observe(el, { attributes: true, attributeFilter: ['data-density', 'class'] });
-      if (el.classList.contains(root) || el.classList.contains(unroot)) break;
-    }
-    update();
-    return () => observer.disconnect();
+    if (node) return watchDensity(node, () => set(isCompact(node)));
   });
   return compact;
 }
 
-// A virtual list needs numeric offsets for its initial render and scroll anchoring.
-export function observeRowHeights(element: () => HTMLElement | undefined) {
-  const [heights, set] = createSignal<{ normal: number; compact: number }>(rowHeights);
+// Read the same CSS length as other controls. ResizeObserver follows density,
+// font scaling and changes to the primary pointer, including inherited styles.
+export function observeRowHeight(element: () => HTMLElement | undefined) {
+  const [height, set] = createSignal<number>();
   createEffect(element, (node) => {
     if (!node) return;
-    const query = node.ownerDocument.defaultView!.matchMedia(coarsePointer);
-    const update = () => {
-      const base = query.matches ? touchHeights : rowHeights;
-      const fontSize = parseFloat(getComputedStyle(node).fontSize);
-      set({
-        normal: Math.max(base.normal, rowEm.normal * fontSize),
-        compact: Math.max(base.compact, rowEm.compact * fontSize),
-      });
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.height > 0) set(entry.contentRect.height);
+    });
+    observer.observe(node);
+    // A new scroll position can arrive before the next resize delivery.
+    const stop = watchDensity(node, () => {
+      const px = parseFloat(getComputedStyle(node).height);
+      if (px > 0) set(px);
+    });
+    return () => {
+      observer.disconnect();
+      stop();
     };
-    update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
   });
-  return heights;
+  return height;
 }
 
 /** Read available space in em so keyboard layout also follows font scaling. */

@@ -203,7 +203,9 @@ horizontal motion.
   instant in UTC by default.
 - DataGrid and Virtualizer follow the shared row height for their density.
   Set `rowHeight` to override either preset. Virtualizer also accepts
-  `getRowHeight(index)` for mixed heights. DataGrid passes edits to
+  `getRowHeight(index, rowHeight)` for mixed heights. The second argument
+  follows density or an explicit `rowHeight`. Return `2 * rowHeight` for
+  a two-line record. DataGrid passes edits to
   `onEdit`. Update the source rows there to commit changes.
 - Markdown renders GFM tokens as JSX, shows HTML as text and maps remote
   images to their alt text. It allows relative, HTTP, HTTPS and mailto links.

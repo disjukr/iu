@@ -7,7 +7,7 @@ export default function Example() {
     <Stack>
       <Stack direction="row" align="center" wrap justify="space-between">
         <strong>Activity</strong>
-        <Button variant="ghost" padding="fit" disabled={!first()} onClick={() => start(first() - 20)}>
+        <Button variant="ghost" disabled={!first()} onClick={() => start(first() - 20)}>
           Load earlier
         </Button>
       </Stack>
@@ -16,7 +16,7 @@ export default function Example() {
         firstIndex={first()}
         count={10100 - first()}
         height={218}
-        getRowHeight={(i) => (i % 4 === 0 ? 72 : 48)}
+        getRowHeight={(i, rowHeight) => (i % 4 === 0 ? 2 * rowHeight : rowHeight)}
       >
         {(i) => (
           <Stack gap=".125em">

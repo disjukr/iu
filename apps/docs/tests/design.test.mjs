@@ -883,7 +883,8 @@ test('component design in real layouts', async (t) => {
     await t.test('prepending variable-height history preserves the visible anchor', async () => {
       await open('virtualizer');
       const list = sample.getByRole('list', { name: 'Activity' });
-      await list.evaluate((node) => (node.scrollTop = 3456));
+      // 64 previous records include 16 two-line records.
+      await list.evaluate((node, height) => (node.scrollTop = 80 * height), rowHeight);
       const row = list.getByRole('listitem').filter({ hasText: '#165' });
       await expect(row).toBeInViewport();
       const position = () =>

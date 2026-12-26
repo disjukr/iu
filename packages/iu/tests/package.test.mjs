@@ -260,6 +260,9 @@ test('compact virtual lists render the initial window with application row sizes
   assert.equal(list({}), 4);
   assert.equal(list({ density: 'compact' }), 6);
   assert.equal(list({ density: 'compact', rowHeight: 40 }), 4);
+  const twice = (_index, height) => 2 * height;
+  assert.equal(list({ density: 'compact', getRowHeight: twice }), 3);
+  assert.equal(list({ rowHeight: 20, getRowHeight: twice }), 4);
   assert.equal(list({ density: 'compact', getRowHeight: (i) => i % 2 ? 20 : 60 }), 4);
 });
 test('each published standalone example has a public component and prop declaration', () => {

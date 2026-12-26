@@ -11,7 +11,8 @@ import { Pagination } from './Navigation.js';
 import { SearchField } from './Fields.js';
 import clear from '@iconify-icons/material-symbols/close';
 import { state, clamp, rtl, aria, toggle, focusAfter, type Density, type ValueProps } from './state.js';
-import { observeCompact, observeRowHeights } from './measure.js';
+import { observeRowHeight } from './measure.js';
+import { rowHeights } from './rowHeight.js';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
 export type TableProps = JSX.IntrinsicElements['table'] & { caption?: JSX.Element; density?: Density };
@@ -258,8 +259,8 @@ export type VirtualizerProps = WindowProps & {
   count: number;
   /** Stable index of the first item. Decrease it when prepending earlier records. */
   firstIndex?: number;
-  /** Supply known heights for mixed single and multi-line rows. */
-  getRowHeight?: (index: number) => number;
+  /** The second argument is the current single-line height, including a rowHeight override. */
+  getRowHeight?: (index: number, rowHeight: number) => number;
   children: (index: number) => JSX.Element;
 };
 function windowed(
@@ -268,11 +269,11 @@ function windowed(
   keep?: () => number | undefined,
 ) {
   const [view, attach] = createSignal<HTMLElement>();
-  const inherited = observeCompact(() => (p.density == null && p.rowHeight == null ? view() : undefined));
-  const compact = () => (p.density == null ? inherited() : p.density === 'compact');
-  const heights = observeRowHeights(() => (p.rowHeight == null ? view() : undefined));
-  const height = () => Math.max(1, p.height ?? 320),
-    size = () => Math.max(1, p.rowHeight ?? heights()[compact() ? 'compact' : 'normal']);
+  const [ruler, measureRow] = createSignal<HTMLSpanElement>();
+  const measured = observeRowHeight(ruler);
+  const height = () => Math.max(1, p.height ?? 320);
+  const size = () => Math.max(1, p.rowHeight ?? measured() ?? rowHeights[p.density ?? 'normal']);
+  const probe = () => p.rowHeight == null && <span ref={measureRow} aria-hidden="true" class={d.ruler} />;
   // Only the variable-height path needs a prefix sum. The common path is
   // constant-space even for a million rows.
   const layout = createMemo(() => {
@@ -283,7 +284,7 @@ function windowed(
     const starts = measure ? new Float64Array(length + 1) : undefined;
     if (starts && measure)
       for (let i = 0; i < length; i++) {
-        const h = measure(first + i);
+        const h = measure(first + i, step);
         starts[i + 1] = starts[i] + (Number.isFinite(h) && h > 0 ? h : step);
       }
     const offset = (index: number) => {
@@ -303,16 +304,16 @@ function windowed(
     }
     return { first, end: first + length, step, offset, indexAt, total: offset(first + length) };
   });
-  // Remember the item and the pixel within it, so inserting history above
-  // the viewport preserves both the scroll anchor and the focused DOM node.
-  const [anchor, setAnchor] = createSignal<{ index: number; inset: number; step: number; bottom: boolean }>();
+  // Keep the same point within the visible item when earlier rows are
+  // inserted or a density change resizes both single and multi-line items.
+  const [anchor, setAnchor] = createSignal<{ index: number; fraction: number; step: number; bottom: boolean }>();
   function scroll(y: number) {
     const l = layout(),
       index = l.indexAt(Math.max(0, y)),
       el = view();
     setAnchor({
       index,
-      inset: Math.max(0, y) - l.offset(index),
+      fraction: (Math.max(0, y) - l.offset(index)) / (l.offset(index + 1) - l.offset(index) || 1),
       step: l.step,
       bottom: !!el && y > 0 && el.scrollHeight - el.clientHeight - y <= 1,
     });
@@ -321,8 +322,8 @@ function windowed(
     const l = layout(),
       a = anchor();
     if (!a) return 0;
-    const inset = p.getRowHeight ? a.inset : a.inset * l.step / a.step;
-    return clamp(l.offset(a.index) + inset, 0, l.total);
+    const top = l.offset(a.index);
+    return clamp(top + a.fraction * (l.offset(a.index + 1) - top), 0, l.total);
   };
   function restore(el: HTMLElement) {
     const a = anchor();
@@ -346,7 +347,7 @@ function windowed(
     }
     return result;
   });
-  return { height, size, indices, scroll, layout, restore, attach };
+  return { height, size, indices, scroll, layout, restore, attach, probe };
 }
 export function Virtualizer(p: VirtualizerProps) {
   const [focused, pin] = createSignal<number>();
@@ -391,6 +392,7 @@ export function Virtualizer(p: VirtualizerProps) {
           )}
         </For>
       </div>
+      {w.probe()}
     </div>
   );
 }
@@ -623,6 +625,7 @@ export function DataGrid<T>(p: DataGridProps<T>) {
           )}
         </For>
       </div>
+      {w.probe()}
     </div>
   );
 }

@@ -205,6 +205,15 @@ export const selectableRow = style({
     '&:has(> td:first-child input:checked)': { backgroundColor: selection },
   },
 });
+// Measure the active row length outside the scrollable area.
+export const ruler = style({
+  position: 'absolute',
+  insetBlockEnd: '100%',
+  inlineSize: 0,
+  blockSize: rowHeight,
+  visibility: 'hidden',
+  pointerEvents: 'none',
+});
 export const viewport = style([
   scroller,
   {
