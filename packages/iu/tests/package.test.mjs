@@ -124,6 +124,32 @@ test('CopyButton renders safely on the server and forwards Button props', () => 
 function renderComponent(name, props) {
   return renderToString(() => createComponent(iu[name], props));
 }
+test('density is inherited unless explicitly set on a component boundary', () => {
+  const items = [{ label: 'Work', value: 'work' }];
+  for (const [name, props] of [
+    ['Menubar', { label: 'File', menus: [] }],
+    ['Toolbar', { label: 'Format', children: 'Bold' }],
+    ['TreeView', { label: 'Files', items }],
+    ['TreeSelect', { label: 'Folder', items }],
+    ['Table', { caption: 'Files' }],
+  ]) {
+    assert.doesNotMatch(renderComponent(name, props), /data-density=/, name);
+    for (const density of ['compact', 'normal']) {
+      const html = renderComponent(name, { ...props, density });
+      assert.ok(html.includes(`data-density="${density}"`), name);
+      assert.doesNotMatch(html, /\sdensity=/, name);
+    }
+  }
+});
+test('compact virtual lists render the initial window with application row sizes taking precedence', () => {
+  const list = (props) => renderComponent('Virtualizer', {
+    label: 'Files', count: 10000, height: 160, overscan: 0, children: (i) => 'File ' + i, ...props,
+  }).match(/role="listitem"/g).length;
+  assert.equal(list({}), 4);
+  assert.equal(list({ density: 'compact' }), 5);
+  assert.equal(list({ density: 'compact', rowHeight: 40 }), 4);
+  assert.equal(list({ density: 'compact', getRowHeight: (i) => i % 2 ? 20 : 60 }), 4);
+});
 test('each published standalone example has a public component and prop declaration', () => {
   const declarations = readdirSync('dist')
     .filter((f) => f.endsWith('.d.ts'))
