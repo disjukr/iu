@@ -6,6 +6,10 @@ UI component library and documentation site.
 - [`apps/docs`](apps/docs): Documentation and examples
 - [`apps/lab`](apps/lab): Local experiments
 
+The [UI reference study](research/ui-references/README.md) compares component
+usage in public applications and design systems. Its [component guide](research/ui-references/guide.md)
+includes examples and review scenarios for each public component. Both are in Korean.
+
 ## Development
 
 Requires Node.js 24+ and pnpm 12.16.1.

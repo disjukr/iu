@@ -6,6 +6,10 @@ examples in the [documentation catalog](apps/docs/src/catalog.ts). The
 entries refer to the iu scope below. The original research dates were
 2026-11-04 and 2026-11-08.
 
+The [reference study](research/ui-references/README.md) from 2026-12-26
+maps these families to 137 public names. The [comparison guide](research/ui-references/guide.md)
+links to examples and suggests what to check for each component.
+
 ## Implementation notes
 
 - TextField uses Input. Typography includes Quote and Highlight. Clipboard
