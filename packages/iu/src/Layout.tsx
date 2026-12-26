@@ -1,6 +1,6 @@
 import { createEffect, createSignal, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import type { Box } from './state.js';
+import type { Box, Density } from './state.js';
 import { shell } from './navigation.css.js';
 import * as l from './layout.css.js';
 import * as f from './field.css.js';
@@ -21,8 +21,8 @@ export function Stack(p: StackProps) {
       class={[s.stack, l.group, p.class]}
       style={{
         'flex-direction': p.direction ?? 'column',
-        'row-gap': p.rowGap ?? p.gap ?? '.625em',
-        'column-gap': p.gap ?? '.625em',
+        'row-gap': p.rowGap ?? p.gap,
+        'column-gap': p.gap,
         'align-items': p.align,
         'justify-content': p.justify,
         'flex-wrap': p.wrap ? 'wrap' : 'nowrap',
@@ -36,7 +36,7 @@ export function Grid(p: GridProps) {
     const n = p.columns && Math.max(1, Math.floor(p.columns));
     if (n && !p.minWidth) return `repeat(${n},minmax(0,1fr))`;
     const min = p.minWidth ?? '14em',
-      gap = p.gap ?? '.75em';
+      gap = p.gap ?? 'var(--iu-grid-gap)';
     const basis = n ? `max(${min},(100% - (${n - 1}) * ${gap}) / ${n})` : min;
     return `repeat(auto-fit,minmax(min(100%, ${basis}),1fr))`;
   };
@@ -46,7 +46,7 @@ export function Grid(p: GridProps) {
       class={[s.grid, l.group, p.class]}
       style={{
         'grid-template-columns': tracks(),
-        gap: p.gap ?? '.75em',
+        gap: p.gap,
       }}
     />
   );
@@ -60,7 +60,7 @@ export function Masonry(p: MasonryProps) {
       style={{
         'column-count': p.columns ?? 'auto',
         'column-width': p.minWidth ?? (p.columns ? 'auto' : '14em'),
-        '--iu-column-gap': p.gap ?? '1em',
+        '--iu-column-gap': p.gap,
       }}
     />
   );
@@ -114,6 +114,7 @@ export function ScrollArea(p: ScrollAreaProps) {
   );
 }
 export type AppShellProps = Box & {
+  density?: Density;
   /** Omit the main landmark when embedded inside another app. */
   embedded?: boolean;
   header?: JSX.Element;
@@ -122,7 +123,7 @@ export type AppShellProps = Box & {
 };
 export function AppShell(p: AppShellProps) {
   return (
-    <div id={p.id} class={[shell, p.class]} dir={p.dir}>
+    <div id={p.id} class={[shell, p.class]} dir={p.dir} data-density={p.density}>
       {p.header && <header>{p.header}</header>}
       {p.navigation && <aside>{p.navigation}</aside>}
       <div

@@ -100,9 +100,10 @@ Set `data-density="compact"` on the iu root or any region inside it. Use
 </section>
 ```
 
-For a single control, `Menubar`, `Toolbar`, `TreeView`, `TreeSelect`, `Table`,
-`DataTable`, `DataGrid` and `Virtualizer` also accept `density="compact"` or `density="normal"`. Omit it to inherit the
-surrounding density. In the docs, toggle **Compact spacing** in the preview.
+Navigation controls, `AppShell`, `Menubar`, `Toolbar`, `TreeView`, `TreeSelect`,
+`Table`, `DataTable`, `DataGrid` and `Virtualizer` also accept `density="compact"`
+or `density="normal"` directly. Omit the prop to inherit the surrounding
+density. In the docs, toggle **Compact spacing** in the preview.
 
 ### Motion
 

@@ -1,3 +1,4 @@
+import { compactStyle } from './density.js';
 import { style, globalStyle } from '@vanilla-extract/css';
 import { focusRing, vars } from './root.css.js';
 import { ink, rule } from './material.js';
@@ -5,7 +6,7 @@ import { allowed, feedback, quick } from './motion.css.js';
 import { scroller } from './primitives.css.js';
 
 export const group = style({ minInlineSize: 0, overflowWrap: 'anywhere' });
-export const masonry = style([group, { columnGap: 'var(--iu-column-gap)' }]);
+export const masonry = style([group, { vars: { '--iu-column-gap': '1em' }, columnGap: 'var(--iu-column-gap)' }]);
 globalStyle(`${masonry} > *`, { breakInside: 'avoid', marginBlockEnd: 'var(--iu-column-gap)' });
 export const ratio = style({
   display: 'grid',
@@ -104,3 +105,6 @@ export const handle = style([
     },
   },
 ]);
+
+compactStyle(pane, { padding: '.5em' });
+compactStyle(masonry, { vars: { '--iu-column-gap': '.625em' } });

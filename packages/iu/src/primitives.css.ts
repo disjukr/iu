@@ -1,7 +1,7 @@
 import { compactStyle, compactControl, compactRow } from './density.js';
 import { danger, frost, hover, ink, lift, linkInk, pressed, quiet, rule, selection } from './material.js';
 import { rtlStyle } from './direction.js';
-import { style, globalStyle } from '@vanilla-extract/css';
+import { createVar, style, globalStyle } from '@vanilla-extract/css';
 import { vars, focusRing } from './root.css.js';
 import { colors } from './tokens.js';
 import { input, paddings } from './input.css.js';
@@ -11,14 +11,22 @@ export const line = rule;
 export const tint = selection;
 export const muted = style({ color: quiet, fontSize: '.875em' });
 export const error = style([fade, { color: danger, fontSize: '.875em' }]);
+const groupGap = createVar();
 export const row = style({
   display: 'flex',
-  gap: '.5em',
+  vars: { [groupGap]: '.5em' },
+  gap: groupGap,
   alignItems: 'center',
   flexWrap: 'wrap',
   minInlineSize: 0,
 });
-export const stack = style({ display: 'flex', flexDirection: 'column', gap: '.625em', minInlineSize: 0 });
+export const stack = style({
+  display: 'flex',
+  flexDirection: 'column',
+  vars: { [groupGap]: '.625em' },
+  gap: groupGap,
+  minInlineSize: 0,
+});
 export const panel = style({
   boxSizing: 'border-box',
   padding: '1em',
@@ -272,7 +280,8 @@ export const scroller = style([
     overscrollBehavior: 'contain',
   },
 ]);
-export const grid = style({ display: 'grid', gap: '.75em', minInlineSize: 0 });
+export const grid = style({ display: 'grid', vars: { '--iu-grid-gap': '.75em' }, gap: 'var(--iu-grid-gap)', minInlineSize: 0 });
+compactStyle(grid, { vars: { '--iu-grid-gap': '.5em' } });
 export const quote = style({
   maxInlineSize: '62ch',
   marginBlock: '1.25em',
@@ -369,9 +378,7 @@ globalStyle(`${dial} > svg`, {
 });
 globalStyle(`${dial}[aria-expanded=true] > svg`, { transform: 'rotate(45deg)' });
 
-compactStyle(stack, { gap: '.375em' });
-compactStyle(row, { gap: '.375em' });
-compactStyle(panel, { padding: '.75em' });
+compactStyle(`${stack}, ${row}`, { vars: { [groupGap]: '.375em' } });
 compactStyle(popupList, { gap: 0 });
 compactStyle(option, compactRow);
 compactStyle(disclosure, { ...compactControl, padding: '.25em .5em' });

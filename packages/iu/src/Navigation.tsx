@@ -21,6 +21,7 @@ import {
   clamp,
   disclosure,
   type Box,
+  type Density,
   type OpenProps,
   type ValueProps,
 } from './state.js';
@@ -36,7 +37,7 @@ export type Destination = {
   onClick?: JSX.EventHandler<HTMLAnchorElement, MouseEvent>;
   disabled?: boolean;
 };
-export type BreadcrumbsProps = { label?: string; items: readonly Destination[]; maxItems?: number };
+export type BreadcrumbsProps = { label?: string; items: readonly Destination[]; maxItems?: number; density?: Density };
 type Submenu = { label: string; links: readonly Destination[]; content?: JSX.Element };
 function NavGroup(p: Submenu & { compact?: boolean }) {
   const [open, show] = createSignal(false);
@@ -109,7 +110,7 @@ export function Breadcrumbs(p: BreadcrumbsProps) {
     return [p.items[0], null, ...p.items.slice(2 - limit())];
   });
   return (
-    <nav aria-label={p.label ?? 'Breadcrumbs'}>
+    <nav aria-label={p.label ?? 'Breadcrumbs'} data-density={p.density}>
       <ol class={n.trail}>
         <For each={visible()}>
           {(d, i) => (
@@ -142,6 +143,7 @@ export function BottomNavigation(p: BottomNavigationProps) {
       ref={choiceMotion(() => p.items.find((d) => d.current)?.href)}
       aria-label={p.label ?? 'Primary'}
       class={[s.choices, n.bottom]}
+      data-density={p.density}
     >
       <For each={p.items}>
         {(d) => (
@@ -161,11 +163,12 @@ export function BottomNavigation(p: BottomNavigationProps) {
 }
 export type NavigationMenuProps = {
   label: string;
+  density?: Density;
   items: readonly (Destination | Submenu)[];
 };
 export function NavigationMenu(p: NavigationMenuProps) {
   return (
-    <nav aria-label={p.label} class={n.menu}>
+    <nav aria-label={p.label} class={n.menu} data-density={p.density}>
       <For each={p.items}>
         {(item) =>
           'links' in item ? (
@@ -186,7 +189,7 @@ export function NavigationMenu(p: NavigationMenuProps) {
     </nav>
   );
 }
-export type SidebarProps = Box & OpenProps & { label: string };
+export type SidebarProps = Box & OpenProps & { label: string; density?: Density };
 export function Sidebar(p: SidebarProps) {
   const [open, set] = disclosure({
     get open() {
@@ -197,7 +200,7 @@ export function Sidebar(p: SidebarProps) {
   });
   const id = 'iu-sidebar-' + createUniqueId();
   return (
-    <aside class={[n.side, p.class]} id={p.id} dir={p.dir}>
+    <aside class={[n.side, p.class]} id={p.id} dir={p.dir} data-density={p.density}>
       <button
         type="button"
         class={[n.sideTrigger, s.expandTrigger]}
@@ -217,7 +220,7 @@ export function Sidebar(p: SidebarProps) {
     </aside>
   );
 }
-export type PaginationProps = ValueProps<number> & { pages: number; label?: string };
+export type PaginationProps = ValueProps<number> & { pages: number; label?: string; density?: Density };
 export function Pagination(p: PaginationProps) {
   const [v, set] = state(p, 1),
     total = () => Math.max(1, Math.floor(p.pages)),
@@ -244,6 +247,7 @@ export function Pagination(p: PaginationProps) {
     <nav
       ref={[choiceMotion(page), attach]}
       class={[s.choices, n.paging]}
+      data-density={p.density}
       aria-label={p.label ?? 'Pagination'}
     >
       <button
@@ -291,6 +295,7 @@ export function Pagination(p: PaginationProps) {
 }
 export type StepperProps = ValueProps<number> & {
   steps: readonly string[];
+  density?: Density;
   label?: string;
   linear?: boolean;
 };
@@ -298,7 +303,7 @@ export function Stepper(p: StepperProps) {
   const [v, set] = state(p, 0);
   const current = () => clamp(v(), 0, Math.max(0, p.steps.length - 1));
   return (
-    <div class={n.stepContainer}>
+    <div class={n.stepContainer} data-density={p.density}>
       <ol class={n.steps} aria-label={p.label ?? 'Steps'}>
         <For each={p.steps}>
           {(label, i) => (
@@ -497,7 +502,7 @@ export function Carousel(p: CarouselProps) {
     </section>
   );
 }
-export type OverflowListProps = { items: readonly JSX.Element[]; max?: number; label?: string };
+export type OverflowListProps = { items: readonly JSX.Element[]; max?: number; label?: string; density?: Density };
 export function OverflowList(p: OverflowListProps) {
   const max = () => Math.max(0, Math.floor(p.max ?? 3));
   const [open, set] = createSignal(false),
@@ -548,6 +553,7 @@ export function OverflowList(p: OverflowListProps) {
   return (
     <div
       class={n.overflow}
+      data-density={p.density}
       ref={(el) => {
         root = el;
       }}
@@ -579,7 +585,7 @@ export function OverflowList(p: OverflowListProps) {
     </div>
   );
 }
-export type TableOfContentsProps = { target: string; label?: string; selector?: string; offset?: number };
+export type TableOfContentsProps = { target: string; label?: string; selector?: string; offset?: number; density?: Density };
 function scrollingParent(el: Element) {
   for (let node: Element | null = el; node && node !== document.body; node = node.parentElement) {
     if (/^(auto|scroll)$/.test(getComputedStyle(node).overflowY)) return node;
@@ -649,6 +655,7 @@ export function TableOfContents(p: TableOfContentsProps) {
         navigation = el;
       }}
       class={n.toc}
+      data-density={p.density}
       aria-label={p.label ?? 'On this page'}
     >
       {headings().map((h) => (

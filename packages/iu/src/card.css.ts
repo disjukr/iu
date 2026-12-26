@@ -1,3 +1,4 @@
+import { compactStyle } from './density.js';
 import { style } from '@vanilla-extract/css';
 import { vars } from './root.css.js';
 import { colors } from './tokens.js';
@@ -45,3 +46,5 @@ export const interactive = style({
     '&:is(:disabled,label:has(input:disabled))': { opacity: 0.55, cursor: 'not-allowed' },
   },
 });
+
+compactStyle(card, { padding: '.75em' });

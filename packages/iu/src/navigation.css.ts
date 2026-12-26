@@ -1,3 +1,4 @@
+import { compactStyle, compactRow } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { rtlStyle } from './direction.js';
 import { focusRing, vars } from './root.css.js';
@@ -124,6 +125,7 @@ export const menuTrigger = style([
 ]);
 for (const parent of [section, sideBody, toc, menu, `${shell} > aside`]) {
   globalStyle(`${parent} a`, link);
+  compactStyle(`${parent} a`, { ...compactRow, gap: '.375em' });
   globalStyle(`${parent} a:hover:not([aria-disabled=true])`, { color: text, backgroundColor: hover });
   globalStyle(`${parent} a[aria-current]:not([aria-current=false])`, {
     color: text,
@@ -352,4 +354,23 @@ globalStyle(`${overflow} > ${overflowItem}`, {
 });
 globalStyle(`${overflow} > ${overflowItem}${measured}`, {
   '@media': { [allowed]: { opacity: 0, translate: '0 -.25em' } },
+});
+
+compactStyle(`${shell} > :is(header,footer)`, { padding: '.5em .75em' });
+compactStyle(`${shell} > aside, ${side}`, { padding: '.25em' });
+compactStyle(`${shell} > [data-content], ${extra}`, { padding: '.75em' });
+compactStyle(`${sideBody}, ${section}, ${toc}`, { gap: 0 });
+compactStyle(sideBody, { paddingBlockStart: '.125em' });
+compactStyle(`${sideTrigger}, ${menuTrigger}`, { ...compactRow, gap: '.375em' });
+compactStyle(menu, { gap: '.125em' });
+compactStyle(panel, { padding: '.1875em', borderRadius: '.625em' });
+compactStyle(`${trail} > li > a, ${overflowItem} > a:only-child`, { paddingBlock: '.125em' });
+compactStyle(more, { ...compactRow, minInlineSize: '1.75em', paddingInline: '.25em' });
+compactStyle(`${bottom} > a`, { minBlockSize: 'max(44px, 3.5em)', paddingBlock: '.25em', gap: '.125em' });
+compactStyle(paging, { '@media': { '(pointer: fine)': { gridAutoColumns: 'minmax(0, 1.875em)' } } });
+compactStyle(page, { '@media': { '(pointer: fine)': { minBlockSize: '2em' } } });
+compactStyle(stepButton, { gap: '.25em', paddingBlock: '.125em' });
+compactStyle(number, { inlineSize: '1.75em', blockSize: '1.75em' });
+compactStyle(`${step}:not(:first-child)::before, ${step}:not(:first-child)::after`, {
+  insetBlockStart: 'calc(1em - 1px)',
 });
