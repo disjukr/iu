@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { chromium, expect, firefox, webkit } from '@playwright/test';
 import { preview } from 'vite';
 import { screens } from '../src/rieul/screens.ts';
+import { assertExampleFonts } from '../../../scripts/assert-example-fonts.mjs';
 
 test('Rieul examples use only the local workspace', { timeout: 120000 }, async (t) => {
   const server = await preview({ preview: { host: '127.0.0.1', port: 0 } });
@@ -151,12 +152,20 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       await field('File name').fill('Square.svg');
       await field('File name').press('Enter');
       await button('Find files').click();
+      await button('Studio Mac shells').click();
+      await menu('New bash').click();
+      const transcript = role('log', 'Terminal output');
+      await expect(transcript).toContainText('Square.svg');
+      await expect(transcript).not.toContainText('Courtyard.svg');
+      await tab('Field notes').click();
       await button('Square.svg').press('Enter');
       await button('Zoom in').click();
       await expect(status('125%')).toBeVisible();
       await button('Go back').click();
       await button('Exhibition.md').press('Enter');
       await expect(status('Coast to coast')).toBeVisible();
+      await expect(page.getByText('Prepared by 최종찬')).toBeVisible();
+      await assertExampleFonts(page);
       await button('Edit').click();
       await field('File contents').fill('# Updated print list');
       await expect(tab('Exhibition.md · Unsaved')).toBeVisible();
@@ -348,7 +357,22 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
 
     await t.test('floating panes dock as a group and mobile inspection uses a dismissible drawer', async () => {
       await screen('floating');
-      await expect(button('Move floating pane 2')).toBeVisible();
+      const adjust = async (name, dx, dy) => {
+        const handle = button(name);
+        await expect(handle).toBeVisible();
+        const initial = await handle.boundingBox();
+        const x = initial.x + initial.width / 2, y = initial.y + initial.height / 2;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x + dx, y + dy, { steps: 8 });
+        await page.mouse.up();
+        await expect.poll(async () => {
+          const next = await handle.boundingBox();
+          return Math.max(Math.abs(next.x - initial.x - dx), Math.abs(next.y - initial.y - dy));
+        }).toBeLessThan(2);
+      };
+      await adjust('Move floating pane 2', -115, -30);
+      await adjust('Resize floating pane 2', -110, 54);
       await button('Pane 2 actions').click();
       await menu('Dock pane').click();
       await expect(tab('Last train.svg')).toHaveAttribute('aria-selected', 'true');

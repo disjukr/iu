@@ -36,7 +36,7 @@ function Overview(p: PanelProps & Navigate & { edit: () => void }) {
   const info = createMemo(() => support(host));
   const group = () => ws.cluster.value;
   const member = () => group()?.members.includes(host.id);
-  const latest = () => host.version.value === '0.6.21';
+  const latest = () => host.version.value === '0.6.21' || host.version.value.startsWith('0.7');
   return (
     <div class="r-wrap">
       <div class="r-machine-header">

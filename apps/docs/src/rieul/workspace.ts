@@ -156,7 +156,7 @@ export function workspace(screen: Screen) {
     }
     const place = { page, key };
     if (tool === 'terminal' && !key) {
-      const terminal = session('s' + (counter + 3), page || host.shell);
+      const terminal = session('s' + (counter + 3), page || host.shell, host.files.value);
       host.sessions.value = [...host.sessions.value, terminal];
       place.key = terminal.id;
     }

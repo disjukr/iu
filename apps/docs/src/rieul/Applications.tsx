@@ -1,6 +1,6 @@
 import { For, Show, createMemo, createSignal, onSettled, untrack } from 'solid-js';
 import { AlertDialog, Button, Checkbox, Input, Progress, SearchField, Select, StatusDot, TextField } from 'iu';
-import { pathParts, session, type AppEntry, type Machine, type Session } from './data';
+import { listFolder, pathParts, session, type AppEntry, type Machine, type Session } from './data';
 import { Bar, Blank, Glyph, IconButton, More, Section, action, type SymbolName } from './ui';
 import { startPlace, type PanelProps } from './workspace';
 
@@ -177,8 +177,7 @@ function respond(line: string, s: Session, host: Machine): Session {
     case 'whoami': output = ['jongchan']; break;
     case 'pwd': output = [fullPath()]; break;
     case 'ls': case 'dir':
-      output = [files.filter((file) => file.parent === folder).map((file) =>
-        file.name + (file.kind === 'Folder' ? '/' : '')).join('    ')]; break;
+      output = listFolder(files, folder); break;
     case 'exit': ended = true; output = ['Session ended']; break;
     default: {
       if (clean.startsWith('cd ')) {
@@ -220,7 +219,7 @@ export function Terminal(p: PanelProps) {
   }
   function restart() {
     const previous = current();
-    const next = session('s' + (host.sessions.value.length + 1) + '-new', previous?.shell ?? host.shell);
+    const next = session('s' + (host.sessions.value.length + 1) + '-new', previous?.shell ?? host.shell, host.files.value);
     host.sessions.value = [...host.sessions.value, next];
     tab.place.value = { key: next.id };
     onSettled(() => input?.focus());

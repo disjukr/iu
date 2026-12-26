@@ -132,12 +132,27 @@ export type Session = {
   folder: string;
   ended: boolean;
 };
-export const session = (id: string, shell: string, owner = clients[0].name as string): Session => ({
-  id, shell, owner, folder: 'prints', ended: false,
-  output: ['Last login: Sat Dec 26 09:41 on console', '', '❯ pwd', '/Users/jongchan/Projects/Field notes', '', '❯ ls',
-    'Exports         Print proofs     Source files', 'Crossing.svg    Exhibition.md    Print guide.pdf', ''],
-  history: ['pwd', 'ls'],
-});
+export function listFolder(files: Entry[], folder: string) {
+  const names = files.filter((file) => file.parent === folder)
+    .map((file) => file.name + (file.kind === 'Folder' ? '/' : ''));
+  const width = Math.max(1, ...names.map((name) => name.length)) + 2;
+  const columns = Math.max(1, Math.min(3, Math.floor(56 / width)));
+  const lines: string[] = [];
+  for (let i = 0; i < names.length; i += columns) {
+    lines.push(names.slice(i, i + columns).map((name) => name.padEnd(width)).join('').trimEnd());
+  }
+  return lines;
+}
+
+export function session(id: string, shell: string, files: Entry[], owner: string = clients[0].name): Session {
+  const folder = 'prints';
+  const path = '/' + parts(files, folder).slice(1).map((node) => node.name).join('/');
+  return {
+    id, shell, owner, folder, ended: false,
+    output: ['Last login: Sat Dec 26 09:41 on console', '❯ pwd', path, '', '❯ ls', ...listFolder(files, folder)],
+    history: ['pwd', 'ls'],
+  };
+}
 export function machine(id: string, name: string, device: Device, os: string, status: Connection,
   options: { url?: string; version?: string; draft?: boolean } = {}) {
   const url = options.url ?? 'https://' + id + '.example.invalid:9012';
@@ -153,13 +168,16 @@ export function machine(id: string, name: string, device: Device, os: string, st
     id, os, shell, profile: cell({ name, url, device, shared: name, photo: '' }),
     status: cell(status), version: cell(options.version ?? '0.6.20'), files: cell(files), drafts, apps: cell(makeApps()),
     clients: cell<readonly typeof clients[number][]>([...clients]),
-    sessions: cell([session('s1', shell), session('s2', shell, clients[1].name)]),
+    sessions: cell([session('s1', shell, files), session('s2', shell, files, clients[1].name)]),
     stopped: cell<number[]>([]),
   };
 }
 export type Machine = ReturnType<typeof machine>;
-export function pathParts(machine: Machine, item: string): { id: string; name: string }[] {
-  const entries = machine.files.value;
+export function pathParts(machine: Machine, item: string) {
+  return parts(machine.files.value, item);
+}
+
+function parts(entries: Entry[], item: string): { id: string; name: string }[] {
   const result = [];
   let node = entries.find((f) => f.id === item);
   while (node) {
