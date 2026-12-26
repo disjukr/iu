@@ -1182,6 +1182,91 @@ test('component design in real layouts', async (t) => {
       await expect(result).toHaveAttribute('viewBox', '240 0 480 480');
     });
 
+    await t.test(
+      'stopping a draft leaves its attachments and restores the send action in place',
+      async () => {
+        await open('chat-composer');
+        const draft = sample.getByRole('textbox', { name: 'Message' });
+        const send = sample.getByRole('button', { name: 'Send' });
+        await draft.fill('수정된 원고입니다.');
+        await sample
+          .locator('input[type=file]')
+          .setInputFiles({ name: 'cover.txt', mimeType: 'text/plain', buffer: Buffer.from('cover') });
+        await expect(sample.getByRole('button', { name: 'Remove cover.txt' })).toBeVisible();
+        const bounds = await send.boundingBox();
+        await send.click();
+        const stop = sample.getByRole('button', { name: 'Stop' });
+        await expect(stop).toBeVisible();
+        assert.deepEqual(await stop.boundingBox(), bounds);
+        await stop.click();
+        await expect(draft).toHaveValue('수정된 원고입니다.');
+        await expect(draft).toBeFocused();
+        await expect(sample.getByText('cover.txt')).toBeVisible();
+        await draft.press('Enter');
+        await expect(sample.locator('output')).toHaveText('수정된 원고입니다.');
+        await expect(draft).toHaveValue('');
+        await expect(sample.getByText('cover.txt')).toHaveCount(0);
+      },
+    );
+
+    await t.test(
+      'history preserves the reading position and the new-message jump leaves room for the draft',
+      async () => {
+        await open('chat-layout');
+        const log = sample.getByRole('log');
+        const section = log.getByRole('separator', { name: 'Today' });
+        const offset = async () => (await section.boundingBox()).y - (await log.boundingBox()).y;
+        const y = await offset();
+        await sample.getByRole('button', { name: 'Load earlier messages' }).click();
+        await expect(log.getByRole('article')).toHaveCount(7);
+        await expect.poll(() => log.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+        await log.evaluate((el) => (el.scrollTop = 0));
+        const draft = sample.getByRole('textbox');
+        await expect(sample.getByRole('button', { name: 'Jump to latest' })).toBeVisible();
+        const before = (await draft.boundingBox()).y;
+        await draft.fill('Can I see it?');
+        await draft.press('Enter');
+        await expect(sample.getByRole('button', { name: 'New messages' })).toBeVisible();
+        assert.equal((await draft.boundingBox()).y, before);
+        assert.ok((await offset()) > y);
+        await sample.getByRole('button', { name: 'New messages' }).click();
+        await expect(log).toBeFocused();
+        await expect
+          .poll(() => log.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop))
+          .toBeLessThan(2);
+        await expect(log.locator('[data-continued] header')).toHaveCount(0);
+      },
+    );
+
+    await t.test(
+      'message feedback is exclusive, time is compact and citations never disturb their paragraph',
+      async () => {
+        await open('chat-message');
+        const time = sample.locator('time');
+        await expect(time).toHaveText(/9:41\s*AM/);
+        await expect(time).toHaveAttribute('title', /2026.*UTC/);
+        const yes = sample.getByRole('button', { name: 'Helpful', exact: true });
+        await yes.click();
+        await expect(yes).toHaveAttribute('aria-pressed', 'true');
+        await sample.getByRole('button', { name: 'Not helpful' }).click();
+        await expect(yes).toHaveAttribute('aria-pressed', 'false');
+        await open('chat-message-metadata');
+        await sample.getByRole('button', { name: 'Retry' }).click();
+        await expect(sample.getByRole('status')).toHaveText('Sending');
+        await expect(sample.getByRole('status')).toHaveText('Delivered');
+        await open('citation');
+        const preview = sample.getByRole('button', { name: 'Preview Heading' });
+        const sentence = sample.locator('p').last();
+        const height = (await sentence.boundingBox()).height;
+        await preview.press('Enter');
+        const dialog = sample.getByRole('dialog', { name: 'Heading' });
+        await expect(dialog.getByRole('link')).toHaveAttribute('href', '#/components/heading');
+        assert.equal((await sentence.boundingBox()).height, height);
+        await page.keyboard.press('Escape');
+        await expect(preview).toBeFocused();
+      },
+    );
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

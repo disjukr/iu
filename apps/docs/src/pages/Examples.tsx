@@ -1039,15 +1039,23 @@ export const examples: DocPage[] = [
     'chat-message',
     'Communication',
     'Present an authored message with metadata.',
-    'author is required. text, markdown, timestamp, status, attachments, citations and copyable are optional.',
+    'author is required. Set continued on follow-up messages to avoid repeating the byline. Enable markdown or copyable as needed.',
     'Keep feedback actions labeled. Supply trusted attachment and citation URLs.',
+  ),
+  example(
+    'ChatMessageMetadata',
+    'chat-message-metadata',
+    'Communication',
+    'Display the time and delivery state beside a message.',
+    'Pass timestamp, locale, timeZone and status. Use statusTone="error" for a failed send.',
+    'The full timestamp stays available to screen readers. A status change is announced without repeating the message.',
   ),
   example(
     'ChatSystemMessage',
     'chat-system-message',
     'Communication',
     'Place an event or separator in a transcript.',
-    'separator marks a quiet boundary. urgent announces an alert.',
+    'separator marks a boundary. Set live for a current update or urgent for an alert. Older events stay quiet.',
     'Use a separator for dates and unread boundaries to avoid redundant announcements.',
   ),
   example(
@@ -1064,6 +1072,6 @@ export const examples: DocPage[] = [
     'Communication',
     'Link to a source with an optional preview.',
     'href and label identify the source. preview supplies additional detail.',
-    'The source stays a normal link. The preview has its own focusable trigger.',
+    'Follow the link directly or open the adjacent preview. Escape closes it and returns focus.',
   ),
 ];

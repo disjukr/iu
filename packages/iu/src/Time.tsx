@@ -91,6 +91,8 @@ export type TimestampProps = Box & {
   locale?: string;
   timeZone?: string;
   relative?: boolean;
+  /** Display the time alone, keeping the full date and zone accessible. */
+  format?: 'full' | 'time';
 };
 export function Timestamp(p: TimestampProps) {
   const clock = now(() => (p.relative ? 10000 : 0));
@@ -162,7 +164,12 @@ export function Timestamp(p: TimestampProps) {
           title={full()}
           aria-label={full()}
         >
-          {full()}
+          {p.format === 'time' && valid()
+            ? new Intl.DateTimeFormat(p.locale ?? 'en-US', {
+                timeStyle: 'short',
+                timeZone: p.timeZone ?? 'UTC',
+              }).format(date())
+            : full()}
         </time>
       )}
     </>

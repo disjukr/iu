@@ -9,6 +9,8 @@ import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
 import * as o from './overlay.css.js';
 import { Icon } from './Icon.js';
+import description from '@iconify-icons/material-symbols/expand-more';
+import { safeUrl } from './safeUrl.js';
 import closeIcon from '@iconify-icons/material-symbols/close';
 export type PortalProps = Box & { mount?: Element };
 export function Portal(p: PortalProps) {
@@ -375,14 +377,51 @@ export function HoverCard(p: HoverCardProps) {
 }
 export type CitationProps = { href: string; label: string; preview?: JSX.Element };
 export function Citation(p: CitationProps) {
+  const [anchor, ref] = createSignal<HTMLButtonElement>();
+  const [open, set] = createSignal(false);
+  const id = 'iu-source-' + createUniqueId();
   return (
-    <span class={s.row} style={{ display: 'inline-flex' }}>
-      <Link href={p.href}>{p.label}</Link>
-      {p.preview && (
-        <Popover label={p.label} trigger="Preview">
-          {p.preview}
-        </Popover>
+    <>
+      {safeUrl(p.href) ? (
+        <span class={o.citation}>
+          <Link href={p.href} title={p.label}>
+            {p.label}
+          </Link>
+          {p.preview != null && (
+            <>
+              <button
+                type="button"
+                class={o.peek}
+                ref={ref}
+                aria-expanded={aria(open())}
+                aria-controls={id}
+                aria-haspopup="dialog"
+                aria-label={'Preview ' + p.label}
+                onClick={() => set(!open())}
+              >
+                <Icon icon={description} size="1.25em" />
+              </button>
+              <Floating
+                inline
+                id={id}
+                anchor={anchor()}
+                role="dialog"
+                label={p.label}
+                open={open()}
+                close={() => set(false)}
+                class={o.source}
+                placement="top"
+                focus
+              >
+                <Link href={p.href}>{p.label}</Link>
+                <span>{p.preview}</span>
+              </Floating>
+            </>
+          )}
+        </span>
+      ) : (
+        p.label
       )}
-    </span>
+    </>
   );
 }

@@ -35,17 +35,6 @@ export const panel = style({
   minInlineSize: 0,
   maxInlineSize: '100%',
 });
-export const message = style([panel, { paddingBlock: '.75em' }]);
-// Only newly mounted messages at the end enter. Prepending history and
-// streaming more text into the same message should keep the log still.
-globalStyle(`${message}:last-child`, {
-  '@media': {
-    [allowed]: {
-      transition: `opacity ${quick}, translate ${standard}`,
-      '@starting-style': { opacity: 0, translate: '0 .25em' },
-    },
-  },
-});
 export const control = style([input, paddings.normal, { minInlineSize: 0, accentColor: focus }]);
 export const item = style([
   focusRing,

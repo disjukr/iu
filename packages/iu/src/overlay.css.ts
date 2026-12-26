@@ -188,3 +188,62 @@ export const progress = style({
   fontVariantNumeric: 'tabular-nums',
   whiteSpace: 'nowrap',
 });
+
+export const citation = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  verticalAlign: 'middle',
+  maxInlineSize: '100%',
+  fontWeight: 500,
+  fontSize: '.8125em',
+  lineHeight: 1.5,
+  blockSize: '1.6em',
+  borderRadius: '.5em',
+  backgroundColor: ink(8),
+  color: vars.color.text,
+  whiteSpace: 'nowrap',
+  '@media': { [allowed]: { transition: feedback } },
+  selectors: { '&:hover': { backgroundColor: ink(13) } },
+});
+globalStyle(`${citation} > a`, {
+  display: 'block',
+  minInlineSize: 0,
+  color: 'inherit',
+  maxInlineSize: '15em',
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  paddingInline: '.5em',
+  textDecoration: 'none',
+  borderRadius: '.375em',
+});
+globalStyle(`${citation} > a:has(+button)`, { paddingInlineEnd: '.125em' });
+globalStyle(`${citation} > a:hover`, { textDecoration: 'underline' });
+export const peek = style([
+  focusRing,
+  {
+    display: 'inline-grid',
+    placeItems: 'center',
+    inlineSize: '1.875em',
+    blockSize: '1.875em',
+    flexShrink: 0,
+    cursor: 'pointer',
+    backgroundColor: 'transparent',
+    borderRadius: '.375em',
+    selectors: { '&:hover,&[aria-expanded=true]': { backgroundColor: ink(9) } },
+  },
+]);
+globalStyle(`${peek} > svg`, { '@media': { [allowed]: { transition: 'rotate 140ms ease-out' } } });
+globalStyle(`${peek}[aria-expanded=true] > svg`, { rotate: '180deg' });
+export const source = style([
+  preview,
+  {
+    whiteSpace: 'normal',
+    lineHeight: 1.5,
+    fontSize: '1rem',
+    fontWeight: 400,
+    overflowWrap: 'anywhere',
+    selectors: { '&:popover-open': { display: 'grid', gap: '.5em' } },
+  },
+]);
+globalStyle(`${source} > span`, { color: quiet, fontSize: '.875em' });

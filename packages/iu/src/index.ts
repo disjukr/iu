@@ -56,6 +56,6 @@ export * from './Panels.js';
 export * from './ImageCropper.js';
 export * from './ImageViewer.js';
 export * from './Media.js';
-export * from './FileUpload.js';
+export {FileUpload,type FileUploadProps} from './FileUpload.js';
 export * from './Search.js';
 export * from './Chat.js';

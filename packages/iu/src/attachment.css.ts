@@ -155,3 +155,35 @@ export const padActions = style({
 });
 globalStyle(`${padActions} button`, { padding: '.5em .75em', fontSize: '.875em', minBlockSize: '2.5em' });
 globalStyle(`${padActions} button:nth-child(3)`, { marginInlineStart: 'auto' });
+
+export const compact = style({
+  selectors: { '&[data-over=true]': { outline: `2px dashed ${focus}`, backgroundColor: selection } },
+  borderRadius: '1em',
+});
+export const queue = style({
+  margin: '.25em .375em .5em',
+  paddingBlockEnd: '.5em',
+  borderBlockEnd: rule,
+  maxBlockSize: 'min(12em,24dvh)',
+  overscrollBehavior: 'contain',
+  overflow: 'auto',
+  scrollbarWidth: 'thin',
+});
+export const attach = style({
+  display: 'grid',
+  placeItems: 'center',
+  position: 'relative',
+  flex: 'none',
+  inlineSize: '2.5em',
+  blockSize: '2.5em',
+  borderRadius: '50%',
+  cursor: 'pointer',
+  color: quiet,
+  selectors: {
+    '&:hover': { color: text, backgroundColor: hover },
+    '&:active': { backgroundColor: pressed },
+    '&:has(:disabled)': { opacity: 0.5, cursor: 'not-allowed' },
+    '&:has(:focus-visible)': { outline: `2px solid ${focus}`, outlineOffset: 1 },
+  },
+  '@media': { [allowed]: { transition: feedback } },
+});

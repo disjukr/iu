@@ -1,22 +1,37 @@
-import { createSignal } from 'solid-js';
+import { createSignal, onCleanup } from 'solid-js';
 import { ChatComposer, Stack } from 'iu';
+
 export default function Example() {
   const suggestions = [
-    { value: 'mina', label: 'Mina' },
-    { value: 'max', label: 'Max' },
+    { value: 'mina', label: 'Mina Park' },
+    { value: 'max', label: 'Max Lee' },
     { trigger: '/', value: 'help', label: 'Help' },
   ];
-  const [text, setText] = createSignal('');
+  const [text, sent] = createSignal('');
+  let stop: (() => void) | undefined;
+  onCleanup(() => stop?.());
   return (
     <Stack>
       <ChatComposer
-        attachments
+        placeholder="Message or @mention"
+        attachments={{ maxFiles: 4 }}
         suggestions={suggestions}
-        onSend={(message) => {
-          setText(message);
-        }}
+        onStop={() => stop?.()}
+        onSend={(message, files) =>
+          new Promise<void>((resolve) => {
+            const timer = setTimeout(() => {
+              sent(message || files.map((f) => f.name).join(', '));
+              stop = undefined;
+              resolve();
+            }, 900);
+            stop = () => {
+              clearTimeout(timer);
+              resolve();
+            };
+          })
+        }
       />
-      <output>{text()}</output>
+      {text() && <output>{text()}</output>}
     </Stack>
   );
 }

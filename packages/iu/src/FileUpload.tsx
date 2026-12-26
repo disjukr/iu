@@ -1,4 +1,6 @@
 import { For, createSignal } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import attachment from '@iconify-icons/material-symbols/attach-file';
 import upload from '@iconify-icons/material-symbols/upload';
 import close from '@iconify-icons/material-symbols/close';
 import documentIcon from '@iconify-icons/material-symbols/description-outline';
@@ -42,6 +44,11 @@ function bytes(size: number) {
     : Number((size / 1024 ** 2).toFixed(1)) + ' MB';
 }
 export function FileUpload(p: FileUploadProps) {
+  return <FileArea {...p} />;
+}
+// The compact picker shares validation, drop handling and the file queue
+// with the full drop zone. Keep a single file input per composer.
+export function FileArea(p: FileUploadProps & { compose?: (picker: JSX.Element) => JSX.Element }) {
   let picker: HTMLInputElement;
   const limits = () =>
     [
@@ -75,44 +82,38 @@ export function FileUpload(p: FileUploadProps) {
     if (next.length && (!p.multiple || next.length > files().length)) set(next);
     report(messages);
   }
-  return (
-    <div class={s.stack}>
-      <label
-        class={a.drop}
-        data-over={drag() ? 'true' : undefined}
-        onDragOver={(e) => {
-          e.preventDefault();
-          highlight(!p.disabled);
+  const pickerControl = () => (
+    <label
+      class={p.compose ? a.attach : a.drop}
+      title={p.compose ? [p.label, limits()].filter(Boolean).join(' · ') : undefined}
+      data-over={drag() ? 'true' : undefined}
+    >
+      <Icon icon={p.compose ? attachment : upload} size={p.compose ? '1.375em' : '1.625em'} />
+      {!p.compose && (
+        <>
+          <span style={{ 'font-weight': 550 }}>{p.label}</span>
+          {limits() && <span class={s.muted}>{limits()}</span>}
+        </>
+      )}
+      <input
+        ref={(el) => {
+          picker = el;
         }}
-        onDragLeave={(e) => {
-          if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget))
-            highlight(false);
+        aria-label={p.label}
+        class={s.hidden}
+        type="file"
+        disabled={p.disabled}
+        accept={p.accept}
+        multiple={p.multiple}
+        onChange={(e) => {
+          add(e.currentTarget.files);
+          e.currentTarget.value = '';
         }}
-        onDrop={(e) => {
-          e.preventDefault();
-          highlight(false);
-          add(e.dataTransfer?.files ?? null);
-        }}
-      >
-        <Icon icon={upload} size="1.625em" />
-        <span style={{ 'font-weight': 550 }}>{p.label}</span>
-        {limits() && <span class={s.muted}>{limits()}</span>}
-        <input
-          ref={(el) => {
-            picker = el;
-          }}
-          aria-label={p.label}
-          class={s.hidden}
-          type="file"
-          disabled={p.disabled}
-          accept={p.accept}
-          multiple={p.multiple}
-          onChange={(e) => {
-            add(e.currentTarget.files);
-            e.currentTarget.value = '';
-          }}
-        />
-      </label>
+      />
+    </label>
+  );
+  const queue = () => (
+    <>
       {errors().length > 0 && (
         <div role="alert" class={s.error}>
           <For each={errors()}>{(message) => <div>{message}</div>}</For>
@@ -163,6 +164,39 @@ export function FileUpload(p: FileUploadProps) {
           </div>
         )}
       </For>
+    </>
+  );
+  return (
+    <div
+      class={p.compose ? a.compact : s.stack}
+      data-over={drag() ? 'true' : undefined}
+      onDragOver={(e) => {
+        if (!e.dataTransfer?.types.includes('Files')) return;
+        e.preventDefault();
+        highlight(!p.disabled);
+      }}
+      onDragLeave={(e) => {
+        if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget))
+          highlight(false);
+      }}
+      onDrop={(e) => {
+        if (!e.dataTransfer?.files?.length) return;
+        e.preventDefault();
+        highlight(false);
+        add(e.dataTransfer.files);
+      }}
+    >
+      {p.compose ? (
+        <>
+          {(errors().length > 0 || files().length > 0) && <div class={[a.queue, s.stack]}>{queue()}</div>}
+          {p.compose(pickerControl())}
+        </>
+      ) : (
+        <>
+          {pickerControl()}
+          {queue()}
+        </>
+      )}
     </div>
   );
 }

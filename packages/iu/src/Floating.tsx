@@ -1,5 +1,5 @@
 import { createEffect, createSignal } from 'solid-js';
-import type { JSX } from '@solidjs/web';
+import { dynamic, type JSX } from '@solidjs/web';
 import { autoUpdate, computePosition, flip, offset, shift, type Placement } from '@floating-ui/dom';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
@@ -8,6 +8,8 @@ import { presence } from './presence.js';
 export const focusable =
   'button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]';
 type FloatingProps = {
+  /** Use phrasing markup for references inside a paragraph. */
+  inline?: boolean;
   multiple?: boolean;
   class?: JSX.ClassValue;
   /** A moving reference inside the anchor, such as a text caret. */
@@ -28,7 +30,8 @@ type FloatingProps = {
 };
 const layers: HTMLElement[] = [];
 export function Floating(p: FloatingProps) {
-  const [panel, ref] = createSignal<HTMLDivElement>();
+  const [panel, ref] = createSignal<HTMLElement>();
+  const Surface = dynamic(() => (p.inline ? 'span' : 'div'));
   const present = presence(() => p.open, panel);
   createEffect(
     () => ({ node: panel(), anchor: p.anchor, show: p.open, placement: p.placement, point: p.point }),
@@ -114,7 +117,7 @@ export function Floating(p: FloatingProps) {
     },
   );
   return (
-    <div
+    <Surface
       id={p.id}
       ref={ref}
       role={p.role}
@@ -128,6 +131,6 @@ export function Floating(p: FloatingProps) {
       onPointerLeave={() => p.onLeave?.()}
     >
       {present() && p.children}
-    </div>
+    </Surface>
   );
 }

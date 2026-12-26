@@ -1,5 +1,17 @@
-import { children, For, Show, createSignal, createEffect, onCleanup, onSettled } from 'solid-js';
+import { children, For, Show, createSignal, onCleanup, onSettled } from 'solid-js';
 import type { JSX } from '@solidjs/web';
+import like from '@iconify-icons/material-symbols/thumb-up-outline';
+import liked from '@iconify-icons/material-symbols/thumb-up';
+import dislike from '@iconify-icons/material-symbols/thumb-down-outline';
+import disliked from '@iconify-icons/material-symbols/thumb-down';
+import retry from '@iconify-icons/material-symbols/refresh';
+import fileIcon from '@iconify-icons/material-symbols/description-outline';
+import problem from '@iconify-icons/material-symbols/error-outline';
+import sendIcon from '@iconify-icons/material-symbols/arrow-upward';
+import stopIcon from '@iconify-icons/material-symbols/stop-rounded';
+import down from '@iconify-icons/material-symbols/arrow-downward';
+import { Icon } from './Icon.js';
+import * as chat from './chat.css.js';
 import { Button } from './Button.js';
 import { Avatar, Link } from './Content.js';
 import { CopyButton } from './CopyButton.js';
@@ -8,7 +20,7 @@ import { Markdown } from './Markdown.js';
 import { Timestamp } from './Time.js';
 import { Citation, type CitationProps } from './Overlays.js';
 import { Collapsible } from './Disclosure.js';
-import { FileUpload, type FileUploadProps } from './FileUpload.js';
+import { FileArea, type FileUploadProps } from './FileUpload.js';
 import { Mentions, type Suggestion } from './Search.js';
 import { state, aria, type Box, type ValueProps } from './state.js';
 import * as s from './primitives.css.js';
@@ -47,7 +59,7 @@ export function ChatComposer(p: ChatComposerProps) {
   function stop() {
     revision++;
     onSettled(() => {
-      input.focus();
+      if (input?.isConnected) input.focus({ preventScroll: true });
     });
     busy = false;
     pending(false);
@@ -73,64 +85,102 @@ export function ChatComposer(p: ChatComposerProps) {
         busy = false;
         pending(false);
         onSettled(() => {
-          if (input.isConnected) input.focus();
+          if (input?.isConnected && input.ownerDocument.activeElement === input.ownerDocument.body)
+            input.focus({ preventScroll: true });
         });
       }
     }
   }
-  return (
-    <div class={[s.stack, s.panel]} aria-busy={aria(sending())}>
-      <Mentions
-        label={p.label ?? 'Message'}
-        placeholder={p.placeholder}
-        autoResize
-        rows={2}
-        ref={(el) => {
-          input = el;
-        }}
-        disabled={p.disabled}
-        readonly={sending()}
-        style={{ 'max-height': '30dvh', resize: 'none', width: '100%' }}
-        suggestions={p.suggestions ?? []}
-        value={draft()}
-        onValueChange={write}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
-            e.preventDefault();
+  const stopping = () => !!(p.streaming || (sending() && p.onStop));
+  const canSend = () => !p.disabled && !sending() && Boolean(draft().trim() || files().length);
+  const row = (picker?: JSX.Element) => (
+    <div class={chat.composeRow}>
+      {picker}
+      <div class={chat.entry}>
+        <Mentions
+          aria-label={p.label ?? 'Message'}
+          placeholder={p.placeholder ?? p.label ?? 'Message'}
+          rows={1}
+          autoResize
+          ref={(el) => {
+            input = el;
+          }}
+          disabled={p.disabled}
+          readonly={sending()}
+          suggestions={p.suggestions ?? []}
+          value={draft()}
+          onValueChange={(text) => {
+            write(text);
+            fail(false);
+          }}
+          onKeyDown={(e) => {
+            if (
+              e.key === 'Enter' &&
+              !e.shiftKey &&
+              !e.isComposing &&
+              !e.defaultPrevented &&
+              e.keyCode !== 229
+            ) {
+              e.preventDefault();
+              if (!e.repeat) void send();
+            }
+          }}
+        />
+      </div>
+      <Button
+        variant="primary"
+        padding="custom"
+        class={chat.send}
+        aria-label={stopping() ? 'Stop' : 'Send'}
+        title={stopping() ? 'Stop' : 'Send'}
+        disabled={stopping() ? p.disabled || !p.onStop : !canSend()}
+        loading={sending() && !stopping()}
+        onClick={() => {
+          if (stopping()) stop();
+          else {
+            input.focus({ preventScroll: true });
             void send();
           }
         }}
-      />
-      {p.attachments && (
-        <FileUpload
+      >
+        <Show
+          when={stopping()}
+          fallback={
+            <span class={chat.actionIcon}>
+              <Icon icon={sendIcon} size="1.375em" />
+            </span>
+          }
+        >
+          <span class={chat.actionIcon}>
+            <Icon icon={stopIcon} size="1.5em" />
+          </span>
+        </Show>
+      </Button>
+    </div>
+  );
+  return (
+    <div class={chat.composer} aria-busy={aria(sending())}>
+      {p.attachments ? (
+        <FileArea
           multiple
           {...(typeof p.attachments === 'object' ? p.attachments : {})}
           label="Attach files"
           value={files()}
-          onValueChange={attach}
-          disabled={p.disabled || sending()}
+          onValueChange={(items) => {
+            attach(items);
+            fail(false);
+          }}
+          disabled={p.disabled || sending() || (typeof p.attachments === 'object' && p.attachments.disabled)}
+          compose={row}
         />
+      ) : (
+        row()
       )}
       {(p.error || failed()) && (
-        <span class={s.error} role="alert">
+        <div class={[s.error, chat.sendError, motion.enter]} role="alert">
           {p.error ?? 'Message could not be sent. Try again.'}
-        </span>
+        </div>
       )}
-      <div class={s.row}>
-        {p.streaming || (sending() && p.onStop) ? (
-          <Button disabled={p.disabled || !p.onStop} onClick={stop}>
-            Stop
-          </Button>
-        ) : (
-          <Button
-            variant="primary"
-            disabled={p.disabled || sending() || (!draft().trim() && !files().length)}
-            onClick={() => void send()}
-          >
-            {sending() ? 'Sending…' : 'Send'}
-          </Button>
-        )}
-      </div>
     </div>
   );
 }
@@ -151,31 +201,39 @@ export function ChatLayout(p: ChatLayoutProps) {
     following = true,
     loading = false,
     alive = true;
+  const [away, setAway] = createSignal(false);
   const [unread, notify] = createSignal(false),
     [pending, wait] = createSignal(false),
     [failed, fail] = createSignal(false);
   function bottom() {
     following = true;
+    setAway(false);
     viewport.scrollTop = viewport.scrollHeight;
     notify(false);
   }
   function scroll() {
     if (!loading) {
       following = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight < 24;
+      setAway(!following);
       if (following) notify(false);
     }
   }
   async function history() {
-    if (loading || !p.onLoadHistory) return;
+    if (loading || p.loading || !p.onLoadHistory) return;
     loading = true;
     wait(true);
     fail(false);
-    const before = viewport.scrollHeight,
-      y = viewport.scrollTop;
+    // Compare the same element before and after prepending. A concurrent
+    // stream may also have added height at the other end of the log.
+    const anchor = content.firstElementChild;
+    const top = () => (anchor ? anchor.getBoundingClientRect().top - content.getBoundingClientRect().top : 0);
+    const previous = top(),
+      height = viewport.scrollHeight;
     try {
       await p.onLoadHistory();
       await new Promise(requestAnimationFrame);
-      if (alive) viewport.scrollTop = y + viewport.scrollHeight - before;
+      if (alive)
+        viewport.scrollTop += anchor?.isConnected ? top() - previous : viewport.scrollHeight - height;
     } catch {
       if (alive) fail(true);
     } finally {
@@ -193,11 +251,21 @@ export function ChatLayout(p: ChatLayoutProps) {
     });
     resize.observe(content);
     resize.observe(viewport);
-    const observer = new MutationObserver(() => {
-      if (!loading) {
-        if (following) bottom();
-        else notify(true);
+    const observer = new MutationObserver((records) => {
+      if (loading) return;
+      if (following) {
+        bottom();
+        return;
       }
+      const last = content.lastElementChild;
+      if (
+        records.some((event) => {
+          if (event.target === content) return Array.from(event.addedNodes).some((node) => node === last);
+          const element = event.target instanceof Element ? event.target : event.target.parentElement;
+          return !!element && !!last?.contains(element) && !element.closest('button,[role=status],[popover]');
+        })
+      )
+        notify(true);
     });
     observer.observe(content, { childList: true, characterData: true, subtree: true });
     return () => {
@@ -207,14 +275,15 @@ export function ChatLayout(p: ChatLayoutProps) {
     };
   });
   return (
-    <section
-      class={[s.stack, p.class]}
-      id={p.id}
-      dir={p.dir}
-      style={{ height: p.height ?? '32em', 'min-height': 0 }}
-    >
+    <section class={[chat.layout, p.class]} id={p.id} dir={p.dir} style={{ height: p.height ?? '32em' }}>
       {p.onLoadHistory && (
-        <Button disabled={pending() || p.loading} onClick={() => void history()}>
+        <Button
+          class={chat.history}
+          variant="ghost"
+          padding="fit"
+          aria-disabled={aria(pending() || p.loading)}
+          onClick={() => void history()}
+        >
           {pending() ? 'Loading…' : 'Load earlier messages'}
         </Button>
       )}
@@ -223,56 +292,82 @@ export function ChatLayout(p: ChatLayoutProps) {
           {p.error ?? 'History could not be loaded.'}
         </div>
       )}
-      <div
-        role="log"
-        aria-label={p.label ?? 'Conversation'}
-        aria-live={p.streaming ? 'off' : 'polite'}
-        aria-busy={aria(p.loading || p.streaming)}
-        tabindex={0}
-        ref={(el) => {
-          viewport = el;
-        }}
-        onScroll={scroll}
-        class={s.scroller}
-        style={{ flex: '1 1 auto', 'min-height': 0, 'overflow-anchor': 'none' }}
-      >
+      <div class={chat.timeline}>
         <div
-          class={s.stack}
+          role="log"
+          aria-label={p.label ?? 'Conversation'}
+          aria-live={p.streaming || pending() || p.loading ? 'off' : 'polite'}
+          aria-busy={aria(p.loading || p.streaming || pending())}
+          tabindex={0}
           ref={(el) => {
-            content = el;
+            viewport = el;
           }}
+          onScroll={scroll}
+          class={chat.log}
         >
-          {messages.toArray().length ? messages() : p.empty}
-        </div>
-      </div>
-      <span class={s.hidden} role="status">
-        {p.loading ? 'Loading conversation' : p.streaming ? 'Receiving response' : ''}
-      </span>
-      {unread() && (
-        <div class={[s.stack, motion.enter]}>
-          <Button
-            onClick={() => {
-              bottom();
-              viewport.focus();
+          <div
+            class={chat.records}
+            ref={(el) => {
+              content = el;
             }}
           >
-            New messages
-          </Button>
+            {messages.toArray().length ? messages() : p.empty}
+          </div>
         </div>
-      )}
-      <div class={s.scroller} style={{ 'max-height': '65%', 'flex-shrink': 0 }}>
-        {p.composer}
+        {away() && (
+          <div class={[chat.jump, motion.enter]}>
+            <Button
+              padding="custom"
+              class={chat.latest}
+              aria-label={unread() ? 'New messages' : 'Jump to latest'}
+              onClick={() => {
+                bottom();
+                viewport.focus({ preventScroll: true });
+              }}
+            >
+              <Icon icon={down} size="1.25em" />
+              {unread() && 'New messages'}
+            </Button>
+          </div>
+        )}
       </div>
+      <span class={s.hidden} role="status">
+        {p.loading || pending() ? 'Loading conversation' : p.streaming ? 'Receiving response' : ''}
+      </span>
+      <div class={chat.tray}>{p.composer}</div>
     </section>
   );
 }
-export type ChatMessageMetadataProps = { timestamp?: Date | string | number; status?: string };
+export type ChatMessageMetadataProps = {
+  timestamp?: Date | string | number;
+  locale?: string;
+  timeZone?: string;
+  status?: string;
+  statusTone?: 'normal' | 'error';
+};
 export function ChatMessageMetadata(p: ChatMessageMetadataProps) {
   return (
-    <span class={s.muted} style={{ display: 'inline-flex', 'flex-wrap': 'wrap', gap: '.25em .75em' }}>
-      {p.timestamp != null && <Timestamp value={p.timestamp} />}
-      <span role="status" class={!p.status && s.hidden}>
-        {p.status}
+    <span class={chat.meta}>
+      {p.timestamp != null && (
+        <Timestamp value={p.timestamp} locale={p.locale} timeZone={p.timeZone} format="time" dir="auto" />
+      )}
+      <span
+        role="status"
+        class={!p.status && s.hidden}
+        data-error={p.statusTone === 'error' ? '' : undefined}
+      >
+        <Show when={p.status} keyed>
+          {(status) => (
+            <span class={motion.fade}>
+              {p.statusTone === 'error' && (
+                <>
+                  <Icon icon={problem} size="1.125em" />{' '}
+                </>
+              )}
+              {status}
+            </span>
+          )}
+        </Show>
       </span>
     </span>
   );
@@ -281,6 +376,8 @@ export type ChatMessageProps = Box &
   ChatMessageMetadataProps & {
     author: string;
     avatar?: string;
+    /** Suppress the repeated byline for consecutive messages from one author. */
+    continued?: boolean;
     text?: string;
     markdown?: boolean;
     citations?: readonly CitationProps[];
@@ -290,75 +387,128 @@ export type ChatMessageProps = Box &
     onFeedback?: (positive: boolean) => void;
   };
 export function ChatMessage(p: ChatMessageProps) {
+  const [feedback, respond] = createSignal<boolean>();
+  function rate(positive: boolean) {
+    if (feedback() === positive) return;
+    respond(positive);
+    p.onFeedback?.(positive);
+  }
   return (
-    <article id={p.id} dir={p.dir} class={[s.stack, s.message, p.class]} aria-label={p.author}>
-      <header class={s.row} style={{ 'flex-wrap': 'nowrap' }}>
-        <Avatar name={p.author} src={p.avatar} />
-        <strong style={{ flex: 1 }}>{p.author}</strong>
-        {p.copyable && <CopyButton text={p.text ?? ''} />}
-      </header>
-      {p.text &&
-        (p.markdown ? (
-          <Markdown source={p.text} />
-        ) : (
-          <div style={{ 'white-space': 'pre-wrap' }}>{p.text}</div>
-        ))}
-      {p.children}
-      <For each={p.attachments}>
-        {(file) => (
-          <div>
-            {file.href && safeUrl(file.href) && !file.error ? (
-              <Link href={file.href}>{file.name}</Link>
-            ) : (
-              file.name
-            )}{' '}
-            {file.error && (
-              <span class={s.error} role="alert">
-                {file.error}
+    <article
+      id={p.id}
+      dir={p.dir}
+      class={[chat.message, p.class]}
+      aria-label={p.author}
+      data-continued={p.continued ? '' : undefined}
+    >
+      {!p.continued && (
+        <span class={chat.author}>
+          <Avatar decorative name={p.author} src={p.avatar} />
+        </span>
+      )}
+      <div class={chat.messageBody}>
+        {(!p.continued || p.timestamp != null || p.status) && (
+          <header class={chat.byline}>
+            {!p.continued && <strong>{p.author}</strong>}
+            {(p.timestamp != null || p.status != null) && (
+              <ChatMessageMetadata
+                timestamp={p.timestamp}
+                locale={p.locale}
+                timeZone={p.timeZone}
+                status={p.status}
+                statusTone={p.statusTone}
+              />
+            )}
+          </header>
+        )}
+        {p.text && (p.markdown ? <Markdown source={p.text} /> : <div class={chat.content}>{p.text}</div>)}
+        {p.children}
+        <For each={p.attachments}>
+          {(file) => (
+            <div class={chat.file}>
+              <Icon icon={fileIcon} size="1.25em" />
+              <span>
+                <bdi>
+                  {file.href && safeUrl(file.href) && !file.error ? (
+                    <Link href={file.href}>{file.name}</Link>
+                  ) : (
+                    file.name
+                  )}
+                </bdi>
+                {file.error && (
+                  <span class={s.error} role="alert">
+                    {' '}
+                    {file.error}
+                  </span>
+                )}
               </span>
+            </div>
+          )}
+        </For>
+        {!!p.citations?.length && (
+          <div class={chat.sources}>
+            <For each={p.citations}>{(c) => <Citation {...c} />}</For>
+          </div>
+        )}
+        {(p.copyable || p.onRetry || p.onFeedback) && (
+          <div class={chat.actions}>
+            {p.copyable && (
+              <CopyButton
+                text={p.text ?? ''}
+                disabled={!p.text}
+                aria-label="Copy"
+                padding="custom"
+                variant="ghost"
+              />
+            )}
+            {p.onRetry && (
+              <Button variant="ghost" padding="custom" aria-label="Retry" onClick={() => p.onRetry?.()}>
+                <Icon icon={retry} size="1.1875em" />
+                {p.statusTone === 'error' && 'Retry'}
+              </Button>
+            )}
+            {p.onFeedback && (
+              <>
+                <Button
+                  variant="ghost"
+                  padding="custom"
+                  aria-label="Helpful"
+                  title="Helpful"
+                  aria-pressed={aria(feedback() === true)}
+                  onClick={() => rate(true)}
+                >
+                  <Icon icon={feedback() === true ? liked : like} size="1.0625em" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  padding="custom"
+                  aria-label="Not helpful"
+                  title="Not helpful"
+                  aria-pressed={aria(feedback() === false)}
+                  onClick={() => rate(false)}
+                >
+                  <Icon icon={feedback() === false ? disliked : dislike} size="1.0625em" />
+                </Button>
+              </>
             )}
           </div>
         )}
-      </For>
-      {!!p.citations?.length && (
-        <div class={s.row}>
-          <For each={p.citations}>
-            {(c) => (safeUrl(c.href) ? <Citation {...c} /> : <span>{c.label}</span>)}
-          </For>
-        </div>
-      )}
-      {(p.timestamp != null || p.status != null) && (
-        <ChatMessageMetadata timestamp={p.timestamp} status={p.status} />
-      )}
-      {(p.onRetry || p.onFeedback) && (
-        <div class={s.row}>
-          {p.onRetry && <Button onClick={() => p.onRetry?.()}>Retry</Button>}
-          {p.onFeedback && (
-            <>
-              <Button onClick={() => p.onFeedback?.(true)}>Helpful</Button>
-              <Button onClick={() => p.onFeedback?.(false)}>Not helpful</Button>
-            </>
-          )}
-        </div>
-      )}
+      </div>
     </article>
   );
 }
-export type ChatSystemMessageProps = Box & { separator?: boolean; urgent?: boolean };
+export type ChatSystemMessageProps = Box & { separator?: boolean; urgent?: boolean; live?: boolean };
 export function ChatSystemMessage(p: ChatSystemMessageProps) {
   return (
     <div
-      class={[s.muted, !p.separator && motion.fade, p.class]}
+      class={[chat.event, !p.separator && motion.fade, p.class]}
       dir={p.dir}
       id={p.id}
-      role={p.separator ? 'separator' : p.urgent ? 'alert' : 'status'}
-      style={{
-        'text-align': 'center',
-        'overflow-wrap': 'anywhere',
-        'border-block-start': p.separator ? s.line : undefined,
-      }}
+      role={p.separator ? 'separator' : p.urgent ? 'alert' : p.live ? 'status' : undefined}
+      aria-label={p.separator && typeof p.children === 'string' ? p.children : undefined}
+      aria-live={!p.urgent && !p.live ? 'off' : undefined}
     >
-      {p.children}
+      <span>{p.children}</span>
     </div>
   );
 }
