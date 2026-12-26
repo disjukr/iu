@@ -3,6 +3,7 @@ import { createVar, style, styleVariants } from '@vanilla-extract/css';
 import { focusRing, vars } from './root.css.js';
 import { colors } from './tokens.js';
 import { alpha } from './color.js';
+import { allowed, quick } from './motion.css.js';
 
 export const buttonRules = {
   appearance: 'none',
@@ -20,12 +21,15 @@ export const buttonRules = {
   textDecoration: 'none',
   verticalAlign: 'middle',
   cursor: 'pointer',
-  transition: 'background-color 150ms, box-shadow 150ms, transform 150ms',
   selectors: {
-    '&:active:not(:disabled)': { transform: 'translateY(0.0625em)' },
     '&:disabled': { opacity: 0.45, cursor: 'not-allowed', boxShadow: 'none' },
   },
-  '@media': { '(prefers-reduced-motion: reduce)': { transition: 'none' } },
+  '@media': {
+    [allowed]: {
+      transition: `background-color ${quick}, border-color ${quick}, box-shadow ${quick}, transform ${quick}`,
+      selectors: { '&:active:not(:disabled, [aria-disabled=true])': { transform: 'translateY(0.0625em)' } },
+    },
+  },
 } satisfies StyleRule;
 
 export const button = style([focusRing, buttonRules]);

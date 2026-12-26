@@ -22,6 +22,9 @@ test('component motion', async (t) => {
       document.addEventListener('transitionrun', (event) => {
         window.transitions.push([event.target, event.propertyName]);
       });
+      document.addEventListener('animationstart', (event) => {
+        window.transitions.push([event.target, 'animation']);
+      });
     });
     const demo = page.locator('.example');
     const button = (name) => demo.getByRole('button', { name, exact: true });
@@ -201,6 +204,51 @@ test('component motion', async (t) => {
       await visit('meter');
       await demo.getByRole('slider').press('End');
       await expect(demo.getByRole('meter')).toHaveJSProperty('value', 100);
+    });
+
+    await t.test('zoom eases but pan tracks the pointer immediately', async () => {
+      await visit('image-viewer');
+      await button('Open gallery').click();
+      await settle(demo);
+      await button('Zoom in').click();
+      const image = demo.getByRole('img');
+      await moved(image, 'scale');
+      await expect(image).toHaveCSS('scale', '1.5');
+      const rect = await demo.getByRole('group', { name: 'Image viewport' }).boundingBox();
+      const x = Math.round(rect.x + rect.width / 2),
+        y = Math.round(rect.y + rect.height / 2);
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + 32, y + 12);
+      assert.deepEqual(
+        await image.evaluate((el) => [
+          getComputedStyle(el).translate,
+          el.getAnimations().map((animation) => animation.transitionProperty),
+        ]),
+        ['32px 12px', []],
+      );
+      await page.mouse.up();
+      await button('Next').click();
+      await expect(image).toHaveAccessibleName('Evening');
+      await moved(image, 'opacity');
+      await expect(image).toHaveCSS('scale', '1');
+      await page.keyboard.press('Escape');
+    });
+
+    await t.test('completion feedback stays on the icon', async () => {
+      await visit('rating');
+      const rating = demo.getByRole('radio').last();
+      const bounds = await rating.boundingBox();
+      await rating.click();
+      await moved(rating.locator('svg'), 'animation');
+      assert.deepEqual(await rating.boundingBox(), bounds);
+      await visit('chat-message');
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } });
+      });
+      await button('Copy').click();
+      await moved(button('Copy').locator('svg'), 'animation');
+      await expect(demo.getByText('Copied').first()).toBeAttached();
     });
 
     await t.test('reduced motion skips transitions and looping indicators', async () => {

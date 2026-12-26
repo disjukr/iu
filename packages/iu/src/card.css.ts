@@ -1,6 +1,7 @@
 import { style } from '@vanilla-extract/css';
 import { vars } from './root.css.js';
 import { colors } from './tokens.js';
+import { allowed, feedback, quick } from './motion.css.js';
 
 export const card = style({
   display: 'block',
@@ -22,6 +23,14 @@ export const paper = style({
 });
 
 export const interactive = style({
+  '@media': {
+    [allowed]: {
+      transition: `${feedback}, translate ${quick}`,
+      selectors: {
+        '&:is(button:enabled, a[href], label:has(input:enabled)):active': { translate: '0 1px' },
+      },
+    },
+  },
   selectors: {
     '&:is(button:not(:disabled), a[href], label:has(input:enabled))': {
       cursor: 'pointer',

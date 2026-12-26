@@ -21,6 +21,27 @@ export const enter = style({
   },
 });
 
+// Keep the hit target and surrounding text still when a choice is confirmed.
+const tick = keyframes({
+  from: { opacity: 0.45, scale: '.75' },
+  '60%': { opacity: 1, scale: '1.12' },
+  to: { scale: '1' },
+});
+export const confirmedIcon = style({});
+globalStyle(`${confirmedIcon} > svg:first-child`, {
+  '@media': { [allowed]: { animation: `${tick} ${standard}` } },
+});
+
+// Only zoom is interpolated. Panning must stay attached to the pointer.
+export const zoomable = style({
+  '@media': {
+    [allowed]: {
+      transition: `opacity ${quick}, scale ${standard}`,
+      '@starting-style': { opacity: 0 },
+    },
+  },
+});
+
 // A grid track follows the content's natural height, including wrapped or async content.
 // Inert removes descendant controls from focus as soon as the disclosure closes.
 export const fold = style({

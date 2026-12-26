@@ -8,6 +8,7 @@ import { Tooltip } from './Tooltip.js';
 import type { TooltipProps } from './Tooltip.js';
 import { Icon } from './Icon.js';
 import * as styles from './copyButton.css.js';
+import { confirmedIcon } from './motion.css.js';
 
 export type CopyButtonState = 'idle' | 'copying' | 'copied' | 'error';
 export type CopyButtonMessages = Record<Exclude<CopyButtonState, 'idle'>, string>;
@@ -28,7 +29,7 @@ export type CopyButtonProps = Omit<NativeButtonProps, 'onCopy' | 'children'> & {
 const defaults: CopyButtonMessages = { copying: 'Copying', copied: 'Copied', error: 'Copy failed' };
 
 export function CopyButton(props: CopyButtonProps) {
-  const rest = omit(props, 'text', 'resetAfter', 'tooltip', 'tooltipPlacement', 'messages', 'onCopy', 'onCopyError', 'onClick', 'children', 'aria-label', 'aria-busy', 'aria-disabled', 'aria-describedby', 'ref', 'onFocus', 'onBlur', 'onPointerEnter', 'onPointerLeave', 'onKeyDown');
+  const rest = omit(props, 'class', 'text', 'resetAfter', 'tooltip', 'tooltipPlacement', 'messages', 'onCopy', 'onCopyError', 'onClick', 'children', 'aria-label', 'aria-busy', 'aria-disabled', 'aria-describedby', 'ref', 'onFocus', 'onBlur', 'onPointerEnter', 'onPointerLeave', 'onKeyDown');
   const [status, setStatus] = createSignal<CopyButtonState>('idle');
   let inFlight = false;
   let disposed = false;
@@ -90,7 +91,7 @@ export function CopyButton(props: CopyButtonProps) {
   return <><Tooltip content={tooltipText()} color={props.color} placement={props.tooltipPlacement} disabled={props.disabled || props.tooltip === false}
     describedBy={typeof props['aria-describedby'] === 'string' ? props['aria-describedby'] : undefined}>
     {trigger => <Button
-      {...rest} onClick={copy}
+      {...rest} onClick={copy} class={[props.class, status() === 'copied' && confirmedIcon]}
       ref={element => { trigger.ref(element); if (typeof props.ref === 'function') props.ref(element); }}
       aria-describedby={trigger['aria-describedby']}
       onFocus={event => { trigger.onFocus(); callHandler(props.onFocus, event); }}

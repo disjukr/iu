@@ -16,6 +16,7 @@ import {
   type Box,
 } from './state.js';
 import * as s from './primitives.css.js';
+import * as motion from './motion.css.js';
 
 export type ToggleButtonProps = Omit<NativeButtonProps, 'onClick' | 'aria-pressed'> & {
   pressed?: boolean;
@@ -157,7 +158,7 @@ export function Rating(p: RatingProps) {
           ) : (
             <button
               type="button"
-              class={s.item}
+              class={[s.item, v() === n && motion.confirmedIcon]}
               style={{ padding: '.25em' }}
               role="radio"
               aria-label={`${n} of ${max()}`}
@@ -239,7 +240,7 @@ export type TagProps = Box & {
 };
 export function Tag(p: TagProps) {
   return (
-    <span id={p.id} dir={p.dir} class={[s.chip, p.class]}>
+    <span id={p.id} dir={p.dir} class={[s.chip, motion.enter, p.class]}>
       {p.onSelectedChange ? (
         <button
           class={s.item}

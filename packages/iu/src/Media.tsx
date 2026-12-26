@@ -1,8 +1,9 @@
-import { createEffect, createSignal } from 'solid-js';
+import { createEffect, createSignal, Show } from 'solid-js';
 import { Button } from './Button.js';
 import { Image, type ImageProps } from './Content.js';
 import { Dialog, type DialogProps } from './Overlays.js';
-import { vars, focusRing } from './root.css.js';
+import { focusRing } from './root.css.js';
+import * as motion from './motion.css.js';
 import { clamp, state, type ValueProps } from './state.js';
 import * as s from './primitives.css.js';
 type ImageSource = Pick<ImageProps, 'src' | 'alt' | 'width' | 'height'>;
@@ -54,20 +55,24 @@ export function ImageViewer(p: ImageViewerProps) {
             e.preventDefault();
           }}
         >
-          {p.images[index()] && (
-            <Image
-              {...p.images[index()]}
-              draggable={false}
-              style={{
-                display: 'block',
-                width: '100%',
-                height: 'auto',
-                'max-height': '55dvh',
-                'object-fit': 'contain',
-                transform: `translate(${pos()[0]}px,${pos()[1]}px) scale(${zoom()})`,
-              }}
-            />
-          )}
+          <Show when={p.images[index()]} keyed>
+            {(image) => (
+              <Image
+                {...image}
+                class={motion.zoomable}
+                draggable={false}
+                style={{
+                  display: 'block',
+                  width: '100%',
+                  height: 'auto',
+                  'max-height': '55dvh',
+                  'object-fit': 'contain',
+                  translate: `${pos()[0]}px ${pos()[1]}px`,
+                  scale: String(zoom()),
+                }}
+              />
+            )}
+          </Show>
         </div>
         <div class={s.row}>
           <Button disabled={!index()} onClick={() => go(index() - 1)}>
@@ -148,15 +153,13 @@ export function ImageCropper(p: ImageCropperProps) {
           onError={updateSize}
         />
         <div
+          class={s.cropSelection}
+          data-disabled={p.disabled ? '' : undefined}
           style={{
-            position: 'absolute',
-            cursor: 'move',
             left: v().x + '%',
             top: v().y + '%',
             width: v().width + '%',
             height: v().height + '%',
-            border: '2px solid ' + vars.color.focus,
-            'box-shadow': '0 0 0 100vmax rgb(0 0 0 / 50%)',
           }}
         />
       </div>

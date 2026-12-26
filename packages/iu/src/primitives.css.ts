@@ -2,13 +2,14 @@ import { rtlStyle } from './direction.js';
 import { createGlobalVar, style, globalStyle, keyframes } from '@vanilla-extract/css';
 import { vars, focusRing } from './root.css.js';
 import { colors } from './tokens.js';
+import { alpha } from './color.js';
 import { input, paddings } from './input.css.js';
-import { allowed, feedback, quick, standard } from './motion.css.js';
+import { allowed, fade, feedback, quick, standard } from './motion.css.js';
 const { text, surface, focus } = vars.color;
 export const line = `1px solid color-mix(in srgb, ${text} 24%, transparent)`;
 export const tint = `color-mix(in srgb, ${focus} 12%, transparent)`;
 export const muted = style({ color: `color-mix(in srgb, ${text} 74%, transparent)`, fontSize: '.875em' });
-export const error = style({ color: `light-dark(${colors.red[9]}, ${colors.red[3]})` });
+export const error = style([fade, { color: `light-dark(${colors.red[9]}, ${colors.red[3]})` }]);
 export const row = style({
   display: 'flex',
   gap: '.5em',
@@ -176,7 +177,11 @@ export const link = style([
     textDecoration: 'underline',
     textUnderlineOffset: '.16em',
     overflowWrap: 'anywhere',
-    selectors: { '&[aria-disabled=true]': { opacity: 0.55, cursor: 'not-allowed' } },
+    '@media': { [allowed]: { transition: `text-underline-offset ${quick}, color ${quick}` } },
+    selectors: {
+      '&:hover:not([aria-disabled=true])': { textUnderlineOffset: '.25em' },
+      '&[aria-disabled=true]': { opacity: 0.55, cursor: 'not-allowed' },
+    },
   },
 ]);
 export const hidden = style({
@@ -353,13 +358,29 @@ export const imageFrame = style({
 });
 globalStyle(`${imageFrame} > *`, { gridArea: '1 / 1', maxInlineSize: '100%' });
 globalStyle(`${imageFrame} > img:not(:last-child)`, { opacity: 0 });
-export const imagePlaceholder = style({ display: 'grid', placeItems: 'center', overflow: 'hidden' });
-export const imageFallback = style({
-  display: 'inline-grid',
-  maxInlineSize: '100%',
-  placeItems: 'center',
-  overflowWrap: 'anywhere',
+globalStyle(`${imageFrame} > img:last-child`, {
+  '@media': { [allowed]: { transition: `opacity ${quick}`, '@starting-style': { opacity: 0 } } },
 });
+export const cropSelection = style({
+  position: 'absolute',
+  border: `2px solid ${focus}`,
+  boxShadow: `0 0 0 100vmax ${alpha(colors.black, 0.5)}`,
+  selectors: {
+    '&:not([data-disabled])': { cursor: 'move' },
+    ':active > &:not([data-disabled])': { boxShadow: `0 0 0 100vmax ${alpha(colors.black, 0.32)}` },
+  },
+  '@media': { [allowed]: { transition: `box-shadow ${quick}` } },
+});
+export const imagePlaceholder = style({ display: 'grid', placeItems: 'center', overflow: 'hidden' });
+export const imageFallback = style([
+  fade,
+  {
+    display: 'inline-grid',
+    maxInlineSize: '100%',
+    placeItems: 'center',
+    overflowWrap: 'anywhere',
+  },
+]);
 export const avatar = style({
   display: 'inline-grid',
   flexShrink: 0,
