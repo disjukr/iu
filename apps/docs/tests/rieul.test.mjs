@@ -32,6 +32,28 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       await expect(page).toHaveTitle(screens.find(([key]) => key === id)[1] + ' · Rieul · iu');
       await expect(page.locator('.r-shell')).toBeVisible();
     };
+    const sameHeight = async (root, selector, height) => {
+      const sizes = () =>
+        root
+          .locator(selector)
+          .evaluateAll((elements) => [
+            ...new Set(elements.map((el) => el.getBoundingClientRect().height).filter(Boolean)),
+          ]);
+      await expect.poll(sizes, { message: selector }).toEqual([height]);
+    };
+    const fileRows = [
+      '.r-file-nav',
+      '.r-file-path',
+      '.r-crumbs > button',
+      '.r-edit-path',
+      '.r-file-path > input',
+      '.r-table tr',
+      '.r-table th',
+      '.r-table th button',
+      '.r-table td',
+      '.r-filename',
+      '.r-status',
+    ].join(', ');
     const clickRow = (title) => page.locator('.r-row').filter({ hasText: title }).first().click();
     await t.test('the guide and keyboard picker reach every named screen', async () => {
       await page.goto(url + '#/rieul');
@@ -65,11 +87,14 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       try {
         await touch.goto(url + 'rieul.html#/files');
         const edit = touch.getByRole('button', { name: 'Edit path' });
+        await expect(edit).toBeVisible();
+        await sameHeight(touch, fileRows, 40);
         await edit.tap();
         const path = touch.getByRole('textbox', { name: 'Path', exact: true });
         await expect(path).toBeFocused();
         await expect(path).toHaveValue('/Users/jongchan/Projects/Field notes');
         await expect(path).toBeInViewport({ ratio: 1 });
+        await sameHeight(touch, fileRows, 40);
         await path.press('Escape');
         const pick = touch.getByRole('button', { name: 'Tabs in pane 1' });
         await pick.tap();
@@ -112,6 +137,75 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
         await touch.close();
       }
     });
+
+    await t.test(
+      'the address, headers, entries and footer match a compact button in every file view',
+      async () => {
+        await screen('files');
+        const open = page.locator('.r-file-buttons').getByRole('button', { name: 'Open', exact: true });
+        const compact = (await open.boundingBox()).height;
+        assert.equal(compact, 28);
+        await sameHeight(page, fileRows, compact);
+        await sameHeight(page, '.r-rail-top, .r-rail-title, .r-tool, .r-toggle, .r-rail footer', compact);
+        await sameHeight(page, '[role=tablist], [role=tab], .r-inspector .r-facts > div', compact);
+        const first = page.locator('.r-dir-table tbody tr').first();
+        const y = (await first.boundingBox()).y;
+        await button('Edit path').click();
+        await expect(field('Path')).toBeFocused();
+        await sameHeight(page, fileRows, compact);
+        assert.equal((await first.boundingBox()).y, y);
+        await field('Path').press('Escape');
+        await button('Find files').click();
+        await sameHeight(page, '.r-find, .r-find input', compact);
+        await button('Courtyard.svg').hover();
+        const rows = page.locator('.r-dir-table tbody');
+        await expect(rows.locator('tr[data-selected]')).toHaveCount(1);
+        const decorated = await rows.locator('tr, td, .r-filename').evaluateAll((els) =>
+          els
+            .filter((el) => {
+              const css = getComputedStyle(el);
+              return (
+                el.getBoundingClientRect().height &&
+                (css.boxShadow !== 'none' ||
+                  [
+                    'borderTopWidth',
+                    'borderBottomWidth',
+                    'borderLeftWidth',
+                    'borderRightWidth',
+                    'borderTopLeftRadius',
+                    'borderTopRightRadius',
+                    'borderBottomLeftRadius',
+                    'borderBottomRightRadius',
+                  ].some((key) => parseFloat(css[key]) !== 0))
+              );
+            })
+            .map((el) => el.innerText),
+        );
+        assert.deepEqual(decorated, []);
+        await screen('trash');
+        await sameHeight(page, fileRows, compact);
+        for (const id of ['processes', 'windows']) {
+          await screen(id);
+          await sameHeight(page, '.r-table tr, .r-bar, .r-status', compact);
+          if (id === 'processes') {
+            await button('Show tree').click();
+            await sameHeight(page, '[role=treeitem]', compact);
+          }
+        }
+        for (const id of ['image', 'pdf', 'hex', 'markdown']) {
+          await screen(id);
+          await sameHeight(page, '.r-bar, .r-view-status, .r-zoom, .r-hex-line', compact);
+        }
+        await screen('daemon');
+        await sameHeight(
+          page,
+          '.r-overview .r-section > .r-line, .r-overview .r-row, .r-overview .r-facts > div, .r-version, .r-coverage',
+          40,
+        );
+        await screen('apps');
+        await sameHeight(page, '.r-app', 40);
+      },
+    );
 
     await t.test('register, pair, rename and remove a machine', async () => {
       await screen('empty');

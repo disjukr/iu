@@ -309,7 +309,7 @@ function Updates(p: PanelProps) {
             <div>
               <strong>{current() ? 'Up to date' : 'Rieul ' + version()}</strong>
               <small>
-                {current() ? 'Latest installed version' : 'Improved display scaling and file previews'}
+                {current() ? 'Latest installed version' : 'Display and preview fixes'}
               </small>
             </div>
             <Show when={progress() == null && !current()}>
