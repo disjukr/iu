@@ -2,7 +2,6 @@ import { Button, Card, Code, CodeBlock, Heading, Paragraph, Prose, Text, root, t
 
 export function Typography() {
   return <section id="typography">
-          <Text as="p" class="eyebrow">FOUNDATIONS</Text>
           <Heading as="h1" size="xl">Typography</Heading>
           <Card variant="glass" class="type-specimen"><Text as="p" size="sm">Aa</Text><Text>The quick brown fox jumps over the lazy dog.</Text></Card>
           <dl class="specs"><div><dt>Font family</dt><dd>{typography.fontFamily}</dd></div><div><dt>Size / Line height</dt><dd>{typography.fontSize} / {typography.lineHeight}</dd></div><div><dt>Weight</dt><dd>{typography.fontWeight}</dd></div></dl>

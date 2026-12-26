@@ -1,12 +1,11 @@
 import { createSignal } from 'solid-js';
-import { Button, Code, CodeBlock, Heading, Input, Paragraph, Text, glass, root } from 'iu';
+import { Button, Code, CodeBlock, Heading, Input, Paragraph, glass, root } from 'iu';
 
 export function InputPage() {
   const [dark, setDark] = createSignal(false);
   const [submitted, setSubmitted] = createSignal('');
 
   return <section id="input">
-    <Text as="p" class="eyebrow">INPUTS</Text>
     <Heading as="h1" size="xl">Input</Heading>
     <Paragraph>Enter text in a native form field. Use <Code>label</Code> to give the field a visible name.</Paragraph>
 

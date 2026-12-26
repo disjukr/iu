@@ -1,8 +1,7 @@
-import { Button, ButtonGroup, Code, CodeBlock, Heading, Paragraph, Text, glass, root } from 'iu';
+import { Button, ButtonGroup, Code, CodeBlock, Heading, Paragraph, glass, root } from 'iu';
 
 export function ButtonGroupPage() {
   return <section id="button-group">
-          <Text as="p" class="eyebrow">COMPONENTS</Text>
           <Heading as="h1" size="xl">ButtonGroup</Heading>
           <Paragraph>Join related actions into a shared visual boundary, horizontally or vertically.</Paragraph>
           <Heading as="h2">Examples</Heading>

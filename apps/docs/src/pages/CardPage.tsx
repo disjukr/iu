@@ -5,7 +5,6 @@ export function CardPage() {
   const [archived, setArchived] = createSignal(0);
 
   return <section id="card">
-    <Text as="p" class="eyebrow">CONTENT</Text>
     <Heading as="h1" size="xl">Card</Heading>
     <Paragraph>Group related content on a surface. Choose a semantic container, a link, a button, or a label for a native selection control.</Paragraph>
 
@@ -29,7 +28,7 @@ export function CardPage() {
     <Text as="p" role="status">{archived()} archived</Text>
 
     <Heading as="h2">Selection</Heading>
-    <Paragraph>Click the card or focus its radio button to select a delivery option. Use checkboxes for independent choices.</Paragraph>
+    <Paragraph>Use radio buttons for a single choice and checkboxes for independent choices.</Paragraph>
     <RadioGroup legend="Delivery options" name="delivery">
       <div class="component-grid">
         <Card as="label"><Radio padding="fit" value="standard" checked /> Standard delivery</Card>

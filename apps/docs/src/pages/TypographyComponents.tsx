@@ -62,7 +62,6 @@ const examples = {
 export function TypographyComponentPage(props: { name: keyof typeof examples }) {
   const example = () => examples[props.name];
   return <section>
-    <Text as="p" class="eyebrow">TYPOGRAPHY</Text>
     <Heading as="h1" size="xl">{props.name}</Heading>
     <Paragraph>{example().description}</Paragraph>
     <Heading as="h2">Example</Heading>

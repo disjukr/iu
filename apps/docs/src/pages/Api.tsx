@@ -1,8 +1,7 @@
-import { Code, Heading, Paragraph, Text } from 'iu';
+import { Code, Heading, Paragraph } from 'iu';
 
 export function Api() {
   return <section id="api">
-          <Text as="p" class="eyebrow">FOUNDATIONS</Text>
           <Heading as="h1" size="xl">API reference</Heading>
           <div class="table-scroll"><table><thead><tr><th>Export</th><th>Purpose</th></tr></thead><tbody>{[
             ['root / unroot', 'Start or stop the scoped reset and inherited defaults'],

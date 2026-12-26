@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js';
-import { Button, Code, CodeBlock, Heading, Paragraph, Switch, Text, glass, root } from 'iu';
+import { Button, Code, CodeBlock, Heading, Paragraph, Switch, glass, root } from 'iu';
 
 export function SwitchPage() {
   const [updates, setUpdates] = createSignal(false);
@@ -7,7 +7,6 @@ export function SwitchPage() {
   const [dark, setDark] = createSignal(false);
 
   return <section id="switch">
-    <Text as="p" class="eyebrow">INPUTS</Text>
     <Heading as="h1" size="xl">Switch</Heading>
     <Paragraph>Use a switch for a setting that takes effect as soon as it changes.</Paragraph>
 

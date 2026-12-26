@@ -1,5 +1,5 @@
 import { createSignal } from 'solid-js';
-import { Button, Checkbox, Code, CodeBlock, Heading, Paragraph, Text, glass, root } from 'iu';
+import { Button, Checkbox, Code, CodeBlock, Heading, Paragraph, glass, root } from 'iu';
 
 export function CheckboxPage() {
   const [dark, setDark] = createSignal(false);
@@ -8,7 +8,6 @@ export function CheckboxPage() {
   const [sms, setSms] = createSignal(false);
 
   return <section id="checkbox">
-    <Text as="p" class="eyebrow">INPUTS</Text>
     <Heading as="h1" size="xl">Checkbox</Heading>
     <Paragraph>Use a checkbox for an independent on or off choice. Set <Code>label</Code> to display text beside the control.</Paragraph>
 

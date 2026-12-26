@@ -1,9 +1,8 @@
-import { Code, Heading, Paragraph, Text, colors } from 'iu';
+import { Code, Heading, Paragraph, colors } from 'iu';
 
 export function Colors() {
   const palette = Object.entries(colors).filter((entry): entry is [string, string[]] => Array.isArray(entry[1]));
   return <section id="colors">
-          <Text as="p" class="eyebrow">FOUNDATIONS</Text>
           <Heading as="h1" size="xl">Colors</Heading>
           <Paragraph>Open Color 1.9.1. Access shades with <Code>colors.blue[7]</Code>.</Paragraph>
           <div class="palette">{palette.map(([name, shades]) => <div class="palette-row">

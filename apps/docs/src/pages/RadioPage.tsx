@@ -1,11 +1,10 @@
 import { createSignal } from 'solid-js';
-import { Button, Code, CodeBlock, Heading, Paragraph, Radio, RadioGroup, Text, glass, root } from 'iu';
+import { Button, Code, CodeBlock, Heading, Paragraph, Radio, RadioGroup, glass, root } from 'iu';
 
 export function RadioPage() {
   const [dark, setDark] = createSignal(false);
   const [applied, setApplied] = createSignal('');
   return <section id="radio">
-    <Text as="p" class="eyebrow">INPUTS</Text>
     <Heading as="h1" size="xl">Radio</Heading>
     <Paragraph>Choose one option in a RadioGroup. Set the label prop to give each radio an accessible name and align its text with the control.</Paragraph>
 

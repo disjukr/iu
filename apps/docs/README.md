@@ -3,6 +3,8 @@
 The site uses hash routes so direct links and refreshes work on static hosting
 without server rewrite rules. Each guide and component lives in its own module
 under `src/pages` and loads on demand.
+The component index keeps its filter in the hash, for example
+`#/components?q=vertical`. Refreshing the page or navigating back restores it.
 
 ## Adding component documentation
 

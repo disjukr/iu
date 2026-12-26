@@ -12,7 +12,6 @@ const sample = `import { Button } from 'iu';
 export function CodeBlockPage() {
   const [dark, setDark] = createSignal(false);
   return <section id="code-block">
-    <Text as="p" class="eyebrow">CONTENT</Text>
     <Heading as="h1" size="xl">CodeBlock</Heading>
     <Paragraph>Display readable source code with Shiki syntax highlighting. A monospace font inherits the surrounding size, weight, line height, and letter spacing. Indentation and line breaks are preserved; long lines scroll horizontally.</Paragraph>
     <Heading as="h2">Examples</Heading>

@@ -1,5 +1,5 @@
 import { createSignal, lazy } from 'solid-js';
-import { Button, CodeBlock, Heading, Paragraph, Stack, Text, glass, root, type JSX } from 'iu';
+import { Button, CodeBlock, Heading, Paragraph, Stack, glass, root, type JSX } from 'iu';
 import type { DocPage } from '../catalog';
 
 const demos = import.meta.glob<{ default: () => JSX.Element }>('./examples/*.tsx');
@@ -23,17 +23,14 @@ function example(
           [rtl, setRtl] = createSignal(false);
         return (
           <section id={slug}>
-            <Text as="p" class="eyebrow">
-              {group.toUpperCase()}
-            </Text>
             <Heading as="h1" size="xl">
               {title}
             </Heading>
             <Paragraph>{description}</Paragraph>
-            <Heading as="h2">Examples</Heading>
             <div class={[root, glass, 'demo']} data-theme={dark() ? 'dark' : 'light'}>
-              <Stack gap="1.5em">
-                <Stack direction="row" wrap>
+              <div class="demo-header">
+                <Heading as="h2" size="xs">Example</Heading>
+                <Stack direction="row" gap="0.5em" wrap>
                   <Button
                     padding="fit"
                     aria-pressed={dark() ? 'true' : 'false'}
@@ -49,10 +46,10 @@ function example(
                     RTL
                   </Button>
                 </Stack>
-                <div class="example" dir={rtl() ? 'rtl' : 'ltr'}>
-                  <Demo />
-                </div>
-              </Stack>
+              </div>
+              <div class="example" dir={rtl() ? 'rtl' : 'ltr'}>
+                <Demo />
+              </div>
             </div>
             <Heading as="h2">Usage</Heading>
             <CodeBlock copyable code={code} aria-label={title + ' example'} />
@@ -394,7 +391,7 @@ export const examples: DocPage[] = [
     'image',
     'Content',
     'Display an image with loading and error states.',
-    'src and alt are required. Supply placeholder and fallback for pending or failed images.',
+    'Set width and height to reserve space. Use placeholder while loading and fallback for a failed request.',
     'Use empty alt text for decoration.',
   ),
   example(
@@ -635,7 +632,7 @@ export const examples: DocPage[] = [
     'Actions',
     'Expose floating shortcuts.',
     'label names the fixed button and actions populate the menu.',
-    'Look for the Actions button at the bottom corner. Escape dismisses the menu.',
+    'Escape closes the menu and returns focus to the trigger.',
   ),
   example(
     'Listbox',

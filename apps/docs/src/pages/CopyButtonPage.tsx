@@ -1,10 +1,9 @@
 import { createSignal } from 'solid-js';
-import { CodeBlock, CopyButton, Heading, Paragraph, Text, colors, glass, root } from 'iu';
+import { CodeBlock, CopyButton, Heading, Paragraph, colors, glass, root } from 'iu';
 
 export function CopyButtonPage() {
   const [text, setText] = createSignal('pnpm install');
   return <section id="copy-button">
-    <Text as="p" class="eyebrow">ACTIONS</Text>
     <Heading as="h1" size="xl">CopyButton</Heading>
     <Paragraph>Copy text to the clipboard with a button. Material Symbols icons and a live status announcement provide feedback for success, progress, and failure.</Paragraph>
     <Heading as="h2">Examples</Heading>

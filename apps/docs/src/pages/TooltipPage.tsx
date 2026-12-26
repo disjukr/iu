@@ -1,11 +1,10 @@
 import { createSignal } from 'solid-js';
-import { Button, CodeBlock, Heading, Paragraph, Text, Tooltip, colors, glass, root } from 'iu';
+import { Button, CodeBlock, Heading, Paragraph, Tooltip, colors, glass, root } from 'iu';
 
 export function TooltipPage() {
   const [dark, setDark] = createSignal(false);
   const [open, setOpen] = createSignal(false);
   return <section id="tooltip">
-    <Text as="p" class="eyebrow">OVERLAYS</Text>
     <Heading as="h1" size="xl">Tooltip</Heading>
     <Paragraph>Add a short, non-interactive description to a control. Hover over a trigger or focus it with Tab. Press Escape to dismiss the description without moving focus.</Paragraph>
     <Heading as="h2">Examples</Heading>

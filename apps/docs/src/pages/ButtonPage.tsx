@@ -1,4 +1,4 @@
-import { Button, Code, CodeBlock, Heading, Paragraph, Text, colors, glass, root } from 'iu';
+import { Button, Code, CodeBlock, Heading, Paragraph, colors, glass, root } from 'iu';
 import { createSignal } from 'solid-js';
 
 export function ButtonPage() {
@@ -6,7 +6,6 @@ export function ButtonPage() {
   const [dark, setDark] = createSignal(false);
   const [saved, setSaved] = createSignal(false);
   return <section id="button">
-          <Text as="p" class="eyebrow">COMPONENTS</Text>
           <Heading as="h1" size="xl">Button</Heading>
           <Paragraph>Trigger an action with a native button. Choose a variant to express its importance.</Paragraph>
           <Heading as="h2">Examples</Heading>

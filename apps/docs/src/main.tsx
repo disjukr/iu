@@ -1,12 +1,13 @@
-import { Heading, Paragraph, Text, root } from 'iu';
-import { createSignal, onCleanup, Loading } from 'solid-js';
+import chevronRight from '@iconify-icons/material-symbols/chevron-right';
+import { Heading, Icon, Paragraph, Text, root } from 'iu';
+import { createMemo, createSignal, For, onCleanup, Loading, onSettled } from 'solid-js';
 import { render } from '@solidjs/web';
 import { components, matchesSearch, pages } from './catalog';
 import 'iu/styles.css';
 import './styles.css';
 
 function route() {
-  const hash = location.hash.slice(1);
+  const hash = location.hash.slice(1).split('?')[0];
   if (!hash) return '/introduction';
   // Preserve links from the original single-page documentation.
   if (!hash.startsWith('/')) return hash === 'examples' ? '/components' : ['button', 'button-group'].includes(hash) ? `/components/${hash}` : `/${hash}`;
@@ -14,19 +15,32 @@ function route() {
 }
 
 function ComponentIndex() {
-  const [query, setQuery] = createSignal('');
-  const filtered = () => components.filter(page => matchesSearch(page, query()));
+  const readQuery = () => new URLSearchParams(location.hash.split('?')[1]).get('q') ?? '';
+  const [query, setQuery] = createSignal(readQuery());
+  const restore = () => setQuery(readQuery());
+  window.addEventListener('hashchange', restore);
+  onCleanup(() => window.removeEventListener('hashchange', restore));
+  const filtered = createMemo(() => components.filter(page => matchesSearch(page, query())));
+  function search(value: string) {
+    setQuery(value);
+    history.replaceState(history.state, '', '#/components' + (value ? '?' + new URLSearchParams({ q: value }) : ''));
+  }
   return <section>
-    <Text as="p" class="eyebrow">COMPONENTS</Text>
     <Heading as="h1" size="xl">Components</Heading>
-    <Paragraph>Find a component, explore its examples, and learn how to use it.</Paragraph>
-    <label class="search-label" for="component-search">Find a component</label>
-    <input id="component-search" class="search" type="search" placeholder="Name, purpose, or keyword…" value={query()} onInput={event => setQuery(event.currentTarget.value)} />
-    <Text as="p" size="sm" role="status">{filtered().length} components</Text>
-    <div class="component-grid">{filtered().map(page => <a class="component-card" href={`#${page.path}`}>
-      <Text class="eyebrow">{page.group}</Text><Heading as="h2" size="sm">{page.title}</Heading><Paragraph>{page.description}</Paragraph>
-    </a>)}</div>
-    {filtered().length === 0 && <Paragraph>No matching components. Try another name or keyword.</Paragraph>}
+    <div class="filter-label">
+      <label class="search-label" for="component-search">Find a component</label>
+      <Text size="sm" role="status">
+        {filtered().length ? filtered().length + (filtered().length === 1 ? ' component' : ' components') : 'No matching components.'}
+      </Text>
+    </div>
+    <input id="component-search" class="search" type="search" placeholder="Name, purpose, or keyword" value={query()} onInput={event => search(event.currentTarget.value)} />
+    <div class="component-list">
+      <For each={filtered()}>{page => <a class="component-card" href={'#' + page.path}>
+        <Heading as="h2" size="xs">{page.title}</Heading>
+        <span>{page.description}</span>
+        <Icon icon={chevronRight} />
+      </a>}</For>
+    </div>
   </section>;
 }
 
@@ -35,10 +49,43 @@ function App() {
   const [query, setQuery] = createSignal('');
   const [menuOpen, setMenuOpen] = createSignal(false);
   let main: HTMLElement | undefined;
+  let sections: HTMLDivElement;
+  let toggle: HTMLButtonElement;
+
+  function showActiveLink() {
+    if (!sections.clientHeight) return;
+    const link = sections.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!link) {
+      sections.scrollTop = 0;
+      return;
+    }
+    const bounds = sections.getBoundingClientRect();
+    const target = link.getBoundingClientRect();
+    if (target.bottom > bounds.bottom || target.top < bounds.top) {
+      sections.scrollTop += target.top - bounds.top - sections.clientHeight / 2;
+    }
+  }
+  onSettled(showActiveLink);
+  function toggleMenu() {
+    setMenuOpen(!menuOpen());
+    onSettled(showActiveLink);
+  }
+  function dismissMenu(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || !menuOpen() || event.defaultPrevented) return;
+    setMenuOpen(false);
+    toggle.focus();
+  }
+  function selectLink(event: MouseEvent) {
+    // A link to the current page won't trigger hashchange.
+    if (menuOpen() && (event.target as Element).closest('a')?.hash === location.hash) navigate();
+  }
   const current = () => pages.find(page => page.path === path());
   const neighbors = () => {
     const index = components.findIndex(page => page.path === path());
-    return [components[index - 1], components[index + 1]].filter(Boolean);
+    return [
+      { label: 'Previous', page: components[index - 1] },
+      { label: 'Next', page: components[index + 1] },
+    ].filter(entry => entry.page);
   };
   const title = () => path() === '/components' ? 'Components' : current()?.title ?? 'Page not found';
   document.title = `${title()} — iu`;
@@ -48,35 +95,45 @@ function App() {
     setMenuOpen(false);
     setQuery('');
     document.title = `${next === '/components' ? 'Components' : pages.find(page => page.path === next)?.title ?? 'Page not found'} — iu`;
-    requestAnimationFrame(() => { window.scrollTo(0, 0); main?.focus({ preventScroll: true }); });
+    requestAnimationFrame(() => { window.scrollTo(0, 0); main?.focus({ preventScroll: true }); showActiveLink(); });
   }
   window.addEventListener('hashchange', navigate);
   onCleanup(() => window.removeEventListener('hashchange', navigate));
   const groups = () => [...new Set(pages.map(page => page.group))];
-  const results = () => pages.filter(page => matchesSearch(page, query()));
+  const results = createMemo(() => pages.filter(page => matchesSearch(page, query())));
 
   return <div class={['site', root]}>
     <a class="skip-link" href="#content" onClick={event => { event.preventDefault(); main?.focus(); }}>Skip to content</a>
-    <header class="header">
-      <a href="#/introduction" class="wordmark" aria-label="iu home">iu<span> / UI components</span></a>
-      <span class="version">0.0.0</span>
-      <button class="menu-toggle" type="button" aria-expanded={menuOpen() ? 'true' : 'false'} aria-controls="docs-navigation" onClick={() => setMenuOpen(value => !value)}>Documentation</button>
+    <header class="header" onKeyDown={dismissMenu}>
+      <div class="header-inner">
+        <a href="#/introduction" class="wordmark" aria-label="iu home">iu<span>Documentation</span></a>
+        <button class="menu-toggle" type="button" aria-expanded={menuOpen() ? 'true' : 'false'} aria-controls="docs-navigation" ref={el => { toggle = el; }} onClick={toggleMenu}>Documentation</button>
+      </div>
     </header>
     <div class="layout">
-      <nav id="docs-navigation" class={['sidebar', menuOpen() && 'menu-open']} aria-label="Documentation navigation">
+      <nav id="docs-navigation" onClick={selectLink} onKeyDown={dismissMenu} class={['sidebar', menuOpen() && 'menu-open']} aria-label="Documentation navigation">
         <label class="search-label" for="docs-search">Search documentation</label>
-        <input id="docs-search" class="search" type="search" placeholder="Search documentation…" value={query()} onInput={event => setQuery(event.currentTarget.value)} />
-        <a href="#/components" aria-current={path() === '/components' ? 'page' : undefined}>All components <span>{components.length}</span></a>
-        {groups().map(group => <div class="nav-group" hidden={!results().some(page => page.group === group)}>
-          <Heading as="h2" class="nav-label">{group}</Heading>
-          {results().filter(page => page.group === group).sort((a, b) => a.kind === 'component' && b.kind === 'component' ? a.title.localeCompare(b.title) : 0).map(page =>
-            <a href={`#${page.path}`} aria-current={path() === page.path ? 'page' : undefined}>{page.title}</a>)}
-        </div>)}
+        <input id="docs-search" class="search" type="search" value={query()} onInput={event => {
+          setQuery(event.currentTarget.value);
+          sections.scrollTop = 0;
+          if (!event.currentTarget.value) onSettled(showActiveLink);
+        }} />
+        <a href="#/components" aria-current={path() === '/components' ? 'page' : undefined}>All components</a>
+        <div class="nav-sections" ref={el => { sections = el; }}>
+          {groups().map(group => <div class="nav-group" hidden={!results().some(page => page.group === group)}>
+            <Heading as="h2" class="nav-label">{group}</Heading>
+            {results().filter(page => page.group === group).sort((a, b) => a.kind === 'component' && b.kind === 'component' ? a.title.localeCompare(b.title) : 0).map(page =>
+              <a href={`#${page.path}`} aria-current={path() === page.path ? 'page' : undefined}>{page.title}</a>)}
+          </div>)}
+        </div>
         {query().trim() && <Text as="p" size="sm" role="status">{results().length ? `${results().length} results` : 'No matching documentation.'}</Text>}
       </nav>
       <main id="content" ref={el => { main = el; }} tabindex={-1}>
         <Loading fallback={<Text as="p" size="sm" role="status">Loading documentation…</Text>}>{path() === '/components' ? <ComponentIndex /> : current() ? current()!.render() : <section><Heading as="h1" size="xl">Page not found</Heading><Paragraph>This documentation page does not exist.</Paragraph><a href="#/components">Browse components</a></section>}</Loading>
-        {current()?.kind === 'component' && <div class="page-links"><a href="#/components">← All components</a>{neighbors().map(page => <a href={`#${page.path}`}>{page.title} →</a>)}</div>}
+        {current()?.kind === 'component' && <div class="page-links">
+          <a href="#/components">All components</a>
+          {neighbors().map(({ page, label }) => <a href={`#${page.path}`}><span>{label}</span> {page.title}</a>)}
+        </div>}
       </main>
     </div>
   </div>;
