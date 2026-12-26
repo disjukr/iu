@@ -1,0 +1,107 @@
+kind	package	start	end	downloads	url
+system	@ark-ui/react	2026-11-27	2026-12-24	6195822	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@ark-ui/react
+system	@ark-ui/solid	2026-11-27	2026-12-24	542264	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@ark-ui/solid
+system	@base-ui/react	2026-11-27	2026-12-24	138123620	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@base-ui/react
+system	@blueprintjs/core	2026-11-27	2026-12-24	1808987	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@blueprintjs/core
+system	@carbon/react	2026-11-27	2026-12-24	803222	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@carbon/react
+system	@chakra-ui/react	2026-11-27	2026-12-24	9446009	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@chakra-ui/react
+system	@fluentui/react-components	2026-11-27	2026-12-24	2955909	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@fluentui/react-components
+system	@headlessui/react	2026-11-27	2026-12-24	39729499	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@headlessui/react
+system	@heroui/react	2026-11-27	2026-12-24	4644622	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@heroui/react
+system	@kobalte/core	2026-11-27	2026-12-24	31055302	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@kobalte/core
+system	@mantine/core	2026-11-27	2026-12-24	17343942	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@mantine/core
+system	@mui/material	2026-11-27	2026-12-24	60884350	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@mui/material
+system	@primer/react	2026-11-27	2026-12-24	303558	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@primer/react
+Radix	@radix-ui/react-accordion	2026-11-27	2026-12-24	253602919	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-accordion
+Radix	@radix-ui/react-alert-dialog	2026-11-27	2026-12-24	247634755	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-alert-dialog
+Radix	@radix-ui/react-aspect-ratio	2026-11-27	2026-12-24	200573592	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-aspect-ratio
+Radix	@radix-ui/react-avatar	2026-11-27	2026-12-24	261260596	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-avatar
+Radix	@radix-ui/react-checkbox	2026-11-27	2026-12-24	277442397	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-checkbox
+Radix	@radix-ui/react-collapsible	2026-11-27	2026-12-24	281333783	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-collapsible
+Radix	@radix-ui/react-context-menu	2026-11-27	2026-12-24	216243464	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-context-menu
+Radix	@radix-ui/react-dialog	2026-11-27	2026-12-24	415027693	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-dialog
+Radix	@radix-ui/react-dropdown-menu	2026-11-27	2026-12-24	319425298	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-dropdown-menu
+Radix	@radix-ui/react-form	2026-11-27	2026-12-24	123377489	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-form
+Radix	@radix-ui/react-hover-card	2026-11-27	2026-12-24	224648056	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-hover-card
+Radix	@radix-ui/react-label	2026-11-27	2026-12-24	292138035	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-label
+Radix	@radix-ui/react-navigation-menu	2026-11-27	2026-12-24	214305569	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-navigation-menu
+Radix	@radix-ui/react-one-time-password-field	2026-11-27	2026-12-24	121164431	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-one-time-password-field
+Radix	@radix-ui/react-popover	2026-11-27	2026-12-24	328098374	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-popover
+Radix	@radix-ui/react-portal	2026-11-27	2026-12-24	496000457	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-portal
+Radix	@radix-ui/react-progress	2026-11-27	2026-12-24	245684447	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-progress
+Radix	@radix-ui/react-radio-group	2026-11-27	2026-12-24	251875329	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-radio-group
+Radix	@radix-ui/react-scroll-area	2026-11-27	2026-12-24	251969197	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-scroll-area
+Radix	@radix-ui/react-select	2026-11-27	2026-12-24	303268157	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-select
+Radix	@radix-ui/react-separator	2026-11-27	2026-12-24	287379530	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-separator
+Radix	@radix-ui/react-slider	2026-11-27	2026-12-24	238136048	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-slider
+Radix	@radix-ui/react-switch	2026-11-27	2026-12-24	274109416	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-switch
+Radix	@radix-ui/react-tabs	2026-11-27	2026-12-24	343008054	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-tabs
+Radix	@radix-ui/react-toast	2026-11-27	2026-12-24	201243642	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-toast
+Radix	@radix-ui/react-toggle	2026-11-27	2026-12-24	287195020	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-toggle
+Radix	@radix-ui/react-toggle-group	2026-11-27	2026-12-24	238698362	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-toggle-group
+Radix	@radix-ui/react-toolbar	2026-11-27	2026-12-24	134771178	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-toolbar
+Radix	@radix-ui/react-tooltip	2026-11-27	2026-12-24	315413902	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-tooltip
+Radix	@radix-ui/react-visually-hidden	2026-11-27	2026-12-24	369943492	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/react-visually-hidden
+system	@radix-ui/themes	2026-11-27	2026-12-24	6685415	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@radix-ui/themes
+React Aria	@react-aria/button	2026-11-27	2026-12-24	11986759	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@react-aria/button
+React Aria	@react-aria/calendar	2026-11-27	2026-12-24	9596890	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@react-aria/calendar
+React Aria	@react-aria/checkbox	2026-11-27	2026-12-24	10680231	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@react-aria/checkbox
+React Aria	@react-aria/combobox	2026-11-27	2026-12-24	9483453	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@react-aria/combobox
+React Aria	@react-aria/datepicker	2026-11-27	2026-12-24	10232822	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@react-aria/datepicker
+React Aria	@react-aria/dialog	2026-11-27	2026-12-24	11395821	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@react-aria/dialog
+React Aria	@react-aria/listbox	2026-11-27	2026-12-24	10689529	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@react-aria/listbox
+React Aria	@react-aria/menu	2026-11-27	2026-12-24	10655548	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@react-aria/menu
+React Aria	@react-aria/numberfield	2026-11-27	2026-12-24	8870153	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@react-aria/numberfield
+React Aria	@react-aria/radio	2026-11-27	2026-12-24	9703596	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@react-aria/radio
+React Aria	@react-aria/select	2026-11-27	2026-12-24	6920412	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@react-aria/select
+React Aria	@react-aria/slider	2026-11-27	2026-12-24	9816486	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@react-aria/slider
+React Aria	@react-aria/switch	2026-11-27	2026-12-24	9869821	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@react-aria/switch
+React Aria	@react-aria/table	2026-11-27	2026-12-24	8330037	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@react-aria/table
+React Aria	@react-aria/tabs	2026-11-27	2026-12-24	9227095	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@react-aria/tabs
+React Aria	@react-aria/tag	2026-11-27	2026-12-24	6360872	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@react-aria/tag
+React Aria	@react-aria/textfield	2026-11-27	2026-12-24	10624134	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@react-aria/textfield
+React Aria	@react-aria/toast	2026-11-27	2026-12-24	7031440	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@react-aria/toast
+React Aria	@react-aria/tooltip	2026-11-27	2026-12-24	8914156	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@react-aria/tooltip
+other	@tanstack/react-table	2026-11-27	2026-12-24	159231527	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@tanstack/react-table
+other	@tanstack/react-virtual	2026-11-27	2026-12-24	194347061	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@tanstack/react-virtual
+other	@tiptap/react	2026-11-27	2026-12-24	138611293	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/@tiptap/react
+system	antd	2026-11-27	2026-12-24	22726404	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/antd
+other	cmdk	2026-11-27	2026-12-24	205328465	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/cmdk
+other	downshift	2026-11-27	2026-12-24	22242624	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/downshift
+other	embla-carousel-react	2026-11-27	2026-12-24	114662379	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/embla-carousel-react
+other	input-otp	2026-11-27	2026-12-24	117804179	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/input-otp
+other	lucide-react	2026-11-27	2026-12-24	595974708	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/lucide-react
+other	qrcode.react	2026-11-27	2026-12-24	66871132	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/qrcode.react
+system	radix-ui	2026-11-27	2026-12-24	122432144	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/radix-ui
+system	react-aria-components	2026-11-27	2026-12-24	34913635	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-aria-components
+system	react-bootstrap	2026-11-27	2026-12-24	6899806	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-bootstrap
+other	react-colorful	2026-11-27	2026-12-24	36752809	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-colorful
+other	react-datepicker	2026-11-27	2026-12-24	28612618	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-datepicker
+other	react-day-picker	2026-11-27	2026-12-24	219550315	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-day-picker
+other	react-dropzone	2026-11-27	2026-12-24	79341932	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-dropzone
+other	react-easy-crop	2026-11-27	2026-12-24	23738735	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-easy-crop
+other	react-error-boundary	2026-11-27	2026-12-24	85524096	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-error-boundary
+other	react-hook-form	2026-11-27	2026-12-24	275167420	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-hook-form
+other	react-hot-toast	2026-11-27	2026-12-24	21374001	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-hot-toast
+other	react-image-crop	2026-11-27	2026-12-24	17778078	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-image-crop
+other	react-imask	2026-11-27	2026-12-24	5543976	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-imask
+other	react-joyride	2026-11-27	2026-12-24	8869799	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-joyride
+other	react-loading-skeleton	2026-11-27	2026-12-24	6750463	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-loading-skeleton
+other	react-markdown	2026-11-27	2026-12-24	252095881	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-markdown
+other	react-number-format	2026-11-27	2026-12-24	35966389	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-number-format
+other	react-paginate	2026-11-27	2026-12-24	2995859	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-paginate
+other	react-qr-code	2026-11-27	2026-12-24	16183936	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-qr-code
+other	react-quill	2026-11-27	2026-12-24	14717516	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-quill
+other	react-resizable-panels	2026-11-27	2026-12-24	133515013	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-resizable-panels
+other	react-router-dom	2026-11-27	2026-12-24	237986663	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-router-dom
+other	react-select	2026-11-27	2026-12-24	48902781	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-select
+other	react-signature-canvas	2026-11-27	2026-12-24	7011620	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-signature-canvas
+other	react-table	2026-11-27	2026-12-24	8707905	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-table
+other	react-toastify	2026-11-27	2026-12-24	21656746	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-toastify
+other	react-virtualized	2026-11-27	2026-12-24	9821042	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-virtualized
+other	react-window	2026-11-27	2026-12-24	34821948	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/react-window
+other	recharts	2026-11-27	2026-12-24	285322399	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/recharts
+other	solid-js	2026-11-27	2026-12-24	55488695	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/solid-js
+other	sonner	2026-11-27	2026-12-24	245332631	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/sonner
+other	swiper	2026-11-27	2026-12-24	22316495	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/swiper
+other	vaul	2026-11-27	2026-12-24	127642543	https://api.npmjs.org/downloads/point/2026-11-27:2026-12-24/vaul

@@ -1,0 +1,17 @@
+repository	commit	paths
+actualbudget/actual	44ac1e6ad37c1003260d7cf5f1349c84abbddfd9	packages/desktop-client/src/
+desktop/desktop	c946f77afcd5a98804cf5ec18c713b106da5f3f7	app/src/ui/
+documenso/documenso	1af80278910157ec04783552cfeafd2ce017fbad	apps/remix/app/
+dubinc/dub	d491d094ff6d0285916338ce9df27a21690df4e8	apps/web/app/ apps/web/ui/
+element-hq/element-web	483f34012c0506e551b944bea85fb8b6656fe015	apps/web/src/
+excalidraw/excalidraw	c2afe49b0c37eef1983e65fc6a4a15d873a1fd0c	packages/excalidraw/ excalidraw-app/
+formbricks/formbricks	2925cf6e69cfa2db0ccf50a669270013dddd7c5a	apps/web/app/ apps/web/modules/
+heyform/heyform	4d89bc8f3536d9b1af30d02b63c57856f72b81b8	packages/webapp/src/ packages/form-renderer/src/
+invoiceninja/ui	3805597198e9b8d078c05597dd967e683bc6d1d2	src/
+langfuse/langfuse	c2cd4f9fa09437cfc9c0557622ea969b1822da67	web/src/
+logto-io/logto	8768ff2b08f23bf2fdb340176f21d292536120b6	packages/console/src/ packages/experience/src/ packages/account/src/
+mattermost-community/focalboard	a84bbb65e32edf972856b329417096ac413518e9	webapp/src/
+openstatusHQ/openstatus	2c1404901613fbaafe9d89361817bb9ab109b1a2	apps/dashboard/src/ apps/status-page/src/
+outline/outline	5583d46d23148dcb0113663df40770307f3229dd	app/
+umami-software/umami	71b7be542490e6b7b342e4cf6873af592fbc1833	src/app/ src/components/
+usebruno/bruno	4874a453e8977bd5d74451c9a77fb8039473e8fd	packages/bruno-app/src/
