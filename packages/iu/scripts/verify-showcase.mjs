@@ -14,11 +14,11 @@ export async function verifyShowcase(page, url) {
   await expect(cropper.locator('output')).toHaveText('{"x":32,"y":18,"width":256,"height":144}');
   const hydrated = page.locator('[data-example="Tabs"]');
   await hydrated.getByRole('tab').last().click();
-  await expect(hydrated.getByRole('tabpanel')).toHaveText('Manage your sign-in methods.');
+  await expect(hydrated.getByRole('tabpanel').getByRole('switch', { name: 'Two-step sign-in' })).toBeChecked();
   await visit('Tabs');
   await demo.getByRole('tab').first().press('ArrowRight');
   await expect(demo.getByRole('tab').last()).toBeFocused();
-  await expect(demo.getByRole('tabpanel')).toHaveText('Manage your sign-in methods.');
+  await expect(demo.getByRole('tabpanel').getByRole('switch', { name: 'Two-step sign-in' })).toBeChecked();
   const get = (name) => demo.getByRole('button', { name, exact: true });
   const key = (k) => page.keyboard.press(k);
   const text = demo.getByRole('textbox');

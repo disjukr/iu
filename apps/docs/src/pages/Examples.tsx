@@ -28,6 +28,8 @@ function example(
             <Paragraph>{description}</Paragraph>
             <Preview><Demo /></Preview>
             <Heading as="h2">Usage</Heading>
+            {code.includes('@iconify-icons/material-symbols/') &&
+              <Paragraph>Install <code>@iconify-icons/material-symbols</code> to use the icons in this example.</Paragraph>}
             <CodeBlock copyable code={code} aria-label={title + ' example'} />
             <Heading as="h2">Props</Heading>
             <Paragraph>{props}</Paragraph>
@@ -504,7 +506,7 @@ export const examples: DocPage[] = [
     'Inputs',
     'Choose or display a score.',
     'max defaults to 5. readOnly renders a labeled score.',
-    'Use arrow keys to choose a radio option.',
+    'Hover to preview a score. Click or use arrow keys to confirm it.',
   ),
   example(
     'RichTextEditor',
@@ -536,7 +538,7 @@ export const examples: DocPage[] = [
     'Inputs',
     'Adjust a number or a pair of limits.',
     'min, max and step default to 0, 100 and 1. Pass a tuple to enable a range.',
-    'The range has separate, labeled native controls. Arrow keys adjust the focused one.',
+    'Both limits share one track. Tab moves between handles and arrow keys adjust the focused value. Use formatValue for units.',
   ),
   example(
     'TagsInput',

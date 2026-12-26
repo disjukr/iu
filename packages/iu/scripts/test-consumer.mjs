@@ -20,7 +20,7 @@ try {
   cpSync(resolve('../../apps/docs/src/pages/examples'), join(dir, 'examples'), { recursive: true });
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ private: true, type: 'module', dependencies: {
     iu: `file:./${pack.filename}`, 'solid-js': '2.0.0-rc.20', '@solidjs/web': '2.0.0-rc.20',
-    '@solidjs/vite-plugin': '3.0.0-next.54', vite: '8.3.5', typescript: '5.9.3'
+    '@iconify-icons/material-symbols': '2.0.9', '@solidjs/vite-plugin': '3.0.0-next.54', vite: '8.3.5', typescript: '5.9.3'
   }}));
   runNpm(['install', '--ignore-scripts', '--no-audit', '--no-fund']);
   run(process.execPath, ['node_modules/typescript/bin/tsc', '--noEmit']);

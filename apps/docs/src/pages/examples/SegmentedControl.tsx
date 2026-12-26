@@ -1,10 +1,19 @@
-import { SegmentedControl } from 'iu';
+import { createSignal } from 'solid-js';
+import { SegmentedControl, Stack, Text } from 'iu';
 export default function Example() {
+  const [period, choose] = createSignal('day');
   const options = [
-    { value: 'design', label: 'Design' },
-    { value: 'research', label: 'Research' },
-    { value: 'support', label: 'Support' },
-    { value: 'legal', label: 'Legal', disabled: true },
+    { value: 'day', label: 'Day', dates: 'May 14', time: '4h 20m' },
+    { value: 'week', label: 'Week', dates: 'May 12–18', time: '21h 05m' },
+    { value: 'month', label: 'Month', dates: 'May', time: '86h 45m' },
   ];
-  return <SegmentedControl label="View" options={options} />;
+  const view = () => options.find((option) => option.value === period())!;
+  return (
+    <Stack align="start">
+      <SegmentedControl label="Time range" value={period()} onValueChange={choose} options={options} />
+      <output>
+        <strong>{view().time}</strong> <Text size="sm">worked · {view().dates}</Text>
+      </output>
+    </Stack>
+  );
 }
