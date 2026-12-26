@@ -89,11 +89,22 @@ export const item = style({
   alignItems: 'center',
   blockSize: '100%',
   maxInlineSize: 'min(15em, 100%)',
-  borderRadius: '.46em',
+  borderRadius: '999px',
+  isolation: 'isolate',
   color: quiet,
   selectors: {
-    '&:hover': { backgroundColor: hover },
-    '&[data-selected]': { color: vars.color.text, backgroundColor: frost, boxShadow: lift },
+    // Leave room around the glass without shrinking the tab's hit area.
+    '&::after': {
+      content: '""',
+      position: 'absolute',
+      zIndex: -1,
+      inset: '2px 0',
+      pointerEvents: 'none',
+      borderRadius: 'inherit',
+    },
+    '&:hover::after': { backgroundColor: hover },
+    '&[data-selected]': { color: vars.color.text },
+    '&[data-selected]::after': { backgroundColor: frost, boxShadow: lift },
     '&[data-dragging]': { opacity: 0.5 },
     '&:has(:disabled)': { opacity: 0.55, pointerEvents: 'none' },
     '&[data-insert]::before': {
@@ -106,13 +117,13 @@ export const item = style({
     '&[data-insert=end]::before': { insetInlineStart: 'auto', insetInlineEnd: '-1px' },
   },
   '@media': {
-    [allowed]: { transition: feedback },
+    [allowed]: { transition: feedback, selectors: { '&::after': { transition: feedback } } },
     '(forced-colors: active)': {
       selectors: { '&[data-selected]': { outline: '2px solid Highlight', outlineOffset: '-2px' } },
     },
   },
 });
-globalStyle(`${pane}[data-focused] ${item}[data-selected]`, {
+globalStyle(`${pane}[data-focused] ${item}[data-selected]::after`, {
   backgroundColor: `color-mix(in srgb, ${frost} 55%, ${vars.color.surface})`,
 });
 const control = style([
@@ -136,7 +147,7 @@ export const tab = style([
     minInlineSize: 0,
     blockSize: '100%',
     gap: '.475em',
-    paddingInline: '.7em',
+    paddingInline: '.875em',
     fontSize: '.875em',
     lineHeight: 1.35,
     fontWeight: 525,

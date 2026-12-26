@@ -34,6 +34,29 @@ test('DockLayout keeps live panels through docking, reordering, resizing and rem
       const windows = await dock.locator('[data-pane][data-floating]').count();
       await expect(dock.getByRole('separator')).toHaveCount(groups.length - windows - 1);
     };
+    const spacing = page.getByRole('button', { name: 'Compact spacing' });
+    await expect(tab('Cover')).toBeVisible();
+    for (const height of [40, 28]) {
+      await tab('Inside').hover();
+      const tabs = await dock.getByRole('tab').evaluateAll((nodes) =>
+        nodes.map((tab) => {
+          const item = tab.parentElement;
+          const surface = getComputedStyle(item, '::after');
+          return {
+            height: tab.getBoundingClientRect().height,
+            rounded: [getComputedStyle(tab), getComputedStyle(item), surface].every(
+              (style) =>
+                parseFloat(style.borderTopLeftRadius) >= tab.getBoundingClientRect().height / 2 &&
+                style.borderRadius === style.borderTopLeftRadius,
+            ),
+            visible: surface.backgroundColor !== 'rgba(0, 0, 0, 0)',
+          };
+        }),
+      );
+      assert.equal(tabs.length, 3);
+      for (const tab of tabs) assert.deepEqual(tab, { height, rounded: true, visible: true });
+      await spacing.click();
+    }
     const notes = get('textbox', 'Print notes');
     await notes.fill('Keep my draft');
     await notes.evaluate((el) => {
