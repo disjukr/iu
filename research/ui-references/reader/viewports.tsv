@@ -1,0 +1,32 @@
+component	system	x	y	width	height
+Tabs	iu	0	0	246	97
+SegmentedControl	iu	0	0	356	63
+Checkbox	iu	0	0	513	57
+Switch	iu	0	0	409	37
+Badge	iu	0	0	171	50
+Tag	iu	0	0	109	63
+Link	iu	0	0	214	48
+Button	iu	0	0	452	121
+Input	iu	0	0	335	81
+Tabs	Chakra UI	0	0	358	106
+Radio	Chakra UI	0	0	338	45
+Tabs	GitHub Primer	0	0	246	97
+Checkbox	HeroUI	244	0	264	49
+Switch	HeroUI	269	0	214	49
+Button	HeroUI	312	0	128	65
+Input	HeroUI	232	0	288	65
+Tabs	SEED React	248	26	382	61
+SegmentedControl	SEED React	333	137	212	70
+Checkbox	SEED React	321	77	236	191
+Switch	SEED React	397	143	84	58
+Badge	SEED React	406	149	66	46
+Tag	SEED React	311	115	256	114
+Checkbox	Toss TDS Mobile	0	0	78	48
+Button	shadcn/ui	264	128	134	56
+Input	shadcn/ui	158	102	346	108
+Select	shadcn/ui	252	128	158	58
+Combobox	shadcn/ui	207	126	252	64
+Checkbox	shadcn/ui	0	0	234	30
+Switch	shadcn/ui	251	132	160	48
+Skeleton	shadcn/ui	160	120	342	72
+Spinner	shadcn/ui	158	121	346	70

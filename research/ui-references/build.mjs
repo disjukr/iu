@@ -138,6 +138,41 @@ assert.equal(notes.size, index.length);
 assert.equal(index.flatMap((x) => x.references).length, refs.length);
 assert.equal(usage.length, new Set(usage.map((x) => x.component)).size);
 assert.equal(index.flatMap((i) => i.measured).length, measurements.length);
+// Keep the paired observations usable with just the tracked sources. Derive
+// the intersection from the study, independently of any local image files.
+const examplesBySource = new Map();
+const previews = evidence('previews').filter((r) => r.sample === 'example');
+for (const { component, system, url } of previews) {
+  if (!examplesBySource.has(component)) examplesBySource.set(component, new Map());
+  const sources = examplesBySource.get(component);
+  assert(!sources.has(system), component + ' duplicate ' + system);
+  if (system !== 'iu')
+    assert(
+      refs.some((r) => r.component === component && r.source === system && r.url === url),
+      url,
+    );
+  sources.set(system, system === 'iu' ? '' : url);
+}
+const pairs = evidence('pairs').map(({ first, second, ...note }) => {
+  const a = examplesBySource.get(first);
+  const b = examplesBySource.get(second);
+  assert(a && b && first !== second && a.has('iu') && b.has('iu'), first + ' / ' + second);
+  const rows = [...a.keys()]
+    .filter((s) => b.has(s))
+    .map((source) => ({ source, urls: [a.get(source), b.get(source)] }));
+  assert(rows.length > 1 && rows[0].source === 'iu', first + ' / ' + second);
+  return { ...note, names: [first, second], key: first + '-' + second, rows };
+});
+assert.equal(pairs.length, new Set(pairs.map((p) => p.key)).size);
+// Frame controls within whitespace-heavy documentation pages while keeping the
+// full screenshots for the viewer. A new capture size gets a full-frame view.
+const viewports = table('reader/viewports.tsv').map(({ component, system, ...box }) => {
+  const original = previews.find((r) => r.component === component && r.system === system);
+  const { x, y, width, height } = box;
+  assert(original && Object.values(box).every((v) => /^\d+$/.test(v)), component + ' ' + system);
+  assert(+width && +height && +x + +width <= +original.width && +y + +height <= +original.height);
+  return { component, system, original, area: { x: +x, y: +y, width: +width, height: +height } };
+});
 const [mode, ...manifests] = process.argv.slice(2);
 assert(
   !mode || (mode === '--previews' && manifests.length),
@@ -168,6 +203,9 @@ for (const manifest of manifests) {
       frames++;
     } else {
       assert(!entry.images.some((i) => i.source === source), name + ' / ' + source);
+      const viewport = viewports.find((v) => v.component === name && v.system === source);
+      if (viewport && png.width === +viewport.original.width && png.height === +viewport.original.height)
+        png.area = viewport.area;
       entry.images.push({ source, url, fixture: Boolean(fixture), ...png });
     }
   }
@@ -194,7 +232,7 @@ const stats = {
   literalGroups: groups.filter((g) => g.allLiteral === 'yes').length,
   mixedGroups: groups.filter((g) => g.allLiteral === 'yes' && Number(g.distinctVariants) > 1).length,
 };
-const data = JSON.stringify({ index, stats }).replaceAll('<', '\\u003c');
+const data = JSON.stringify({ index, stats, pairs }).replaceAll('<', '\\u003c');
 const html = read('reader/index.html')
   .replace('/* STYLE */', () => read('reader/style.css'))
   .replace('/* DATA */', () => data)

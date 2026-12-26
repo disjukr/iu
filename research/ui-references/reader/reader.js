@@ -1,7 +1,7 @@
 'use strict';
 
 const $ = (id) => document.getElementById(id);
-const { index, stats } = JSON.parse($('data').textContent);
+const { index, stats, pairs } = JSON.parse($('data').textContent);
 const num = (n) => Number(n).toLocaleString('ko-KR');
 const esc = (s) =>
   String(s)
@@ -52,6 +52,7 @@ let active = lookup.get('Button'),
   view = '',
   photo = 0,
   enlarged = 0,
+  gallery = [],
   sort = 'projects',
   preferredSource = '';
 const text = {
@@ -117,7 +118,7 @@ function listNames(reveal = false) {
           '" aria-label="' +
           esc(item.name + ' ' + item.label + ' 사용 앱 ' + item.projects + '곳') +
           '" ' +
-          (view !== 'usage' && item === active ? 'aria-current="page"' : '') +
+          (view !== 'usage' && view !== 'pairs' && item === active ? 'aria-current="page"' : '') +
           '><span>' +
           wrapName(item.name) +
           '</span><span aria-hidden="true">' +
@@ -198,36 +199,80 @@ const directionButtons = (label) =>
   '">' +
   icon('next') +
   '</button>';
-const picture = (img, key) =>
-  '<button class="frame ' +
-  (img.source === 'iu' ? 'current' : '') +
-  '" data-zoom="' +
-  key +
-  '" aria-label="' +
-  esc(img.source) +
-  ' 예제 확대">' +
-  '<img src="' +
-  img.src +
-  '" alt="' +
-  esc(img.source + '의 ' + active.name + ' 예제') +
-  '" width="' +
-  img.width +
-  '" height="' +
-  img.height +
-  '"><span>' +
-  icon('enlarge') +
-  '</span></button>';
-function foot(img) {
-  const metric = active.measured.find(
+function picture(img, key, name = active.name, shared) {
+  // Each row uses the same scale for both components. The window affects
+  // only the thumbnail, leaving the original capture available on zoom.
+  let start = '',
+    style = '',
+    end = '';
+  if (shared) {
+    const { x = 0, y = 0, width, height } = img.area || img;
+    const max = width * Math.min(1, 232 / shared.height);
+    start =
+      '<i class="window" style="width:' +
+      (100 * width) / shared.width +
+      '%;max-width:' +
+      max +
+      'px;aspect-ratio:' +
+      width +
+      '/' +
+      height +
+      '">';
+    style =
+      ' style="width:' +
+      (100 * img.width) / width +
+      '%;left:' +
+      (-100 * x) / width +
+      '%;top:' +
+      (-100 * y) / height +
+      '%"';
+    end = '</i>';
+  }
+  return (
+    '<button class="frame ' +
+    (img.source === 'iu' ? 'current' : '') +
+    '" data-zoom="' +
+    key +
+    '" aria-label="' +
+    esc(img.source + ' ' + name) +
+    ' 예제 확대">' +
+    start +
+    '<img src="' +
+    img.src +
+    '" alt="' +
+    esc(img.source + '의 ' + name + ' 예제') +
+    '" width="' +
+    img.width +
+    '" height="' +
+    img.height +
+    '"' +
+    style +
+    '>' +
+    end +
+    '<span>' +
+    icon('enlarge') +
+    '</span></button>'
+  );
+}
+function foot(img, item = active) {
+  const metric = item.measured.find(
     (b) => b.system === img.source && (img.source === 'iu' || b.url === img.url),
   );
   let size = img.source === 'iu' ? '현재 문서 예제' : '';
   if (img.fixture) size = 'iu 예제 그림으로 비교';
-  if (active.name === 'Image' && img.source === 'SEED React') size = '대체 이미지';
-  if (metric && ['Button', 'Input', 'Select', 'Tabs', 'Checkbox', 'Switch'].includes(active.name)) {
-    const side = ['Checkbox', 'Switch'].includes(active.name);
+  if (item.name === 'Image' && img.source === 'SEED React') size = '대체 이미지';
+  if (metric && ['Button', 'Input', 'Select', 'Tabs', 'Checkbox', 'Switch'].includes(item.name)) {
+    const side = ['Checkbox', 'Switch'].includes(item.name);
     size = side ? '표시 ' + metric.width + ' × ' + metric.height + 'px' : '높이 ' + metric.height + 'px';
     if (metric.font) size += ' · 글자 ' + metric.font + 'px';
+  }
+  if (view === 'pairs') {
+    const ref = item.references.find((r) => r.url === img.url);
+    const title = ref ? ref.topic + (ref.match === 'related' ? ' (보조)' : '') : item.name;
+    const anchor = ref
+      ? linked(img.url, title)
+      : '<a href="#' + item.name + '">' + title + ' ' + icon('arrow') + '</a>';
+    return '<div class="figureFoot">' + anchor + '<span>' + size + '</span></div>';
   }
   return (
     '<div class="figureFoot"><span>' + size + '</span>' + (img.url ? linked(img.url, '원문') : '') + '</div>'
@@ -281,7 +326,7 @@ function setPhoto(next, remember = true) {
   else {
     // Keep the same button so closing the dialog restores keyboard focus.
     frame.dataset.zoom = photo;
-    frame.setAttribute('aria-label', img.source + ' 예제 확대');
+    frame.setAttribute('aria-label', img.source + ' ' + active.name + ' 예제 확대');
     const image = new Image(img.width, img.height);
     image.alt = img.source + '의 ' + active.name + ' 예제';
     image.src = img.src;
@@ -292,7 +337,7 @@ function setPhoto(next, remember = true) {
 function rescale() {
   const region = $('large'),
     mag = $('magnify').value;
-  const img = active.images[enlarged];
+  const img = gallery[enlarged];
   const image = region.querySelector('img');
   region.classList.toggle('fit', mag === 'fit');
   image.style.width = mag === 'fit' ? '' : img.width * Number(mag) + 'px';
@@ -300,10 +345,11 @@ function rescale() {
 }
 $('magnify').onchange = rescale;
 function zoom(next) {
-  const images = active.images;
+  const images = gallery;
   enlarged = (next + images.length) % images.length;
   const img = images[enlarged];
-  if (enlarged > 0 && photo !== enlarged) setPhoto(enlarged);
+  const name = img.name || active.name;
+  if (view !== 'pairs' && enlarged > 0 && photo !== enlarged) setPhoto(enlarged);
   $('large').innerHTML =
     '<img src="' +
     img.src +
@@ -312,9 +358,9 @@ function zoom(next) {
     '" height="' +
     img.height +
     '" alt="' +
-    esc(active.name + ' · ' + img.source) +
+    esc(name + ' · ' + img.source) +
     '">';
-  $('viewTitle').textContent = active.name + ' · ' + img.source + (img.fixture ? ' · iu 예제 그림' : '');
+  $('viewTitle').textContent = name + ' · ' + img.source + (img.fixture ? ' · iu 예제 그림' : '');
   $('original').hidden = !img.url;
   if (img.url) $('original').href = img.url;
   else $('original').removeAttribute('href');
@@ -485,6 +531,7 @@ function examples(i) {
   );
 }
 function detail(i) {
+  gallery = i.images;
   const refs = view === 'references';
   const content = refs
     ? referenceTools(i) +
@@ -506,6 +553,82 @@ function detail(i) {
   if ($('source')) $('source').onchange = () => setPhoto(Number($('source').value));
   for (const key of ['needle', 'kind', 'direct']) $(key).oninput = references;
   references();
+}
+function compareRoles(key) {
+  const n = Math.max(
+    0,
+    pairs.findIndex((p) => p.key === key),
+  );
+  const pair = pairs[n];
+  const focused = document.activeElement?.id;
+  const pageLink = (step, label, path, id) =>
+    '<a class="icon" id="' +
+    id +
+    '" href="#pairs/' +
+    pairs[(n + step + pairs.length) % pairs.length].key +
+    '" aria-label="' +
+    label +
+    ' 조합">' +
+    icon(path) +
+    '</a>';
+  gallery = [];
+  const rows = pair.rows
+    .map(({ source, urls }) => {
+      const images = pair.names.map((name, j) =>
+        lookup.get(name).images.find((img) => img.source === source && img.url === urls[j]),
+      );
+      const visible = images.every(Boolean);
+      const areas = visible ? images.map((img) => img.area || img) : [];
+      const shared = visible && {
+        width: Math.max(...areas.map((area) => area.width)),
+        height: Math.max(...areas.map((area) => area.height)),
+      };
+      const cells = pair.names
+        .map((name, j) => {
+          const img = visible ? images[j] : { source, url: urls[j] };
+          const image = visible ? picture(img, gallery.push({ ...img, name }) - 1, name, shared) : '';
+          return '<figure>' + image + foot(img, lookup.get(name)) + '</figure>';
+        })
+        .join('');
+      return '<section class="pairRow"><h2>' + esc(source) + '</h2>' + cells + '</section>';
+    })
+    .join('');
+  main.innerHTML =
+    '<article class="pairStudy summary">' +
+    '<div class="listTools"><label class="selectFrame"><select id="pairChoice" aria-label="비교할 조합">' +
+    pairs.map((p) => option(p.key, p.names.join(' · '))).join('') +
+    '</select>' +
+    icon('down') +
+    '</label>' +
+    '<div class="paging"><span>' +
+    (n + 1) +
+    ' / ' +
+    pairs.length +
+    '</span>' +
+    pageLink(-1, '이전', 'back', 'pairPrev') +
+    pageLink(1, '다음', 'next', 'pairNext') +
+    '</div></div>' +
+    '<h1>' +
+    esc(pair.title) +
+    '</h1><p class="lead">' +
+    esc(pair.observation) +
+    '</p>' +
+    '<div class="test"><strong>iu에서 확인할 것</strong><p>' +
+    esc(pair.trial) +
+    '</p></div>' +
+    (gallery.length
+      ? '<p class="hint">같은 출처의 두 예제는 같은 배율로 표시합니다. 화면을 누르면 전체 캡처를 볼 수 있습니다.</p>'
+      : '') +
+    '<div class="pairRows">' +
+    rows +
+    '</div></article>';
+  document.title = pair.title + ' · iu 레퍼런스';
+  $('pairs').href = '#pairs/' + pair.key;
+  $('pairChoice').value = pair.key;
+  $('pairChoice').onchange = () => {
+    location.hash = 'pairs/' + $('pairChoice').value;
+  };
+  if (['pairChoice', 'pairPrev', 'pairNext'].includes(focused)) $(focused).focus({ preventScroll: true });
 }
 function overview() {
   main.innerHTML =
@@ -593,25 +716,28 @@ function render(route = location.hash) {
   if (viewer.open) viewer.close();
   const [name, section] = route.slice(1).split('/');
   view =
-    name === 'usage'
-      ? 'usage'
+    name === 'usage' || name === 'pairs'
+      ? name
       : section === 'code'
         ? 'code'
         : section === 'measure' && lookup.get(name)?.measured.length
           ? 'measure'
           : 'references';
-  const summary = view === 'usage';
-  if (!summary) active = lookup.get(name) || lookup.get('Button');
-  if (!summary && !filterIndex().includes(active)) query.value = '';
+  const tab = view === 'usage' ? 'overview' : view === 'pairs' ? 'pairs' : 'compare';
+  if (tab === 'compare') {
+    active = lookup.get(name) || lookup.get('Button');
+    if (!filterIndex().includes(active)) query.value = '';
+  }
   showLibrary(false);
   $('compare').href = '#' + active.name;
-  for (const id of ['overview', 'compare']) {
-    if ((id === 'overview') === summary) $(id).setAttribute('aria-current', 'page');
+  for (const id of ['overview', 'pairs', 'compare']) {
+    if (id === tab) $(id).setAttribute('aria-current', 'page');
     else $(id).removeAttribute('aria-current');
   }
-  document.title = (summary ? '사용 현황' : active.name) + ' · iu 레퍼런스';
+  document.title = (view === 'usage' ? '사용 현황' : active.name) + ' · iu 레퍼런스';
   listNames(true);
-  if (summary) overview();
+  if (view === 'pairs') compareRoles(section);
+  else if (view === 'usage') overview();
   else detail(active);
   main.scrollTop = 0;
 }
@@ -634,7 +760,8 @@ document.addEventListener('click', (event) => {
   if (link) {
     showLibrary(false);
     if (location.hash === link.hash) main.scrollTop = 0;
-    if (event.detail === 0 || small.matches) main.focus({ preventScroll: true });
+    if (!link.closest('.pairStudy .paging') && (event.detail === 0 || small.matches))
+      main.focus({ preventScroll: true });
   }
 });
 $('browse').onclick = () => showLibrary(!document.body.classList.contains('menu'));

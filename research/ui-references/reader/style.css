@@ -929,6 +929,110 @@ summary {
 .summary .listTools {
   padding-bottom: 14px;
 }
+.pairStudy .listTools {
+  padding-bottom: 16px;
+  flex-wrap: wrap;
+}
+.pairStudy select {
+  font-size: 15px;
+  color: var(--ink);
+}
+.pairStudy .paging {
+  margin-left: auto;
+}
+.pairStudy .paging span {
+  margin-right: 8px;
+}
+.pairStudy .hint {
+  margin-block: 8px;
+}
+.pairRow {
+  display: grid;
+  grid-template-columns: minmax(0, 112px) repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 12px 18px;
+  padding-block: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.pairRow:first-child {
+  border-top: 1px solid var(--line);
+}
+.pairRow h2 {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.pairRow .frame {
+  height: auto;
+  min-height: 80px;
+  padding: 5px;
+  box-shadow: none;
+  border-radius: 5px;
+}
+.pairRow .window {
+  position: relative;
+  overflow: hidden;
+  display: block;
+}
+.pairRow .window img {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+}
+.pairRow .figureFoot {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  margin-top: 0;
+}
+.pairRow .figureFoot a {
+  color: var(--action);
+  font-size: 13px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.pairRow .figureFoot a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pairRow .frame + .figureFoot {
+  margin-top: 5px;
+}
+@media (min-width: 591px) {
+  .pairRow figure {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 2;
+    row-gap: 0;
+    align-items: center;
+  }
+  .pairRow h2 {
+    grid-row: span 2;
+  }
+  .pairRow .figureFoot {
+    grid-row: 2;
+  }
+}
+@media (max-width: 1020px) {
+  .pairRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pairRow h2 {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 590px) {
+  .pairRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .pairRow .frame > span {
+    opacity: 0;
+  }
+  .pairStudy select {
+    font-size: 14px;
+  }
+}
 .rank {
   display: grid;
   align-items: center;
@@ -1306,7 +1410,8 @@ dialog[open] {
     margin-top: 9px;
   }
   .top nav {
-    gap: 14px;
+    gap: 12px;
+    white-space: nowrap;
   }
   .resource small {
     max-width: 76px;
@@ -1328,6 +1433,7 @@ dialog[open] {
 }
 @media (pointer: coarse) {
   .states span,
+  .pairRow .figureFoot a,
   .measureLinks a {
     padding-block: 12px;
   }

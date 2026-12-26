@@ -29,7 +29,7 @@ try {
     await page.goto(url.href);
     await expect(el('h1')).toHaveText('Button');
     const totals = await page.evaluate(async () => {
-      const { index } = JSON.parse(document.getElementById('data').textContent);
+      const { index, pairs } = JSON.parse(document.getElementById('data').textContent);
       const get = (selector) => document.querySelector(selector);
       const all = (selector) => Array.from(document.querySelectorAll(selector));
       const totals = {
@@ -40,6 +40,8 @@ try {
         measures: 0,
         images: 0,
         states: 0,
+        pairedSources: 0,
+        pairedImages: 0,
       };
       const check = (ok, key) => {
         if (!ok) throw Error(key);
@@ -117,6 +119,35 @@ try {
           }
         }
       }
+      check(pairs.length === 13, 'role comparisons');
+      for (const pair of pairs) {
+        window.render('#pairs/' + pair.key);
+        const rows = all('.pairRow');
+        check(rows.length === pair.rows.length && get('h1').textContent === pair.title, pair.key);
+        check(get('#pairChoice').value === pair.key, pair.key + ' dropdown');
+        for (const [j, row] of rows.entries()) {
+          const { source, urls } = pair.rows[j];
+          check(row.querySelector('h2').textContent === source, pair.key + ' source');
+          if (source !== 'iu') totals.pairedSources++;
+          const cells = [...row.querySelectorAll('figure')];
+          check(cells.length === 2, pair.key + ' cells');
+          for (const [k, cell] of cells.entries()) {
+            const name = pair.names[k];
+            check(
+              cell.querySelector('a').getAttribute('href') === (urls[k] || '#' + name),
+              pair.key + ' link',
+            );
+            const img = cell.querySelector('img');
+            if (!img) continue;
+            const spec = index
+              .find((i) => i.name === name)
+              .images.find((i) => i.source === source && i.url === urls[k]);
+            check(spec && img.alt.includes(name), name + ' image');
+            await picture(img, spec);
+            totals.pairedImages++;
+          }
+        }
+      }
       window.render();
       return totals;
     });
@@ -124,9 +155,11 @@ try {
       [totals.components, totals.links, totals.picks, totals.code, totals.measures],
       [137, 3849, 411, 485, 74],
     );
-    if (file === 'references') assert.equal(totals.images + totals.states, 0);
+    assert.equal(totals.pairedSources, 44);
+    if (file === 'references') assert.equal(totals.images + totals.states + totals.pairedImages, 0);
     if (file === 'iu-atlas' && full) {
       assert.deepEqual([totals.images, totals.states], [454, 76]);
+      assert.equal(totals.pairedImages, 114);
       const recorded = readFileSync(new URL('evidence/previews.tsv', import.meta.url), 'utf8')
         .trim()
         .split('\n')
@@ -210,6 +243,29 @@ try {
         }
       }
     }
+    await el('#pairs').click();
+    await expect(el('#pairs')).toHaveAttribute('aria-current', 'page');
+    await expect(el('#pairChoice option')).toHaveCount(13);
+    await el('#pairChoice').selectOption('Tabs-SegmentedControl');
+    await expect(el('h1')).toHaveText('탭과 보기 전환');
+    await expect(el('.pairRow')).toHaveCount(5);
+    await el('#pairNext').focus();
+    await page.keyboard.press('Enter');
+    await expect(el('#pairChoice')).toHaveValue('Button-Input');
+    await expect(el('#pairNext')).toBeFocused();
+    await el('#pairPrev').click();
+    await expect(el('#pairChoice')).toHaveValue('Tabs-SegmentedControl');
+    if (totals.pairedImages === 114) {
+      await el('.pairRow .frame').first().click();
+      await expect(el('#viewTitle')).toHaveText('Tabs · iu');
+      await page.keyboard.press('ArrowRight');
+      await expect(el('#viewTitle')).toHaveText('SegmentedControl · iu');
+      await page.keyboard.press('ArrowRight');
+      await expect(el('#viewTitle')).toHaveText('Tabs · Chakra UI');
+      await expect(el('#original')).toHaveAttribute('href', 'https://chakra-ui.com/docs/components/tabs');
+      await page.keyboard.press('Escape');
+      await expect(el('#viewer')).not.toBeVisible();
+    }
     await el('#overview').click();
     await expect(el('#ranks a')).toHaveCount(137);
     await el('#sort').selectOption('uses');
@@ -229,8 +285,8 @@ try {
       await page.emulateMedia({ colorScheme: width % 2 ? 'dark' : 'light' });
       const overflow = await page.evaluate(
         (full) => {
-          const entries = JSON.parse(document.getElementById('data').textContent).index;
-          const routes = ['usage'];
+          const { index: entries, pairs } = JSON.parse(document.getElementById('data').textContent);
+          const routes = ['usage', ...pairs.map((pair) => 'pairs/' + pair.key)];
           for (const e of entries) {
             if (
               full ||
@@ -251,8 +307,21 @@ try {
           const bad = [];
           for (const route of routes) {
             window.render('#' + route);
+            for (const row of document.querySelectorAll('.pairRow')) {
+              const frames = [...row.querySelectorAll('.window img')];
+              if (!frames.length) continue;
+              const scales = frames.map(
+                (img) => img.getBoundingClientRect().width / +img.getAttribute('width'),
+              );
+              if (
+                scales.length !== 2 ||
+                !scales.every((n) => n > 0 && n < 1.001) ||
+                Math.abs(scales[0] - scales[1]) > 0.001
+              )
+                bad.push([route, row.querySelector('h2').textContent, 'scale', scales]);
+            }
             for (const box of document.querySelectorAll(
-              'html,header,#names,#main,.metrics,.sample,.sectionTabs',
+              'html,header,#names,#main,.metrics,.sample,.sectionTabs,.pairRow',
             )) {
               if (box.scrollWidth > box.clientWidth + 1)
                 bad.push([route, box.id || box.className || box.tagName, box.scrollWidth - box.clientWidth]);
