@@ -1,5 +1,7 @@
 import { For, createSignal } from 'solid-js';
+import attachFile from '@iconify-icons/material-symbols/attach-file';
 import { Button } from './Button.js';
+import { Icon } from './Icon.js';
 import { Progress } from './Feedback.js';
 import { state, type ValueProps } from './state.js';
 import * as s from './primitives.css.js';
@@ -55,8 +57,8 @@ export function FileUpload(p: FileUploadProps) {
   return (
     <div class={s.stack}>
       <label
-        class={[s.panel, s.stack]}
-        style={{ 'border-style': 'dashed', background: drag() ? s.tint : undefined }}
+        class={s.fileDrop}
+        style={{ background: drag() ? s.tint : undefined }}
         onDragOver={(e) => {
           e.preventDefault();
           highlight(!p.disabled);
@@ -68,9 +70,10 @@ export function FileUpload(p: FileUploadProps) {
           add(e.dataTransfer?.files ?? null);
         }}
       >
+        <Icon icon={attachFile} />
         {p.label}
         <input
-          class={s.control}
+          class={s.hidden}
           type="file"
           disabled={p.disabled}
           accept={p.accept}
@@ -98,7 +101,7 @@ export function FileUpload(p: FileUploadProps) {
             )}
             <Button
               disabled={p.disabled}
-              aria-label={'Remove ' + f.name}
+              aria-label={(p.onCancel ? 'Cancel ' : 'Remove ') + f.name}
               onClick={() => {
                 p.onCancel?.(f);
                 set(files().filter((_, j) => j !== i()));

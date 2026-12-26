@@ -19,6 +19,7 @@ test('draft, composition, late responses and reading position', async () => {
       draft = lab.getByRole('textbox', { name: 'Message' });
     const click = (name) => lab.getByRole('button', { name, exact: true }).click({ timeout: 3000 });
     await expect(draft).toBeVisible();
+    await expect(lab.getByRole('button', { name: 'Send', exact: true })).toBeInViewport({ ratio: 1 });
     await draft.fill('@mi');
     await expect(lab.getByRole('option')).toHaveText('Min');
     await draft.press('Enter');
@@ -59,7 +60,9 @@ test('draft, composition, late responses and reading position', async () => {
     await click('Load earlier messages');
     await expect(lab.getByRole('article')).toHaveCount(12);
     await expect.poll(() => log.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
-    await click('Reverse direction');
+    await click('RTL');
+    await expect(lab).toHaveAttribute('dir', 'rtl');
+    await expect(lab.getByRole('button', { name: 'RTL' })).toHaveAttribute('aria-pressed', 'true');
     await draft.fill('another');
     await draft.press('Enter');
     await click('New messages');

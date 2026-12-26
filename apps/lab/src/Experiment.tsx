@@ -1,4 +1,4 @@
-import { Conversation } from "./Conversation";
+import { Conversation } from './Conversation';
 import { createSignal } from 'solid-js';
 import { Button, ButtonGroup, CodeBlock, Input, Tooltip, CopyButton, colors, root, unroot, glass } from 'iu';
 
@@ -8,20 +8,21 @@ export function Experiment() {
   const [buttonColor, setButtonColor] = createSignal<string | undefined>(colors.violet[6]);
 
   return <section class={`${root} ${glass} experiment`} data-theme={dark() ? 'dark' : 'light'}>
-    <h2 class="experiment-title">Experiment</h2>
-    <Conversation />
-    <p>A space to try iu styles and components.</p>
-    <div class="experiment-actions">
-      <Button variant="primary" onClick={() => setCount(value => value + 1)}>
-        Count <output aria-live="polite">{count()}</output>
-      </Button>
-      <Button onClick={() => setCount(0)}>Reset</Button>
+    <div class="experiment-header">
+      <h2>Conversation</h2>
       <Button variant="ghost" aria-pressed={dark() ? 'true' : 'false'} onClick={() => setDark(value => !value)}>
         Dark theme {dark() ? 'on' : 'off'}
       </Button>
     </div>
+    <Conversation />
     <div class="button-samples">
-      <h3>Buttons</h3>
+      <h2>Buttons</h2>
+      <div class="experiment-actions">
+        <Button variant="primary" onClick={() => setCount(value => value + 1)}>
+          Count <output aria-live="polite">{count()}</output>
+        </Button>
+        <Button onClick={() => setCount(0)}>Reset</Button>
+      </div>
       <div class="experiment-actions"><Button variant="primary">Primary</Button><Button>Secondary</Button><Button variant="ghost">Ghost</Button><Button variant="warning">Warning</Button><Button variant="danger">Danger</Button><Button disabled>Disabled</Button></div>
       <div class="experiment-actions"><Button padding="fit">Fit</Button><Button>Normal</Button><Button padding="custom" style={{ 'min-height': '4em', padding: '1.25em 2em' }}>Custom</Button></div>
       <p class="inline-experiment">An inline <Button padding="fit">fit button</Button> fits the surrounding text.</p>
@@ -34,31 +35,31 @@ export function Experiment() {
       </div>
     </div>
     <div class="button-samples">
-      <h3>Button groups</h3>
+      <h2>Button groups</h2>
       <div class="experiment-actions">
         <ButtonGroup aria-label="History"><Button>Undo</Button><Button>Redo</Button><Button disabled>Restore</Button></ButtonGroup>
         <ButtonGroup orientation="vertical" aria-label="File actions"><Button variant="primary">Save</Button><Button>Save as</Button><Button variant="danger">Delete</Button></ButtonGroup>
       </div>
     </div>
     <div class="button-samples">
-      <h3>Number input</h3>
+      <h2>Number input</h2>
       <div class="experiment-actions">
         <Input label="Quantity" type="number" value="42" min={0} step={1} />
       </div>
     </div>
     <div class="button-samples">
-      <h3>Code blocks</h3>
+      <h2>Code blocks</h2>
       <CodeBlock code={'const greeting = "Hello, iu.";\nconsole.log(greeting);'} language="typescript" />
     </div>
     <div class="button-samples">
-      <h3>Tooltips</h3>
+      <h2>Tooltips</h2>
       <div class="experiment-actions">
         <Tooltip content="Save your changes">{trigger => <Button {...trigger}>Save</Button>}</Tooltip>
         <Tooltip content="Aligned with the start of the trigger" placement="bottom-start">{trigger => <Button {...trigger}>Bottom start</Button>}</Tooltip>
       </div>
     </div>
     <div class="button-samples">
-      <h3>Copy buttons</h3>
+      <h2>Copy buttons</h2>
       <div class="experiment-actions">
         <CopyButton text={() => 'Hello, iu.'}>Copy greeting</CopyButton>
         <CopyButton text="Hello, iu." aria-label="Copy greeting" color={buttonColor()} />

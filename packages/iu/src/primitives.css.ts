@@ -33,6 +33,25 @@ export const panel = style({
   maxInlineSize: '100%',
 });
 export const control = style([input, paddings.normal, focusRing, { minInlineSize: 0, accentColor: focus }]);
+export const fileDrop = style([
+  row,
+  {
+    position: 'relative',
+    minBlockSize: '2.75em',
+    padding: '.5em .75em',
+    flexWrap: 'nowrap',
+    border: line,
+    borderStyle: 'dashed',
+    borderRadius: '.5em',
+    cursor: 'pointer',
+    overflowWrap: 'anywhere',
+    selectors: {
+      '&:hover:has(input:enabled)': { backgroundColor: tint },
+      '&:has(input:disabled)': { opacity: 0.5, cursor: 'not-allowed' },
+      '&:has(input:focus-visible)': { outline: `2px solid ${focus}`, outlineOffset: 2 },
+    },
+  },
+]);
 export const item = style([
   focusRing,
   {

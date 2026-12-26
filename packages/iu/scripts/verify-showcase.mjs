@@ -95,6 +95,23 @@ export async function verifyShowcase(page, url) {
   await text.fill('Changed');
   await key('Escape');
   await expect(get('Rename New project')).toBeFocused();
+  await visit('FileUpload');
+  const upload = demo.getByLabel('Attach text files');
+  await key('Tab');
+  await expect(upload).toBeFocused();
+  await expect(demo.locator('label')).toHaveCSS('outline-style', 'solid');
+  const [picker] = await Promise.all([page.waitForEvent('filechooser'), key('Enter')]);
+  const note = { name: 'note.txt', mimeType: 'text/plain', buffer: Buffer.from('Note') };
+  await picker.setFiles(note);
+  await expect(get('Remove note.txt')).toBeVisible();
+  await get('Remove note.txt').click();
+  await expect(get('Remove note.txt')).toHaveCount(0);
+  const [reopened] = await Promise.all([
+    page.waitForEvent('filechooser'),
+    demo.locator('label').click({ position: { x: (await demo.boundingBox()).width - 10, y: 16 } }),
+  ]);
+  await reopened.setFiles(note);
+  await expect(get('Remove note.txt')).toBeVisible();
   await visit('PinInput');
   await text.first().fill('0123');
   await expect(text.last()).toHaveValue('3');

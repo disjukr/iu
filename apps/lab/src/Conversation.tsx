@@ -74,24 +74,24 @@ export function Conversation() {
   }
   return (
     <Stack id="conversation" dir={rtl() ? 'rtl' : 'ltr'}>
-      <h3>Conversation lab</h3>
-      <Stack direction="row" wrap>
+      <Stack direction="row" wrap gap="0.5em" class="conversation-controls">
         <Button onClick={() => reject(!fail())} aria-pressed={fail() ? 'true' : 'false'}>
           Fail next send
         </Button>
-        <Button onClick={() => reverse(!rtl())}>Reverse direction</Button>
+        <Button aria-pressed={rtl() ? 'true' : 'false'} onClick={() => reverse(!rtl())}>RTL</Button>
         <Button
+          aria-label="Clear transcript"
           onClick={() => {
             stop();
             set([]);
           }}
         >
-          Clear transcript
+          Clear
         </Button>
       </Stack>
       <ChatLayout
         streaming={streaming()}
-        height="36em"
+        height="clamp(26em, 100dvh - 14em, 36em)"
         onLoadHistory={async () => {
           await new Promise((resolve) => setTimeout(resolve, 120));
           prior -= 8;
