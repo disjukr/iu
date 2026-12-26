@@ -516,7 +516,7 @@ test('component design in real layouts', async (t) => {
       await item('File').press('ArrowDown');
       await expect(item('New')).toBeFocused();
       await page.keyboard.press('ArrowRight');
-      await expect(item('Bold')).toBeFocused();
+      await expect(item('Bold Ctrl B')).toBeFocused();
       await page.keyboard.press('Control+b');
       await expect(item('Edit')).toBeFocused();
       await expect(sample.locator('p')).toHaveCSS('font-weight', '700');
@@ -524,6 +524,7 @@ test('component design in real layouts', async (t) => {
       await open('menu-button');
       const actions = sample.getByRole('button', { name: 'Actions' });
       await actions.click();
+      await expect(item('Rename F2')).toHaveAttribute('aria-keyshortcuts', 'F2');
       await page.keyboard.press('F2');
       const name = sample.getByRole('textbox', { name: 'File name' });
       await expect(name).toBeFocused();
@@ -557,7 +558,7 @@ test('component design in real layouts', async (t) => {
         await expect(search).toBeFocused();
         await search.press('ArrowDown');
         await expect(search).toBeFocused();
-        await expect(sample.getByRole('option', { selected: true })).toHaveAccessibleName('Rename');
+        await expect(sample.getByRole('option', { selected: true })).toHaveAccessibleName('Rename F2');
         const bounds = await search.boundingBox();
         await search.fill('nothing like this');
         await expect(sample.getByRole('status')).toHaveText('No commands');
@@ -1089,6 +1090,10 @@ test('component design in real layouts', async (t) => {
       await all.press('Enter');
       const roster = sample.getByRole('dialog', { name: 'Contributors' });
       await expect(roster.getByRole('listitem')).toHaveCount(13);
+      await expect(roster).toBeFocused();
+      await expect(roster).toHaveAttribute('tabindex', '0');
+      await page.keyboard.press('PageDown');
+      await expect.poll(() => roster.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
       await page.keyboard.press('Escape');
       await expect(all).toBeFocused();
       await sample.evaluate((el) => (el.style.maxWidth = '120px'));
@@ -1147,6 +1152,9 @@ test('component design in real layouts', async (t) => {
         await expect(img).toHaveAccessibleName(/red train/);
         await viewport.dblclick({ position: { x: 44, y: 44 } });
         await expect(img).toHaveCSS('scale', '2');
+        await expect(sample.getByRole('button', { name: 'Fit to frame' })).toHaveAccessibleName(
+          '200% · Fit to frame',
+        );
         const panX = () => img.evaluate((el) => parseFloat(getComputedStyle(el).translate));
         const x = await panX();
         assert.ok(x > 0);
@@ -1157,7 +1165,7 @@ test('component design in real layouts', async (t) => {
         await expect(img).toHaveCSS('scale', '1');
         await viewport.press('ArrowLeft');
         await expect(img).toHaveAccessibleName(/sailboat/);
-        await sample.getByRole('button', { name: 'Actual size' }).click();
+        await sample.getByRole('button', { name: '1:1 · Actual size' }).click();
         assert.ok(Math.abs((await img.boundingBox()).width - 960) < 2);
         await sample.getByRole('button', { name: 'Fit to frame' }).click();
         await expect(img).toHaveCSS('scale', '1');

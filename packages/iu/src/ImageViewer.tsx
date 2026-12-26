@@ -22,6 +22,7 @@ export function ImageViewer(p: ImageViewerProps) {
   const [viewport, attach] = createSignal<HTMLDivElement>();
   const [photo, ref] = createSignal<HTMLImageElement>();
   const [zoom, scale] = createSignal(1);
+  const percentage = () => Math.round(zoom() * 100) + '%';
   const [offset, move] = createSignal({ x: 0, y: 0 });
   const [actual, oneToOne] = createSignal(1);
   const maximum = () => Math.max(5, actual());
@@ -187,12 +188,12 @@ export function ImageViewer(p: ImageViewerProps) {
                 variant="ghost"
                 padding="custom"
                 class={m.zoomLevel}
-                aria-label="Fit to frame"
+                aria-label={percentage() + ' · Fit to frame'}
                 title="Fit to frame"
                 onClick={reset}
               >
                 <span dir="ltr" aria-live="polite">
-                  {Math.round(zoom() * 100)}%
+                  {percentage()}
                 </span>
               </Button>
               <Button
@@ -209,7 +210,7 @@ export function ImageViewer(p: ImageViewerProps) {
                 padding="custom"
                 variant="ghost"
                 class={m.tool}
-                aria-label="Actual size"
+                aria-label="1:1 · Actual size"
                 title="Actual size"
                 onClick={() => change(actual())}
               >

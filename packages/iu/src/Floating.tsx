@@ -23,6 +23,7 @@ type FloatingProps = {
   role: JSX.HTMLAttributes<HTMLDivElement>['role'];
   label: string;
   placement?: Placement;
+  tabIndex?: 0 | -1;
   focus?: boolean | 'last' | (() => HTMLElement | undefined);
   point?: { x: number; y: number };
   onEnter?: () => void;
@@ -124,7 +125,7 @@ export function Floating(p: FloatingProps) {
       aria-multiselectable={p.multiple ? 'true' : undefined}
       aria-label={p.label}
       popover="manual"
-      tabindex={-1}
+      tabindex={p.tabIndex ?? -1}
       class={[s.surfacePanel, motion.popover, p.class]}
       inert={!p.open}
       onPointerEnter={() => p.onEnter?.()}

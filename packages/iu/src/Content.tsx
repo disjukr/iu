@@ -1,5 +1,6 @@
 import { Button } from './Button.js';
 import { Icon } from './Icon.js';
+import { focusRing } from './root.css.js';
 import check from '@iconify-icons/material-symbols/check-circle-outline';
 import warning from '@iconify-icons/material-symbols/error-outline';
 import info from '@iconify-icons/material-symbols/info-outline';
@@ -357,7 +358,8 @@ export function AvatarGroup(p: AvatarGroupProps) {
             open={open()}
             id={id}
             role="dialog"
-            class={m.people}
+            tabIndex={0}
+            class={[m.people, focusRing]}
             label={p.label ?? 'People'}
             close={() => show(false)}
             focus

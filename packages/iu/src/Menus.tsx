@@ -34,11 +34,16 @@ function Caption(p: { action: Action }) {
   return (
     <>
       {p.action.icon}
-      <span>{p.action.label}</span>
+      <span>{p.action.label}</span>{' '}
       {p.action.shortcut && (
-        <span class={m.hint} aria-hidden="true">
+        <span class={m.hint}>
           <For each={p.action.shortcut.split('+')}>
-            {(key) => <KeyboardKey>{key === 'Control' ? 'Ctrl' : key}</KeyboardKey>}
+            {(key, index) => (
+              <>
+                {index() > 0 && ' '}
+                <KeyboardKey>{key === 'Control' ? 'Ctrl' : key}</KeyboardKey>
+              </>
+            )}
           </For>
         </span>
       )}
@@ -182,7 +187,6 @@ function Actions(
                 role="menuitem"
                 type="button"
                 class={m.action}
-                aria-label={action.label}
                 data-danger={aria(action.danger)}
                 aria-keyshortcuts={action.shortcut}
                 tabindex={-1}
@@ -331,7 +335,6 @@ export function CommandPalette(p: CommandPaletteProps) {
               <div
                 role="option"
                 id={id + '-' + i()}
-                aria-label={a.label}
                 aria-keyshortcuts={a.shortcut}
                 aria-disabled={aria(a.disabled)}
                 data-danger={aria(a.danger)}
