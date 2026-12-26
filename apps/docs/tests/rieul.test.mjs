@@ -64,6 +64,13 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       touch.on('pageerror', (e) => errors.push([touch.url(), e.message]));
       try {
         await touch.goto(url + 'rieul.html#/files');
+        const edit = touch.getByRole('button', { name: 'Edit path' });
+        await edit.tap();
+        const path = touch.getByRole('textbox', { name: 'Path', exact: true });
+        await expect(path).toBeFocused();
+        await expect(path).toHaveValue('/Users/jongchan/Projects/Field notes');
+        await expect(path).toBeInViewport({ ratio: 1 });
+        await path.press('Escape');
         const pick = touch.getByRole('button', { name: 'Tabs in pane 1' });
         await pick.tap();
         await touch.getByRole('menuitem', { name: 'Studio Mac · zsh', exact: true }).tap();
@@ -172,7 +179,9 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       await expect(transcript).toContainText('Square.svg');
       await expect(transcript).not.toContainText('Courtyard.svg');
       await tab('Field notes').click();
-      await button('Square.svg').press('Enter');
+      await button('Edit path').click();
+      await field('Path').fill('Square.svg');
+      await field('Path').press('Enter');
       await button('Zoom in').click();
       await expect(status('125%')).toBeVisible();
       await button('Go back').click();
@@ -185,6 +194,12 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       await expect(tab('Exhibition.md · Unsaved')).toBeVisible();
       await tab('Daemon').click();
       await tab('Exhibition.md · Unsaved').click();
+      await expect(field('File contents')).toHaveValue('# Updated print list');
+      await button('Edit path').click();
+      await field('Path').fill('/Users');
+      await field('Path').press('Enter');
+      await expect(role('alertdialog', 'Discard changes?')).toBeVisible();
+      await button('Cancel').click();
       await expect(field('File contents')).toHaveValue('# Updated print list');
       await button('Parent folder').click();
       await expect(role('alertdialog', 'Discard changes?')).toBeVisible();
@@ -200,6 +215,71 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       await button('Open sample').click();
       await expect(role('region', 'Hexadecimal data')).toBeVisible();
     });
+
+    await t.test(
+      'blank address bar space edits the current path without replacing folder buttons',
+      async () => {
+        await screen('files');
+        const trail = role('navigation', 'File path');
+        const input = field('Path');
+        const folder = '/Users/jongchan/Projects/Field notes';
+        const current = trail.locator('[aria-current="page"]');
+        const end = await current.boundingBox();
+        const find = await button('Find files').boundingBox();
+        assert.ok(end.x + end.width < find.x);
+        await page.mouse.click((end.x + end.width + find.x) / 2, end.y + end.height / 2);
+        await expect(input).toBeFocused();
+        await expect(input).toHaveValue(folder);
+        assert.deepEqual(await input.evaluate((el) => [el.selectionStart, el.selectionEnd]), [
+          0,
+          folder.length,
+        ]);
+        await input.fill('/Applications');
+        await input.press('Escape');
+        await expect(current).toHaveText('Field notes');
+        await expect(button('Edit path')).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(input).toHaveValue(folder);
+        await input.fill('/Users');
+        await button('Find files').click();
+        await expect(input).toHaveCount(0);
+        await expect(current).toHaveText('Field notes');
+        await expect(page.getByRole('searchbox')).toBeFocused();
+        await button('Find files').click();
+
+        await trail.getByRole('button', { name: 'Projects' }).click();
+        await expect(current).toHaveText('Projects');
+        await button('Edit path').click();
+        await expect(input).toHaveValue('/Users/jongchan/Projects');
+        await input.fill('/No such folder');
+        await input.dispatchEvent('keydown', { key: 'Enter', isComposing: true });
+        await expect(input).not.toHaveAttribute('aria-invalid', 'true');
+        await input.press('Enter');
+        await expect(input).toBeFocused();
+        await expect(input).toHaveAttribute('aria-invalid', 'true');
+        await expect(input).toHaveValue('/No such folder');
+        await input.fill(folder + '/Print proofs/');
+        await expect(input).not.toHaveAttribute('aria-invalid', 'true');
+        await input.press('Enter');
+        await expect(current).toHaveText('Print proofs');
+        await button('Go back').click();
+        await expect(current).toHaveText('Projects');
+        await button('Edit path').click();
+        await input.fill('Field notes/Production.txt');
+        await input.press('Enter');
+        await expect(field('File contents')).toBeVisible();
+        await button('Edit path').click();
+        await expect(input).toHaveValue(folder + '/Production.txt');
+        await input.fill('/');
+        await input.press('Enter');
+        await expect(current).toHaveText('Root');
+        await button('Edit path').click();
+        await expect(input).toHaveValue('/');
+        await input.fill('~/Projects/Field notes/../Contact sheets');
+        await input.press('Enter');
+        await expect(current).toHaveText('Contact sheets');
+      },
+    );
 
     await t.test('split editors share a document and only its last view can discard the draft', async () => {
       await screen('editor');

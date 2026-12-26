@@ -1,13 +1,25 @@
 .r-file-nav.r-bar { gap: 3px; padding-inline: 8px; }
 .r-file-path {
+  position: relative; isolation: isolate; flex: 1; min-width: 0;
+  display: flex; align-self: stretch; align-items: center;
+}
+.r-file-path > input { width: 100%; min-width: 0; }
+.r-file-path > input[aria-invalid=true]:focus-visible { outline-color: var(--danger); }
+.r-edit-path { flex: 1; min-width: 28px; align-self: stretch; cursor: text; border-radius: 6px; }
+/* Let clicks in the gaps between folder buttons edit the path, too. */
+.r-edit-path::before { content: ''; position: absolute; inset: 0; border-radius: 6px; }
+.r-edit-path:focus-visible { outline: none; }
+.r-edit-path:focus-visible::before { outline: 2px solid var(--accent); outline-offset: -1px; }
+.r-crumbs {
   display: flex; flex: 0 1 auto; align-items: center; gap: 1px;
   overflow: auto; scrollbar-width: none; color: var(--muted);
 }
-.r-file-path > button {
+.r-crumbs > button {
+  position: relative; z-index: 1;
   white-space: nowrap; flex: none; min-height: 28px; border-radius: 6px; padding-inline: 7px;
   font-size: 13px; font-weight: 490;
 }
-.r-file-path > button:disabled { color: var(--ink); font-weight: 625; }
+.r-crumbs > button:disabled { color: var(--ink); font-weight: 625; }
 .r-crumb-mark { display: flex; align-items: center; opacity: .7; }
 .r-directory { flex: 1; min-height: 0; }
 .r-dir-table {
@@ -87,18 +99,18 @@
   .r-table [data-column=size] { border-radius: 0 7px 7px 0; }
 }
 @container tool (max-width: 650px) {
-  .r-file-path > :nth-child(-n+6):not(:nth-last-child(-n+3)) { display: none; }
+  .r-crumbs > :nth-child(-n+6):not(:nth-last-child(-n+3)) { display: none; }
 }
 @container tool (max-width: 480px) {
-  .r-file-path > :not(:last-child) { display: none; }
-  .r-file-path button:last-child { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
+  .r-crumbs > :not(:last-child) { display: none; }
+  .r-crumbs button:last-child { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
   .r-file-nav.r-bar { padding-inline: 4px; gap: 0; }
 }
 @container tool (max-width: 335px) {
   .r-file-nav > [aria-label="Parent folder"], .r-file-nav > [aria-label="Selection details"] { display: none; }
 }
 @media (hover: hover) {
-  .r-file-path > button:enabled:hover, .r-table tbody tr:not([data-selected]):hover td { background-color: var(--hover); }
+  .r-crumbs > button:enabled:hover, .r-table tbody tr:not([data-selected]):hover td { background-color: var(--hover); }
   .r-table th > button:hover { color: var(--ink); }
   .r-preview:hover img { scale: 1.025; }
 }
@@ -107,7 +119,7 @@
   .r-directory .r-filename { font-size: 14px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .r-file-path > button, .r-table tbody td { transition: background-color .14s; }
+  .r-crumbs > button, .r-table tbody td { transition: background-color .14s; }
   .r-preview img { transition: scale .22s cubic-bezier(.2,0,0,1); }
 }
 

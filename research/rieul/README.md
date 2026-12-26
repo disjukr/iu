@@ -11,7 +11,7 @@
 - `rieul.html#/studio`에서 그림, 편집기, 터미널을 나란히 시험한다.
 - `rieul.html#/split`에서는 서로 다른 기기의 탭을 한곳으로 합칠 수 있다.
 - `rieul.html#/floating`에서는 떠 있는 그림을 움직이고 크기를 바꾼 뒤 탭 사이에 다시 넣는다.
-- `rieul.html#/files`에서 시작하면 파일을 고르고 이름을 바꾸거나 새 탭에 열 수 있다.
+- `rieul.html#/files`에서 주소 표시줄의 빈 곳을 누르면 현재 경로가 선택된다. 경로를 입력하고 Enter를 누르면 예제의 폴더나 파일이 열린다. Esc를 누르거나 다른 곳을 클릭하면 취소된다. `~/Projects/Field notes`, `../Contact sheets`, `rieul://trash` 등을 시험할 수 있다.
 
 화면 전환은 왼쪽 아래 **Examples** 또는 `⌘ K`, `Ctrl K`를 쓴다. 작은 화면에서는 오른쪽 위 격자 버튼을 누른다. 각 예제를 열면 독립된 작업 공간이 새로 생긴다. 예제 안에서 저장한 값은 해당 작업 공간의 메모리에만 남는다.
 
@@ -57,7 +57,7 @@
 | 클라이언트 | `daemon/index.tsx`의 요약, 전체 목록, 직접 연결과 클러스터 승인, 상세와 실행 중인 터미널, 접근 해제 | Row, Facts, Button |
 | RPC | `rpc-support.tsx`의 전체 지원률, 12개 분류, 분류별 지원·미지원과 알려지지 않은 항목 | Progress, Table, Accordion |
 | Screen | `tool/desktop`의 모니터 배치, 화면 선택, 제어 시작·해제, 크기·화질·입력 소스와 재연결 | Bar, Select, NumberField, Button |
-| Files | `tool/files/navbar`, `content/directory`의 루트·홈, 상위 폴더, 경로, 정렬·선택, 속성, 이름 바꾸기 | Table, Splitter, Drawer, TextField |
+| Files | `tool/files/navbar`, `content/directory`의 루트·홈, 상위 폴더, 경로 입력, 정렬·선택, 속성, 이름 바꾸기 | Input, Table, Splitter, Drawer, TextField |
 | 휴지통 | `files/content/trash`의 삭제 시각·원래 위치와 읽기 전용 상태 | Table, Blank |
 | 뷰어 | `files/content/file-viewer`의 큰 파일 확인, 텍스트 편집·저장, Markdown, 이미지, PDF, 16진수, 실행, 보기 전환과 크기 | Markdown, Textarea, MenuButton, Button |
 | Apps | `tool/apps`의 앱 필터, 시스템·사용자 앱, 실행 경로·파일 확장자·인수 설정, 제거 | SearchField, TextField, Checkbox, AlertDialog |

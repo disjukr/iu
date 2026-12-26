@@ -1,7 +1,18 @@
 import { For, Show, createMemo, createSignal, onSettled, untrack } from 'solid-js';
-import { AlertDialog, Button, CopyButton, Dialog, Drawer, SearchField, Splitter, Table, TextField } from 'iu';
+import {
+  AlertDialog,
+  Button,
+  CopyButton,
+  Dialog,
+  Drawer,
+  Input,
+  SearchField,
+  Splitter,
+  Table,
+  TextField,
+} from 'iu';
 import { scenes } from '../pages/examples/scenes';
-import { pathParts, type Entry } from './data';
+import { filePath, pathParts, resolvePath, type Entry } from './data';
 import { startPlace, type PanelProps } from './workspace';
 import { Blank, Facts, Glyph, IconButton, More, action, useWidth, type SymbolName } from './ui';
 import { Viewer } from './Viewer';
@@ -35,7 +46,10 @@ export function Files(p: PanelProps) {
   const viewing = () => (item() && item()?.kind !== 'Folder' ? id() : undefined);
   const trash = () => id() === 'trash' || item()?.parent === 'trash';
   const parent = () => item()?.parent;
-  const crumbs = () => pathParts(host, id());
+  const crumbs = createMemo(() => pathParts(host, id()));
+  const [draftPath, setDraftPath] = createSignal<string>();
+  const [invalidPath, setInvalidPath] = createSignal(false);
+  let editPathButton: HTMLButtonElement;
   const [history, remember] = createSignal<string[]>([]);
   const [selected, select] = createSignal<string | undefined>(
     untrack(() => {
@@ -54,12 +68,6 @@ export function Files(p: PanelProps) {
     [ascending, direction] = createSignal(true);
   const [pending, confirm] = createSignal<{ key: string; back: boolean }>();
   const narrow = () => width() < 690;
-  const path = (entry: Entry) =>
-    '/' +
-    pathParts(host, entry.id)
-      .slice(1)
-      .map((node) => node.name)
-      .join('/');
   const listing = createMemo(() => {
     const rows = entries().filter(
       (file) => file.parent === id() && file.name.toLowerCase().includes(query().trim().toLowerCase()),
@@ -109,6 +117,22 @@ export function Files(p: PanelProps) {
     find(false);
     confirm(undefined);
     openMenu(false);
+  }
+  function pathKey(e: KeyboardEvent & { currentTarget: HTMLInputElement }) {
+    if (e.isComposing || e.keyCode === 229 || (e.key !== 'Enter' && e.key !== 'Escape')) return;
+    e.preventDefault();
+    if (e.key === 'Enter') {
+      const folder = viewing() ? parent()! : id();
+      const key = resolvePath(entries(), folder, e.currentTarget.value);
+      if (!key) {
+        setInvalidPath(true);
+        ws.notify('Path not found');
+        return;
+      }
+      navigate(key);
+    }
+    setDraftPath(undefined);
+    onSettled(() => editPathButton?.focus());
   }
   function open(entry: Entry, fresh = false) {
     if (fresh) {
@@ -200,6 +224,7 @@ export function Files(p: PanelProps) {
         <Show when={choice()?.id} keyed fallback={<Blank icon="files" title="No selection" />}>
           {(key) => {
             const file = () => get(key)!;
+            const path = () => filePath(entries(), key);
             const image = () => scenes[file().scene ?? 0];
             return (
               <div class="r-stack r-enter">
@@ -246,15 +271,14 @@ export function Files(p: PanelProps) {
                     [
                       'Location',
                       file().original ??
-                        (path(file()).split('/').slice(0, -1).join('/').replace('/Users/jongchan', '~') ||
-                          '/'),
+                        (path().split('/').slice(0, -1).join('/').replace('/Users/jongchan', '~') || '/'),
                     ],
                     ['Machine', host.profile.value.name],
                   ]}
                 />
                 <div class="r-path-line">
-                  <code>{path(file())}</code>
-                  <CopyButton variant="ghost" text={path(file())} aria-label="Copy path" />
+                  <code>{path()}</code>
+                  <CopyButton variant="ghost" text={path()} aria-label="Copy path" />
                 </div>
               </div>
             );
@@ -358,27 +382,67 @@ export function Files(p: PanelProps) {
           onClick={() => navigate(parent()!)}
         />
         <nav aria-label="File path" class="r-file-path">
-          <For each={crumbs()} keyed={(part) => part.id}>
-            {(part, i) => (
-              <>
-                {i() > 0 && (
-                  <span class="r-crumb-mark">
-                    <Glyph name="right" size="1em" />
-                  </span>
-                )}
-                <button
-                  type="button"
-                  disabled={i() === crumbs().length - 1}
-                  aria-current={i() === crumbs().length - 1 ? 'page' : undefined}
-                  onClick={() => navigate(part().id)}
-                >
-                  {part().name}
-                </button>
-              </>
-            )}
-          </For>
+          {draftPath() !== undefined ? (
+            <Input
+              aria-label="Path"
+              aria-invalid={invalidPath() ? 'true' : undefined}
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              enterkeyhint="go"
+              spellcheck="false"
+              value={draftPath() ?? ''}
+              ref={(node) =>
+                onSettled(() => {
+                  node.focus();
+                  node.select();
+                })
+              }
+              onInput={(e) => {
+                setDraftPath(e.currentTarget.value);
+                setInvalidPath(false);
+              }}
+              onKeyDown={pathKey}
+              onBlur={() => setDraftPath(undefined)}
+            />
+          ) : (
+            <>
+              <div class="r-crumbs">
+                <For each={crumbs()} keyed={(part) => part.id}>
+                  {(part, i) => (
+                    <>
+                      {i() > 0 && (
+                        <span class="r-crumb-mark">
+                          <Glyph name="right" size="1em" />
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        disabled={i() === crumbs().length - 1}
+                        aria-current={i() === crumbs().length - 1 ? 'page' : undefined}
+                        onClick={() => navigate(part().id)}
+                      >
+                        {part().name}
+                      </button>
+                    </>
+                  )}
+                </For>
+              </div>
+              <button
+                type="button"
+                class="r-edit-path"
+                aria-label="Edit path"
+                ref={(node) => {
+                  editPathButton = node;
+                }}
+                onClick={() => {
+                  setInvalidPath(false);
+                  setDraftPath(filePath(entries(), id()));
+                }}
+              />
+            </>
+          )}
         </nav>
-        <div class="r-space" />
         {!viewing() && (
           <>
             <IconButton

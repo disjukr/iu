@@ -226,12 +226,7 @@ export function listFolder(files: Entry[], folder: string) {
 
 export function session(id: string, shell: string, files: Entry[], owner: string = clients[0].name): Session {
   const folder = 'prints';
-  const path =
-    '/' +
-    parts(files, folder)
-      .slice(1)
-      .map((node) => node.name)
-      .join('/');
+  const path = filePath(files, folder);
   return {
     id,
     shell,
@@ -288,6 +283,43 @@ export function machine(
 export type Machine = ReturnType<typeof machine>;
 export function pathParts(machine: Machine, item: string) {
   return parts(machine.files.value, item);
+}
+
+const trashPath = 'rieul://trash';
+
+export function filePath(entries: Entry[], item: string) {
+  const [root, ...rest] = parts(entries, item);
+  const prefix = root.id === 'trash' ? trashPath : '';
+  return [prefix, ...rest.map((node) => node.name)].join('/') || '/';
+}
+
+// Resolve against the current machine's live tree, including renamed files.
+export function resolvePath(entries: Entry[], folder: string, value: string) {
+  let path = value.trim();
+  if (!path || path.startsWith('/')) folder = 'root';
+  else if (path === '~' || path.startsWith('~/')) {
+    folder = 'home';
+    path = path.slice(1);
+  } else if (path === trashPath || path.startsWith(trashPath + '/')) {
+    folder = 'trash';
+    path = path.slice(trashPath.length);
+  }
+  for (const name of path.split('/')) {
+    if (!name) continue;
+    const current = entries.find((entry) => entry.id === folder);
+    if (current && current.kind !== 'Folder') return;
+    if (name === '.') continue;
+    if (name === '..') {
+      folder = current?.parent ?? 'root';
+      continue;
+    }
+    const child = entries.find(
+      (entry) => entry.parent === folder && entry.name.toLowerCase() === name.toLowerCase(),
+    );
+    if (!child) return;
+    folder = child.id;
+  }
+  return folder;
 }
 
 function parts(entries: Entry[], item: string): { id: string; name: string }[] {
