@@ -224,11 +224,12 @@ function Cluster(p: PanelProps) {
     const current = group();
     if (!current) return;
     if (confirm() === 'transfer') {
-      ws.cluster.value = { ...current, primary: candidate() };
-      ws.notify('Primary transferred to ' + label(candidate()));
+      const next = candidate();
+      ws.cluster.value = { ...current, primary: next };
+      ws.notify('Primary transferred to ' + label(next));
     } else {
       const members = current.members.filter((id) => id !== host.id);
-      ws.cluster.value = members.length ? { ...current, primary: primary() ? members[0] : current.primary } : null;
+      ws.cluster.value = members.length ? { ...current, members, primary: primary() ? members[0] : current.primary } : null;
       ws.notify('Left ' + current.name);
       choose('join');
     }

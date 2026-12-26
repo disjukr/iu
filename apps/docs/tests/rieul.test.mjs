@@ -162,7 +162,133 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       await expect(dock.getByRole('tablist')).toHaveCount(3);
     });
 
-    // More workflows below.
+    await t.test('daemon identity, versions, capabilities and cluster members', async () => {
+      await screen('daemon');
+      await button('Edit').click();
+      await field('Daemon name').fill('Design Studio');
+      await button('mini').click();
+      await button('Save').click();
+      await expect(role('heading', 'Design Studio')).toBeVisible();
+      await expect(button('Studio Mac')).toBeVisible();
+      await button('Update').click();
+      await button('Install update').click();
+      await expect(page.getByRole('progressbar', { name: 'Installing' })).toBeVisible();
+      await expect(status('Up to date')).toBeVisible();
+      await screen('old-version');
+      await expect(status('Support unknown')).toBeVisible();
+      await button('Details').click();
+      await expect(status('Update management unavailable')).toBeVisible();
+      await screen('rpc');
+      await page.getByRole('searchbox').fill('ListApps');
+      await page.locator('[data-accordion]').first().click();
+      await expect(status('ListApps')).toBeVisible();
+      await screen('join');
+      await button('Join cluster').click();
+      await expect(role('tree', 'Cluster topology')).toBeVisible();
+      await button('Leave cluster').click();
+      await page.getByRole('alertdialog').getByRole('button', { name: 'Leave cluster' }).click();
+      await expect(status('Set up a cluster')).toBeVisible();
+      await role('radio', 'Create').click();
+      await field('Cluster name').fill('Print room');
+      await button('Create cluster').click();
+      await expect(role('heading', 'Print room')).toBeVisible();
+      await button('Add replica').click();
+      await button('Transfer primary').click();
+      await button('Transfer').click();
+      await expect(page.getByRole('tree')).toContainText('Build PC · Primary');
+      await screen('clients');
+      await clickRow('Workshop PC');
+      await button('Revoke access').click();
+      await page.getByRole('alertdialog').getByRole('button', { name: 'Revoke access' }).click();
+      await expect(status('Paired clients')).toBeVisible();
+      await expect(status('Workshop PC')).toHaveCount(0);
+    });
+
+    await t.test('custom app settings and preview complete without launching a program', async () => {
+      await screen('add-app');
+      await field('Name').fill('Proof reader');
+      await field('App path').fill('/Applications/Proof reader');
+      await field('File extensions').fill('.pdf');
+      await button('Add app').click();
+      await page.getByRole('searchbox').fill('reader');
+      await page.getByRole('button', { name: /^Proof reader \/Applications/ }).click();
+      await button('Run preview').click();
+      await expect(page.getByRole('alert')).toContainText('Choose a file');
+      await field('Arguments').fill('proof');
+      await button('Run preview').click();
+      await expect(status('Preview complete')).toBeVisible();
+      await tab('Apps').click();
+      await button('Proof reader actions').click();
+      await menu('Remove app').click();
+      await button('Remove app').click();
+      await expect(status('No matching apps')).toBeVisible();
+    });
+
+    await t.test('monitor choice, release, input source and quality settings', async () => {
+      await screen('displays');
+      await page.getByRole('button', { name: /Portrait/ }).click();
+      await button('Control screen').click();
+      await expect(button('Release control')).toBeVisible();
+      await page.keyboard.press('ArrowRight');
+      await page.keyboard.press('Escape');
+      await expect(button('Control screen')).toBeVisible();
+      await button('Input source').click();
+      await menu('두벌식').click();
+      await expect(page.locator('.r-screen-top')).toContainText('두벌식');
+      await button('Stream settings').click();
+      const fps = role('spinbutton', 'Frames per second');
+      await fps.fill('180');
+      await expect(button('Apply')).toBeDisabled();
+      await fps.fill('45');
+      await button('Apply').click();
+      await expect(page.locator('.r-quality-label')).toContainText('45 fps');
+      await button('All displays').click();
+      await expect(status('Choose a display')).toBeVisible();
+    });
+
+    await t.test('window links lead to a process, child tree, files and local confirmation', async () => {
+      await screen('windows');
+      await button('Crossing.svg').click();
+      await clickRow('Print studio');
+      await expect(role('tree', 'Child processes')).toBeVisible();
+      await tab('Resources').click();
+      await clickRow('Production.txt');
+      await expect(field('File contents')).toBeVisible();
+      await tab('Processes').click();
+      await tab('Sockets').click();
+      await expect(status('Print queue')).toBeVisible();
+      await button('Stop process').click();
+      await page.getByRole('alertdialog').getByRole('button', { name: 'Stop process' }).click();
+      await expect(role('table', 'Processes')).toBeVisible();
+      await expect(button('Print studio')).toHaveCount(0);
+      await button('Show tree').click();
+      await expect(role('tree', 'Process tree')).toBeVisible();
+      await tab('Windows').click();
+      await expect(button('Crossing.svg')).toHaveCount(0);
+    });
+
+    await t.test('floating panes dock as a group and mobile inspection uses a dismissible drawer', async () => {
+      await screen('floating');
+      await expect(button('Move floating pane 2')).toBeVisible();
+      await button('Pane 2 actions').click();
+      await menu('Dock pane').click();
+      await expect(tab('Last train.svg')).toHaveAttribute('aria-selected', 'true');
+      await expect(button('Move floating pane 2')).toHaveCount(0);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await screen('files');
+      await button('Production.txt').click();
+      const drawer = role('dialog', 'Properties');
+      await expect(drawer).toBeVisible();
+      await page.mouse.click(8, 30);
+      await expect(drawer).toHaveCount(0);
+      await button('Machines').click();
+      await button('Build PC').click();
+      await page.getByRole('button', { name: 'Apps', exact: true }).last().click();
+      await expect(tab('Apps')).toHaveAttribute('aria-selected', 'true');
+      await button('Split below').click();
+      await expect(dock.getByRole('separator')).toHaveAttribute('aria-orientation', 'horizontal');
+      await page.setViewportSize({ width: 1280, height: 820 });
+    });
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();
