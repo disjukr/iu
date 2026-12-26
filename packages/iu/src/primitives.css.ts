@@ -47,27 +47,6 @@ globalStyle(`${message}:last-child`, {
   },
 });
 export const control = style([input, paddings.normal, { minInlineSize: 0, accentColor: focus }]);
-export const fileDrop = style([
-  row,
-  {
-    position: 'relative',
-    minBlockSize: '2.75em',
-    padding: '.5em .75em',
-    flexWrap: 'nowrap',
-    border: line,
-    borderStyle: 'dashed',
-    borderRadius: '.5em',
-    backgroundColor: surface,
-    cursor: 'pointer',
-    '@media': { [allowed]: { transition: feedback } },
-    overflowWrap: 'anywhere',
-    selectors: {
-      '&:hover:has(input:enabled)': { backgroundColor: tint },
-      '&:has(input:disabled)': { opacity: 0.5, cursor: 'not-allowed' },
-      '&:has(input:focus-visible)': { outline: `2px solid ${focus}`, outlineOffset: 2 },
-    },
-  },
-]);
 export const item = style([
   focusRing,
   {

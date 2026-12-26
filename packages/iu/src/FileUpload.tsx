@@ -1,9 +1,12 @@
 import { For, createSignal } from 'solid-js';
-import attachFile from '@iconify-icons/material-symbols/attach-file';
+import upload from '@iconify-icons/material-symbols/upload';
+import close from '@iconify-icons/material-symbols/close';
+import documentIcon from '@iconify-icons/material-symbols/description-outline';
+import * as a from './attachment.css.js';
 import { Button } from './Button.js';
 import { Icon } from './Icon.js';
 import { Progress } from './Feedback.js';
-import { state, type ValueProps } from './state.js';
+import { focusAfter, state, type ValueProps } from './state.js';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
 export type FileUploadProps = ValueProps<readonly File[]> & {
@@ -16,6 +19,7 @@ export type FileUploadProps = ValueProps<readonly File[]> & {
   error?: (file: File) => string | undefined;
   onReject?: (file: File, reason: string) => void;
   onCancel?: (file: File) => void;
+  onRetry?: (file: File) => void;
 };
 function accepts(file: File, accept?: string) {
   if (!accept) return true;
@@ -31,12 +35,27 @@ function accepts(file: File, accept?: string) {
           : file.type === rule;
     });
 }
+function bytes(size: number) {
+  if (size < 1024) return size + ' B';
+  return size < 1024 ** 2
+    ? Number((size / 1024).toFixed(1)) + ' KB'
+    : Number((size / 1024 ** 2).toFixed(1)) + ' MB';
+}
 export function FileUpload(p: FileUploadProps) {
+  let picker: HTMLInputElement;
+  const limits = () =>
+    [
+      p.accept,
+      p.maxSize != null ? 'Up to ' + bytes(p.maxSize) : '',
+      p.multiple && p.maxFiles ? p.maxFiles + ' files' : '',
+    ]
+      .filter(Boolean)
+      .join(' · ');
   const [files, set] = state(p, []),
     [errors, report] = createSignal<string[]>([]),
     [drag, highlight] = createSignal(false);
   function add(input: FileList | null) {
-    if (!input || p.disabled) return;
+    if (!input?.length || p.disabled) return;
     const next = p.multiple ? [...files()] : [],
       messages: string[] = [];
     for (const file of Array.from(input)) {
@@ -48,32 +67,41 @@ export function FileUpload(p: FileUploadProps) {
             ? 'Too many files'
             : '';
       if (reason) {
-        messages.push(file.name + ' — ' + reason);
+        const hint = reason === 'File too large' ? 'Maximum ' + bytes(p.maxSize!) : reason;
+        messages.push(file.name + ' · ' + hint);
         p.onReject?.(file, reason);
       } else next.push(file);
     }
-    if (next.length) set(next);
+    if (next.length && (!p.multiple || next.length > files().length)) set(next);
     report(messages);
   }
   return (
     <div class={s.stack}>
       <label
-        class={s.fileDrop}
-        style={{ background: drag() ? s.tint : undefined }}
+        class={a.drop}
+        data-over={drag() ? 'true' : undefined}
         onDragOver={(e) => {
           e.preventDefault();
           highlight(!p.disabled);
         }}
-        onDragLeave={() => highlight(false)}
+        onDragLeave={(e) => {
+          if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget))
+            highlight(false);
+        }}
         onDrop={(e) => {
           e.preventDefault();
           highlight(false);
           add(e.dataTransfer?.files ?? null);
         }}
       >
-        <Icon icon={attachFile} />
-        {p.label}
+        <Icon icon={upload} size="1.625em" />
+        <span style={{ 'font-weight': 550 }}>{p.label}</span>
+        {limits() && <span class={s.muted}>{limits()}</span>}
         <input
+          ref={(el) => {
+            picker = el;
+          }}
+          aria-label={p.label}
           class={s.hidden}
           type="file"
           disabled={p.disabled}
@@ -87,28 +115,50 @@ export function FileUpload(p: FileUploadProps) {
       </label>
       {errors().length > 0 && (
         <div role="alert" class={s.error}>
-          {errors().join(', ')}
+          <For each={errors()}>{(message) => <div>{message}</div>}</For>
         </div>
       )}
       <For each={files()}>
         {(f, i) => (
-          <div class={[s.row, motion.enter]}>
-            <span style={{ 'overflow-wrap': 'anywhere' }}>{f.name}</span>
-            {p.progress?.(f) != null && <Progress label={f.name} value={p.progress(f)} />}
-            {p.error?.(f) && (
-              <span role="alert" class={s.error}>
-                {p.error(f)}
-              </span>
+          <div class={[a.file, motion.enter]}>
+            <Icon icon={documentIcon} size="1.375em" />
+            <div class={a.info}>
+              <bdi class={a.fileName}>{f.name}</bdi>
+              <span class={a.fileSize}>{bytes(f.size)}</span>
+              {p.error?.(f) ? (
+                <span role="alert" class={s.error}>
+                  {p.error(f)}
+                </span>
+              ) : (
+                p.progress?.(f) != null && <Progress label={f.name} value={p.progress(f)} />
+              )}
+            </div>
+            {p.error?.(f) && p.onRetry && (
+              <Button
+                variant="ghost"
+                padding="fit"
+                aria-label={'Retry ' + f.name}
+                disabled={p.disabled}
+                onClick={() => p.onRetry?.(f)}
+              >
+                Retry
+              </Button>
             )}
             <Button
+              variant="ghost"
+              padding="custom"
+              class={a.discard}
               disabled={p.disabled}
               aria-label={(p.onCancel ? 'Cancel ' : 'Remove ') + f.name}
+              title={p.onCancel ? 'Cancel' : 'Remove'}
               onClick={() => {
+                const index = i();
                 p.onCancel?.(f);
-                set(files().filter((_, j) => j !== i()));
+                set(files().filter((_, j) => j !== index));
+                focusAfter(() => picker);
               }}
             >
-              {p.onCancel ? 'Cancel' : 'Remove'}
+              <Icon icon={close} size="1.125em" />
             </Button>
           </div>
         )}

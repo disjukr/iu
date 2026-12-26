@@ -276,6 +276,65 @@ test('component design in real layouts', async (t) => {
       await expect(comment).toBeFocused();
     });
 
+    await t.test('upload accepts valid files alongside rejections and keeps the picker usable', async () => {
+      await open('file-upload');
+      const picker = sample.getByLabel('Attach text files');
+      const file = { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('Memo') };
+      await picker.setInputFiles([file, { ...file, name: 'large.txt', buffer: Buffer.alloc(4097) }]);
+      await expect(sample.getByRole('alert')).toContainText('large.txt · Maximum 4 KB');
+      await expect(sample.getByText('4 B')).toBeVisible();
+      await sample.getByRole('button', { name: 'Remove notes.txt' }).press('Enter');
+      await expect(picker).toBeFocused();
+      await picker.setInputFiles(file);
+      await expect(sample.getByRole('alert')).toHaveCount(0);
+      await expect(sample.getByRole('button', { name: 'Remove notes.txt' })).toHaveCount(1);
+    });
+
+    await t.test('formatting toggles around a selection and leaves the same text selected', async () => {
+      await open('rich-text-editor');
+      const input = sample.getByRole('textbox');
+      const bold = sample.getByRole('button', { name: 'Bold' });
+      await bold.click();
+      await expect(input).toHaveValue('**Field notes** from the May workshop');
+      await expect(input).toBeFocused();
+      await expect(bold).toHaveAttribute('aria-pressed', 'true');
+      await expect(sample.locator('strong')).toHaveText('Field notes');
+      await bold.click();
+      await expect(input).toHaveValue('Field notes from the May workshop');
+      assert.deepEqual(await input.evaluate(el => [el.selectionStart, el.selectionEnd]), [0, 11]);
+    });
+
+    await t.test('signature coordinates survive resizing and switching input methods', async () => {
+      await open('signature-pad');
+      const canvas = sample.locator('canvas');
+      const value = sample.locator('input[name=signature]');
+      const button = name => sample.getByRole('button', { name, exact: true });
+      const bounds = await canvas.boundingBox();
+      await page.mouse.move(bounds.x + bounds.width * .25, bounds.y + bounds.height * .2);
+      await page.mouse.down();
+      await page.mouse.move(bounds.x + bounds.width * .75, bounds.y + bounds.height * .6, { steps: 5 });
+      await page.mouse.up();
+      const saved = await value.inputValue();
+      const paths = JSON.parse(saved);
+      assert.equal(paths.length, 1);
+      assert.ok(Math.abs(paths[0][0].x - 200) <= 4);
+      assert.ok(Math.abs(paths[0].at(-1).y - 180) <= 4);
+      await page.setViewportSize({ width: 680, height: 840 });
+      await canvas.click();
+      await button('Undo').click();
+      await expect(value).toHaveValue(saved);
+      await sample.getByRole('radio', { name: 'Type' }).click();
+      await sample.getByRole('textbox').fill('Mina');
+      await sample.getByRole('radio', { name: 'Draw' }).click();
+      await expect(value).toHaveValue(saved);
+      await button('Save').click();
+      await expect(sample.getByRole('link', { name: 'Download PNG' })).toHaveAttribute('href', /^data:image\/png/);
+      await button('Clear').click();
+      await expect(button('Undo')).toBeDisabled();
+      await expect(sample.getByRole('link')).toHaveCount(0);
+      await page.setViewportSize({ width: 390, height: 840 });
+    });
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

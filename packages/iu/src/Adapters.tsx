@@ -2,6 +2,8 @@ import { createMemo, createEffect, createSignal, For } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { encode } from 'uqr';
 import { colors } from './tokens.js';
+import { Icon } from './Icon.js';
+import * as a from './attachment.css.js';
 import { Toolbar } from './Choices.js';
 import { Button } from './Button.js';
 import * as s from './primitives.css.js';
@@ -102,7 +104,13 @@ export type EditorAdapter = {
 export type RichTextEditorProps = {
   label: string;
   adapter: EditorAdapter;
-  actions: readonly { label: string; command: string; active?: boolean; disabled?: boolean }[];
+  actions: readonly {
+    label: string;
+    command: string;
+    active?: boolean;
+    disabled?: boolean;
+    icon?: Parameters<typeof Icon>[0]['icon'];
+  }[];
   disabled?: boolean;
 };
 export function RichTextEditor(p: RichTextEditorProps) {
@@ -120,25 +128,29 @@ export function RichTextEditor(p: RichTextEditorProps) {
     },
   );
   return (
-    <div role="group" aria-label={p.label} class={[s.panel, s.stack]}>
+    <div role="group" aria-label={p.label} class={a.editor}>
       <Toolbar label="Formatting">
-        <For each={p.actions}>
-          {(a) => (
+        <For each={p.actions} keyed={false}>
+          {(action) => (
             <Button
-              disabled={p.disabled || a.disabled}
-              aria-pressed={a.active == null ? undefined : a.active ? 'true' : 'false'}
+              variant="ghost"
+              padding="custom"
+              disabled={p.disabled || action().disabled}
+              aria-label={action().label}
+              title={action().icon ? action().label : undefined}
+              aria-pressed={action().active == null ? undefined : action().active ? 'true' : 'false'}
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => {
-                p.adapter.command(a.command);
+                p.adapter.command(action().command);
                 p.adapter.focus?.();
               }}
             >
-              {a.label}
+              {action().icon ? <Icon icon={action().icon!} size="1.25em" /> : action().label}
             </Button>
           )}
         </For>
       </Toolbar>
-      <div ref={ref} inert={p.disabled} />
+      <div ref={ref} class={a.draft} inert={p.disabled} />
     </div>
   );
 }

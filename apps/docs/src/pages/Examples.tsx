@@ -449,7 +449,7 @@ export const examples: DocPage[] = [
     'file-upload',
     'Inputs',
     'Choose or drop files for an application to process.',
-    'accept, maxSize in bytes, maxFiles and multiple constrain selection. progress, error and onCancel provide per-file feedback.',
+    'accept, maxSize in bytes, maxFiles and multiple constrain selection. progress, error, onCancel and onRetry work per file.',
     'Use the native picker with the keyboard. Rejections are announced. The app handles uploads.',
   ),
   example(
@@ -514,7 +514,7 @@ export const examples: DocPage[] = [
     'Inputs',
     'Connect an application editor to a formatting toolbar.',
     'adapter.mount owns the editor surface and returns cleanup. actions dispatch named commands.',
-    'The adapter owns document safety, keyboard editing, IME and selection. This demo handles plain text only.',
+    'The adapter handles selection, input and document safety. Select text to toggle Markdown formatting and see the result below.',
   ),
   example(
     'SearchField',
@@ -946,7 +946,7 @@ export const examples: DocPage[] = [
     'Media',
     'Capture freehand strokes on a canvas.',
     'value stores paths on an 800 by 300 coordinate plane. onSave receives a PNG data URL.',
-    'Offer a typed alternative when drawing is impractical. Undo and Clear are keyboard controls.',
+    'Use Type to enter a name instead of drawing. Undo removes the last stroke. Clear removes every stroke.',
   ),
   example(
     'ChatComposer',
