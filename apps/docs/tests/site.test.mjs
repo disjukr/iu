@@ -237,7 +237,7 @@ test('docs support independent pages, search, history, and mobile navigation', a
 });
 
 test(
-  'every standalone example loads at a narrow width and supports dark RTL',
+  'every component page loads at a narrow width and supports dark RTL',
   { timeout: 120000 },
   async () => {
     const server = await preview({ preview: { host: '127.0.0.1', port: 0 } });
@@ -261,21 +261,22 @@ test(
         .evaluateAll((cards) =>
           Object.fromEntries(cards.map((card) => [card.querySelector('h2').textContent, card.href])),
         );
-      for (const name of names) {
-        assert.ok(pages[name], name);
+      for (const name of names) assert.ok(pages[name],name);
+      for (const name of Object.keys(pages)) {
         await page.goto(pages[name]);
         await expect(page.locator('main h1'), name).toHaveText(name);
         const example = page.locator('.example');
         await expect(example, name).toBeAttached();
-        await page.locator('.demo').getByRole('button', { name: 'Dark theme', exact: true }).click();
-        await page.locator('.demo').getByRole('button', { name: 'RTL', exact: true }).click();
+        await page.locator('.preview').getByRole('button', { name: 'Dark theme', exact: true }).click();
+        await page.locator('.preview').getByRole('button', { name: 'RTL', exact: true }).click();
         await expect(example).toHaveAttribute('dir', 'rtl');
         if (name === 'SpeedDial') {
           await example.getByRole('button', { name: 'Actions' }).click();
           await page.getByRole('menuitem', { name: 'Folder' }).click();
           await expect(example.locator('output')).toHaveText('New folder');
         }
-        await expect(page.locator('main pre.shiki').last()).toContainText("from 'iu'");
+        if (names.includes(name)) await expect(page.locator('main pre.shiki').last()).toContainText("from 'iu'");
+        else await expect(page.locator('main pre.shiki').first()).toBeAttached();
         const excess = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
         if (excess > 0) errors.push([name, excess]);
       }

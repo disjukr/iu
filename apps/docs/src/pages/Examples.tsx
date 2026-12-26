@@ -75,6 +75,22 @@ function example(
 
 export const examples: DocPage[] = [
   example(
+    'Icon',
+    'icon',
+    'Content',
+    'Inspect symbols at two common sizes.',
+    'Pass trusted icon data. size defaults to 1em and follows the surrounding type.',
+    'Icons are decorative. Put the accessible name on the button and leave room around the drawing.',
+  ),
+  example(
+    'RadioGroup',
+    'radio-group',
+    'Inputs',
+    'Group related choices under a legend.',
+    'The name is shared by the Radio children. Omit it to assign an independent name per group.',
+    'Tab enters each group. Arrow keys change the active option without changing the other group.',
+  ),
+  example(
     'AppShell',
     'app-shell',
     'Layout',

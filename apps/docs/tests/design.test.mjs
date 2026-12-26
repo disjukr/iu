@@ -1291,6 +1291,32 @@ test('component design in real layouts', async (t) => {
       },
     );
 
+    await t.test(
+      'decorative icons fit inside their named targets and radio groups stay independent',
+      async () => {
+        await open('icon');
+        const target = sample.getByRole('button', { name: 'Inspect close at 1.25em' });
+        await target.press('Enter');
+        await expect(sample.locator('code')).toHaveText('close');
+        assert.equal((await target.boundingBox()).height, 40);
+        await expect(target.locator('svg')).toHaveCSS('height', '20px');
+        await expect(target.locator('svg')).toHaveAttribute('aria-hidden', 'true');
+        await open('radio-group');
+        const daily = sample.getByRole('radio', { name: 'Every weekday' });
+        const weekly = sample.getByRole('radio', { name: 'Every Monday' });
+        const morning = sample.getByRole('radio', { name: '9:00 AM' });
+        await expect(daily).not.toBeChecked();
+        await expect(weekly).not.toBeChecked();
+        await daily.press('ArrowDown');
+        await expect(weekly).toBeChecked();
+        await page.keyboard.press('Tab');
+        await expect(morning).toBeFocused();
+        await morning.press('ArrowDown');
+        await expect(weekly).toBeChecked();
+        await expect(morning).not.toBeChecked();
+      },
+    );
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

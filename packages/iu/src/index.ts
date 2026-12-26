@@ -1,5 +1,5 @@
 export { CopyButton } from './CopyButton.js';
-export { Icon } from './Icon.js';
+export { Icon, type IconProps } from './Icon.js';
 export type { CopyButtonProps, CopyButtonState, CopyButtonMessages } from './CopyButton.js';
 export { Tooltip } from './Tooltip.js';
 export type { TooltipProps, TooltipTriggerProps } from './Tooltip.js';
