@@ -22,7 +22,7 @@ test('compact spacing across component boundaries', async (t) => {
       if (compact !== undefined && (await toggle.getAttribute('aria-pressed')) !== String(compact))
         await toggle.click();
     };
-    const height = async (element) => (await element.boundingBox()).height;
+    const height = (element) => element.evaluate((el) => el.getBoundingClientRect().height);
     const normalHeight = 40,
       compactHeight = 28;
 
@@ -152,8 +152,10 @@ test('compact spacing across component boundaries', async (t) => {
         const count = sample.getByRole('spinbutton');
         assert.equal(await height(count), compactHeight);
         const plus = sample.getByRole('button').last();
-        const box = await count.boundingBox();
-        const hit = await plus.boundingBox();
+        // Read the CSS rectangles directly. Firefox rounds Playwright's screen coordinates separately.
+        const rect = (element) => element.evaluate((el) => el.getBoundingClientRect().toJSON());
+        const box = await rect(count);
+        const hit = await rect(plus);
         assert.ok(hit.width >= 24 && hit.height >= 24);
         assert.equal(hit.y + hit.height / 2, box.y + box.height / 2);
         const before = Number(await count.inputValue());
