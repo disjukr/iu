@@ -1,4 +1,4 @@
-import { For, createUniqueId } from 'solid-js';
+import { For, createEffect, createUniqueId } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import expandMore from '@iconify-icons/material-symbols/expand-more';
 import { Icon } from './Icon.js';
@@ -13,9 +13,23 @@ import {
   type Box,
   type Option,
 } from './state.js';
+import * as c from './choice.css.js';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
 import { choiceMotion } from './choiceMotion.js';
+function foldFocus(open: () => boolean) {
+  let panel: HTMLDivElement;
+  createEffect(open, (visible) => {
+    if (!visible && panel.contains(panel.ownerDocument.activeElement)) {
+      const trigger = panel.previousElementSibling;
+      (trigger instanceof HTMLButtonElement ? trigger : trigger?.querySelector('button'))?.focus();
+    }
+  });
+  return (node: HTMLDivElement) => {
+    panel = node;
+  };
+}
+
 export type Section = Option & { content: JSX.Element };
 export type CollapsibleProps = OpenProps & Box & { label: JSX.Element };
 export function Collapsible(p: CollapsibleProps) {
@@ -25,16 +39,16 @@ export function Collapsible(p: CollapsibleProps) {
     <div id={p.id} dir={p.dir} class={p.class}>
       <button
         type="button"
-        class={s.disclosure}
+        class={c.details}
         aria-expanded={aria(open())}
         aria-controls={id}
         disabled={p.disabled}
         onClick={() => set(!open())}
       >
         {p.label}
-        <Icon icon={expandMore} />
+        <Icon icon={expandMore} size="1.25em" />
       </button>
-      <div class={motion.fold} hidden={!open()} inert={!open()} id={id}>
+      <div ref={foldFocus(open)} class={motion.fold} hidden={!open()} inert={!open()} id={id}>
         <div class={motion.foldBody}>
           <div class={s.disclosurePanel}>{p.children}</div>
         </div>
@@ -50,7 +64,7 @@ export function Accordion(p: AccordionProps) {
   const [v, set] = state(p, []);
   return (
     <div
-      class={s.stack}
+      class={c.accordion}
       onKeyDown={(e) => {
         if ((e.target as HTMLElement).hasAttribute('data-accordion'))
           move(e, e.currentTarget, ':scope > div > h3 > button', 'y');
@@ -75,10 +89,11 @@ export function Accordion(p: AccordionProps) {
                 >
                   {o.icon}
                   {o.label}
-                  <Icon icon={expandMore} />
+                  <Icon icon={expandMore} size="1.25em" />
                 </button>
               </h3>
               <div
+                ref={foldFocus(open)}
                 class={motion.fold}
                 role="region"
                 aria-labelledby={id}
@@ -109,13 +124,13 @@ export function Tabs(p: TabsProps) {
   const selected = () =>
     p.items.find((o) => !o.disabled && o.value === v()) ?? p.items.find((o) => !o.disabled);
   return (
-    <div class={p.orientation === 'vertical' ? s.row : s.stack}>
+    <div class={p.orientation === 'vertical' ? c.vertical : s.stack}>
       <div
         ref={choiceMotion(selected)}
         role="tablist"
         aria-label={p.label}
         aria-orientation={p.orientation ?? 'horizontal'}
-        class={[p.orientation === 'vertical' ? s.stack : s.row, s.choices]}
+        class={[s.choices, c.tabs]}
         onKeyDown={(e) =>
           move(e, e.currentTarget, 'button', p.orientation === 'vertical' ? 'y' : 'x', !p.manual)
         }
@@ -124,7 +139,7 @@ export function Tabs(p: TabsProps) {
           {(o, i) => (
             <button
               type="button"
-              class={s.item}
+              class={c.tab}
               id={id + '-' + i()}
               role="tab"
               disabled={p.disabled || o.disabled}
@@ -143,7 +158,7 @@ export function Tabs(p: TabsProps) {
         {(o, i) => (
           <div
             role="tabpanel"
-            class={motion.enter}
+            class={[motion.enter, c.tabPanel]}
             tabindex={0}
             hidden={selected() !== o}
             id={id + '-panel-' + i()}

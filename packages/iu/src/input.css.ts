@@ -40,3 +40,24 @@ export const inputLabel = style({
   maxInlineSize: '100%',
 });
 export const label = style(labelText);
+
+/** One focus boundary for a field with prefix, suffix or embedded actions. */
+export const compound = style([input, {
+  display: 'flex', alignItems: 'center', minBlockSize: '2.5em', minInlineSize: 0, gap: '.375em',
+  paddingInline: '.75em',
+  selectors: {
+    '&:where(:hover):not(:has(:disabled))': { borderColor: ink(50) },
+    '&:has(input:disabled)': { opacity: .55, cursor: 'not-allowed' },
+    '&:focus-within': {
+      borderColor: vars.color.focus, boxShadow: `0 0 0 3px color-mix(in srgb, ${vars.color.focus} 14%, transparent)`,
+    },
+    '&:has([aria-invalid=true])': { borderColor: danger },
+    '&:focus-within:has([aria-invalid=true])': { boxShadow: `0 0 0 3px color-mix(in srgb, ${danger} 14%, transparent)` },
+  },
+  '@media': { '(forced-colors: active)': { selectors: { '&:focus-within': { outline: '2px solid Highlight' } } } },
+}]);
+export const inner = style({
+  background: 'transparent', color: 'inherit', flex: '1 1 auto', inlineSize: '100%', minInlineSize: 0,
+  border: 'none', borderRadius: 0, padding: '0.375em 0', lineHeight: 1.375, outline: 'none',
+  selectors: { '&::placeholder': { color: quiet, opacity: 1 }, '&:disabled': { cursor: 'not-allowed' } },
+});

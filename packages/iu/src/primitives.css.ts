@@ -1,3 +1,4 @@
+import { danger, hover, ink, pressed, quiet, rule, selection } from './material.js';
 import { rtlStyle } from './direction.js';
 import { createGlobalVar, style, globalStyle } from '@vanilla-extract/css';
 import { vars, focusRing } from './root.css.js';
@@ -6,10 +7,10 @@ import { alpha } from './color.js';
 import { input, paddings } from './input.css.js';
 import { allowed, fade, feedback, quick, spin, standard } from './motion.css.js';
 const { text, surface, focus } = vars.color;
-export const line = `1px solid color-mix(in srgb, ${text} 24%, transparent)`;
-export const tint = `color-mix(in srgb, ${focus} 12%, transparent)`;
-export const muted = style({ color: `color-mix(in srgb, ${text} 74%, transparent)`, fontSize: '.875em' });
-export const error = style([fade, { color: `light-dark(${colors.red[9]}, ${colors.red[3]})` }]);
+export const line = rule;
+export const tint = selection;
+export const muted = style({ color: quiet, fontSize: '.875em' });
+export const error = style([fade, { color: danger, fontSize: '.875em' }]);
 export const row = style({
   display: 'flex',
   gap: '.5em',
@@ -81,21 +82,25 @@ export const item = style([
     font: 'inherit',
     color: text,
     cursor: 'pointer',
-    padding: '.4em .7em',
+    padding: '.375em .625em',
+    maxInlineSize: '100%',
+    lineHeight: 1.375,
+    touchAction: 'manipulation',
     minBlockSize: '2.25em',
     overflowWrap: 'anywhere',
     '@media': { [allowed]: { transition: feedback } },
     selectors: {
-      '&:hover:not(:disabled, [aria-disabled=true])': { backgroundColor: tint },
+      '&:where(:hover:not(:disabled, [aria-disabled=true]))': { backgroundColor: hover },
+      '&:where(:active:not(:disabled, [aria-disabled=true]))': { backgroundColor: pressed },
       '&:is([aria-pressed=true],[aria-selected=true],[aria-checked=true],[aria-current],[data-active=true])':
-        { backgroundColor: tint, borderColor: focus, color: focus },
+        { backgroundColor: tint, color: text, '@media': { '(forced-colors: active)': { borderColor: 'Highlight' } } },
       '&:is(:disabled, [aria-disabled=true])': { cursor: 'not-allowed', opacity: 0.5 },
     },
   },
 ]);
 // Use the selected button as the sizing and positioning reference, even for
 // wrapped or vertical rows. Other browsers keep the item's own highlight.
-const anchorSupport = '(anchor-scope: --iu-choice) and (left: anchor(left)) and (width: anchor-size(width))';
+export const anchorSupport = '(anchor-scope: --iu-choice) and (left: anchor(left)) and (width: anchor-size(width))';
 const chosen = ':is([aria-selected=true],[aria-checked=true],[aria-pressed=true],[aria-current])';
 export const choices = style({
   '@supports': {
@@ -116,8 +121,8 @@ export const choices = style({
           width: 'anchor-size(width, 0px)',
           height: 'anchor-size(height, 0px)',
           borderRadius: '.45em',
-          backgroundColor: tint,
-          boxShadow: `inset 0 0 0 1px ${focus}`,
+          backgroundColor: pressed,
+          boxShadow: `inset 0 0 0 1px ${ink(9)}`,
         },
       },
       '@media': {
@@ -224,16 +229,19 @@ globalStyle(`${transfer} ${option}`, {
     },
   },
 });
-export const disclosure = style([item, { inlineSize: '100%', fontWeight: 600 }]);
+export const disclosure = style([item, {
+  inlineSize: '100%', minBlockSize: '3.125em', padding: '.75em .5em', fontWeight: 575,
+}]);
 export const expandTrigger = style({});
 globalStyle(`:is(${disclosure}, ${expandTrigger}) > svg:last-child`, {
   marginInlineStart: 'auto',
+  color: quiet,
   '@media': { [allowed]: { transition: `transform ${standard}` } },
 });
 globalStyle(`:is(${disclosure}, ${expandTrigger})[aria-expanded=true] > svg:last-child`, {
   transform: 'rotate(180deg)',
 });
-export const disclosurePanel = style({ padding: '.25em calc(.7em + 1px) .5em', overflowWrap: 'anywhere' });
+export const disclosurePanel = style({ padding: '.125em calc(.5em + 1px) 1em', overflowWrap: 'anywhere', lineHeight: 1.6 });
 export const link = style([
   focusRing,
   {
