@@ -1,4 +1,4 @@
-import { compactStyle } from './density.js';
+import { compactStyle, rowHeight } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { alpha } from './color.js';
 import { colors } from './tokens.js';
@@ -137,17 +137,16 @@ export const compactPanel = style([
 ]);
 export const bar = style({
   display: 'flex',
-  minBlockSize: '2.25em',
+  minBlockSize: rowHeight,
   paddingInlineEnd: '.125em',
   boxShadow: `inset 0 -1px ${ink(14)}`,
 });
 export const panelClose = style({
   alignSelf: 'center',
   flexShrink: 0,
-  inlineSize: '2.25em',
-  blockSize: '2em',
+  inlineSize: `max(32px, ${rowHeight})`,
+  blockSize: rowHeight,
   selectors: { '&:focus-visible': { outlineOffset: '-2px' } },
-  '@media': { '(pointer: coarse)': { inlineSize: '2.5em', blockSize: '2.5em' } },
 });
 export const handle = style([
   focusRing,
@@ -275,5 +274,4 @@ compactStyle(`${frame} > ${close}`, {
   marginInline: '.25em .375em',
 });
 compactStyle(preview, { padding: '.75em' });
-compactStyle(bar, { minBlockSize: '2em' });
 compactStyle(panelBody, { padding: '.625em .75em 1.5em' });

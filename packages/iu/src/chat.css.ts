@@ -1,4 +1,4 @@
-import { compactStyle, compactControl, compactRow } from './density.js';
+import { compactStyle, compactControl, compactRow, rowHeight } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { focusRing, vars } from './root.css.js';
 import {
@@ -41,7 +41,7 @@ globalStyle(`${entry} textarea, ${entry} textarea:focus, ${entry} textarea[reado
   font: 'inherit',
   lineHeight: 1.5,
   resize: 'none',
-  minBlockSize: '2.5em',
+  minBlockSize: rowHeight,
   maxBlockSize: 'min(30dvh,10em)',
   padding: '.5em 0',
   backgroundColor: 'transparent',
@@ -52,8 +52,8 @@ globalStyle(`${entry} textarea, ${entry} textarea:focus, ${entry} textarea[reado
 });
 export const send = style({
   flex: 'none',
-  inlineSize: '2.5em',
-  blockSize: '2.5em',
+  inlineSize: rowHeight,
+  blockSize: rowHeight,
   selectors: { 'button&': { padding: 0, borderRadius: '50%' } },
 });
 export const actionIcon = style([fade, { display: 'inline-flex' }]);
@@ -71,7 +71,7 @@ export const history = style({
   fontSize: '.875em',
   alignSelf: 'center',
   color: quiet,
-  selectors: { 'button&': { minBlockSize: '2.25em', color: quiet, fontWeight: 500 } },
+  selectors: { 'button&': { minBlockSize: rowHeight, color: quiet, fontWeight: 500 } },
 });
 export const timeline = style({ position: 'relative', flex: '1 1 auto', minBlockSize: 0 });
 export const log = style([
@@ -105,7 +105,7 @@ export const latest = style({
   fontSize: '.875em',
   selectors: {
     'button&': {
-      minBlockSize: '2.5em',
+      minBlockSize: rowHeight,
       minInlineSize: '2.5em',
       borderRadius: '3em',
       padding: '.375em .875em',
@@ -197,7 +197,7 @@ export const actions = style({
 });
 globalStyle(`${actions} > button`, {
   minInlineSize: '2.125em',
-  minBlockSize: '2.125em',
+  minBlockSize: rowHeight,
   padding: '.3125em .4375em',
   color: quiet,
 });
@@ -260,7 +260,7 @@ export const heading = style([
     columnGap: '.5em',
     rowGap: '.0625em',
     textAlign: 'start',
-    minBlockSize: '2.625em',
+    minBlockSize: rowHeight,
     padding: '.375em .25em',
     borderRadius: '.5em',
     backgroundColor: 'transparent',
@@ -316,7 +316,7 @@ export const decisions = style({
   marginBlock: '.125em .75em',
   selectors: { '&:not(:has(button))': { display: 'none' } },
 });
-globalStyle(`${decisions} button`, { fontSize: '.875em', minBlockSize: '2.5em' });
+globalStyle(`${decisions} button`, { fontSize: '.875em', minBlockSize: rowHeight });
 export const historyToggle = style({
   color: quiet,
   marginBlockStart: '.375em',
@@ -335,9 +335,8 @@ globalStyle(`${call}[data-state=running]:not(:has(${payload})) ${decisions}`, { 
 compactStyle(composer, { padding: '.25em', borderRadius: '1.125em' });
 compactStyle(composeRow, { gap: '.375em' });
 compactStyle([`${entry} textarea`, `${entry} textarea:focus`, `${entry} textarea[readonly]`], {
-  '@media': { '(pointer: fine)': { minBlockSize: '2em', paddingBlock: '.25em' } },
+  paddingBlock: '.125em',
 });
-compactStyle(send, { '@media': { '(pointer: fine)': { inlineSize: '2em', blockSize: '2em' } } });
 compactStyle(records, { rowGap: '.875em', paddingBlock: '.25em .625em' });
 compactStyle(message, { gap: '.5em', gridTemplateColumns: '1.625em minmax(0,1fr)' });
 compactStyle(`${message} + ${message}[data-continued]`, { marginBlockStart: '-.5em' });

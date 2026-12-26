@@ -258,7 +258,7 @@ test('compact virtual lists render the initial window with application row sizes
     label: 'Files', count: 10000, height: 160, overscan: 0, children: (i) => 'File ' + i, ...props,
   }).match(/role="listitem"/g).length;
   assert.equal(list({}), 4);
-  assert.equal(list({ density: 'compact' }), 5);
+  assert.equal(list({ density: 'compact' }), 6);
   assert.equal(list({ density: 'compact', rowHeight: 40 }), 4);
   assert.equal(list({ density: 'compact', getRowHeight: (i) => i % 2 ? 20 : 60 }), 4);
 });

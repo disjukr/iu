@@ -1,4 +1,4 @@
-import { compactStyle } from './density.js';
+import { compactStyle, rowHeight } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { alpha } from './color.js';
 import { colors } from './tokens.js';
@@ -51,8 +51,8 @@ const avatarBase = {
   display: 'inline-grid',
   flexShrink: 0,
   placeItems: 'center',
-  inlineSize: '2.5em',
-  blockSize: '2.5em',
+  inlineSize: rowHeight,
+  blockSize: rowHeight,
   borderRadius: '50%',
   backgroundColor: `light-dark(${colors.gray[2]},${colors.gray[7]})`,
   boxShadow: `inset 0 0 0 1px ${ink(8)}, ${glint}`,
@@ -79,7 +79,7 @@ globalStyle(`${avatar} > img`, {
 export const avatars = style({
   display: 'flex',
   alignItems: 'center',
-  minBlockSize: '2.5em',
+  minBlockSize: rowHeight,
   isolation: 'isolate',
   paddingInline: '.125em',
 });
@@ -92,7 +92,7 @@ export const peopleButton = style([
   {
     position: 'relative',
     cursor: 'pointer',
-    minInlineSize: '2.5em',
+    minInlineSize: rowHeight,
     width: 'max-content',
     paddingInline: '.375em',
     borderRadius: '6em',
@@ -117,7 +117,7 @@ globalStyle(`${people} li`, {
   display: 'flex',
   alignItems: 'center',
   gap: '.75em',
-  padding: '.375em .5em',
+  paddingInline: '.5em',
   fontSize: '.875em',
   overflowWrap: 'anywhere',
 });
@@ -148,8 +148,8 @@ export const carouselNav = style({
   flexWrap: 'wrap',
 });
 export const arrow = style({
-  inlineSize: '2.5em',
-  blockSize: '2.5em',
+  inlineSize: rowHeight,
+  blockSize: rowHeight,
   selectors: {
     'button&': { borderRadius: '50%', padding: 0 },
     '&[aria-disabled=true]': { opacity: 0.45, cursor: 'default', boxShadow: 'none' },
@@ -166,8 +166,8 @@ export const position = style({
   whiteSpace: 'nowrap',
 });
 export const playback = style({
-  inlineSize: '2.5em',
-  blockSize: '2.5em',
+  inlineSize: rowHeight,
+  blockSize: rowHeight,
   selectors: { 'button&': { borderRadius: '50%' } },
 });
 
@@ -219,12 +219,12 @@ export const viewerControls = style({
 export const zoomLevel = style({
   fontVariantNumeric: 'tabular-nums',
   minInlineSize: '3.75em',
-  minBlockSize: '2.75em',
+  minBlockSize: rowHeight,
   selectors: { 'button&': { fontSize: '.875em' } },
 });
 export const tool = style({
-  inlineSize: '2.5em',
-  blockSize: '2.5em',
+  inlineSize: rowHeight,
+  blockSize: rowHeight,
   fontVariantNumeric: 'tabular-nums',
   selectors: { 'button&': { borderRadius: '.625em', padding: 0 } },
 });
@@ -313,11 +313,6 @@ export const dimensions = style({
   color: quiet,
 });
 
-compactStyle(avatar, { inlineSize: '2em', blockSize: '2em' });
-compactStyle(avatars, { minBlockSize: '2em' });
-compactStyle(peopleButton, { minInlineSize: '2em', blockSize: '2em', paddingInline: '.25em' });
-compactStyle(`${people} li`, { gap: '.5em', paddingBlock: '.25em' });
+compactStyle(peopleButton, { paddingInline: '.25em' });
+compactStyle(`${people} li`, { gap: '.5em' });
 compactStyle([carouselNav, viewerContent, cropper], { gap: '.5em' });
-compactStyle([arrow, playback, tool], {
-  '@media': { '(pointer: fine)': { inlineSize: '2em', blockSize: '2em' } },
-});

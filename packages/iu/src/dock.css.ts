@@ -1,5 +1,5 @@
 import { globalStyle, keyframes, style } from '@vanilla-extract/css';
-import { compactStyle } from './density.js';
+import { rowHeight } from './density.js';
 import { focusRing, vars } from './root.css.js';
 import { raisedGlass, frost, hover, ink, lift, pressed, quiet, rule, selection, well } from './material.js';
 import { allowed, feedback, quick, standard } from './motion.css.js';
@@ -13,12 +13,8 @@ export const dock = style({
   overflow: 'auto',
   overscrollBehavior: 'contain',
   scrollbarWidth: 'thin',
-  vars: { '--iu-dock-header': 'max(42px, 2.8em)', '--iu-dock-gap': '5px' },
-  '@media': { [touch]: { vars: { '--iu-dock-header': '48px', '--iu-dock-gap': '9px' } } },
-});
-compactStyle(dock, {
-  vars: { '--iu-dock-header': 'max(36px, 2.375em)' },
-  '@media': { [touch]: { vars: { '--iu-dock-header': '46px' } } },
+  vars: { '--iu-dock-header': rowHeight, '--iu-dock-gap': '5px' },
+  '@media': { [touch]: { vars: { '--iu-dock-gap': '9px' } } },
 });
 export const canvas = style({
   position: 'relative',
@@ -38,7 +34,7 @@ export const bar = style({
   gap: '.2em',
   paddingInline: '.25em',
   blockSize: 'var(--iu-dock-header)',
-  borderBlockEnd: rule,
+  boxShadow: `inset 0 -1px ${ink(14)}`,
   overflow: 'hidden',
 });
 export const grip = style({
@@ -91,7 +87,7 @@ export const item = style({
   display: 'flex',
   flex: '0 0 auto',
   alignItems: 'center',
-  blockSize: 'calc(100% - .5em)',
+  blockSize: '100%',
   maxInlineSize: 'min(15em, 100%)',
   borderRadius: '.46em',
   color: quiet,

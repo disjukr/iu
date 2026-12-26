@@ -1,4 +1,4 @@
-import { compactStyle, compactRow } from './density.js';
+import { compactStyle, compactRow, rowHeight } from './density.js';
 import { createGlobalVar, globalStyle, style } from '@vanilla-extract/css';
 import { vars, focusRing } from './root.css.js';
 import { allowed, feedback, quick, standard } from './motion.css.js';
@@ -27,8 +27,9 @@ globalStyle(`${list}[data-navigation] > li > a`, {
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: '1em',
-  padding: '.625em .75em',
-  minBlockSize: '2.75em',
+  padding: '.375em .75em',
+  lineHeight: 1.375,
+  minBlockSize: rowHeight,
   color: 'inherit',
   textDecoration: 'none',
   borderRadius: '.625em',
@@ -46,11 +47,11 @@ globalStyle(`${details} > div`, {
   display: 'grid',
   gridTemplateColumns: 'subgrid',
   gridColumn: '1 / -1',
-  alignItems: 'baseline',
-  paddingBlock: '.75em',
-  '@container': { '(max-width: 21em)': { gridTemplateColumns: 'minmax(0,1fr)', rowGap: '.125em' } },
+  alignItems: 'center',
+  minBlockSize: rowHeight,
+  '@container': { '(max-width: 21em)': { gridTemplateColumns: 'minmax(0,1fr)', rowGap: '.125em', paddingBlock: '.25em' } },
 });
-globalStyle(`${details} > div + div`, { borderBlockStart: rule });
+globalStyle(`${details} > div + div`, { boxShadow: `inset 0 1px ${ink(14)}` });
 globalStyle(`${details} dt`, { color: quiet, fontSize: '.875em' });
 globalStyle(`${details} dd`, { fontWeight: 500, fontVariantNumeric: 'tabular-nums' });
 export const timeline = style({ listStyle: 'none', padding: 0, overflowWrap: 'anywhere' });
@@ -106,7 +107,7 @@ export const toolbar = style({
   gridTemplateColumns: 'minmax(0,1fr)',
   alignItems: 'center',
   overflowWrap: 'anywhere',
-  selectors: { '&[data-selectable]': { minBlockSize: '2.5em' } },
+  minBlockSize: rowHeight,
 });
 export const batch = style({
   display: 'flex',
@@ -123,7 +124,8 @@ export const count = style({
 });
 export const table = style({
   width: '100%',
-  borderCollapse: 'collapse',
+  borderCollapse: 'separate',
+  borderSpacing: 0,
   color: vars.color.text,
   textAlign: 'start',
   lineHeight: 1.45,
@@ -137,7 +139,8 @@ globalStyle(`${table} caption`, {
   paddingBlockEnd: '.625em',
 });
 globalStyle(`${table} > :is(thead,tbody,tfoot) > tr > :is(th,td)`, {
-  padding: '.75em .625rem',
+  height: rowHeight,
+  padding: '0 .625rem',
   textAlign: 'start',
   verticalAlign: 'middle',
   overflowWrap: 'break-word',
@@ -150,7 +153,7 @@ globalStyle(`${table} > thead th`, {
 });
 globalStyle(`${table} > thead th:first-child`, { borderStartStartRadius: '.5em' });
 globalStyle(`${table} > thead th:last-child`, { borderStartEndRadius: '.5em' });
-globalStyle(`${table} > tbody > tr, ${table} > tfoot > tr`, { borderBlockStart: rule });
+globalStyle(`${table} > :is(tbody,tfoot) > tr > :is(th,td)`, { boxShadow: `inset 0 1px ${ink(12)}` });
 globalStyle(`${table} > tbody th`, { fontWeight: 500 });
 globalStyle(`${table} > tfoot`, { fontWeight: 625 });
 globalStyle(`${table} > :is(thead,tbody,tfoot) > tr > [data-numeric]`, {
@@ -163,9 +166,9 @@ export const selectionTarget = style({
   display: 'grid',
   placeItems: 'center',
   fontSize: '1rem',
-  inlineSize: '2.25em',
-  blockSize: '2.25em',
-  margin: '-.625em',
+  inlineSize: rowHeight,
+  blockSize: rowHeight,
+  marginInline: '-.625rem',
   selectors: {
     '&:has(> input:enabled)': { cursor: 'pointer' },
     '&:has(> input:disabled)': { cursor: 'not-allowed' },
@@ -176,7 +179,6 @@ export const sortButton = style([
   {
     inlineSize: '100%',
     borderRadius: 0,
-    minBlockSize: '2.75rem',
     paddingInline: 'calc(.625rem - 1px)',
     whiteSpace: 'nowrap',
     color: 'inherit',
@@ -359,24 +361,10 @@ globalStyle(`${list}:lang(ko)`, { wordBreak: 'keep-all' });
 
 compactStyle(`${list}:not([data-navigation]) > li + li`, { marginBlockStart: '.125em' });
 compactStyle(`${list}[data-navigation] > li > a`, { ...compactRow, gap: '.5em' });
-compactStyle(`${details} > div`, { paddingBlock: '.3125em' });
 compactStyle(`${timeline} > li:not(:last-child)`, { paddingBlockEnd: '.625em' });
-compactStyle(`${toolbar}[data-selectable]`, { minBlockSize: '2em' });
-compactStyle(`${table} > :is(thead,tbody,tfoot) > tr > :is(th,td)`, {
-  padding: '.3125em .5rem',
-  '@media': { '(pointer: coarse)': { paddingBlock: '.5em' } },
-});
-compactStyle(sortButton, {
-  ...compactRow,
-  minBlockSize: '2rem',
-  paddingInline: 'calc(.5rem - 1px)',
-});
-compactStyle(selectionTarget, {
-  blockSize: '2em',
-  inlineSize: '2em',
-  margin: '-.3125em -.5em',
-  '@media': { '(pointer: coarse)': { inlineSize: '2.25em', blockSize: '2.25em' } },
-});
+compactStyle(`${table} > :is(thead,tbody,tfoot) > tr > :is(th,td)`, { paddingInline: '.5rem' });
+compactStyle(sortButton, { paddingInline: 'calc(.5rem - 1px)' });
+compactStyle(selectionTarget, { marginInline: '-.5rem' });
 compactStyle(header, { paddingInline: '.5rem 1rem' });
 compactStyle([cell, `${viewport} [role=listitem]`], { paddingInline: '.5rem' });
 compactStyle(chart, { rowGap: '.375em' });

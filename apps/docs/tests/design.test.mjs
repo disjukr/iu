@@ -14,6 +14,7 @@ test('component design in real layouts', async (t) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     const compact = process.env.IU_DENSITY === 'compact';
+    const rowHeight = compact ? 28 : 40;
     const sample = page.locator('.example');
     const open = async (name) => {
       await page.goto(server.resolvedUrls.local[0] + '#/components/' + name);
@@ -92,7 +93,7 @@ test('component design in real layouts', async (t) => {
       const action = sample.getByRole('button', { name: 'Continue' });
       const original = await field.boundingBox();
       const button = await action.boundingBox();
-      assert.equal(original.height, compact ? 32 : 40);
+      assert.equal(original.height, rowHeight);
       assert.equal(button.height, original.height);
       assert.ok(Math.abs(original.y - button.y) < 1);
       await field.fill('incorrect');
@@ -517,8 +518,8 @@ test('component design in real layouts', async (t) => {
       const toggle = sample.getByRole('button');
       const visible = sample.getByRole('link');
       await expect.poll(() => visible.count()).toBeGreaterThan(3);
-      assert.ok((await visible.first().boundingBox()).height >= 30);
-      assert.ok((await toggle.boundingBox()).height >= 30);
+      assert.equal((await visible.first().boundingBox()).height, rowHeight);
+      assert.equal((await toggle.boundingBox()).height, rowHeight);
       await visible.last().focus();
       await page.setViewportSize({ width: 320, height: 840 });
       await expect(toggle).toBeFocused();
@@ -751,7 +752,9 @@ test('component design in real layouts', async (t) => {
       const bar = await move.locator('..').boundingBox();
       const hit = await close.boundingBox();
       const icon = await close.locator('svg').boundingBox();
-      assert.ok(bar.height <= 36 && hit.width >= 32 && hit.height >= 32);
+      assert.equal(bar.height, rowHeight);
+      assert.equal(hit.height, rowHeight);
+      assert.ok(hit.width >= 32);
       assert.ok(icon.width >= 24 && icon.height >= 24);
       assert.equal(icon.y + icon.height / 2, bar.y + bar.height / 2);
       await move.press('ArrowLeft');
@@ -790,7 +793,8 @@ test('component design in real layouts', async (t) => {
         const row = table.locator('tbody label').first();
         const edge = { position: { x: 3, y: 3 } };
         const target = await header.boundingBox();
-        assert.ok(target.width >= 32 && target.height >= 32);
+        assert.equal(target.height, rowHeight);
+        assert.equal(target.width, rowHeight);
         await header.click(edge);
         await expect(checkbox).toBeChecked();
         await row.click(edge);
@@ -828,15 +832,16 @@ test('component design in real layouts', async (t) => {
       await grid.evaluate((el) => {
         el.scrollTop = 10000;
       });
-      const row = Math.floor(10000 / (compact ? 32 : 44)) + 2;
+      const row = Math.floor(10000 / rowHeight) + 2;
       await expect(grid.locator(`[aria-rowindex="${row}"]`)).toHaveCount(1);
       await expect(field).toBeFocused();
       await expect(field).toHaveValue('New recording');
       await page.keyboard.press('Escape');
       await expect(first).toBeFocused();
       await expect(first).toHaveText('Market 0001');
+      const pageRows = Math.floor((await grid.evaluate((el) => el.clientHeight)) / rowHeight) - 1;
       await first.press('PageDown');
-      await expect(grid.locator(`[data-cell="${compact ? 7 : 5}-0"]`)).toBeFocused();
+      await expect(grid.locator(`[data-cell="${pageRows}-0"]`)).toBeFocused();
       const width = grid.getByRole('separator', { name: 'Resize Recording' });
       await width.press('ArrowRight');
       await expect(width).toHaveAttribute('aria-valuenow', '198');
@@ -1189,7 +1194,7 @@ test('component design in real layouts', async (t) => {
       await expect(sample.getByRole('img')).toHaveCount(0);
       await expect(sample.locator('img')).toHaveCount(1);
       const dimensions = await sample.getByText('AH').locator('..').boundingBox();
-      assert.equal(dimensions.width, compact ? 32 : 40);
+      assert.equal(dimensions.width, rowHeight);
       assert.equal(dimensions.height, dimensions.width);
       await open('avatar-group');
       const all = sample.getByRole('button', { name: 'Show all 13 people' });
@@ -1425,7 +1430,7 @@ test('component design in real layouts', async (t) => {
         const target = sample.getByRole('button', { name: 'Inspect close at 1.25em' });
         await target.press('Enter');
         await expect(sample.locator('code')).toHaveText('close');
-        assert.equal((await target.boundingBox()).height, 40);
+        assert.equal((await target.boundingBox()).height, rowHeight);
         await expect(target.locator('svg')).toHaveCSS('height', '20px');
         await expect(target.locator('svg')).toHaveAttribute('aria-hidden', 'true');
         await open('radio-group');

@@ -1,4 +1,4 @@
-import { compactStyle, compactRow } from './density.js';
+import { compactStyle, compactRow, rowHeight } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { vars } from './root.css.js';
 import {
@@ -66,7 +66,7 @@ export const fileSize = style({
   fontWeight: 400,
   fontVariantNumeric: 'tabular-nums',
 });
-export const discard = style({ flexShrink: 0, padding: 0, inlineSize: '2.25em', blockSize: '2.25em' });
+export const discard = style({ flexShrink: 0, padding: 0, inlineSize: rowHeight, blockSize: rowHeight });
 
 export const editor = style({
   borderRadius: '.75em',
@@ -82,18 +82,17 @@ export const editor = style({
 globalStyle(`${editor} > [role=toolbar]`, {
   inlineSize: '100%',
   border: 0,
-  borderBlockEnd: rule,
   borderRadius: '.75em .75em 0 0',
-  padding: '.375em',
-  boxShadow: 'none',
+  paddingInline: '.375em',
+  boxShadow: `inset 0 -1px ${ink(14)}`,
   WebkitBackdropFilter: glassFilter,
   backdropFilter: glassFilter,
   backgroundColor: frost,
 });
 globalStyle(`${editor} > [role=toolbar] button`, {
-  minInlineSize: '2.25em',
-  minBlockSize: '2.25em',
-  padding: '.375em .5em',
+  minInlineSize: rowHeight,
+  minBlockSize: rowHeight,
+  padding: '0 .5em',
   borderRadius: '.375em',
 });
 globalStyle(`${editor} > [role=toolbar] button[aria-pressed=true]`, {
@@ -154,7 +153,7 @@ export const padActions = style({
   flexWrap: 'wrap',
   gap: '.375em',
 });
-globalStyle(`${padActions} button`, { padding: '.5em .75em', fontSize: '.875em', minBlockSize: '2.5em' });
+globalStyle(`${padActions} button`, { padding: '.5em .75em', fontSize: '.875em', minBlockSize: rowHeight });
 globalStyle(`${padActions} button:nth-child(3)`, { marginInlineStart: 'auto' });
 
 export const compact = style({
@@ -175,8 +174,8 @@ export const attach = style({
   placeItems: 'center',
   position: 'relative',
   flex: 'none',
-  inlineSize: '2.5em',
-  blockSize: '2.5em',
+  inlineSize: rowHeight,
+  blockSize: rowHeight,
   borderRadius: '50%',
   cursor: 'pointer',
   color: quiet,
@@ -192,14 +191,10 @@ export const attach = style({
 compactStyle(drop, { padding: '.625em .75em', minBlockSize: '4.5em' });
 compactStyle(file, { gap: '.375em' });
 compactStyle(`${file} + ${file}`, { paddingBlockStart: '.375em' });
-compactStyle(`${editor} > [role=toolbar]`, { padding: '.1875em' });
+compactStyle(`${editor} > [role=toolbar]`, { paddingInline: '.1875em' });
 compactStyle([`${editor} > [role=toolbar] button`, `${padActions} button`], {
   ...compactRow,
-  minInlineSize: 'max(28px, 1.75em)',
-  '@media': { '(pointer: coarse)': { minInlineSize: '36px', minBlockSize: '36px' } },
+  minInlineSize: rowHeight,
 });
 compactStyle(draft, { minBlockSize: '4.5em', padding: '.5em .625em' });
-compactStyle([attach, discard], {
-  '@media': { '(pointer: fine)': { inlineSize: '2em', blockSize: '2em' } },
-});
 compactStyle(queue, { margin: '.125em .25em .375em', paddingBlockEnd: '.375em' });

@@ -90,6 +90,19 @@ Set `data-density="compact"` on the iu root or any region inside it. Use
 `data-density="normal"` on a nested region to restore the default. A new
 `root` starts with normal spacing. Popovers and `Portal` follow their source.
 
+Buttons, inputs, bars, tabs and single-line rows use the same height. This
+includes table headers, tree items and virtual rows.
+
+| Primary pointer | Normal | Compact |
+| --- | ---: | ---: |
+| Mouse or trackpad | 40px | 28px |
+| Coarse (touch) | 44px | 40px |
+
+Use `min-block-size: var(--iu-row-height)` for a single-line row in your
+application. It follows the nearest density setting. The two sizes are
+also available as `--iu-normal-height` and `--iu-compact-height`. Larger
+fonts can increase the minimum. Wrapped labels can grow to fit their text.
+
 ```tsx
 <section class={root} data-density="compact">
   <Menubar label="Document" menus={menus} />
@@ -188,7 +201,7 @@ horizontal motion.
   strings. DateTimePicker keeps the wall time in the named zone and leaves
   conversion and DST ambiguity to the application. Timestamp formats an
   instant in UTC by default.
-- DataGrid and Virtualizer default to 44px rows, or 32px in compact regions.
+- DataGrid and Virtualizer follow the shared row height for their density.
   Set `rowHeight` to override either preset. Virtualizer also accepts
   `getRowHeight(index)` for mixed heights. DataGrid passes edits to
   `onEdit`. Update the source rows there to commit changes.
@@ -254,9 +267,9 @@ refs follow the anchor element. Without `href`, props and refs follow the button
 - `variant`: `primary`, `secondary` (default), `ghost`, `warning`, or `danger`
 - `color`: Any CSS color, including Open Color values and CSS variables. Overrides the variant's tint while keeping filled surfaces distinct in either theme.
 - `padding`: `fit`, `normal` (default), or `custom`
-- Font size is inherited; built-in dimensions use `em`.
+- Buttons inherit the surrounding font size.
 - `fit` has a `1.5em` minimum height, fits a `1.5` line height and aligns with surrounding text.
-- `normal` has a `2.5em` minimum height.
+- `normal` follows the [density](#density) of the surrounding controls.
 - `custom` leaves minimum height and padding to your `class` or `style`.
 - Native button attributes, events, `ref`, `class`, and `style` are forwarded.
 - Defaults to `type="button"`. Set `type="submit"` for form submission.
@@ -305,7 +318,7 @@ import { CodeBlock } from 'iu';
 - `code`: Required source string. HTML and JSX are displayed as text.
 - `copyable`: Show a CopyButton inside the block to copy the original source. Defaults to false.
 - `language`: `tsx` (default), `javascript`, `typescript`, `json`, `css`, `html`, `shellscript`, or `text`.
-- `padding`: `fit`, `normal` (default), or `custom`. Fit uses compact spacing and a `1.5em` minimum height; normal matches a normal Button with a `2.5em` minimum height. Custom leaves padding and minimum height to your class or style.
+- `padding`: `fit`, `normal` (default), or `custom`. Fit uses a `1.5em` minimum height for inline use. Normal matches a Button in the same [density](#density). Custom leaves padding and minimum height to your class or style.
 - `theme`: `auto` (default), `light`, or `dark`. Auto follows the inherited CSS color scheme, including iu roots with `data-theme`.
 - Uses Shiki with GitHub’s high-contrast light and dark themes and a JavaScript regex engine.
 - Uses a monospace font while inheriting surrounding font size, weight, line height, and letter spacing.

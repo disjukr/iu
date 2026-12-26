@@ -1,4 +1,4 @@
-import { compactStyle, compactControl } from './density.js';
+import { compactStyle, compactControl, rowHeight } from './density.js';
 import type { StyleRule } from '@vanilla-extract/css';
 import { createVar, style, styleVariants } from '@vanilla-extract/css';
 import { focusRing, vars } from './root.css.js';
@@ -83,7 +83,7 @@ export const secondaryRules = {
   },
 } satisfies StyleRule;
 
-export const normalPadding = { minHeight: '2.5em', padding: '0.5em 1em' };
+export const normalPadding = { minHeight: rowHeight, padding: '0.5em 1em' };
 
 export const variants = styleVariants({
   primary: {
@@ -150,7 +150,7 @@ export const paddings = styleVariants({
   normal: {
     ...normalPadding,
     selectors: {
-      '&[aria-label]:has(> svg:only-child)': { paddingInline: '.5em', minInlineSize: '2.5em' },
+      '&[aria-label]:has(> svg:only-child)': { paddingInline: '.5em', minInlineSize: rowHeight },
     },
   },
   custom: {},
@@ -159,7 +159,5 @@ export const paddings = styleVariants({
 // Explicit fit and custom padding are owned by the caller.
 compactStyle(paddings.normal, { ...compactControl, paddingInline: '.75em' });
 compactStyle(`${paddings.normal}[aria-label]:has(> svg:only-child)`, {
-  minInlineSize: 'max(28px, 2em)',
-  paddingInline: '.3125em',
-  '@media': { '(pointer: coarse)': { minInlineSize: '40px' } },
+  paddingInline: '.1875em',
 });

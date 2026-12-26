@@ -1,5 +1,6 @@
 import { createEffect, createSignal } from 'solid-js';
 import { root, unroot } from './root.css.js';
+import { coarsePointer, rowEm, rowHeights, touchHeights } from './rowHeight.js';
 
 // Portals and virtual rows need the same boundary as the stylesheet.
 export function isCompact(node: Element) {
@@ -21,6 +22,27 @@ export function observeCompact(element: () => HTMLElement | undefined) {
     return () => observer.disconnect();
   });
   return compact;
+}
+
+// A virtual list needs numeric offsets for its initial render and scroll anchoring.
+export function observeRowHeights(element: () => HTMLElement | undefined) {
+  const [heights, set] = createSignal<{ normal: number; compact: number }>(rowHeights);
+  createEffect(element, (node) => {
+    if (!node) return;
+    const query = node.ownerDocument.defaultView!.matchMedia(coarsePointer);
+    const update = () => {
+      const base = query.matches ? touchHeights : rowHeights;
+      const fontSize = parseFloat(getComputedStyle(node).fontSize);
+      set({
+        normal: Math.max(base.normal, rowEm.normal * fontSize),
+        compact: Math.max(base.compact, rowEm.compact * fontSize),
+      });
+    };
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  });
+  return heights;
 }
 
 /** Read available space in em so keyboard layout also follows font scaling. */

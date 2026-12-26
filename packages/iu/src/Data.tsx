@@ -11,7 +11,7 @@ import { Pagination } from './Navigation.js';
 import { SearchField } from './Fields.js';
 import clear from '@iconify-icons/material-symbols/close';
 import { state, clamp, rtl, aria, toggle, focusAfter, type Density, type ValueProps } from './state.js';
-import { observeCompact } from './measure.js';
+import { observeCompact, observeRowHeights } from './measure.js';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
 export type TableProps = JSX.IntrinsicElements['table'] & { caption?: JSX.Element; density?: Density };
@@ -270,8 +270,9 @@ function windowed(
   const [view, attach] = createSignal<HTMLElement>();
   const inherited = observeCompact(() => (p.density == null && p.rowHeight == null ? view() : undefined));
   const compact = () => (p.density == null ? inherited() : p.density === 'compact');
+  const heights = observeRowHeights(() => (p.rowHeight == null ? view() : undefined));
   const height = () => Math.max(1, p.height ?? 320),
-    size = () => Math.max(1, p.rowHeight ?? (compact() ? 32 : 44));
+    size = () => Math.max(1, p.rowHeight ?? heights()[compact() ? 'compact' : 'normal']);
   // Only the variable-height path needs a prefix sum. The common path is
   // constant-space even for a million rows.
   const layout = createMemo(() => {

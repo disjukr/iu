@@ -123,8 +123,8 @@ export function CodeBlockPage() {
         <div>
           <dt>padding</dt>
           <dd>
-            normal (default), fit for compact spacing, or custom for your own padding and minimum height. Fit
-            has a 1.5em minimum height; normal has a 2.5em minimum height.
+            Normal follows the surrounding density. Fit uses a 1.5em minimum height for inline code.
+            Choose custom to supply your own padding and minimum height.
           </dd>
         </div>
         <div>

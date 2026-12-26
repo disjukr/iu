@@ -1,4 +1,4 @@
-import { compactStyle, compactRow } from './density.js';
+import { compactStyle, compactRow, rowHeight } from './density.js';
 import { globalStyle, style, styleVariants } from '@vanilla-extract/css';
 import { ink, labelText, lift, quiet, well } from './material.js';
 import { vars } from './root.css.js';
@@ -20,7 +20,7 @@ export const selectionLabel = style({
     '&:has(> input:disabled)': { cursor: 'not-allowed', color: quiet },
   },
 });
-export const roomyLabel = style({ paddingBlock: '.375em', minBlockSize: '2.25em' });
+export const roomyLabel = style({ paddingBlock: '.375em', minBlockSize: rowHeight });
 export const group = style({ display: 'grid', gap: '.125em', minInlineSize: 0 });
 globalStyle(`${group} > legend`, { ...labelText, marginBlockEnd: '.375em' });
 
@@ -73,7 +73,7 @@ export const markPaddings = styleVariants({
   custom: customMark,
 });
 
-compactStyle(roomyLabel, { ...compactRow, paddingInline: 0, columnGap: '.375em' });
+compactStyle(roomyLabel, { ...compactRow, padding: 0, columnGap: '.375em' });
 compactStyle(group, { gap: 0 });
 compactStyle(`${group} > legend`, { marginBlockEnd: '.25em' });
 compactStyle(markPaddings.normal, { inlineSize: '1.125em', blockSize: '1.125em' });

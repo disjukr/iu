@@ -1,4 +1,4 @@
-import { compactStyle, compactRow } from './density.js';
+import { compactStyle, compactRow, rowHeight } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { rtlStyle } from './direction.js';
 import { focusRing, vars } from './root.css.js';
@@ -18,7 +18,7 @@ const link = {
   gap: '.625em',
   padding: '.5em .75em',
   textDecoration: 'none',
-  minBlockSize: '2.5em',
+  minBlockSize: rowHeight,
   lineHeight: 1.375,
   fontWeight: 475,
   textAlign: 'start',
@@ -41,18 +41,21 @@ export const shell = style({
 });
 globalStyle(`${shell} > :is(header,footer)`, {
   ...blur,
-  padding: '.875em 1em',
+  display: 'grid',
+  alignItems: 'center',
+  minBlockSize: rowHeight,
+  paddingInline: '1em',
   backgroundColor: frost,
   gridColumn: '1 / -1',
 });
 globalStyle(`${shell} > header`, {
-  borderBlockEnd: rule,
+  boxShadow: `inset 0 -1px ${ink(12)}`,
   borderRadius: 'inherit',
   borderEndStartRadius: 0,
   borderEndEndRadius: 0,
 });
 globalStyle(`${shell} > footer`, {
-  borderBlockStart: rule,
+  boxShadow: `inset 0 1px ${ink(12)}`,
   borderRadius: 'inherit',
   borderStartStartRadius: 0,
   borderStartEndRadius: 0,
@@ -118,7 +121,7 @@ export const menuTrigger = style([
   {
     fontSize: '.9375em',
     fontWeight: 500,
-    minBlockSize: '2.5em',
+    minBlockSize: rowHeight,
     gap: '.375em',
     selectors: { '&[aria-expanded=true]': { backgroundColor: pressed } },
   },
@@ -156,7 +159,8 @@ globalStyle(`${trail} > li > a`, {
   display: 'inline-flex',
   alignItems: 'center',
   gap: '.375em',
-  padding: '.375em .25em',
+  minBlockSize: rowHeight,
+  paddingInline: '.25em',
   color: quiet,
   textDecoration: 'none',
   borderRadius: '.25em',
@@ -221,7 +225,7 @@ export const page = style([
     inlineSize: '100%',
     fontSize: '.875em',
     padding: 0,
-    minBlockSize: '2.625em',
+    minBlockSize: rowHeight,
     fontWeight: 525,
     whiteSpace: 'nowrap',
     borderRadius: '.625em',
@@ -286,7 +290,7 @@ export const stepButton = style([
     color: quiet,
     backgroundColor: 'transparent',
     paddingBlock: '.25em',
-    minBlockSize: '2.5em',
+    minBlockSize: rowHeight,
     borderRadius: '.5em',
     cursor: 'pointer',
     lineHeight: 1.375,
@@ -328,11 +332,12 @@ export const stepContainer = style({ containerType: 'inline-size' });
 export const overflow = style([row, { position: 'relative', gap: '.5em' }]);
 export const overflowItem = style({ flexShrink: 0, maxInlineSize: '100%', overflowWrap: 'anywhere' });
 globalStyle(`${overflowItem} > a:only-child`, {
-  display: 'inline-block',
+  display: 'inline-flex',
+  alignItems: 'center',
+  minBlockSize: rowHeight,
   verticalAlign: 'middle',
-  paddingBlock: '.25em',
 });
-globalStyle(`${overflow} > button`, { minBlockSize: '2em' });
+globalStyle(`${overflow} > button`, { minBlockSize: rowHeight });
 export const measured = style({
   position: 'absolute',
   visibility: 'hidden',
@@ -356,7 +361,7 @@ globalStyle(`${overflow} > ${overflowItem}${measured}`, {
   '@media': { [allowed]: { opacity: 0, translate: '0 -.25em' } },
 });
 
-compactStyle(`${shell} > :is(header,footer)`, { padding: '.5em .75em' });
+compactStyle(`${shell} > :is(header,footer)`, { paddingInline: '.75em' });
 compactStyle([`${shell} > aside`, side], { padding: '.25em' });
 compactStyle([`${shell} > [data-content]`, extra], { padding: '.75em' });
 compactStyle([sideBody, section, toc], { gap: 0 });
@@ -366,19 +371,9 @@ compactStyle(menu, { gap: '.125em' });
 compactStyle(panel, { padding: '.1875em', borderRadius: '.625em' });
 compactStyle(`${trail} > li > a`, { paddingBlock: '.125em' });
 compactStyle(overflow, { gap: '.375em' });
-compactStyle(`${overflow} > button`, {
-  minBlockSize: 'max(30px, 1.875em)',
-  '@media': { '(pointer: coarse)': { minBlockSize: '36px' } },
-});
-compactStyle(`${overflowItem} > a:only-child`, {
-  minBlockSize: '30px',
-  paddingBlock: '.1875em',
-  '@media': { '(pointer: coarse)': { minBlockSize: '36px', paddingBlock: '.375em' } },
-});
 compactStyle(more, { ...compactRow, minInlineSize: '1.75em', paddingInline: '.25em' });
 compactStyle(`${bottom} > a`, { minBlockSize: 'max(44px, 3.5em)', paddingBlock: '.25em', gap: '.125em' });
 compactStyle(paging, { '@media': { '(pointer: fine)': { gridAutoColumns: 'minmax(0, 1.875em)' } } });
-compactStyle(page, { '@media': { '(pointer: fine)': { minBlockSize: '2em' } } });
 compactStyle(stepButton, { gap: '.25em', paddingBlock: '.125em' });
 compactStyle(number, { inlineSize: '1.75em', blockSize: '1.75em' });
 compactStyle([`${step}:not(:first-child)::before`, `${step}:not(:first-child)::after`], {

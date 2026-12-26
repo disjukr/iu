@@ -1,4 +1,4 @@
-import { compactStyle, compactControl, compactRow } from './density.js';
+import { compactStyle, compactControl, compactRow, rowHeight } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { colors } from './tokens.js';
 import { vars, focusRing } from './root.css.js';
@@ -23,20 +23,20 @@ export const bar = style([
   row,
   {
     gap: '.125em',
-    padding: '.25em',
+    paddingInline: '.25em',
     width: 'fit-content',
     maxInlineSize: '100%',
     borderRadius: '.75em',
-    border: rule,
+    border: 0,
     backgroundColor: frost,
-    boxShadow: lift,
+    boxShadow: `inset 0 0 0 1px ${ink(14)}, ${lift}`,
     backdropFilter: glassFilter,
     WebkitBackdropFilter: glassFilter,
   },
 ]);
 globalStyle(`${bar} > button`, {
   padding: '.375em .75em',
-  minBlockSize: '2.25em',
+  minBlockSize: rowHeight,
   fontWeight: 500,
   borderRadius: '.4375em',
 });
@@ -45,8 +45,8 @@ export const context = style([
   focusRing,
   row,
   {
-    padding: '.75em',
-    minBlockSize: '3.25em',
+    padding: '.25em .75em',
+    minBlockSize: rowHeight,
     borderRadius: '.625em',
     cursor: 'context-menu',
     overflowWrap: 'anywhere',
@@ -74,8 +74,7 @@ export const action = style([
   item,
   {
     fontSize: '.9375em',
-    minBlockSize: '2.5em',
-    padding: '.5em .625em',
+    padding: '.375em .625em',
     gap: '.625em',
     inlineSize: '100%',
     flexShrink: 0,
@@ -160,9 +159,9 @@ export const paletteInput = style({
   gap: '.625em',
   alignItems: 'center',
   paddingInline: '.5em',
-  borderBlockEnd: rule,
+  boxShadow: `inset 0 -1px ${ink(14)}`,
 });
-globalStyle(`${paletteInput} > input`, { paddingBlock: '.625em', lineHeight: 1.5, fontSize: '1.0625em' });
+globalStyle(`${paletteInput} > input`, { minBlockSize: rowHeight, paddingBlock: 0, lineHeight: 1.375 });
 export const results = style({
   display: 'flex',
   flexDirection: 'column',
@@ -206,7 +205,7 @@ globalStyle(`${filter} > button`, {
   gap: '.375em',
   fontSize: '.875em',
   padding: '.4375em .5em',
-  minBlockSize: '2.5em',
+  minBlockSize: rowHeight,
 });
 globalStyle(`${filter} > button:first-child`, {
   display: 'block',
@@ -224,25 +223,20 @@ globalStyle(`${shortcuts}[popover]`, {
 });
 globalStyle(`${results} > [aria-selected=false]:hover`, { backgroundColor: 'transparent' });
 
-compactStyle(bar, { gap: 0, padding: '.125em', borderRadius: '.5em' });
+compactStyle(bar, { gap: 0, paddingInline: '.125em', borderRadius: '.5em' });
 compactStyle(`${bar} > button`, {
   fontSize: '.875em',
-  minBlockSize: 'max(26px, 1.85em)',
   padding: '0 .625em',
   borderRadius: '.375em',
-  '@media': { '(pointer: coarse)': { minBlockSize: '36px' } },
 });
 compactStyle(flyout, { padding: '.1875em', borderRadius: '.625em' });
 compactStyle(action, {
   fontSize: '.875em',
-  minBlockSize: 'max(28px, 2em)',
   padding: '.125em .5em',
   gap: '.5em',
-  '@media': { '(pointer: coarse)': { minBlockSize: '36px' } },
 });
 
-compactStyle(context, { ...compactControl, padding: '.375em .5em' });
-compactStyle(`${paletteInput} > input`, { paddingBlock: '.375em', fontSize: '1em' });
+compactStyle(context, { ...compactControl, padding: '0 .5em' });
 compactStyle(results, { gap: 0, blockSize: 'min(11em, 40dvh)' });
 compactStyle(filters, { gap: '.5em' });
 compactStyle(builder, { gap: '.375em' });

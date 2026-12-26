@@ -1,5 +1,8 @@
 import { globalStyle, type GlobalStyleRule } from '@vanilla-extract/css';
+import { rowHeight } from './rowHeight.js';
 import { root, unroot } from './root.css.js';
+
+export { rowHeight };
 
 // Follow DOM ancestry even for top-layer menus. A new iu root or an explicit
 // normal region starts fresh. @scope keeps the component's selector specificity.
@@ -13,16 +16,13 @@ export function compactStyle(selector: string | string[], rule: GlobalStyleRule)
   globalStyle(targets, { '@scope': { [compactScope]: rule } });
 }
 
-// Keep form values at their inherited size. Match a button to its adjacent
-// field, then reserve a smaller step for repeated actions inside a collection.
+// Compact controls and collection items share their height. Only the insets differ.
 export const compactControl = {
-  minBlockSize: 'max(28px, 2em)',
-  padding: 'calc(.375em - 1px) .625em',
+  minBlockSize: rowHeight,
+  padding: '.125em .625em',
   borderRadius: '.375em',
-  '@media': { '(pointer: coarse)': { minBlockSize: '40px' } },
 } satisfies GlobalStyleRule;
 export const compactRow = {
-  minBlockSize: 'max(24px, 1.75em)',
+  minBlockSize: rowHeight,
   padding: '.125em .5em',
-  '@media': { '(pointer: coarse)': { minBlockSize: '36px' } },
 } satisfies GlobalStyleRule;

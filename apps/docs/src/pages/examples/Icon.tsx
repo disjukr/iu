@@ -17,8 +17,6 @@ export default function Example() {
           {Object.entries(symbols).map(([name, icon]) => (
             <Button
               variant="ghost"
-              padding="custom"
-              style={{ width: '2.5em', height: '2.5em' }}
               aria-label={'Inspect ' + name + ' at ' + size}
               title={name}
               onClick={() => choose(name)}

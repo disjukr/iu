@@ -1,4 +1,4 @@
-import { compactStyle } from './density.js';
+import { compactStyle, rowHeight } from './density.js';
 import { fallbackVar, style, styleVariants } from '@vanilla-extract/css';
 import { vars } from './root.css.js';
 import { alpha } from './color.js';
@@ -70,9 +70,9 @@ export const paddings = styleVariants({
     padding: 'calc(0.25em - 1px) 0.5em',
   },
   normal: {
-    minHeight: '2.5em',
+    minHeight: rowHeight,
     // Preserve inherited line spacing while matching a normal Button.
-    padding: 'max(0px, calc((2.5em - 1lh) / 2 - 1px)) 1em',
+    padding: `max(0px, calc((${rowHeight} - 1lh) / 2 - 1px)) 1em`,
   },
   custom: {},
 });
@@ -149,9 +149,6 @@ export const compactCopyButton = style({
   },
 });
 
-compactStyle(paddings.normal, {
-  padding: 'max(0px, calc((2em - 1lh) / 2 - 1px)) .75em',
-  minBlockSize: '2em',
-});
+compactStyle(paddings.normal, { paddingInline: '.75em' });
 compactStyle(sourcePadding, { padding: '.5em .75em' });
 compactStyle(caption, { padding: '.5em .875em' });

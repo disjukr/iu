@@ -1,4 +1,4 @@
-import { compactStyle, compactControl } from './density.js';
+import { compactStyle, compactControl, rowHeight } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { colors } from './tokens.js';
 import { vars } from './root.css.js';
@@ -36,7 +36,7 @@ export const count = style({
 });
 export const trigger = style({
   justifyContent: 'flex-start',
-  minBlockSize: '2.5em',
+  minBlockSize: rowHeight,
   padding: 'calc(.5em - 1px) .75em',
   inlineSize: '100%',
   textAlign: 'start',
@@ -60,12 +60,12 @@ export const placeholder = style({ color: quiet });
 export const native = style({ inlineSize: '100%', lineHeight: 1.5 });
 globalStyle(`${native}[multiple]`, { padding: '.25em' });
 globalStyle(`${native}[multiple] option`, { borderRadius: '.375em', padding: '.375em .625em' });
-export const combo = style({ cursor: 'text', gap: '.375em', padding: '.25em .625em', flexWrap: 'wrap' });
+export const combo = style({ cursor: 'text', gap: '.375em', padding: '1px .625em', flexWrap: 'wrap' });
 globalStyle(`${combo} > svg`, { color: quiet });
 globalStyle(`${combo} > input`, {
   flex: '1 1 7em',
-  minBlockSize: '1.75em',
-  padding: '.125em 0',
+  minBlockSize: `calc(${rowHeight} - 4px)`,
+  padding: 0,
   inlineSize: 'auto',
 });
 export const tokens = style({ display: 'contents' });
@@ -145,7 +145,7 @@ export const tree = style({
 export const treeRow = style({
   gap: '.375em',
   paddingBlock: '.25em',
-  minBlockSize: '2.375em',
+  minBlockSize: rowHeight,
   scrollMarginBlock: '.25em',
   selectors: { '&:focus-visible': { outlineOffset: -2 } },
 });
@@ -188,26 +188,22 @@ rtlStyle(`${path} > svg`, { transform: 'scaleX(-1)' });
 
 compactStyle(tree, { gap: 0, padding: '.125em' });
 compactStyle(treeRow, {
-  minBlockSize: 'max(24px, 1.7em)',
   fontSize: '.875em',
   paddingBlock: 0,
   paddingInlineEnd: '.375em',
   borderRadius: '.3125em',
-  '@media': { '(pointer: coarse)': { minBlockSize: '36px' } },
 });
 compactStyle(`${treeRow} > ${treeExpander}`, {
-  inlineSize: 'max(24px, 1.7em)',
-  blockSize: 'max(24px, 1.7em)',
+  inlineSize: rowHeight,
+  blockSize: rowHeight,
   marginBlock: '-1px',
-  '@media': { '(pointer: coarse)': { inlineSize: '32px', blockSize: '32px' } },
 });
 
 compactStyle(field, { gap: '.25em' });
 compactStyle(trigger, compactControl);
 compactStyle(native, { lineHeight: 1.25 });
 compactStyle(`${native}[multiple] option`, { padding: '.1875em .5em' });
-compactStyle(combo, { padding: '.125em .5em', gap: '.25em' });
-compactStyle(`${combo} > input`, { minBlockSize: '1.5em', paddingBlock: 0 });
+compactStyle(combo, { padding: '1px .5em', gap: '.25em' });
 compactStyle([popup, list], { padding: '.1875em', borderRadius: '.625em' });
 compactStyle(tiles, { gap: '.25em' });
 compactStyle(`${tiles} > ${option}`, { minBlockSize: '4.5em', paddingBlock: '.5em', gap: '.25em' });

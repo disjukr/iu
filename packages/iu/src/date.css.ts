@@ -1,4 +1,4 @@
-import { compactStyle, compactRow } from './density.js';
+import { compactStyle, compactRow, rowHeight } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { colors } from './tokens.js';
 import { vars, focusRing } from './root.css.js';
@@ -22,6 +22,7 @@ export const header = style({
   marginBlockEnd: '.5em',
   fontWeight: 625,
 });
+globalStyle(`${header} > button`, { minBlockSize: rowHeight, minInlineSize: rowHeight, padding: 0 });
 rtlStyle(`${header} svg`, { transform: 'scaleX(-1)' });
 export const row = style({
   display: 'grid',
@@ -34,7 +35,9 @@ export const caption = style({
   fontSize: '.8125em',
   color: quiet,
   fontWeight: 500,
-  paddingBlock: '.5em',
+  display: 'grid',
+  placeItems: 'center',
+  minBlockSize: rowHeight,
   overflow: 'hidden',
 });
 export const day = style([
@@ -47,7 +50,7 @@ export const day = style([
     color: 'inherit',
     font: 'inherit',
     background: 'transparent',
-    blockSize: '2.625em',
+    blockSize: rowHeight,
     borderRadius: '.625em',
     cursor: 'pointer',
     touchAction: 'manipulation',
@@ -142,7 +145,7 @@ export const segment = style([
   inner,
   {
     fontVariantNumeric: 'tabular-nums',
-    minBlockSize: '2.25em',
+    minBlockSize: `calc(${rowHeight} - 2px)`,
     lineHeight: 1.25,
     paddingBlock: 0,
     textAlign: 'start',
@@ -159,7 +162,9 @@ export const trigger = style({
   display: 'grid',
   placeItems: 'center',
   flex: '0 0 auto',
-  padding: '.375em',
+  blockSize: `calc(${rowHeight} - 2px)`,
+  inlineSize: `calc(${rowHeight} - 2px)`,
+  padding: 0,
   borderRadius: '.375em',
   color: quiet,
   selectors: { '&[aria-expanded=true]': { color: vars.color.focus, backgroundColor: selection } },
@@ -216,7 +221,8 @@ export const slot = style([
     gap: '.75em',
     justifyContent: 'space-between',
     flexShrink: 0,
-    padding: '.5em .625em',
+    minBlockSize: rowHeight,
+    padding: '.375em .625em',
     fontWeight: 500,
     fontSize: '.9em',
     fontVariantNumeric: 'tabular-nums',
@@ -260,23 +266,15 @@ export const relative = style([
   },
 ]);
 
-globalStyle(`${popup} ${day}`, { blockSize: 'clamp(2.25em,5.25dvh,2.625em)' });
 globalStyle(`${popup} ${header}`, { marginBlockEnd: '.125em' });
-globalStyle(`${popup} ${caption}`, { paddingBlock: '.375em' });
 
 compactStyle(calendar, { maxInlineSize: '18em' });
 compactStyle(header, { marginBlockEnd: '.125em' });
-compactStyle([caption, `${popup} ${caption}`], { paddingBlock: '.25em' });
-compactStyle([day, `${popup} ${day}`], {
-  blockSize: 'max(28px, 2em)',
-  '@media': { '(pointer: coarse)': { blockSize: 'max(36px, 2.25em)' } },
-});
-compactStyle(`${day} > span`, { inlineSize: '1.875em', blockSize: '1.875em' });
+compactStyle(`${day} > span`, { inlineSize: 'min(1.875em, 100%)', blockSize: 'min(1.875em, 100%)' });
 compactStyle([inputs, layout], { gap: '.5em' });
 compactStyle(field, { gap: '.25em' });
+compactStyle(segment, { paddingBlock: 0 });
 compactStyle(control, { paddingInline: '.5em .125em' });
-compactStyle(segment, { minBlockSize: '1.75em', paddingBlock: 0 });
-compactStyle(trigger, { padding: '.25em' });
 compactStyle(popup, { padding: '.625em' });
 compactStyle(slots, { gap: 0 });
 compactStyle(slot, compactRow);

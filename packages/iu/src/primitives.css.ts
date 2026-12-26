@@ -1,4 +1,4 @@
-import { compactStyle, compactControl, compactRow } from './density.js';
+import { compactStyle, compactControl, compactRow, rowHeight } from './density.js';
 import { danger, frost, hover, ink, lift, linkInk, pressed, quiet, rule, selection } from './material.js';
 import { rtlStyle } from './direction.js';
 import { createVar, style, globalStyle } from '@vanilla-extract/css';
@@ -57,7 +57,7 @@ export const item = style([
     maxInlineSize: '100%',
     lineHeight: 1.375,
     touchAction: 'manipulation',
-    minBlockSize: '2.25em',
+    minBlockSize: rowHeight,
     overflowWrap: 'anywhere',
     '@media': { [allowed]: { transition: feedback } },
     selectors: {
@@ -145,7 +145,6 @@ globalStyle(`${item}[role=treeitem]:not([aria-level="1"])`, {
 export const option = style([
   item,
   {
-    minBlockSize: '2.375em',
     flexShrink: 0,
     selectors: {
       '&[aria-selected=true]': { color: text, backgroundColor: pressed },
@@ -215,8 +214,7 @@ export const disclosure = style([
   item,
   {
     inlineSize: '100%',
-    minBlockSize: '3.125em',
-    padding: '.75em .5em',
+    padding: '.375em .5em',
     fontWeight: 575,
   },
 ]);
@@ -380,8 +378,8 @@ globalStyle(`${dial}[aria-expanded=true] > svg`, { transform: 'rotate(45deg)' })
 
 compactStyle([stack, row], { vars: { [groupGap]: '.375em' } });
 compactStyle(popupList, { gap: 0 });
-compactStyle(option, compactRow);
-compactStyle(disclosure, { ...compactControl, padding: '.25em .5em' });
+compactStyle([item, option], compactRow);
+compactStyle(disclosure, { ...compactControl, padding: '.125em .5em' });
 compactStyle(disclosurePanel, { paddingBlock: '.125em .625em' });
 compactStyle([cascader, transfer], { gap: '.375em' });
 compactStyle(key, { minBlockSize: '1.5em', minInlineSize: '1.5em', padding: '.125em .375em' });

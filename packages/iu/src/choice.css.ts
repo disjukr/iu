@@ -1,8 +1,9 @@
-import { compactStyle, compactControl, compactRow } from './density.js';
+import { compactStyle, compactControl, compactRow, rowHeight } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { alpha } from './color.js';
 import { paddings as buttonPaddings } from './button.css.js';
 import { colors } from './tokens.js';
+import { compound } from './input.css.js';
 import { focusRing, vars } from './root.css.js';
 import { anchorSupport, disclosure, item, row } from './primitives.css.js';
 import { frost, glassFilter, hover, ink, lift, pressed, quiet, rule, selection } from './material.js';
@@ -12,7 +13,7 @@ const { text, focus } = vars.color;
 const hc = '(forced-colors: active)';
 
 export const accordion = style({});
-globalStyle(`${accordion} > div + div`, { borderBlockStart: rule });
+globalStyle(`${accordion} > div + div`, { boxShadow: `inset 0 1px ${ink(14)}` });
 // Round only the outer corners. The fill meets adjacent rows and content flush.
 export const accordionTrigger = style([
   disclosure,
@@ -29,7 +30,6 @@ export const accordionTrigger = style([
 export const details = style([
   disclosure,
   {
-    minBlockSize: '2.5em',
     paddingBlock: '.375em',
     fontWeight: 525,
   },
@@ -71,8 +71,7 @@ export const tab = style([
     fontWeight: 550,
     justifyContent: 'center',
     color: quiet,
-    padding: '.625em .875em',
-    minBlockSize: '2.75em',
+    padding: '.375em .875em',
     border: 'none',
     borderRadius: '.375em .375em 0 0',
     selectors: {
@@ -114,7 +113,7 @@ export const segments = style([
     inlineSize: 'fit-content',
     maxInlineSize: '100%',
     gap: '.125em',
-    padding: '.1875em',
+    padding: '0 .1875em',
     borderRadius: '.625em',
     backgroundColor: `light-dark(${ink(6)}, ${alpha(colors.black, .18)})`,
     WebkitBackdropFilter: glassFilter,
@@ -132,7 +131,6 @@ export const segment = style([
     padding: '.375em .75em',
     color: ink(86),
     border: 'none',
-    minBlockSize: '2.125em',
     fontWeight: 550,
     selectors: {
       '&[aria-checked=true]': { ...lens, color: text },
@@ -152,14 +150,14 @@ export const toggles = style([
     maxInlineSize: '100%',
     gap: '.125em',
     borderRadius: '.625em',
-    padding: '.1875em',
+    padding: '0 .1875em',
     boxShadow: `inset 0 0 0 1px ${ink(14)}`,
   },
 ]);
 export const toggle = style([
   item,
   {
-    minInlineSize: '2.25em',
+    minInlineSize: rowHeight,
     justifyContent: 'center',
     fontWeight: 525,
     selectors: {
@@ -178,13 +176,13 @@ export const toolbar = style([
     maxInlineSize: '100%',
     gap: '.25em',
     backgroundColor: frost,
-    boxShadow: lift,
-    border: rule,
+    boxShadow: `inset 0 0 0 1px ${ink(14)}, ${lift}`,
+    border: 0,
     borderRadius: '.8125em',
     WebkitBackdropFilter: glassFilter,
     backdropFilter: glassFilter,
-    padding: '.25em',
-    selectors: { '&[aria-orientation=vertical]': { flexDirection: 'column', alignItems: 'stretch' } },
+    paddingInline: '.25em',
+    selectors: { '&[aria-orientation=vertical]': { flexDirection: 'column', alignItems: 'stretch', padding: '.25em 0' } },
   },
 ]);
 
@@ -206,8 +204,8 @@ export const score = style([
     color: quiet,
     background: 'transparent',
     borderRadius: '.375em',
-    inlineSize: '2.5em',
-    blockSize: '2.75em',
+    inlineSize: rowHeight,
+    blockSize: rowHeight,
     cursor: 'pointer',
     selectors: {
       '&[data-filled=true]': { color: 'inherit' },
@@ -258,11 +256,11 @@ export const tagAction = style([
     backgroundColor: 'transparent',
     color: 'inherit',
     minInlineSize: '2em',
-    minBlockSize: '2em',
+    minBlockSize: rowHeight,
     borderRadius: 'inherit',
     cursor: 'pointer',
     selectors: {
-      '&[aria-pressed]': { minInlineSize: 0, flexShrink: 1, padding: '.4em .75em', minBlockSize: '2.5em' },
+      '&[aria-pressed]': { minInlineSize: 0, flexShrink: 1, padding: '.4em .75em' },
       '&:hover:enabled': { backgroundColor: hover },
       '&:active:enabled': { backgroundColor: pressed },
       '&:disabled': { cursor: 'not-allowed' },
@@ -272,45 +270,34 @@ export const tagAction = style([
 ]);
 export const tags = style({
   cursor: 'text',
-  padding: '.3125em .5em',
+  padding: '1px .5em',
   flexWrap: 'wrap',
   gap: '.3125em',
 });
 globalStyle(`${tags} > input[type=text]`, {
   flex: '1 1 7em',
   inlineSize: 'auto',
-  padding: '.125em .25em',
-  minBlockSize: '1.75em',
+  padding: '0 .25em',
+  minBlockSize: `calc(${rowHeight} - 4px)`,
 });
 
-compactStyle(toolbar, { gap: '.125em', padding: '.125em', borderRadius: '.5625em' });
+compactStyle(toolbar, { gap: '.125em', paddingInline: '.125em', borderRadius: '.5625em' });
 // Keep the padding chosen by callers, including icon-only actions.
 const toolbarAction = `${toolbar} > :is(button, a[href]):not(:where(${buttonPaddings.fit}, ${buttonPaddings.custom}))`;
 compactStyle(toolbarAction, {
-  minBlockSize: 'max(28px, 1.75em)',
+  minBlockSize: rowHeight,
   padding: '0 .5em',
   borderRadius: '.375em',
-  '@media': { '(pointer: coarse)': { minBlockSize: '36px' } },
 });
 compactStyle(`${toolbarAction}[aria-label]:has(> svg:only-child)`, {
-  minInlineSize: 'max(28px, 1.75em)',
+  minInlineSize: rowHeight,
   paddingInline: '.1875em',
-  '@media': { '(pointer: coarse)': { minInlineSize: '36px' } },
 });
 
-compactStyle(tab, { ...compactControl, padding: '.25em .625em', borderRadius: 0 });
-compactStyle([segments, toggles], { gap: '.0625em', padding: '.125em', borderRadius: '.5em' });
+compactStyle(tab, { ...compactControl, padding: '.125em .625em', borderRadius: 0 });
+compactStyle([segments, toggles], { gap: '.0625em', paddingInline: '.125em', borderRadius: '.5em' });
 compactStyle(segment, { ...compactRow, minInlineSize: '3.625em' });
-compactStyle(toggle, {
-  ...compactRow,
-  minInlineSize: 'max(24px, 1.75em)',
-  '@media': { '(pointer: coarse)': { minBlockSize: '36px', minInlineSize: '36px' } },
-});
-compactStyle(score, {
-  blockSize: '2em',
-  inlineSize: '2em',
-  '@media': { '(pointer: coarse)': { blockSize: '2.5em', inlineSize: '2.5em' } },
-});
+compactStyle(toggle, { ...compactRow, minInlineSize: rowHeight });
 compactStyle(tagText, { paddingBlock: '.125em' });
 compactStyle([tagAction, `${tagAction}[aria-pressed]`], {
   ...compactRow,
@@ -318,5 +305,5 @@ compactStyle([tagAction, `${tagAction}[aria-pressed]`], {
   paddingInline: '.25em',
 });
 compactStyle(`${tagAction}[aria-pressed]`, { paddingInline: '.5em' });
-compactStyle(tags, { padding: '.125em .375em', gap: '.25em' });
-compactStyle(`${tags} > input[type=text]`, { minBlockSize: '1.5em', paddingBlock: 0 });
+compactStyle(tags, { padding: '1px .375em', gap: '.25em' });
+globalStyle(`${compound} ${tagAction}`, { minBlockSize: `calc(${rowHeight} - 4px)`, paddingBlock: 0 });

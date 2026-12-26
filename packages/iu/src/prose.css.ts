@@ -1,3 +1,4 @@
+import { rowHeight } from './rowHeight.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import type { GlobalStyleRule } from '@vanilla-extract/css';
 import { button, buttonRules, normalPadding, secondaryRules } from './button.css.js';
@@ -82,7 +83,8 @@ scoped(':where(table:not([class]))', {
   fontSize: '.925em',
 });
 scoped(':where(table:not([class]) :is(th,td))', {
-  padding: '.625em .5em',
+  height: rowHeight,
+  padding: '0 .5em',
   borderBlockEnd: rule,
   textAlign: 'start',
 });

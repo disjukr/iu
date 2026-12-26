@@ -1,6 +1,7 @@
 import { assignVars, createThemeContract, globalStyle, style } from '@vanilla-extract/css';
 import { colors, typography } from './tokens.js';
 import { alpha } from './color.js';
+import { coarsePointer, rowHeights, rowVariables, touchHeights } from './rowHeight.js';
 
 const defaults = {
   color: {
@@ -20,7 +21,12 @@ export const vars = createThemeContract(defaults);
 
 /** Default tokens and inherited typography for an iu subtree. */
 export const root = style({
-  vars: assignVars(vars, defaults),
+  vars: {
+    ...assignVars(vars, defaults),
+    ...rowVariables(rowHeights),
+    '--iu-row-height': 'var(--iu-normal-height)',
+  },
+  '@media': { [coarsePointer]: { vars: rowVariables(touchHeights) } },
   colorScheme: 'light',
   selectors: { '&[data-theme="dark"]': { colorScheme: 'dark' } },
   fontFamily: vars.font.fontFamily,
@@ -44,11 +50,16 @@ export const root = style({
 /** Stop the subtree reset and clear inherited iu tokens and typography. */
 export const unroot = style({
   colorScheme: 'normal',
-  vars: assignVars(vars, {
-    color: { text: 'initial', surface: 'initial', border: 'initial', focus: 'initial' },
-    glass: { blur: 'initial', radius: 'initial', shadow: 'initial' },
-    font: { fontFamily: 'initial', fontSize: 'initial', fontWeight: 'initial', lineHeight: 'initial' },
-  }),
+  vars: {
+    ...assignVars(vars, {
+      color: { text: 'initial', surface: 'initial', border: 'initial', focus: 'initial' },
+      glass: { blur: 'initial', radius: 'initial', shadow: 'initial' },
+      font: { fontFamily: 'initial', fontSize: 'initial', fontWeight: 'initial', lineHeight: 'initial' },
+    }),
+    '--iu-row-height': 'initial',
+    '--iu-compact-height': 'initial',
+    '--iu-normal-height': 'initial',
+  },
   font: 'initial',
   fontOpticalSizing: 'auto',
   fontFeatureSettings: 'normal',
@@ -62,6 +73,12 @@ export const unroot = style({
 });
 
 const scope = `(.${root}) to (.${unroot})`;
+
+for (const density of ['normal', 'compact']) {
+  globalStyle(`:where(:scope, :scope *)[data-density="${density}"]`, {
+    '@scope': { [scope]: { vars: { '--iu-row-height': `var(--iu-${density}-height)` } } },
+  });
+}
 
 // Zero specificity lets component and application styles override the reset.
 globalStyle(':where(:scope, :scope *)', {

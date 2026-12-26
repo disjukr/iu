@@ -1,4 +1,4 @@
-import { compactStyle } from './density.js';
+import { compactStyle, rowHeight } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { alpha } from './color.js';
 import { rtlStyle } from './direction.js';
@@ -62,8 +62,8 @@ export const sample = style([
     padding: '.1875em',
     background: 'transparent',
     border: '2px solid transparent',
-    minBlockSize: '2.5em',
-    minInlineSize: '2.375em',
+    minBlockSize: rowHeight,
+    minInlineSize: rowHeight,
     selectors: {
       '&:hover:enabled': { backgroundColor: hover },
       '&[aria-pressed=true]': { borderColor: vars.color.text },
@@ -142,7 +142,7 @@ export const channel = style({
   gridTemplateColumns: 'minmax(0,1fr)',
   gap: 0,
 });
-export const channelRail = style([rail, { blockSize: '2.25em' }]);
+export const channelRail = rail;
 export const track = style({
   ...checker,
   position: 'relative',
@@ -173,7 +173,8 @@ export const number = style({ color: quiet, fontVariantNumeric: 'tabular-nums', 
 
 compactStyle([picker, channels], { gap: '.5em' });
 compactStyle(`${plane}[data-wheel]`, { '@media': { '(pointer: fine)': { maxInlineSize: '12.5em' } } });
-compactStyle(sample, {
-  '@media': { '(pointer: fine)': { minBlockSize: '2em', minInlineSize: '2em', padding: '.125em' } },
+compactStyle(sample, { padding: 0 });
+compactStyle(`${sample} > ${swatch}`, {
+  maxInlineSize: `calc(${rowHeight} - 6px)`,
+  maxBlockSize: `calc(${rowHeight} - 6px)`,
 });
-compactStyle(channelRail, { '@media': { '(pointer: fine)': { blockSize: '1.75em' } } });

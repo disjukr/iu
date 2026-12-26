@@ -1,4 +1,4 @@
-import { compactStyle, compactControl } from './density.js';
+import { compactStyle, compactControl, rowHeight } from './density.js';
 import { style, styleVariants } from '@vanilla-extract/css';
 import { normalPadding } from './button.css.js';
 import { vars } from './root.css.js';
@@ -48,7 +48,7 @@ export const label = style(labelText);
 
 /** One focus boundary for a field with prefix, suffix or embedded actions. */
 export const compound = style([input, {
-  display: 'flex', alignItems: 'center', minBlockSize: '2.5em', minInlineSize: 0, gap: '.375em',
+  display: 'flex', alignItems: 'center', minBlockSize: rowHeight, minInlineSize: 0, gap: '.375em',
   paddingInline: '.75em',
   selectors: {
     '&:where(:hover):not(:has(:disabled))': { borderColor: ink(50) },
@@ -70,4 +70,4 @@ export const inner = style({
 compactStyle(paddings.normal, compactControl);
 compactStyle(inputLabel, { gap: '.25em' });
 compactStyle(compound, { ...compactControl, gap: '.25em', padding: '0 .625em' });
-compactStyle(inner, { paddingBlock: '.1875em' });
+compactStyle(inner, { paddingBlock: '.125em' });

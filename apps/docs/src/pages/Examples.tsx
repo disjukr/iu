@@ -883,7 +883,7 @@ export const examples: DocPage[] = [
     'data-grid',
     'Data display',
     'Navigate and edit a window of cells.',
-    'columns define keys and widths. onEdit receives the row index, key and new text. rowHeight defaults to 44 pixels or 32 with compact density.',
+    'columns define keys and widths. onEdit receives the row index, key and new text. Rows match the current density unless you set rowHeight.',
     'Use arrows to navigate, Enter or F2 to edit, Enter to commit and Escape to discard. Resize headers with arrows.',
   ),
   example(

@@ -22,7 +22,7 @@ export default function Example() {
         {members.map(({ name, role }) => (
           <Stack role="listitem" direction="row" align="center">
             <span aria-hidden="true">
-              {loading() ? <Skeleton width="2.5em" height="2.5em" radius="50%" /> : <Avatar name={name} />}
+              {loading() ? <Skeleton width="var(--iu-row-height)" height="var(--iu-row-height)" radius="50%" /> : <Avatar name={name} />}
             </span>
             <span style={{ flex: 1 }}>
               {loading() ? (
