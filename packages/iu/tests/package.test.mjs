@@ -214,6 +214,16 @@ test('a dock renders one associated panel for each tab and one separator per spl
   assert.match(html, /aria-controls="[^"]*-panel-notes"/);
   assert.match(html, /aria-labelledby="[^"]*-tab-notes"/);
 });
+test('inline option getters retain a reachable selection and a visible tab panel', () => {
+  const items = () => ['One', 'Two'].map((value) => ({ value, label: value, content: value + ' panel' }));
+  const tabs = renderComponent('Tabs', { label: 'Details', get items() { return items(); } });
+  assert.equal(tabs.match(/aria-selected="true"/g)?.length, 1);
+  assert.equal(tabs.match(/role="tabpanel"[^>]* hidden/g)?.length, 1);
+  for (const name of ['SegmentedControl', 'ToggleGroup']) {
+    const html = renderComponent(name, { label: 'Details', get options() { return items(); } });
+    assert.equal(html.match(/tabindex="0"/g)?.length, 1, name);
+  }
+});
 test('compact virtual lists render the initial window with application row sizes taking precedence', () => {
   const list = (props) => renderComponent('Virtualizer', {
     label: 'Files', count: 10000, height: 160, overscan: 0, children: (i) => 'File ' + i, ...props,

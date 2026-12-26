@@ -1,4 +1,4 @@
-import { For, createSignal, createUniqueId, omit, onSettled } from 'solid-js';
+import { For, createSignal, createUniqueId, omit, onSettled, untrack } from 'solid-js';
 import star from '@iconify-icons/material-symbols/star';
 import starOutline from '@iconify-icons/material-symbols/star-outline';
 import { Icon } from './Icon.js';
@@ -79,7 +79,7 @@ export function ToggleGroup(p: ToggleGroupProps) {
         {(o) => (
           <button
             class={c.toggle}
-            tabindex={reachable() === o ? 0 : -1}
+            tabindex={reachable()?.value === o.value ? 0 : -1}
             onFocus={() => point(o.value)}
             type="button"
             disabled={p.disabled || o.disabled}
@@ -100,7 +100,7 @@ export type SegmentedControlProps = ValueProps<string> & {
   options: readonly Option[];
 };
 export function SegmentedControl(p: SegmentedControlProps) {
-  const [v, set] = state(p, p.options.find((o) => !o.disabled)?.value ?? '');
+  const [v, set] = state(p, untrack(() => p.options.find((o) => !o.disabled)?.value ?? ''));
   return (
     <div
       ref={choiceMotion(v)}
@@ -118,7 +118,7 @@ export function SegmentedControl(p: SegmentedControlProps) {
             aria-checked={aria(v() === o.value)}
             tabindex={
               (p.options.find((item) => item.value === v() && !item.disabled) ??
-                p.options.find((item) => !item.disabled)) === o
+                p.options.find((item) => !item.disabled))?.value === o.value
                 ? 0
                 : -1
             }

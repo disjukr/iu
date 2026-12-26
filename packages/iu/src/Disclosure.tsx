@@ -1,4 +1,4 @@
-import { For, createEffect, createUniqueId } from 'solid-js';
+import { For, createEffect, createMemo, createUniqueId, untrack } from 'solid-js';
 import { dynamic, type JSX } from '@solidjs/web';
 import type { HeadingProps } from './Heading.js';
 import expandMore from '@iconify-icons/material-symbols/expand-more';
@@ -123,10 +123,14 @@ export type TabsProps = ValueProps<string> & {
   manual?: boolean;
 };
 export function Tabs(p: TabsProps) {
+  // Inline data can be rebuilt by a props getter. Both loops must see
+  // the same snapshot and exactly one reachable tab for each selection.
+  const items = createMemo(() => p.items);
   const id = 'iu-tabs-' + createUniqueId(),
-    [v, set] = state(p, p.items.find((o) => !o.disabled)?.value ?? '');
-  const selected = () =>
-    p.items.find((o) => !o.disabled && o.value === v()) ?? p.items.find((o) => !o.disabled);
+    [v, set] = state(p, untrack(() => items().find((o) => !o.disabled)?.value ?? ''));
+  const selected = createMemo(() =>
+    (items().find((o) => !o.disabled && o.value === v()) ?? items().find((o) => !o.disabled))?.value,
+  );
   return (
     <div class={p.orientation === 'vertical' ? c.vertical : s.stack}>
       <div
@@ -139,7 +143,7 @@ export function Tabs(p: TabsProps) {
           move(e, e.currentTarget, 'button', p.orientation === 'vertical' ? 'y' : 'x', !p.manual)
         }
       >
-        <For each={p.items}>
+        <For each={items()}>
           {(o, i) => (
             <button
               type="button"
@@ -147,9 +151,9 @@ export function Tabs(p: TabsProps) {
               id={id + '-' + i()}
               role="tab"
               disabled={p.disabled || o.disabled}
-              tabindex={selected() === o ? 0 : -1}
+              tabindex={selected() === o.value ? 0 : -1}
               aria-controls={id + '-panel-' + i()}
-              aria-selected={aria(selected() === o)}
+              aria-selected={aria(selected() === o.value)}
               onClick={() => set(o.value)}
             >
               {o.icon}
@@ -158,13 +162,13 @@ export function Tabs(p: TabsProps) {
           )}
         </For>
       </div>
-      <For each={p.items}>
+      <For each={items()}>
         {(o, i) => (
           <div
             role="tabpanel"
             class={[motion.enter, c.tabPanel]}
             tabindex={0}
-            hidden={selected() !== o}
+            hidden={selected() !== o.value}
             id={id + '-panel-' + i()}
             aria-labelledby={id + '-' + i()}
           >
