@@ -117,7 +117,7 @@ test('docs support independent pages, search, history, and mobile navigation', a
     await standard.press('ArrowRight');
     await expect(express).toBeChecked();
     await expect(standard).not.toBeChecked();
-    await page.getByRole('link', { name: 'Read the typography guide' }).click();
+    await page.getByRole('link', { name: 'Typography guide Text sizes, weights and line spacing' }).click();
     await expect(page.locator('.type-specimen [lang="ko"]')).toBeVisible();
     await assertExampleFonts(page);
     const profile = page.getByRole('article', { name: 'Profile settings' });

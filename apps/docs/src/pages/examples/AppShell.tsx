@@ -6,7 +6,7 @@ export default function Example() {
   const [panel, go] = createSignal('inbox');
   const [live, toggle] = createSignal(true);
   return (
-    <AppShell
+    <AppShell embedded
       header={<strong>Park Studio</strong>}
       navigation={
         <nav aria-label="Workspace">

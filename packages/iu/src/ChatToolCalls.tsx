@@ -70,7 +70,7 @@ function Run(p: { call: ToolCall; returnFocus: () => void }) {
       )}
       <span id={id + '-name'} class={c.name}>
         {p.call.name}
-      </span>
+      </span>{' '}
       <span class={c.state} role="status" id={id + '-status'}>
         {label()}
       </span>
@@ -89,8 +89,7 @@ function Run(p: { call: ToolCall; returnFocus: () => void }) {
           type="button"
           class={c.heading}
           aria-controls={id}
-          aria-label={p.call.name}
-          aria-describedby={id + '-status'}
+          aria-labelledby={id + '-name ' + id + '-status'}
           aria-expanded={aria(open())}
           onClick={() => toggle(!open())}
         >

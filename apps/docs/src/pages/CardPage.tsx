@@ -38,7 +38,7 @@ export function CardPage() {
             'border-radius': '.875em',
           }}
         >
-          <Card as="a" variant="glass" aria-label="Read the typography guide" href="#/typography">
+          <Card as="a" variant="glass" href="#/typography">
             <Stack direction="row" justify="space-between" align="center" gap="1em">
               <Stack gap=".125em">
                 <Heading as="h3" size="sm" spacing="none">

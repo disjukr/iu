@@ -113,13 +113,23 @@ export function ScrollArea(p: ScrollAreaProps) {
     />
   );
 }
-export type AppShellProps = Box & { header?: JSX.Element; navigation?: JSX.Element; footer?: JSX.Element };
+export type AppShellProps = Box & {
+  /** Omit the main landmark when embedded inside another app. */
+  embedded?: boolean;
+  header?: JSX.Element;
+  navigation?: JSX.Element;
+  footer?: JSX.Element;
+};
 export function AppShell(p: AppShellProps) {
   return (
     <div id={p.id} class={[shell, p.class]} dir={p.dir}>
       {p.header && <header>{p.header}</header>}
       {p.navigation && <aside>{p.navigation}</aside>}
-      <div role="main" style={{ 'grid-column': p.navigation ? undefined : '1/-1' }}>
+      <div
+        data-content=""
+        role={p.embedded ? undefined : 'main'}
+        style={{ 'grid-column': p.navigation ? undefined : '1/-1' }}
+      >
         {p.children}
       </div>
       {p.footer && <footer>{p.footer}</footer>}

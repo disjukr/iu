@@ -96,7 +96,7 @@ export const examples: DocPage[] = [
     'Layout',
     'Arrange navigation beside a workspace.',
     'header, navigation and footer are optional slots around the main content.',
-    'Place a single main landmark on each screen. Narrow screens stack the regions.',
+    'Use embedded inside another page that already has a main landmark. Narrow screens stack the regions.',
   ),
   example(
     'AspectRatio',

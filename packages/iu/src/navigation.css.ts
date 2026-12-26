@@ -62,7 +62,7 @@ globalStyle(`${shell} > aside`, {
   borderInlineEnd: rule,
   '@container': { [small]: { gridColumn: '1 / -1', borderInlineEnd: 0, borderBlockEnd: rule } },
 });
-globalStyle(`${shell} > [role=main]`, {
+globalStyle(`${shell} > [data-content]`, {
   padding: '1.125em',
   minInlineSize: 0,
   backgroundColor: well,

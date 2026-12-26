@@ -314,7 +314,7 @@ export function Stepper(p: StepperProps) {
               >
                 <span aria-hidden="true" class={[n.number, i() < current() && motion.confirmedIcon]}>
                   {i() < current() ? <Icon icon={check} size="1.125em" /> : i() + 1}
-                </span>
+                </span>{' '}
                 <span class={n.name}>{label}</span>
               </button>
             </li>

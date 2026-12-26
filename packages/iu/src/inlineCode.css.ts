@@ -9,8 +9,8 @@ export const code = style({
   fontSize: '.925em',
   lineHeight: 1,
   fontVariantLigatures: 'none',
-  boxDecorationBreak: 'clone',
-  WebkitBoxDecorationBreak: 'clone',
+  // A cloned edge can add padding beyond an emergency break in a long path.
+  wordBreak: 'normal',
   unicodeBidi: 'isolate',
   direction: 'ltr',
   color: fallbackVar(vars.color.text, `light-dark(${colors.gray[9]}, ${colors.gray[0]})`),

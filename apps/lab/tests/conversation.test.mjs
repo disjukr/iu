@@ -92,9 +92,9 @@ test('draft, composition, late responses and reading position', async () => {
     await click('Stop');
     const scope = lab.getByText('Give the editor read access to Draft 4.');
     await expect(scope).toBeVisible();
-    await click('Review draft');
+    await click('Review draft Approval needed');
     await expect(scope).toBeHidden();
-    await click('Review draft');
+    await click('Review draft Approval needed');
     await expect(scope).toBeVisible();
     const tools = lab.getByRole('group', { name: 'Document review' });
     await tools.getByRole('button', { name: 'Retry', exact: true }).click();

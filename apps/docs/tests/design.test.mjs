@@ -941,7 +941,7 @@ test('component design in real layouts', async (t) => {
       async () => {
         await open('card');
         const cover = sample.getByRole('link');
-        await expect(cover).toHaveAccessibleName('Read the typography guide');
+        await expect(cover).toHaveAccessibleName('Typography guide Text sizes, weights and line spacing');
         await expect(cover.locator('button')).toHaveCount(0);
         await open('grid');
         const columns = () =>
@@ -1275,12 +1275,12 @@ test('component design in real layouts', async (t) => {
         const history = button('4 tasks completed');
         await expect(history).toHaveAttribute('aria-expanded', 'false');
         await expect(sample.getByText('Embed fonts')).toBeHidden();
-        await expect(button('Share draft')).toHaveAttribute('aria-expanded', 'true');
+        await expect(button('Share draft Approval needed')).toHaveAttribute('aria-expanded', 'true');
         await expect(sample.getByText('Give Rae Lee read access to Cover proof.pdf.')).toBeVisible();
-        await expect(button('Export preview')).toHaveAttribute('aria-expanded', 'true');
+        await expect(button('Export preview Failed')).toHaveAttribute('aria-expanded', 'true');
         await expect(sample.getByText(/file is locked/)).toBeVisible();
         await button('Approve').press('Enter');
-        await expect(button('Export preview')).toBeFocused();
+        await expect(button('Export preview Failed')).toBeFocused();
         await button('Retry').press('Enter');
         await expect(button('Cancel')).toBeFocused();
         await button('Cancel').press('Enter');
@@ -1309,7 +1309,8 @@ test('component design in real layouts', async (t) => {
         await expect(weekly).not.toBeChecked();
         await daily.press('ArrowDown');
         await expect(weekly).toBeChecked();
-        await page.keyboard.press('Tab');
+        // WebKit on macOS uses Option+Tab to visit native radios with default keyboard settings.
+        await page.keyboard.press(engine === webkit && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab');
         await expect(morning).toBeFocused();
         await morning.press('ArrowDown');
         await expect(weekly).toBeChecked();

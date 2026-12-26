@@ -1,10 +1,13 @@
-import { Heading, Stack, TableOfContents, Text } from 'iu';
+import { Heading, Stack, TableOfContents, Text, focusRing } from 'iu';
 export default function Example() {
   return (
     <Stack gap="1em">
       <TableOfContents target="#outline-demo" offset={4} />
       <article
         id="outline-demo"
+        aria-label="Order policies"
+        tabindex={0}
+        class={focusRing}
         style={{ 'max-block-size': '10em', overflow: 'auto', 'padding-inline': '.625em' }}
       >
         <section style={{ 'min-block-size': '9em' }}>

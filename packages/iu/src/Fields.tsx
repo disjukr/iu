@@ -123,16 +123,21 @@ export function Textarea(p: TextareaProps) {
         node.style.height = `${node.scrollHeight + node.offsetHeight - node.clientHeight}px`;
       };
       fit();
-      let width = node.clientWidth;
+      let width = node.clientWidth,
+        frame = 0;
       const observer = new ResizeObserver(() => {
         if (width !== node.clientWidth) {
           width = node.clientWidth;
-          fit();
+          // Write height outside the observer delivery cycle, especially when
+          // a new scrollbar also changes the available line width.
+          cancelAnimationFrame(frame);
+          frame = requestAnimationFrame(fit);
         }
       });
       observer.observe(node);
       return () => {
         observer.disconnect();
+        cancelAnimationFrame(frame);
         node.style.height = '';
       };
     },

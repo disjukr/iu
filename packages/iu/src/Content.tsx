@@ -342,7 +342,7 @@ export function AvatarGroup(p: AvatarGroupProps) {
             type="button"
             class={m.peopleButton}
             ref={attach}
-            aria-label={`Show all ${p.items.length} people`}
+            aria-label={`+${extra()} · Show all ${p.items.length} people`}
             aria-haspopup="dialog"
             aria-controls={id}
             aria-expanded={open() ? 'true' : 'false'}
