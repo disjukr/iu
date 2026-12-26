@@ -100,8 +100,8 @@ Set `data-density="compact"` on the iu root or any region inside it. Use
 </section>
 ```
 
-For a single control, `Menubar`, `Toolbar`, `TreeView` and `TreeSelect` also
-accept `density="compact"` or `density="normal"`. Omit it to inherit the
+For a single control, `Menubar`, `Toolbar`, `TreeView`, `TreeSelect`, `Table`,
+`DataTable`, `DataGrid` and `Virtualizer` also accept `density="compact"` or `density="normal"`. Omit it to inherit the
 surrounding density. In the docs, toggle **Compact spacing** in the preview.
 
 ### Motion
@@ -123,8 +123,10 @@ horizontal motion.
   strings. DateTimePicker keeps the wall time in the named zone and leaves
   conversion and DST ambiguity to the application. Timestamp formats an
   instant in UTC by default.
-- DataGrid and Virtualizer use fixed row heights in pixels. DataGrid passes
-  edits to `onEdit`. Update the source rows there to commit changes.
+- DataGrid and Virtualizer default to 44px rows, or 32px in compact regions.
+  Set `rowHeight` to override either preset. Virtualizer also accepts
+  `getRowHeight(index)` for mixed heights. DataGrid passes edits to
+  `onEdit`. Update the source rows there to commit changes.
 - Markdown renders GFM tokens as JSX, shows HTML as text and maps remote
   images to their alt text. It allows relative, HTTP, HTTPS and mailto links.
   Trusted overrides control link, heading and code rendering. RichTextEditor

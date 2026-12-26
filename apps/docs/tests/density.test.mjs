@@ -86,6 +86,28 @@ test('compact spacing across component boundaries', async (t) => {
       await toggle.click();
     });
 
+    await t.test('grid density keeps the visible record and the bottom edge in place', async () => {
+      await open('data-grid');
+      const grid = sample.getByRole('grid');
+      const header = grid.getByRole('row').first();
+      const position = () => grid.evaluate((el) => [
+        el.scrollTop,
+        el.scrollHeight - el.clientHeight - el.scrollTop,
+      ]);
+      await grid.evaluate((el) => (el.scrollTop = 350 * 44 + 11));
+      await expect(grid.locator('[data-cell="350-0"]')).toBeInViewport();
+      await toggle.click();
+      await expect.poll(() => height(header)).toBe(32);
+      await expect.poll(async () => (await position())[0]).toBe(350 * 32 + 8);
+      await grid.evaluate((el) => (el.scrollTop = el.scrollHeight));
+      const last = grid.locator('[data-cell="999-0"]');
+      await expect(last).toBeInViewport();
+      await toggle.click();
+      await expect.poll(() => height(header)).toBe(44);
+      await expect.poll(async () => (await position())[1]).toBe(0);
+      await expect(last).toBeInViewport();
+    });
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

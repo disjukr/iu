@@ -1,4 +1,27 @@
-import { createEffect } from 'solid-js';
+import { createEffect, createSignal } from 'solid-js';
+import { root, unroot } from './root.css.js';
+
+// Portals and virtual rows need the same boundary as the stylesheet.
+export function isCompact(node: Element) {
+  return node.closest(`.${root}, .${unroot}, [data-density="normal"], [data-density="compact"]`)
+    ?.getAttribute('data-density') === 'compact';
+}
+
+export function observeCompact(element: () => HTMLElement | undefined) {
+  const [compact, set] = createSignal(false);
+  createEffect(element, (node) => {
+    if (!node) return;
+    const update = () => set(isCompact(node));
+    const observer = new MutationObserver(update);
+    for (let el: HTMLElement | null = node; el; el = el.parentElement) {
+      observer.observe(el, { attributes: true, attributeFilter: ['data-density', 'class'] });
+      if (el.classList.contains(root) || el.classList.contains(unroot)) break;
+    }
+    update();
+    return () => observer.disconnect();
+  });
+  return compact;
+}
 
 /** Read available space in em so keyboard layout also follows font scaling. */
 export function observeWidth(element: () => HTMLElement | undefined, change: (em: number) => void) {

@@ -10,14 +10,15 @@ import * as d from './data.css.js';
 import { Pagination } from './Navigation.js';
 import { SearchField } from './Fields.js';
 import clear from '@iconify-icons/material-symbols/close';
-import { state, clamp, rtl, aria, toggle, focusAfter, type ValueProps } from './state.js';
+import { state, clamp, rtl, aria, toggle, focusAfter, type Density, type ValueProps } from './state.js';
+import { observeCompact } from './measure.js';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
-export type TableProps = JSX.IntrinsicElements['table'] & { caption?: JSX.Element };
+export type TableProps = JSX.IntrinsicElements['table'] & { caption?: JSX.Element; density?: Density };
 export function Table(p: TableProps) {
   return (
-    <div class={s.scroller}>
-      <table {...omit(p, 'class', 'children', 'caption')} class={[d.table, p.class]}>
+    <div class={s.scroller} data-density={p.density}>
+      <table {...omit(p, 'class', 'children', 'caption', 'density')} class={[d.table, p.class]}>
         {p.caption && <caption>{p.caption}</caption>}
         {p.children}
       </table>
@@ -36,6 +37,7 @@ export type Column<T> = {
 };
 export type DataTableProps<T> = ValueProps<readonly string[]> & {
   label: string;
+  density?: Density;
   columns: readonly Column<T>[];
   rows: readonly T[];
   rowKey: (row: T) => string;
@@ -98,7 +100,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
     set(toggle(selected(), p.rowKey(item)));
   }
   return (
-    <div class={s.stack}>
+    <div class={s.stack} data-density={p.density}>
       <div class={d.toolbar} data-selectable={p.selectable ? '' : undefined}>
         <strong id={title} class={p.selectable && selected().length > 0 && s.hidden}>
           {p.label}
@@ -251,7 +253,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
     </div>
   );
 }
-type WindowProps = { height?: number; rowHeight?: number; overscan?: number; label: string };
+type WindowProps = { height?: number; rowHeight?: number; overscan?: number; label: string; density?: Density };
 export type VirtualizerProps = WindowProps & {
   count: number;
   /** Stable index of the first item. Decrease it when prepending earlier records. */
@@ -265,8 +267,11 @@ function windowed(
   count: () => number,
   keep?: () => number | undefined,
 ) {
+  const [view, attach] = createSignal<HTMLElement>();
+  const inherited = observeCompact(() => (p.density == null && p.rowHeight == null ? view() : undefined));
+  const compact = () => (p.density == null ? inherited() : p.density === 'compact');
   const height = () => Math.max(1, p.height ?? 320),
-    size = () => Math.max(1, p.rowHeight ?? 44);
+    size = () => Math.max(1, p.rowHeight ?? (compact() ? 32 : 44));
   // Only the variable-height path needs a prefix sum. The common path is
   // constant-space even for a million rows.
   const layout = createMemo(() => {
@@ -295,22 +300,35 @@ function windowed(
       }
       return first + lo;
     }
-    return { first, end: first + length, offset, indexAt, total: offset(first + length) };
+    return { first, end: first + length, step, offset, indexAt, total: offset(first + length) };
   });
   // Remember the item and the pixel within it, so inserting history above
   // the viewport preserves both the scroll anchor and the focused DOM node.
-  const [anchor, setAnchor] = createSignal<{ index: number; inset: number }>();
+  const [anchor, setAnchor] = createSignal<{ index: number; inset: number; step: number; bottom: boolean }>();
   function scroll(y: number) {
     const l = layout(),
-      index = l.indexAt(Math.max(0, y));
-    setAnchor({ index, inset: Math.max(0, y) - l.offset(index) });
+      index = l.indexAt(Math.max(0, y)),
+      el = view();
+    setAnchor({
+      index,
+      inset: Math.max(0, y) - l.offset(index),
+      step: l.step,
+      bottom: !!el && y > 0 && el.scrollHeight - el.clientHeight - y <= 1,
+    });
   }
   const position = () => {
     const l = layout(),
       a = anchor();
-    const y = a ? l.offset(a.index) + a.inset : 0;
-    return clamp(y, 0, Math.max(0, l.total - height()));
+    if (!a) return 0;
+    const inset = p.getRowHeight ? a.inset : a.inset * l.step / a.step;
+    return clamp(l.offset(a.index) + inset, 0, l.total);
   };
+  function restore(el: HTMLElement) {
+    const a = anchor();
+    // Switching density at the bottom should keep the last row visible.
+    el.scrollTop = a?.bottom && a.step !== size() ? el.scrollHeight : position();
+    scroll(el.scrollTop);
+  }
   const indices = createMemo(() => {
     const l = layout(),
       pos = position();
@@ -327,23 +345,25 @@ function windowed(
     }
     return result;
   });
-  return { height, size, indices, scroll, layout, position };
+  return { height, size, indices, scroll, layout, restore, attach };
 }
 export function Virtualizer(p: VirtualizerProps) {
   const [focused, pin] = createSignal<number>();
   const w = windowed(p, () => p.count, focused);
   let root: HTMLDivElement;
   createEffect(w.layout, (_, previous) => {
-    if (previous) root.scrollTop = w.position();
-    w.scroll(root.scrollTop);
+    if (previous) w.restore(root);
+    else w.scroll(root.scrollTop);
   });
   return (
     <div
       ref={(el) => {
         root = el;
+        w.attach(el);
       }}
       tabindex={0}
       role="list"
+      data-density={p.density}
       aria-label={p.label}
       class={d.viewport}
       style={{ height: w.height() + 'px' }}
@@ -391,6 +411,10 @@ export function DataGrid<T>(p: DataGridProps<T>) {
     () => (editing() ? active()[0] : pinned()),
   );
   let root: HTMLDivElement;
+  createEffect(w.size, (_, previous) => {
+    if (previous) w.restore(root);
+    else w.scroll(root.scrollTop);
+  });
   const width = (c: Column<T>) => widths()[c.key] ?? c.width ?? 150;
   // Let the first untouched track fill the remainder. A resized track stays
   // at the user's explicit width even as the viewport changes.
@@ -455,11 +479,13 @@ export function DataGrid<T>(p: DataGridProps<T>) {
   return (
     <div
       role="grid"
+      data-density={p.density}
       aria-label={p.label}
       aria-rowcount={p.rows.length + 1}
       aria-colcount={p.columns.length}
       ref={(el) => {
         root = el;
+        w.attach(el);
       }}
       class={d.viewport}
       style={{ height: w.height() + 'px', 'scroll-padding-block-start': w.size() + 'px' }}

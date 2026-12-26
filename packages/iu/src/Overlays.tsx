@@ -2,7 +2,8 @@ import { createSignal, createUniqueId, createEffect, onSettled, onCleanup } from
 import { Portal as WebPortal, type JSX } from '@solidjs/web';
 import { type Box, type OpenProps, disclosure, aria } from './state.js';
 import { Floating, focusable } from './Floating.js';
-import { root, unroot, vars } from './root.css.js';
+import { root, vars } from './root.css.js';
+import { isCompact } from './measure.js';
 import { Button } from './Button.js';
 import { Link } from './Content.js';
 import * as s from './primitives.css.js';
@@ -27,8 +28,7 @@ export function Portal(p: PortalProps) {
       el.style.letterSpacing = src.letterSpacing;
       el.style.font = src.font;
       el.style.color = src.color;
-      const boundary = marker.closest(`.${root}, .${unroot}, [data-density]`);
-      if (boundary?.getAttribute('data-density') === 'compact') el.dataset.density = 'compact';
+      if (isCompact(marker)) el.dataset.density = 'compact';
       else delete el.dataset.density;
       for (const group of Object.values(vars))
         for (const token of Object.values(group)) {

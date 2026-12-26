@@ -763,7 +763,7 @@ export const examples: DocPage[] = [
     'virtualizer',
     'Collections',
     'Render a window into a large collection.',
-    'Set a fixed rowHeight or supply getRowHeight for mixed heights. height defaults to 320 and overscan to 3.',
+    'Set a fixed rowHeight or supply getRowHeight for mixed heights. Explicit heights override density. height defaults to 320 and overscan to 3.',
     'Decrease firstIndex when adding earlier entries. Item renderers receive the absolute index and the list keeps your scroll position.',
   ),
   example(
@@ -859,7 +859,7 @@ export const examples: DocPage[] = [
     'data-table',
     'Data display',
     'Sort, filter and select rows.',
-    'rowKey supplies stable IDs. selectable enables selectionActions. Add pageSize for paging and numeric to align amounts.',
+    'rowKey supplies stable IDs. selectable enables selectionActions. Add pageSize for paging and numeric to align amounts. Use density="compact" to show more rows.',
     'Activate a column heading to sort. Click a row or press Space on its checkbox to select it. Select all affects only the visible page.',
   ),
   example(
@@ -867,7 +867,7 @@ export const examples: DocPage[] = [
     'data-grid',
     'Data display',
     'Navigate and edit a window of cells.',
-    'columns define keys and widths. onEdit receives the row index, key and new text. rowHeight defaults to 44 pixels.',
+    'columns define keys and widths. onEdit receives the row index, key and new text. rowHeight defaults to 44 pixels or 32 with compact density.',
     'Use arrows to navigate, Enter or F2 to edit, Enter to commit and Escape to discard. Resize headers with arrows.',
   ),
   example(

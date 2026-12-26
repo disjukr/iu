@@ -1,3 +1,4 @@
+import { compactStyle, compactRow } from './density.js';
 import { createGlobalVar, globalStyle, style } from '@vanilla-extract/css';
 import { vars, focusRing } from './root.css.js';
 import { allowed, feedback, quick, standard } from './motion.css.js';
@@ -355,3 +356,27 @@ export const bar = style({
 
 globalStyle(`${header}[data-numeric]`, { justifyContent: 'flex-end' });
 globalStyle(`${list}:lang(ko)`, { wordBreak: 'keep-all' });
+
+compactStyle(`${list}:not([data-navigation]) > li + li`, { marginBlockStart: '.125em' });
+compactStyle(`${list}[data-navigation] > li > a`, { ...compactRow, gap: '.5em' });
+compactStyle(`${details} > div`, { paddingBlock: '.3125em' });
+compactStyle(`${timeline} > li:not(:last-child)`, { paddingBlockEnd: '.625em' });
+compactStyle(`${toolbar}[data-selectable]`, { minBlockSize: '2em' });
+compactStyle(`${table} > :is(thead,tbody,tfoot) > tr > :is(th,td)`, {
+  padding: '.3125em .5rem',
+  '@media': { '(pointer: coarse)': { paddingBlock: '.5em' } },
+});
+compactStyle(sortButton, {
+  ...compactRow,
+  minBlockSize: '2rem',
+  paddingInline: 'calc(.5rem - 1px)',
+});
+compactStyle(selectionTarget, {
+  blockSize: '1.875em',
+  inlineSize: '1.875em',
+  margin: '-.25em -.4375em',
+  '@media': { '(pointer: coarse)': { inlineSize: '2.25em', blockSize: '2.25em' } },
+});
+compactStyle(header, { paddingInline: '.5rem 1rem' });
+compactStyle(`${cell}, ${viewport} [role=listitem]`, { paddingInline: '.5rem' });
+compactStyle(chart, { rowGap: '.375em' });
