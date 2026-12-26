@@ -8,6 +8,14 @@
 - [동작 설정](../../packages/iu/src/motion.css.ts)은 시스템의 동작 줄이기를 따른다. 선택 결과가 위치, 표식이나 글자로도 남는지 확인한다.
 - [조작과 배치](../../apps/docs/tests/design.test.mjs), [전환과 동작 줄이기](../../apps/docs/tests/motion.test.mjs), [문서 탐색과 예제](../../apps/docs/tests/site.test.mjs)는 `pnpm test`에 포함된다.
 
+## 간격 바꾸기
+
+예제 제목 옆의 **Compact spacing**을 누른 뒤 트리, 메뉴, 표를 오가며 비교한다. 문서의 탐색 영역과 입력칸의 글자 크기는 그대로다. 아래 높이는 데스크톱에서 기본 글자 크기로 측정했다.
+
+앱에서는 루트나 특정 영역에 `data-density="compact"`를 넣는다. 내부에서 기본 간격으로 돌아갈 영역에는 `data-density="normal"`을 쓴다. [사용 예](../../packages/iu/README.md#density)와 [터치·스크롤·입력 검사](../../apps/docs/tests/density.test.mjs)도 확인할 수 있다.
+
+트리 행의 기준은 [Carbon 트리 지침](https://www.carbondesignsystem.com/building-blocks/core/components/tree-view/guidelines)의 좁은 간격을 참고했다. 패널이 본문보다 덜 두드러지도록 제목 표시줄을 다듬을 때는 [Apple의 패널 지침](https://developer.apple.com/design/human-interface-guidelines/panels?changes=_3)과 [Microsoft의 제목 표시줄 지침](https://learn.microsoft.com/en-gb/windows/apps/design/basics/titlebar-design)을 참고했다.
+
 ## 동작과 명령
 
 [비교 자료와 검토 상황](guide.md#동작과-명령)
@@ -21,13 +29,13 @@
 | [CopyButton](../../apps/docs/src/pages/CopyButtonPage.tsx) | 복사할 값 바로 옆에서 성공과 실패를 알린다. 복사가 거부되면 원문을 선택해 둔다. |
 | [ToggleButton](../../apps/docs/src/pages/examples/ToggleButton.tsx) | 저장 전후에도 이름과 위치를 유지한다. 눌림 상태는 채움과 북마크 기호로 구분한다. |
 | [ToggleGroup](../../apps/docs/src/pages/examples/ToggleGroup.tsx) | 굵기와 기울임은 함께 켤 수 있고 정렬은 한 방향만 고른다. 같은 문장에서 효과를 비교한다. |
-| [Toolbar](../../apps/docs/src/pages/examples/Toolbar.tsx) | 실행 취소 기록과 서식 도구를 구분했다. 방향키가 쓸 수 없는 명령을 건너뛴다. |
+| [Toolbar](../../apps/docs/src/pages/examples/Toolbar.tsx) | 좁은 간격에서는 높이가 50px에서 34px로 줄어든다. 방향키로 이동하면 비활성 명령을 건너뛴다. |
 | [OverflowList](../../apps/docs/src/pages/examples/OverflowList.tsx) | 남은 너비에서 더 보기 버튼의 자리까지 계산한다. 접히는 항목에 있던 포커스도 따라 이동한다. |
 | [KeyboardKey](../../apps/docs/src/pages/examples/KeyboardKey.tsx) | 명령 이름과 단축키를 양쪽에 맞췄다. 여러 키가 한 조합임을 간격으로 보여 준다. |
 | [CommandPalette](../../apps/docs/src/pages/examples/CommandPalette.tsx) | 한글로 검색하고 방향키로 결과를 훑을 때도 입력란에 포커스가 남는다. 최근 선택을 다시 찾을 수 있다. |
 | [PowerSearch](../../apps/docs/src/pages/examples/PowerSearch.tsx) | 완성한 조건과 편집 중인 값을 분리했다. 앞의 조건을 지워도 작성 중인 필터가 남는다. |
 | [MenuButton](../../apps/docs/src/pages/examples/MenuButton.tsx) | 동작 이름과 단축키를 같은 행에 맞췄다. F2로 이름을 고치거나 Esc로 닫고 시작한 버튼에 돌아간다. |
-| [Menubar](../../apps/docs/src/pages/examples/Menubar.tsx) | 파일·편집·보기 사이를 가로로 이동하고 메뉴 안에서는 세로로 이동한다. |
+| [Menubar](../../apps/docs/src/pages/examples/Menubar.tsx) | 메뉴바 높이는 46px에서 32px로, 펼친 항목의 높이는 38px에서 28px로 줄어든다. 좌우 방향키로 메뉴 사이를 옮겨 본다. |
 | [ContextMenu](../../apps/docs/src/pages/examples/ContextMenu.tsx) | 마우스 오른쪽 클릭 위치나 키보드로 연 항목 곁에 메뉴가 뜬다. 휴지통으로 보내기는 마지막에 구분했다. |
 | [SpeedDial](../../apps/docs/src/pages/examples/SpeedDial.tsx) | 작업 버튼에서 새 항목의 종류가 순차적으로 펼쳐진다. 움직이는 중에도 명령을 선택할 수 있다. |
 
@@ -40,7 +48,7 @@
 | [Form](../../apps/docs/src/pages/examples/Form.tsx) | 이름과 이메일 다음에 저장을 한 번만 배치했다. 제출한 주소가 보이고 수정하면 이전 결과가 사라진다. |
 | [Field](../../apps/docs/src/pages/examples/Field.tsx) | 라벨과 오류 메시지를 입력에 연결했다. 사용 중인 아이디를 수정할 때 입력한 글자는 유지된다. |
 | [Fieldset](../../apps/docs/src/pages/examples/Fieldset.tsx) | 알림 수단 질문을 한 번만 읽고 각 행 전체를 눌러 답할 수 있다. |
-| [Input](../../apps/docs/src/pages/InputPage.tsx) | 이메일 입력과 계속 버튼을 같은 40px 높이로 맞췄다. 포커스와 오류가 바뀌어도 줄이 밀리지 않는다. |
+| [Input](../../apps/docs/src/pages/InputPage.tsx) | 입력칸과 계속 버튼의 높이는 기본 40px, 좁은 간격 32px다. 포커스와 오류가 바뀌어도 줄이 밀리지 않는다. |
 | [TextField](../../apps/docs/src/pages/examples/TextField.tsx) | 이름·이메일·회원 번호의 라벨과 값이 같은 열에 맞는다. 읽기 전용 값도 선택할 수 있다. |
 | [InputGroup](../../apps/docs/src/pages/examples/InputGroup.tsx) | 금액과 통화·기간 단위를 한 테두리에 넣었다. 입력할 때는 숫자만 편집한다. |
 | [Textarea](../../apps/docs/src/pages/examples/Textarea.tsx) | 글이 늘거나 화면 폭이 바뀌면 입력란 높이를 다시 잰다. 글자 수는 제한에 가까워질 때만 표시한다. |
@@ -62,8 +70,8 @@
 
 | 예제 | 화면에서 확인할 점 |
 | --- | --- |
-| [Checkbox](../../apps/docs/src/pages/CheckboxPage.tsx) | 20px 표식을 첫 줄에 맞추고 라벨과 8px 띄웠다. 긴 라벨의 두 번째 줄을 눌러도 선택된다. |
-| [Radio](../../apps/docs/src/pages/RadioPage.tsx) | 배송 방법마다 이름과 소요 시간, 요금을 한 번에 읽는다. 방향키로 같은 묶음의 선택을 바꾼다. |
+| [Checkbox](../../apps/docs/src/pages/CheckboxPage.tsx) | 첫 줄에 맞춘 표식은 기본 20px, 좁은 간격 18px다. 긴 라벨의 두 번째 줄을 눌러도 선택된다. |
+| [Radio](../../apps/docs/src/pages/RadioPage.tsx) | 크기가 다른 원의 중심과 글자 줄을 맞췄다. 배송 방법은 방향키로 바꾸고 아래의 크기 예제에서 세 원의 정렬을 비교한다. |
 | [RadioGroup](../../apps/docs/src/pages/examples/RadioGroup.tsx) | 알림 주기와 발송 시간에 별도 이름을 부여했다. 한쪽의 선택이 다른 쪽을 해제하지 않는다. |
 | [Switch](../../apps/docs/src/pages/SwitchPage.tsx) | 설정 이름을 고정하고 손잡이만 양 끝으로 움직인다. 조직이 관리하는 설정은 잠긴 이유도 읽을 수 있다. |
 | [SegmentedControl](../../apps/docs/src/pages/examples/SegmentedControl.tsx) | 일·주·월의 같은 기록을 전환할 때 선택한 칸으로 유리 면이 이동한다. |
@@ -119,9 +127,9 @@
 | [Pagination](../../apps/docs/src/pages/examples/Pagination.tsx) | 자리 수와 생략 표시가 바뀌어도 페이지 전환 버튼이 밀리지 않는다. 현재 항목 범위를 따로 보여 준다. |
 | [TableOfContents](../../apps/docs/src/pages/examples/TableOfContents.tsx) | 목차에서 제목을 누르면 해당 글 안에서 이동한다. 읽는 위치와 제목의 포커스가 이어진다. |
 | [Stepper](../../apps/docs/src/pages/examples/Stepper.tsx) | 완료한 단계는 체크로 바꾸고 현재 단계의 번호를 강조한다. 뒤로 가도 폼 내용이 남는다. |
-| [Accordion](../../apps/docs/src/pages/examples/Accordion.tsx) | 열린 항목의 내용과 화살표가 함께 반응한다. 제목 단계를 지정해도 위아래 방향키 이동이 유지된다. |
+| [Accordion](../../apps/docs/src/pages/examples/Accordion.tsx) | 제목에 포인터를 올리면 바깥 모서리만 둥글다. 펼쳐진 항목의 제목과 내용이 이어지고 화살표가 함께 움직인다. |
 | [Collapsible](../../apps/docs/src/pages/examples/Collapsible.tsx) | 파일 이름과 크기를 남기고 세부 정보만 접는다. 열기와 닫기가 한 자리에서 이어진다. |
-| [TreeView](../../apps/docs/src/pages/examples/TreeView.tsx) | 폴더를 여는 표시와 선택 상태를 구분했다. 키보드로 하위 항목과 상위 폴더를 오간다. |
+| [TreeView](../../apps/docs/src/pages/examples/TreeView.tsx) | Reports와 2026을 펼치고 파일을 선택한 뒤 간격을 바꿔 본다. 선택과 펼침 상태가 유지된다. 좁은 간격에서 한 행은 마우스로 조작할 때 24px, 터치할 때 36px다. |
 
 ## 겹쳐지는 화면
 
@@ -131,11 +139,11 @@
 | --- | --- |
 | [Dialog](../../apps/docs/src/pages/examples/Dialog.tsx) | 구성원 검색, 선택, 저장을 하나의 대화상자에 놓았다. 목록이 길어도 저장과 취소는 화면에 남는다. |
 | [AlertDialog](../../apps/docs/src/pages/examples/AlertDialog.tsx) | 제목과 확인 버튼에 보관할 대상을 명시했다. 작업을 끝낸 뒤 같은 자리에서 복원할 수 있다. |
-| [Drawer](../../apps/docs/src/pages/examples/Drawer.tsx) | 필터를 고르며 수정한 값과 이미 적용한 값을 나눈다. 좁은 화면에서는 아래쪽에서 열리고 적용 버튼이 남는다. |
+| [Drawer](../../apps/docs/src/pages/examples/Drawer.tsx) | 필터를 고른 뒤 바깥을 누르면 변경을 적용하지 않고 닫힌다. 안에서 시작해 바깥에서 끝난 드래그에는 열린 채로 남는다. |
 | [Popover](../../apps/docs/src/pages/examples/Popover.tsx) | 단축키와 관련 링크를 버튼 곁에 표시한다. Esc로 닫고 시작 위치로 돌아간다. |
 | [Tooltip](../../apps/docs/src/pages/TooltipPage.tsx) | 도구의 이름과 부가 설명을 나눴다. 마우스를 올리거나 키보드로 이동해 열고 Esc로 닫는다. |
 | [HoverCard](../../apps/docs/src/pages/examples/HoverCard.tsx) | 편집자 이름 곁에서 프로필과 이메일을 확인한다. 포인터가 카드로 이동하는 동안 내용을 유지한다. |
-| [FloatingPanel](../../apps/docs/src/pages/examples/FloatingPanel.tsx) | 제목 표시줄로 이동하고 모서리에서 크기를 바꾼다. 화면을 줄여도 손잡이에 닿을 수 있다. |
+| [FloatingPanel](../../apps/docs/src/pages/examples/FloatingPanel.tsx) | 제목 표시줄은 기본 36px, 좁은 간격 32px다. 제목이 길어도 닫기 버튼이 보인다. 제목 표시줄로 옮기고 모서리로 크기를 바꾼다. |
 | [Tour](../../apps/docs/src/pages/examples/Tour.tsx) | 안내를 현재 대상 곁에 붙였다. 키보드로 다음 단계를 계속 진행하고 끝나면 시작 버튼으로 돌아간다. |
 | [FocusTrap](../../apps/docs/src/pages/examples/FocusTrap.tsx) | 편집 중 새 입력란을 넣거나 뺄 때 Tab의 이동 경로도 바뀐다. Esc로 나오면 편집 버튼에 돌아간다. |
 | [Portal](../../apps/docs/src/pages/examples/Portal.tsx) | 바깥에 표시하는 알림에도 원래 영역의 글꼴, 색과 읽기 방향을 적용한다. |
@@ -152,7 +160,7 @@
 | [GridList](../../apps/docs/src/pages/examples/GridList.tsx) | 첨부할 파일을 격자에서 고른다. 폭에 따라 열 수가 변해도 마지막 짧은 행에서 방향키로 돌아올 수 있다. |
 | [Table](../../apps/docs/src/pages/examples/Table.tsx) | 수량과 금액을 오른쪽에 맞췄다. 주문 항목과 할인 다음에 합계를 표시한다. |
 | [DataTable](../../apps/docs/src/pages/examples/DataTable.tsx) | 정렬과 검색, 선택의 범위를 구분했다. 현재 페이지와 선택한 행 수를 확인하며 목록을 바꾼다. |
-| [DataGrid](../../apps/docs/src/pages/examples/DataGrid.tsx) | 화면 밖으로 나간 셀의 편집 내용을 보존한다. 열 너비를 조절하거나 Esc로 수정을 취소할 수 있다. |
+| [DataGrid](../../apps/docs/src/pages/examples/DataGrid.tsx) | 스크롤하다가 44px 행을 32px로 줄여도 같은 행이 위쪽에 남는다. 화면 밖으로 나간 셀의 편집 내용을 보존한다. |
 | [Virtualizer](../../apps/docs/src/pages/examples/Virtualizer.tsx) | 앞쪽에 높이가 다른 활동 기록이 추가돼도 읽던 행이 같은 자리에 남는다. |
 | [Chart](../../apps/docs/src/pages/examples/Chart.tsx) | 양수와 음수를 하나의 0선 양쪽에 그린다. 예측값으로 전환하면 막대 길이가 새 값으로 움직인다. |
 | [Statistic](../../apps/docs/src/pages/examples/Statistic.tsx) | 숫자와 단위의 크기를 달리하고 이전 기간과의 차이를 짧은 문장으로 남겼다. |
