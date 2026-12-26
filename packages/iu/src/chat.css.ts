@@ -1,3 +1,4 @@
+import { compactStyle, compactControl, compactRow } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { focusRing, vars } from './root.css.js';
 import {
@@ -330,3 +331,18 @@ globalStyle(`${call}[data-state=running]:not(:has(${payload})):has(${decisions} 
   alignItems: 'center',
 });
 globalStyle(`${call}[data-state=running]:not(:has(${payload})) ${decisions}`, { margin: 0 });
+
+compactStyle(composer, { padding: '.25em', borderRadius: '1.125em' });
+compactStyle(composeRow, { gap: '.375em' });
+compactStyle(`${entry} textarea, ${entry} textarea:focus, ${entry} textarea[readonly]`, {
+  '@media': { '(pointer: fine)': { minBlockSize: '2em', paddingBlock: '.25em' } },
+});
+compactStyle(send, { '@media': { '(pointer: fine)': { inlineSize: '2em', blockSize: '2em' } } });
+compactStyle(records, { rowGap: '.875em', paddingBlock: '.25em .625em' });
+compactStyle(message, { gap: '.5em', gridTemplateColumns: '1.625em minmax(0,1fr)' });
+compactStyle(`${message} + ${message}[data-continued]`, { marginBlockStart: '-.5em' });
+compactStyle(messageBody, { gap: '.1875em' });
+compactStyle(`${actions} > button`, { ...compactRow, minInlineSize: '1.75em', paddingInline: '.375em' });
+compactStyle(heading, { ...compactRow, paddingInline: '.25em' });
+compactStyle(call, { paddingBlock: '.125em' });
+compactStyle(`button${latest}`, { ...compactControl, borderRadius: '3em' });

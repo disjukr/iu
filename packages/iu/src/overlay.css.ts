@@ -1,3 +1,4 @@
+import { compactStyle } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { alpha } from './color.js';
 import { colors } from './tokens.js';
@@ -260,3 +261,19 @@ export const source = style([
   },
 ]);
 globalStyle(`${source} > span`, { color: quiet, fontSize: '.875em' });
+
+compactStyle(title, { fontSize: '1em', paddingBlock: '.75em .5em', paddingInlineStart: '.875em' });
+compactStyle(body, { padding: '.25em .875em .875em' });
+compactStyle(`${modal}[role=alertdialog] ${body}`, { padding: '0 1em 1em' });
+compactStyle(actions, { padding: '.5em .875em', gap: '.375em' });
+compactStyle(`${modal}[role=alertdialog] ${actions}`, { paddingBlockEnd: '.875em' });
+compactStyle(`${frame} > ${close}`, {
+  minBlockSize: '2em',
+  minInlineSize: '2em',
+  padding: 0,
+  marginBlock: '.375em .125em',
+  marginInline: '.25em .375em',
+});
+compactStyle(preview, { padding: '.75em' });
+compactStyle(bar, { minBlockSize: '2em' });
+compactStyle(panelBody, { padding: '.625em .75em 1.5em' });

@@ -1,4 +1,4 @@
-import { compactStyle } from './density.js';
+import { compactStyle, compactControl, compactRow } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { colors } from './tokens.js';
 import { vars, focusRing } from './root.css.js';
@@ -234,3 +234,10 @@ compactStyle(action, {
   gap: '.5em',
   '@media': { '(pointer: coarse)': { minBlockSize: '36px' } },
 });
+
+compactStyle(context, { ...compactControl, padding: '.375em .5em' });
+compactStyle(`${paletteInput} > input`, { paddingBlock: '.375em', fontSize: '1em' });
+compactStyle(results, { gap: 0, blockSize: 'min(11em, 40dvh)' });
+compactStyle(filters, { gap: '.5em' });
+compactStyle(builder, { gap: '.375em' });
+compactStyle(`${filter} > button`, compactRow);

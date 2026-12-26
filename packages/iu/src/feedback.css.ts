@@ -1,3 +1,4 @@
+import { compactStyle } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { alpha } from './color.js';
 import { colors } from './tokens.js';
@@ -200,3 +201,10 @@ export const content = style({
   fontSize: '.925em',
   fontWeight: 500,
 });
+
+compactStyle(alert, { padding: '.625em .75em', gap: '.5em' });
+compactStyle(detail, { gap: '.125em' });
+compactStyle(dismiss, { margin: '-.375em' });
+compactStyle(status, { paddingBlock: '.75em', gap: '.25em' });
+compactStyle(actions, { marginBlockStart: '.375em' });
+compactStyle(toast, { padding: '.375em .375em .375em .75em', gap: '.375em' });

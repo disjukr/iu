@@ -1,3 +1,4 @@
+import { compactStyle } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { alpha } from './color.js';
 import { colors } from './tokens.js';
@@ -310,4 +311,13 @@ export const dimensions = style({
   marginInlineStart: '.375em',
   fontVariantNumeric: 'tabular-nums',
   color: quiet,
+});
+
+compactStyle(avatar, { inlineSize: '2em', blockSize: '2em' });
+compactStyle(avatars, { minBlockSize: '2em' });
+compactStyle(peopleButton, { minInlineSize: '2em', blockSize: '2em', paddingInline: '.25em' });
+compactStyle(`${people} li`, { gap: '.5em', paddingBlock: '.25em' });
+compactStyle(`${carouselNav}, ${viewerContent}, ${cropper}`, { gap: '.5em' });
+compactStyle(`${arrow}, ${playback}, ${tool}`, {
+  '@media': { '(pointer: fine)': { inlineSize: '2em', blockSize: '2em' } },
 });

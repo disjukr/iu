@@ -108,6 +108,20 @@ test('compact spacing across component boundaries', async (t) => {
       await expect(last).toBeInViewport();
     });
 
+    await t.test('a mounted portal follows its source without changing the surrounding page', async () => {
+      await open('portal');
+      await sample.getByRole('button', { name: 'Toggle portal' }).click();
+      const dismiss = page.getByRole('button', { name: 'Dismiss', exact: true });
+      const original = await height(toggle);
+      assert.equal(await height(dismiss), 40);
+      await toggle.click();
+      await expect.poll(() => height(dismiss)).toBe(32);
+      assert.equal(await height(toggle), original);
+      await toggle.click();
+      await expect.poll(() => height(dismiss)).toBe(40);
+      await dismiss.click();
+    });
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

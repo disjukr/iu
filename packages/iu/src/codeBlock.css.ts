@@ -1,3 +1,4 @@
+import { compactStyle } from './density.js';
 import { fallbackVar, style, styleVariants } from '@vanilla-extract/css';
 import { vars } from './root.css.js';
 import { alpha } from './color.js';
@@ -147,3 +148,10 @@ export const compactCopyButton = style({
     },
   },
 });
+
+compactStyle(paddings.normal, {
+  padding: 'max(0px, calc((2em - 1lh) / 2 - 1px)) .75em',
+  minBlockSize: '2em',
+});
+compactStyle(sourcePadding, { padding: '.5em .75em' });
+compactStyle(caption, { padding: '.5em .875em' });

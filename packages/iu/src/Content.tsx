@@ -8,7 +8,7 @@ import close from '@iconify-icons/material-symbols/close';
 import * as f from './feedback.css.js';
 import { Floating } from './Floating.js';
 import person from '@iconify-icons/material-symbols/person-outline';
-import { observeWidth } from './measure.js';
+import { observeCompact, observeWidth } from './measure.js';
 import * as m from './media.css.js';
 import { Show, createSignal, createUniqueId, omit, For, onSettled } from 'solid-js';
 import type { JSX } from '@solidjs/web';
@@ -311,13 +311,15 @@ export function Avatar(p: AvatarProps) {
 }
 export type AvatarGroupProps = Box & { items: readonly AvatarProps[]; max?: number; label?: string };
 export function AvatarGroup(p: AvatarGroupProps) {
-  const [capacity, fit] = createSignal(Infinity);
+  const [available, measure] = createSignal(Infinity);
   const [open, show] = createSignal(false);
   const [anchor, attach] = createSignal<HTMLButtonElement>();
   const id = 'iu-people-' + createUniqueId();
   const [root, ref] = createSignal<HTMLDivElement>();
-  // The first circle is 2.5em. Overlap each subsequent one by half an em.
-  observeWidth(root, (width) => fit(Math.max(1, Math.floor((width - 0.5) / 2))));
+  const compact = observeCompact(root);
+  observeWidth(root, (width) => measure(width));
+  // Each circle after the first overlaps its predecessor by half an em.
+  const capacity = () => Math.max(1, Math.floor((available() - 0.5) / (compact() ? 1.5 : 2)));
   const count = () =>
     Math.max(
       0,

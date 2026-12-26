@@ -1,3 +1,4 @@
+import { compactStyle, compactRow } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { vars } from './root.css.js';
 import {
@@ -187,3 +188,18 @@ export const attach = style({
   },
   '@media': { [allowed]: { transition: feedback } },
 });
+
+compactStyle(drop, { padding: '.625em .75em', minBlockSize: '4.5em' });
+compactStyle(file, { gap: '.375em' });
+compactStyle(`${file} + ${file}`, { paddingBlockStart: '.375em' });
+compactStyle(`${editor} > [role=toolbar]`, { padding: '.1875em' });
+compactStyle(`${editor} > [role=toolbar] button, ${padActions} button`, {
+  ...compactRow,
+  minInlineSize: 'max(28px, 1.75em)',
+  '@media': { '(pointer: coarse)': { minInlineSize: '36px', minBlockSize: '36px' } },
+});
+compactStyle(draft, { minBlockSize: '4.5em', padding: '.5em .625em' });
+compactStyle(`${attach}, ${discard}`, {
+  '@media': { '(pointer: fine)': { inlineSize: '2em', blockSize: '2em' } },
+});
+compactStyle(queue, { margin: '.125em .25em .375em', paddingBlockEnd: '.375em' });
