@@ -1,0 +1,44 @@
+component	system	width	height	shadow	gradient	action	stateChanged	deltaWidth	deltaHeight	changes	motion	reduced	labelGap	labelFont	labelToggles	url
+Checkbox	iu	34	34	0	0	click	1	0	0	—	opacity,transform	—	4	16	1	#/components/checkbox
+Checkbox	GitHub Primer	16	16	0	0	click	1	0	0	backgroundColor,borderTopColor,borderBottomColor	border-bottom-color,border-left-color,border-right-color,border-top-color,keyframes	border-bottom-color,border-left-color,border-right-color,border-top-color,keyframes	8	14	1	https://primer.style/product/components/checkbox/
+Checkbox	shadcn/ui	16	16	0	0	click	1	0	0	color,backgroundColor,borderTopColor,borderBottomColor	background-color,border-bottom-color,border-left-color,border-right-color,border-top-color,color	background-color,border-bottom-color,border-left-color,border-right-color,border-top-color,color	8	14	1	https://ui.shadcn.com/docs/components/base/checkbox
+Checkbox	Chakra UI	20	20	0	0	click	1	0	0	backgroundColor,borderTopColor,borderBottomColor	—	—	10	14	1	https://chakra-ui.com/docs/components/checkbox
+Checkbox	Mantine	20	20	0	0	click	1	0	0	backgroundColor,borderTopColor,borderBottomColor	background-color,border-bottom-color,border-left-color,border-right-color,border-top-color	background-color,border-bottom-color,border-left-color,border-right-color,border-top-color	12	14	1	https://mantine.dev/core/checkbox/
+Checkbox	HeroUI	16	16	1	0	click	1	0	0	color,outlineColor	opacity,scale,stroke-dashoffset	stroke-dashoffset	12	14	1	https://heroui.com/en/docs/react/components/checkbox
+Checkbox	SEED React	24	24	0	0	click	1	0	0	backgroundColor	background-color,scale	background-color	8	16	1	https://seed-design.io/react/components/checkbox
+Checkbox	Toss TDS Mobile	24	24	0	0	click	1	0	0	—	—	—	—	—	—	https://tossmini-docs.toss.im/tds-mobile/components/checkbox/
+Checkbox	daisyUI	24	24	1	0	click	1	0	0	boxShadow	box-shadow,clip-path,opacity,translate	—	—	—	—	https://daisyui.com/components/checkbox/
+Checkbox	Kobalte · Solid	20	20	0	0	click	1	0	0	color,backgroundColor,outlineColor,outlineWidth,borderTopColor,borderBottomColor	—	—	6	14	1	https://kobalte.dev/docs/core/components/checkbox
+Switch	iu	46	26	0	0	click	1	0	0	backgroundColor	background-color,left,transform	—	4	16	1	#/components/switch
+Switch	GitHub Primer	64	32	0	0	click	1	0	0	backgroundColor,borderTopColor,borderBottomColor	background-color,border-bottom-color,border-left-color,border-right-color,border-top-color,transform	—	60.5	16	0	https://primer.style/product/components/toggle-switch/
+Switch	shadcn/ui	32	18	0	0	click	1	0	0	backgroundColor	background-color,translate	background-color,translate	8	14	1	https://ui.shadcn.com/docs/components/base/switch
+Switch	Chakra UI	40	20	0	0	click	1	0	0	backgroundColor	background-color,translate	background-color,translate	10	14	1	https://chakra-ui.com/docs/components/switch
+Switch	Mantine	38	20	0	0	click	1	0	0	color,backgroundColor,outlineColor,borderTopColor,borderBottomColor	background-color,left,margin-left,margin-right	background-color,left,margin-left,margin-right	12	14	1	https://mantine.dev/core/switch/
+Switch	HeroUI	40	20	0	0	click	1	0	0	backgroundColor	background-color,left	—	12	14	1	https://heroui.com/en/docs/react/components/switch
+Switch	SEED React	52	32	0	0	click	1	0	0	backgroundColor	background-color,scale,transform	background-color,transform	—	—	—	https://seed-design.io/react/components/switch
+Switch	Toss TDS Mobile	50	30	0	0	click	1	0	0	backgroundColor	—	—	—	—	—	https://tossmini-docs.toss.im/tds-mobile/components/switch/
+Switch	daisyUI	40	24	1	0	click	1	0	0	color,backgroundColor,outlineColor,boxShadow,borderTopColor,borderBottomColor	color,grid-template-columns	—	—	—	—	https://daisyui.com/components/toggle/
+Switch	Kobalte · Solid	44	24	0	0	click	1	0	0	backgroundColor,outlineColor,outlineWidth,borderTopColor,borderBottomColor	background-color,transform	background-color,transform	6	14	1	https://kobalte.dev/docs/core/components/switch
+Input	iu	200	40	0	0	focus	1	0	0	outlineColor,outlineWidth,borderTopColor,borderBottomColor	border-bottom-color,border-left-color,border-right-color,border-top-color	—	—	—	—	#/components/input
+Input	GitHub Primer	180	32	1	0	focus	1	0	0	outlineColor,outlineWidth,borderTopColor,borderBottomColor	—	—	—	—	—	https://primer.style/product/components/text-input/
+Input	shadcn/ui	320	32	0	0	focus	1	0	0	outlineWidth,boxShadow,borderTopColor,borderBottomColor	border-bottom-color,border-left-color,border-right-color,border-top-color	border-bottom-color,border-left-color,border-right-color,border-top-color	—	—	—	https://ui.shadcn.com/docs/components/base/input
+Input	Chakra UI	618	40	0	0	focus	1	0	0	outlineColor,outlineWidth,borderTopColor,borderBottomColor	—	—	—	—	—	https://chakra-ui.com/docs/components/input
+Input	Mantine	340	36	0	0	focus	1	0	0	borderTopColor,borderBottomColor	border-bottom-color,border-left-color,border-right-color,border-top-color	border-bottom-color,border-left-color,border-right-color,border-top-color	—	—	—	https://mantine.dev/core/input/
+Input	HeroUI	256	36	1	0	focus	1	0	0	outlineColor,outlineWidth,boxShadow,borderTopColor,borderBottomColor	border-bottom-color,border-left-color,border-right-color,border-top-color,box-shadow	—	—	—	—	https://heroui.com/en/docs/react/components/input
+Input	daisyUI	320	40	1	0	focus	1	0	0	outlineWidth,boxShadow,borderTopColor,borderBottomColor	—	—	—	—	—	https://daisyui.com/components/input/
+Select	iu	854	40	1	0	focus	1	0	0	outlineColor,outlineWidth	—	—	—	—	—	#/components/select
+Select	GitHub Primer	118	32	1	0	focus	1	0	0	outlineColor,outlineWidth,borderTopColor,borderBottomColor	—	—	—	—	—	https://primer.style/product/components/select/
+Select	shadcn/ui	129	32	0	0	focus	1	0	0	outlineWidth,boxShadow,borderTopColor,borderBottomColor	border-bottom-color,border-left-color,border-right-color,border-top-color	border-bottom-color,border-left-color,border-right-color,border-top-color	—	—	—	https://ui.shadcn.com/docs/components/base/native-select
+Select	Chakra UI	240	36	0	0	focus	1	0	0	outlineColor,outlineWidth,borderTopColor,borderBottomColor	—	—	—	—	—	https://chakra-ui.com/docs/components/native-select
+Select	Mantine	340	36	0	0	focus	1	0	0	borderTopColor,borderBottomColor	border-bottom-color,border-left-color,border-right-color,border-top-color	border-bottom-color,border-left-color,border-right-color,border-top-color	—	—	—	https://mantine.dev/core/native-select/
+Select	SEED React	240	52	1	0	focus	1	0	0	outlineColor	outline-color	outline-color	—	—	—	https://seed-design.io/react/components/select
+Select	Kobalte · Solid	200	40	0	0	focus	1	0	0	outlineColor,outlineWidth	—	—	—	—	—	https://kobalte.dev/docs/core/components/select
+Select	daisyUI	320	40	1	1	focus	1	0	0	outlineWidth,boxShadow,borderTopColor,borderBottomColor	—	—	—	—	—	https://daisyui.com/components/select/
+Tabs	iu	70	39	0	0	ArrowRight	1	0	0	color,outlineColor,outlineWidth	color,left,width	—	—	—	—	#/components/tabs
+Tabs	GitHub Primer	51	32	1	0	ArrowRight	1	0	0	outlineColor,outlineWidth,boxShadow	—	—	—	—	—	https://primer.style/product/components/underline-panels/
+Tabs	shadcn/ui	75	25	1	0	ArrowRight+Enter	1	0	0	color,backgroundColor,outlineColor,outlineWidth,boxShadow,borderTopColor,borderBottomColor	background-color,border-bottom-color,border-left-color,border-right-color,border-top-color,box-shadow,color,outline-color,outline-width	background-color,border-bottom-color,border-left-color,border-right-color,border-top-color,box-shadow,color,outline-color,outline-width	—	—	—	https://ui.shadcn.com/docs/components/base/tabs
+Tabs	Chakra UI	117	40	0	0	ArrowRight	1	0	0	color,outlineColor,outlineWidth	—	—	—	—	—	https://chakra-ui.com/docs/components/tabs
+Tabs	Mantine	99	36	0	0	ArrowRight	1	0	0	outlineColor,outlineWidth,borderTopColor,borderBottomColor	—	—	—	—	—	https://mantine.dev/core/tabs/
+Tabs	SEED React	120	40	0	0	ArrowRight	1	0	0	color,outlineColor,borderTopColor,borderBottomColor	left,outline-color	left,outline-color	—	—	—	https://seed-design.io/react/components/tabs
+Tabs	Kobalte · Solid	81	40	0	0	ArrowRight	1	0	0	backgroundColor	transform,width	transform,width	—	—	—	https://kobalte.dev/docs/core/components/tabs
+Tabs	Toss TDS Mobile	223	47	1	0	click	1	0	0	outlineColor,outlineWidth,boxShadow	—	—	—	—	—	https://tossmini-docs.toss.im/tds-mobile/components/tab/

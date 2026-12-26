@@ -2,6 +2,7 @@
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { writeFileSync } from 'node:fs';
+import {filmstrip, saveFrames} from './frames.mjs';
 
 const require = createRequire(new URL('../../../apps/docs/package.json', import.meta.url));
 const { chromium } = require('@playwright/test');
@@ -16,7 +17,7 @@ const urls = [
   ['GitHub Primer', 'https://primer.style/product/components/button/', 'main [class*=ComponentExample__preview] button'],
   ['Radix Themes', 'https://www.radix-ui.com/themes/docs/components/button', 'button.rt-Button'],
   ['shadcn/ui', 'https://ui.shadcn.com/docs/components/base/button', '[data-slot=component-preview] [data-slot=preview] button'],
-  ['Mantine', 'https://mantine.dev/core/button', 'main .mantine-Button-root'],
+  ['Mantine', 'https://mantine.dev/core/button/', 'main .mantine-Button-root'],
   ['HeroUI', 'https://heroui.com/en/docs/react/components/button', '.docs-demo-stage__demo button'],
   ['Material UI', 'https://mui.com/material-ui/react-button/', 'main button.MuiButton-root'],
   ['Chakra UI', 'https://chakra-ui.com/docs/components/button', '.example-tabs [data-part=content]:not([hidden]) button'],
@@ -69,12 +70,16 @@ try {
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(850);
       const rest = await read(button);
+      const snapshot=await filmstrip(page,button,{component:'Button',system,url},5);
+      await snapshot?.('rest');
       await button.hover();
       await page.waitForTimeout(560);
       const hover = await read(button);
+      await snapshot?.('hover');
       await page.mouse.down();
       await page.waitForTimeout(560);
       const press = await read(button);
+      await snapshot?.('press');
       // Release off the button so the example's action is never invoked.
       await page.mouse.move(0, 0);
       await page.mouse.up();
@@ -91,6 +96,7 @@ try {
     rows.push(...await Promise.all(urls.slice(i, i + 3).map(measure)));
   }
   writeFileSync(new URL('buttons.tsv', import.meta.url), rows.map(row => row.join('\t')).join('\n') + '\n');
+  saveFrames('buttons');
 } finally {
   await browser?.close();
   await new Promise(resolve => server.httpServer.close(resolve));

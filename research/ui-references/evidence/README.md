@@ -55,6 +55,26 @@ python3 stream.py "${TMPDIR:-/tmp}/iu-study" | node measure.mjs
 
 [iu.tsv](iu.tsv)는 커밋 `c947f91`의 문서 133개 중 공통 예제 영역 `.example`을 쓰는 118개를 살펴본 결과다. 예제 안에 해당 스타일을 쓰는 요소가 하나라도 있으면 1이다. 공통 헤더의 테마 및 RTL 버튼과 사용법 코드는 제외했다. 마지막 세 열은 초기 레이아웃에서 상자가 생기고 visibility가 visible인 요소로 제한했다. 스크롤 위치나 가림 여부까지 판정하지 않는다. 공통 스타일과 완성된 화면의 유사성은 별개다.
 
+### 선택 상태와 입력
+
+[controls.tsv](controls.tsv)에 Checkbox·Switch·Input·Select·Tabs 예제 43건을 기록했다. [대상 선택자](controls.mjs)와 [문서 경로](demos.mjs)를 고정했다. Button과 같은 1360 × 980 창에서 Chromium의 밝은 테마와 en-US 로캘을 사용했다. 외부 이미지·영상과 쓰기 요청을 차단했다. 라이브 문서가 바뀌면 수치가 달라질 수 있다.
+
+- `width`와 `height`는 눈에 보이는 네모, 스위치 트랙, 입력 외곽, 첫 탭을 그리는 요소의 offsetWidth와 offsetHeight다. 클릭 가능한 영역은 더 클 수 있다. 테두리가 바깥 요소에 있으면 그 요소를 측정했다. 입력과 탭의 폭에는 예제의 문구와 부모 레이아웃이 영향을 준다.
+- 체크박스와 스위치는 표시 중앙에 포인터를 올려 둔 뒤 클릭했다. iu의 전체 선택과 부분 선택이 섞이지 않도록 둘째 체크박스인 Email을 썼다. 입력 및 선택 필드는 포커스만 옮겼다. Select에는 기본 select와 직접 만든 트리거가 함께 있다. 탭은 첫 탭의 포커스에서 오른쪽 키, 필요할 때 Enter, 키로 이동을 확인할 수 없으면 둘째 탭 클릭 순으로 시도했다.
+- `stateChanged`는 관련 체크·선택 상태가 바뀌었거나 입력 필드에 포커스가 도달했음을 뜻한다. `deltaWidth`와 `deltaHeight`는 조작 750ms 뒤 같은 요소의 크기 차이다. 변화가 0이어도 주변 화면이나 과도 상태가 움직일 수 있다. `changes`는 그 요소 자체의 글자색·배경·윤곽선·그림자·상하 테두리색·글자 굵기 중 달라진 속성이다.
+- `motion`은 해당 요소 안의 CSS transitionrun과 animationstart 이벤트다. 탭은 선택 표시를 포함하도록 탭 목록에서 수집했다. `reduced`는 브라우저 동작 감소를 켜고 페이지를 다시 불러온 후 같은 조작을 한 결과다. 대시는 이벤트를 감지하지 못했다는 뜻이다. 자바스크립트 애니메이션, 영역 밖의 형제 요소, 효과의 지속 시간과 강도까지 판단할 수 없다. 동작 감소 중 색상 전환이 남아도 그 자체로 접근성 문제를 뜻하지 않는다.
+- 체크박스와 스위치에 보이는 글자가 있으면 선택을 한 번 바꾼 뒤 텍스트 범위와 표시 사각형의 수평 간격을 쟀다. `labelGap`과 `labelFont`는 CSS px 단위다. 글자 중앙을 다시 클릭해 선택이 바뀌면 `labelToggles`가 1이다. [Primer 스위치](https://primer.style/product/components/toggle-switch/)는 설정 이름과 트랙 사이에 상태 문구가 있어 이 간격이 크다. 글자가 없는 예제와 다른 컴포넌트는 세 칸 모두 대시다.
+
+### 대화상자, 팝오버, 툴팁
+
+[overlays.tsv](overlays.tsv)에는 같은 창 크기에서 실제로 열고 닫을 수 있는 문서 예제 19건이 있다. [측정 코드](overlays.mjs)는 항상 열린 설명 그림, 가상 요소만 있는 툴팁, 모바일 탭 전용 툴팁을 제외한다.
+
+1. 대화상자와 팝오버는 버튼에 포커스를 주고 Enter로 연 뒤 900ms 후에 포커스가 내부에 있는지 확인했다. 툴팁은 마우스를 올리고 1,450ms 기다렸다.
+2. 보이는 표면의 폭·높이와 요소 자체의 box-shadow 및 backdrop-filter 내 blur 유무를 기록했다. `triggerShift`는 열기 전후 버튼의 왼쪽과 위쪽 좌표 중 더 크게 달라진 값의 절댓값이다. 단위는 CSS px이다. 애니메이션 중간 지점이나 배경 전체의 이동은 측정하지 않았다.
+3. Esc를 한 번 누르고 850ms 뒤 표면이 닫혔는지와 포커스가 버튼에 있는지를 독립적으로 확인했다. 버튼에 포커스가 계속 남아 있으면 `focusOnTrigger`가 1이다. 툴팁의 두 포커스 열은 측정 대상에서 제외했다.
+
+각 행은 특정 문서 예제의 한 가지 시나리오다. 라이브러리의 모든 옵션이나 표준 준수 여부를 평가하지 않는다. 특히 본문이 짧은 예제와 폼이 있는 예제의 높이를 직접 비교할 때는 내용을 함께 본다.
+
 ### 다시 측정하기
 
 저장소 루트에서 문서를 빌드한 뒤 Chromium이 설치된 Playwright 환경에서 실행한다. 공식 예제의 선택자가 달라지면 [버튼 측정 코드](buttons.mjs)의 대상을 확인한다. 갤러리 명령은 기존 분류 목록을 읽어 새 수치를 표준 출력에 쓴다.
@@ -65,5 +85,9 @@ pnpm --dir apps/docs build
 cd research/ui-references/evidence
 node iu.mjs
 node buttons.mjs
+node controls.mjs
+node overlays.mjs
 python3 gallery.py > /tmp/iu-gallery.tsv
 ```
+
+`node buttons.mjs --frames`와 `node controls.mjs --frames`는 같은 측정을 하면서 버튼의 기본·호버·누름, 체크박스와 스위치의 꺼짐·켜짐 상태를 로컬 `../dist/frames/`에 추가로 기록한다. 상태마다 같은 위치를 잘라 크기와 위치 차이를 유지한다. 결과는 정지 화면이다. 이 폴더는 Git에 넣지 않는다.

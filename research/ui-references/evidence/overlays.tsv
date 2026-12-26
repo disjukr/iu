@@ -1,0 +1,20 @@
+component	system	action	width	height	shadow	blur	triggerShift	focusInside	escapeClosed	focusOnTrigger	url
+Dialog	iu	Enter	448	142	1	1	0	1	1	1	#/components/dialog
+Dialog	GitHub Primer	Enter	640	105	1	0	0	1	1	1	https://primer.style/product/components/dialog/
+Dialog	shadcn/ui	Enter	384	305	1	0	0	1	1	1	https://ui.shadcn.com/docs/components/base/dialog
+Dialog	Mantine	Enter	440	487	1	0	0	1	1	1	https://mantine.dev/core/modal/
+Dialog	Chakra UI	Enter	512	204	1	0	0	1	1	1	https://chakra-ui.com/docs/components/dialog
+Dialog	Kobalte · Solid	Enter	500	175	1	0	0	1	1	1	https://kobalte.dev/docs/core/components/dialog
+Dialog	SEED React	Enter	480	226	0	0	0	1	1	1	https://seed-design.io/react/components/dialog
+Dialog	daisyUI	Enter	512	200	1	0	7.5	1	1	1	https://daisyui.com/components/modal/
+Popover	iu	Enter	171	58	1	1	0	1	1	1	#/components/popover
+Popover	shadcn/ui	Enter	320	230	1	0	0	1	1	1	https://ui.shadcn.com/docs/components/base/popover
+Popover	Mantine	Enter	200	76	1	0	0	0	0	1	https://mantine.dev/core/popover/
+Popover	Chakra UI	Enter	320	168	1	0	0	1	1	1	https://chakra-ui.com/docs/components/popover
+Popover	Kobalte · Solid	Enter	380	98	1	0	0	1	1	1	https://kobalte.dev/docs/core/components/popover
+Tooltip	iu	hover	159	38	1	1	0	—	1	—	#/components/tooltip
+Tooltip	GitHub Primer	hover	102	28	0	0	0	—	1	—	https://primer.style/product/components/tooltip/
+Tooltip	shadcn/ui	hover	98	28	0	0	0	—	1	—	https://ui.shadcn.com/docs/components/base/tooltip
+Tooltip	Mantine	hover	64	32	0	0	0	—	1	—	https://mantine.dev/core/tooltip/
+Tooltip	Chakra UI	hover	163	24	1	0	0	—	1	—	https://chakra-ui.com/docs/components/tooltip
+Tooltip	Kobalte · Solid	hover	117	39	1	0	0	—	1	—	https://kobalte.dev/docs/core/components/tooltip
