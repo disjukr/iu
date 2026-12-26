@@ -75,7 +75,7 @@ test('component design in real layouts', async (t) => {
     await t.test('a single lens follows a range while independent marks persist', async () => {
       await open('segmented-control');
       const buttons = sample.getByRole('radio');
-      const y = (btn) => btn.evaluate(el => el.offsetTop);
+      const y = (btn) => btn.evaluate((el) => el.offsetTop);
       assert.equal(await y(buttons.first()), await y(buttons.last()));
       await buttons.first().press('ArrowRight');
       await expect(buttons.nth(1)).toBeChecked();
@@ -180,10 +180,10 @@ test('component design in real layouts', async (t) => {
       await open('password-field');
       const secret = sample.getByLabel('Password', { exact: true });
       await secret.fill('sample only');
-      await secret.evaluate(el => el.setSelectionRange(2, 5));
+      await secret.evaluate((el) => el.setSelectionRange(2, 5));
       await sample.getByRole('button', { name: 'Show password' }).click();
       await expect(secret).toHaveAttribute('type', 'text');
-      assert.deepEqual(await secret.evaluate(el => [el.selectionStart, el.selectionEnd]), [2,5]);
+      assert.deepEqual(await secret.evaluate((el) => [el.selectionStart, el.selectionEnd]), [2, 5]);
       await sample.getByRole('button', { name: 'Hide password' }).click();
       await expect(secret).toHaveAttribute('type', 'password');
 
@@ -236,10 +236,10 @@ test('component design in real layouts', async (t) => {
       await open('masked-field');
       const phone = sample.getByRole('textbox');
       await phone.fill('1234567890');
-      await phone.evaluate(el => el.setSelectionRange(4, 4));
+      await phone.evaluate((el) => el.setSelectionRange(4, 4));
       await phone.press('Backspace');
       await expect(phone).toHaveValue('124-567-890');
-      assert.equal(await phone.evaluate(el => el.selectionStart), 2);
+      assert.equal(await phone.evaluate((el) => el.selectionStart), 2);
       await phone.press('3');
       await expect(phone).toHaveValue('123-456-7890');
       await open('pin-input');
@@ -252,7 +252,10 @@ test('component design in real layouts', async (t) => {
       await page.keyboard.press('8');
       await expect(code.nth(3)).toBeFocused();
       await expect(sample.locator('input[type=hidden]')).toHaveValue('018345');
-      assert.equal(await code.first().evaluate(el => el.offsetTop), await code.last().evaluate(el => el.offsetTop));
+      assert.equal(
+        await code.first().evaluate((el) => el.offsetTop),
+        await code.last().evaluate((el) => el.offsetTop),
+      );
     });
 
     await t.test('Korean mentions follow the caret without moving the surrounding form', async () => {
@@ -301,18 +304,18 @@ test('component design in real layouts', async (t) => {
       await expect(sample.locator('strong')).toHaveText('Field notes');
       await bold.click();
       await expect(input).toHaveValue('Field notes from the May workshop');
-      assert.deepEqual(await input.evaluate(el => [el.selectionStart, el.selectionEnd]), [0, 11]);
+      assert.deepEqual(await input.evaluate((el) => [el.selectionStart, el.selectionEnd]), [0, 11]);
     });
 
     await t.test('signature coordinates survive resizing and switching input methods', async () => {
       await open('signature-pad');
       const canvas = sample.locator('canvas');
       const value = sample.locator('input[name=signature]');
-      const button = name => sample.getByRole('button', { name, exact: true });
+      const button = (name) => sample.getByRole('button', { name, exact: true });
       const bounds = await canvas.boundingBox();
-      await page.mouse.move(bounds.x + bounds.width * .25, bounds.y + bounds.height * .2);
+      await page.mouse.move(bounds.x + bounds.width * 0.25, bounds.y + bounds.height * 0.2);
       await page.mouse.down();
-      await page.mouse.move(bounds.x + bounds.width * .75, bounds.y + bounds.height * .6, { steps: 5 });
+      await page.mouse.move(bounds.x + bounds.width * 0.75, bounds.y + bounds.height * 0.6, { steps: 5 });
       await page.mouse.up();
       const saved = await value.inputValue();
       const paths = JSON.parse(saved);
@@ -328,52 +331,59 @@ test('component design in real layouts', async (t) => {
       await sample.getByRole('radio', { name: 'Draw' }).click();
       await expect(value).toHaveValue(saved);
       await button('Save').click();
-      await expect(sample.getByRole('link', { name: 'Download PNG' })).toHaveAttribute('href', /^data:image\/png/);
+      await expect(sample.getByRole('link', { name: 'Download PNG' })).toHaveAttribute(
+        'href',
+        /^data:image\/png/,
+      );
       await button('Clear').click();
       await expect(button('Undo')).toBeDisabled();
       await expect(sample.getByRole('link')).toHaveCount(0);
       await page.setViewportSize({ width: 390, height: 840 });
     });
 
-    await t.test('long choices reopen at the committed item and IME does not prematurely select', async () => {
-      await open('select');
-      const combo = sample.getByRole('combobox');
-      await combo.click();
-      const review = sample.getByRole('option', { name: /Accessibility/ });
-      await review.click();
-      await combo.click();
-      await expect(combo).toHaveAttribute('aria-activedescendant', await review.getAttribute('id'));
-      await combo.press('ArrowUp');
-      await expect(review).toHaveAttribute('aria-selected', 'true');
-      await combo.press('Escape');
-      await expect(combo).toHaveText('Accessibility review for mobile checkout');
-      await expect(combo).toBeFocused();
+    await t.test(
+      'long choices reopen at the committed item and IME does not prematurely select',
+      async () => {
+        await open('select');
+        const combo = sample.getByRole('combobox');
+        await combo.click();
+        const review = sample.getByRole('option', { name: /Accessibility/ });
+        await review.click();
+        await combo.click();
+        await expect(combo).toHaveAttribute('aria-activedescendant', await review.getAttribute('id'));
+        await combo.press('ArrowUp');
+        await expect(review).toHaveAttribute('aria-selected', 'true');
+        await combo.press('Escape');
+        await expect(combo).toHaveText('Accessibility review for mobile checkout');
+        await expect(combo).toBeFocused();
 
-      await open('combobox');
-      await combo.click();
-      // Firefox's fill() commits its own composition before the next key.
-      await combo.evaluate(el => {
-        el.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
-        el.value = '한국';
-        el.dispatchEvent(new InputEvent('input', { bubbles: true, data: el.value, isComposing: true }));
-      });
-      await combo.press('Enter');
-      await expect(sample.locator('output')).toHaveText('');
-      await combo.dispatchEvent('compositionend');
-      await expect(sample.getByRole('option')).toHaveCount(1);
-      await combo.press('Enter');
-      await expect(sample.locator('output')).toHaveText('한국어 지원');
-      await combo.press('Backspace');
-      await expect(sample.locator('output')).toHaveText('');
-      await combo.fill('something missing');
-      await expect(sample.getByText('No matches')).toBeVisible();
-    });
+        await open('combobox');
+        await combo.click();
+        // Firefox's fill() commits its own composition before the next key.
+        await combo.evaluate((el) => {
+          el.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+          el.value = '한국';
+          el.dispatchEvent(new InputEvent('input', { bubbles: true, data: el.value, isComposing: true }));
+        });
+        await combo.press('Enter');
+        await expect(sample.locator('output')).toHaveText('');
+        await combo.dispatchEvent('compositionend');
+        await expect(sample.getByRole('option')).toHaveCount(1);
+        await combo.press('Enter');
+        await expect(sample.locator('output')).toHaveText('한국어 지원');
+        await combo.press('Backspace');
+        await expect(sample.locator('output')).toHaveText('');
+        await combo.fill('something missing');
+        await expect(sample.getByText('No matches')).toBeVisible();
+      },
+    );
 
     await t.test('grid navigation follows resized columns and returns through a short last row', async () => {
       await open('grid-list');
       const grid = sample.getByRole('grid');
       const cells = sample.getByRole('gridcell');
-      const cursor = async i => expect(grid).toHaveAttribute('aria-activedescendant', await cells.nth(i).getAttribute('id'));
+      const cursor = async (i) =>
+        expect(grid).toHaveAttribute('aria-activedescendant', await cells.nth(i).getAttribute('id'));
       await page.setViewportSize({ width: 600, height: 840 });
       await expect(grid.getByRole('row')).toHaveCount(3);
       await grid.press('Home');
@@ -395,35 +405,38 @@ test('component design in real layouts', async (t) => {
       await page.setViewportSize({ width: 390, height: 840 });
     });
 
-    await t.test('identical leaf names retain their paths and a filter never hides a moved item', async () => {
-      await open('tree-select');
-      const trigger = sample.getByRole('button', { name: /Sync folders/ });
-      await expect(trigger).toHaveText('Work / Documents');
-      await trigger.click();
-      const input = sample.getByRole('searchbox');
-      await input.fill('documents');
-      const docs = sample.getByRole('treeitem', { name: 'Documents' });
-      await expect(docs).toHaveCount(2);
-      await docs.last().click();
-      await page.keyboard.press('Escape');
-      await expect(trigger).toHaveText('Work / Documents, Home / Documents');
-      await trigger.click();
-      await expect(input).toHaveValue('');
-      await expect(docs).toHaveCount(2);
-      await page.keyboard.press('Escape');
+    await t.test(
+      'identical leaf names retain their paths and a filter never hides a moved item',
+      async () => {
+        await open('tree-select');
+        const trigger = sample.getByRole('button', { name: /Sync folders/ });
+        await expect(trigger).toHaveText('Work / Documents');
+        await trigger.click();
+        const input = sample.getByRole('searchbox');
+        await input.fill('documents');
+        const docs = sample.getByRole('treeitem', { name: 'Documents' });
+        await expect(docs).toHaveCount(2);
+        await docs.last().click();
+        await page.keyboard.press('Escape');
+        await expect(trigger).toHaveText('Work / Documents, Home / Documents');
+        await trigger.click();
+        await expect(input).toHaveValue('');
+        await expect(docs).toHaveCount(2);
+        await page.keyboard.press('Escape');
 
-      await open('transfer-list');
-      const filters = sample.getByRole('searchbox');
-      await filters.last().fill('Research');
-      await filters.first().fill('support');
-      await sample.getByRole('option', { name: 'Support' }).click();
-      await sample.getByRole('button', { name: 'Add' }).click();
-      await expect(filters.last()).toHaveValue('');
-      await expect(filters.first()).toHaveValue('support');
-      const chosen = sample.getByRole('listbox', { name: 'Chosen' });
-      await expect(chosen).toBeFocused();
-      await expect(chosen.getByRole('option', { name: 'Support' })).toBeVisible();
-    });
+        await open('transfer-list');
+        const filters = sample.getByRole('searchbox');
+        await filters.last().fill('Research');
+        await filters.first().fill('support');
+        await sample.getByRole('option', { name: 'Support' }).click();
+        await sample.getByRole('button', { name: 'Add' }).click();
+        await expect(filters.last()).toHaveValue('');
+        await expect(filters.first()).toHaveValue('support');
+        const chosen = sample.getByRole('listbox', { name: 'Chosen' });
+        await expect(chosen).toBeFocused();
+        await expect(chosen.getByRole('option', { name: 'Support' })).toBeVisible();
+      },
+    );
 
     await t.test('navigation groups keep the current location available at small widths', async () => {
       await open('navigation-menu');
@@ -478,7 +491,9 @@ test('component design in real layouts', async (t) => {
       await page.setViewportSize({ width: 320, height: 840 });
       await expect(toggle).toBeFocused();
       await expect.poll(() => visible.count()).toBeLessThan(3);
-      const positions = await sample.locator('a:visible,button:visible').evaluateAll(items => items.map(el => el.getBoundingClientRect().top));
+      const positions = await sample
+        .locator('a:visible,button:visible')
+        .evaluateAll((items) => items.map((el) => el.getBoundingClientRect().top));
       assert.ok(Math.max(...positions) - Math.min(...positions) < 4);
       await toggle.press('Space');
       await expect(visible).toHaveCount(12);
@@ -491,13 +506,13 @@ test('component design in real layouts', async (t) => {
       await returns.click();
       await expect(sample.getByRole('heading', { name: 'Returns' })).toBeFocused();
       await expect(returns).toHaveAttribute('aria-current', 'location');
-      assert.ok(await sample.locator('article').evaluate(el => el.scrollTop > 0));
+      assert.ok(await sample.locator('article').evaluate((el) => el.scrollTop > 0));
       assert.equal(page.url(), route);
     });
 
     await t.test('lateral menu navigation, shortcuts and pointer actions return to the trigger', async () => {
       await open('menubar');
-      const item = name => sample.getByRole('menuitem', { name, exact: true });
+      const item = (name) => sample.getByRole('menuitem', { name, exact: true });
       await item('File').press('ArrowDown');
       await expect(item('New')).toBeFocused();
       await page.keyboard.press('ArrowRight');
@@ -520,46 +535,51 @@ test('component design in real layouts', async (t) => {
       await file.click({ button: 'right', position: { x: (await file.boundingBox()).width - 5, y: 8 } });
       const menu = sample.getByRole('menu');
       await expect(menu).toBeVisible();
-      await expect.poll(async () => {
-        const rect = await menu.boundingBox();
-        return rect.x + rect.width;
-      }).toBeLessThanOrEqual(390);
+      await expect
+        .poll(async () => {
+          const rect = await menu.boundingBox();
+          return rect.x + rect.width;
+        })
+        .toBeLessThanOrEqual(390);
       await page.keyboard.press('End');
       await expect(item('Move to trash')).toBeFocused();
       await page.keyboard.press('Escape');
       await expect(file).toBeFocused();
     });
 
-    await t.test('command selection leaves the search field in place and remembers recent choices', async () => {
-      await open('command-palette');
-      const trigger = sample.getByRole('button', { name: 'Find command' });
-      await trigger.click();
-      const search = sample.getByRole('combobox');
-      await expect(search).toBeFocused();
-      await search.press('ArrowDown');
-      await expect(search).toBeFocused();
-      await expect(sample.getByRole('option', { selected: true })).toHaveAccessibleName('Rename');
-      const bounds = await search.boundingBox();
-      await search.fill('nothing like this');
-      await expect(sample.getByRole('status')).toHaveText('No commands');
-      assert.deepEqual(await search.boundingBox(), bounds);
-      await search.fill('회의');
-      await search.dispatchEvent('compositionstart');
-      await search.press('Enter');
-      await expect(search).toBeFocused();
-      await search.dispatchEvent('compositionend');
-      await search.press('Enter');
-      await expect(trigger).toBeFocused();
-      await expect(sample.getByText('회의록', { exact: true }).first()).toBeVisible();
-      await trigger.click();
-      await expect(sample.getByRole('option').first()).toHaveAccessibleName('회의록');
-      await page.keyboard.press('Escape');
-      await expect(trigger).toBeFocused();
-    });
+    await t.test(
+      'command selection leaves the search field in place and remembers recent choices',
+      async () => {
+        await open('command-palette');
+        const trigger = sample.getByRole('button', { name: 'Find command' });
+        await trigger.click();
+        const search = sample.getByRole('combobox');
+        await expect(search).toBeFocused();
+        await search.press('ArrowDown');
+        await expect(search).toBeFocused();
+        await expect(sample.getByRole('option', { selected: true })).toHaveAccessibleName('Rename');
+        const bounds = await search.boundingBox();
+        await search.fill('nothing like this');
+        await expect(sample.getByRole('status')).toHaveText('No commands');
+        assert.deepEqual(await search.boundingBox(), bounds);
+        await search.fill('회의');
+        await search.dispatchEvent('compositionstart');
+        await search.press('Enter');
+        await expect(search).toBeFocused();
+        await search.dispatchEvent('compositionend');
+        await search.press('Enter');
+        await expect(trigger).toBeFocused();
+        await expect(sample.getByText('회의록', { exact: true }).first()).toBeVisible();
+        await trigger.click();
+        await expect(sample.getByRole('option').first()).toHaveAccessibleName('회의록');
+        await page.keyboard.press('Escape');
+        await expect(trigger).toBeFocused();
+      },
+    );
 
     await t.test('removing an earlier filter keeps the condition being edited', async () => {
       await open('power-search');
-      const action = name => sample.getByRole('button', { name });
+      const action = (name) => sample.getByRole('button', { name });
       await action('Edit Status is Open').click();
       const input = sample.getByLabel('Value');
       await expect(input).toBeFocused();
@@ -573,9 +593,93 @@ test('component design in real layouts', async (t) => {
       await expect(sample.locator('output')).toHaveText('1 matching ticket');
     });
 
+    await t.test(
+      'dialog actions stay in reach, saving members and dismissing filters restore focus',
+      async () => {
+        const button = (name) => sample.getByRole('button', { name, exact: true });
+        await open('dialog');
+        await button('Edit members').click();
+        const search = sample.getByRole('searchbox');
+        await expect(search).toBeFocused();
+        await search.fill('noah');
+        await expect(sample.getByRole('checkbox')).toHaveCount(1);
+        await sample.getByText('Noah Chen').click();
+        await page.setViewportSize({ width: 330, height: 260 });
+        try {
+          await expect(button('Save members')).toBeInViewport({ ratio: 1 });
+          await expect(button('Close')).toBeInViewport({ ratio: 1 });
+          await button('Save members').click();
+          await expect(sample.locator('output')).toContainText('Noah Chen');
+          await expect(button('Edit members')).toBeFocused();
+          await open('drawer');
+          await button('Show filters').click();
+          const drawer = sample.getByRole('dialog');
+          await expect(drawer).toHaveAttribute('data-edge', 'bottom');
+          await page.setViewportSize({ width: 910, height: 550 });
+          await expect(drawer).toHaveAttribute('data-edge', 'end');
+          await expect(button('Apply filters')).toBeInViewport({ ratio: 1 });
+          await page.keyboard.press('Escape');
+          await expect(button('Show filters')).toBeFocused();
+        } finally {
+          await page.setViewportSize({ width: 390, height: 840 });
+        }
+      },
+    );
+    await t.test('keyboard access to profiles, dynamic focus boundaries and hidden file labels', async () => {
+      await open('hover-card');
+      const name = sample.getByRole('button', { name: 'Mina Park' });
+      await page.keyboard.press('Tab');
+      await name.focus();
+      await expect(sample.getByRole('dialog')).toBeVisible();
+      await name.press('Enter');
+      await expect(sample.getByRole('link')).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(name).toBeFocused();
+      await expect(sample.getByRole('dialog')).toBeHidden();
+      await open('focus-trap');
+      const start = sample.getByRole('button', { name: 'Start editing' });
+      await start.click();
+      await sample.getByRole('checkbox').check();
+      await sample.getByRole('textbox', { name: 'Subtitle' }).press('Delete');
+      await expect(sample.getByRole('textbox', { name: 'Title', exact: true })).toBeFocused();
+      await page.keyboard.press('Shift+Tab');
+      await expect(sample.getByRole('button', { name: 'Finish' })).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(start).toBeFocused();
+      await open('visually-hidden');
+      await sample.getByRole('button', { name: 'Remove report.pdf' }).click();
+      await expect(sample.getByRole('button')).toHaveAccessibleName('Remove notes.txt');
+    });
+    await t.test('portals carry live theme and direction, panel handles survive resizing', async () => {
+      await open('portal');
+      const button = (name) => page.getByRole('button', { name, exact: true });
+      await button('Toggle portal').click();
+      await button('Dark theme').click();
+      await button('RTL').click();
+      await expect(button('Dismiss')).toHaveCSS('color-scheme', 'dark');
+      await expect(button('Dismiss')).toHaveCSS('direction', 'rtl');
+      await button('Dismiss').click();
+      await expect(button('Dismiss')).toHaveCount(0);
+      await open('floating-panel');
+      await button('Open inspector').click();
+      const panel = sample.getByRole('region', { name: 'Inspector' });
+      const x = (await panel.boundingBox()).x;
+      await button('Move Inspector').press('ArrowLeft');
+      await expect.poll(async () => (await panel.boundingBox()).x).toBe(x - 10);
+      await page.setViewportSize({ width: 290, height: 220 });
+      try {
+        await expect(button('Close')).toBeInViewport({ ratio: 1 });
+        await expect(button('Resize panel')).toBeInViewport({ ratio: 1 });
+        await button('Close').click();
+        await expect(button('Open inspector')).toBeFocused();
+      } finally {
+        await page.setViewportSize({ width: 390, height: 840 });
+      }
+    });
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();
-    await new Promise(resolve => server.httpServer.close(resolve));
+    await new Promise((resolve) => server.httpServer.close(resolve));
   }
 });

@@ -689,7 +689,7 @@ export const examples: DocPage[] = [
     'dialog',
     'Overlays',
     'Present a focused task.',
-    'Set trigger and title. modal defaults to true. Use open with onOpenChange for external control.',
+    'Supply a title and trigger. The optional actions function receives close and stays in view while the body scrolls.',
     'Escape dismisses and restores focus. The browser contains focus in modal dialogs.',
   ),
   example(
@@ -697,7 +697,7 @@ export const examples: DocPage[] = [
     'alert-dialog',
     'Overlays',
     'Request an explicit decision.',
-    'onConfirm runs after confirmation. onCancel handles cancellation.',
+    'Return a promise from onConfirm to lock both actions while saving. Set errorLabel for a failed request.',
     'Focus starts on Cancel. Escape leaves the decision pending.',
   ),
   example(
@@ -705,7 +705,7 @@ export const examples: DocPage[] = [
     'drawer',
     'Overlays',
     'Open a panel along a screen edge.',
-    'edge defaults to end. Use start, top or bottom for other placements.',
+    'edge defaults to end. Choose start, top, bottom or auto to dock at the bottom on small screens and the end on larger ones.',
     'Start and end follow document direction. Escape returns to the trigger.',
   ),
   example(
@@ -714,7 +714,7 @@ export const examples: DocPage[] = [
     'Overlays',
     'Keep keyboard focus inside an active region.',
     'active defaults to true. restoreFocus returns focus on release.',
-    'Include a reachable way to leave the region. Tab and Shift+Tab wrap.',
+    'Tab and Shift+Tab wrap. Use onEscape to release focus and include a visible exit.',
   ),
   example(
     'FloatingPanel',
@@ -730,7 +730,7 @@ export const examples: DocPage[] = [
     'Overlays',
     'Preview supplementary information.',
     'trigger names the anchor and label identifies the preview.',
-    'Hover or focus to preview. Keep essential information available outside the preview.',
+    'Hover briefly, tap or focus to preview. Press Enter to move into the card and Escape to return.',
   ),
   example(
     'Popover',

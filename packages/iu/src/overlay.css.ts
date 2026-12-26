@@ -1,0 +1,190 @@
+import { globalStyle, style } from '@vanilla-extract/css';
+import { alpha } from './color.js';
+import { colors } from './tokens.js';
+import { vars, focusRing } from './root.css.js';
+import { glint, hover, ink, quiet, rule } from './material.js';
+import { allowed, feedback } from './motion.css.js';
+import { surfacePanel } from './primitives.css.js';
+
+const depth = `${glint}, 0 2px 4px ${alpha(colors.black, 0.08)}, 0 18px 55px ${alpha(colors.black, 0.18)}`;
+export const modal = style([
+  surfacePanel,
+  {
+    inset: 0,
+    margin: 'auto',
+    width: 'min(27em, calc(100vw - 1.5em))',
+    maxHeight: 'calc(100dvh - 1.5em)',
+    padding: 0,
+    overflow: 'hidden',
+    boxShadow: depth,
+    borderRadius: '1.125em',
+    selectors: {
+      '&::backdrop': {
+        background: alpha(colors.black, 0.36),
+        backdropFilter: 'blur(3px)',
+        WebkitBackdropFilter: 'blur(3px)',
+      },
+      '&[role=alertdialog]': { width: 'min(24em, calc(100vw - 1.5em))' },
+      '&[data-edge]': {
+        margin: 0,
+        borderRadius: 0,
+        maxWidth: '100vw',
+        maxHeight: '100dvh',
+        height: '100dvh',
+        width: 'min(24em, 100vw)',
+      },
+      '&[data-edge=start]': { insetInlineEnd: 'auto' },
+      '&[data-edge=end]': { insetInlineStart: 'auto' },
+      '&:is([data-edge=top], [data-edge=bottom])': {
+        height: 'fit-content',
+        width: '100vw',
+        maxHeight: 'min(88dvh, 48em)',
+      },
+      '&[data-edge=bottom]': {
+        insetBlockStart: 'auto',
+        borderStartStartRadius: '1.25em',
+        borderStartEndRadius: '1.25em',
+        paddingBlockEnd: 'env(safe-area-inset-bottom)',
+      },
+      '&[data-edge=top]': {
+        insetBlockEnd: 'auto',
+        borderEndStartRadius: '1.25em',
+        borderEndEndRadius: '1.25em',
+        paddingBlockStart: 'env(safe-area-inset-top)',
+      },
+    },
+  },
+]);
+export const frame = style({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0,1fr) auto',
+  gridTemplateRows: 'auto minmax(0,1fr) auto',
+  maxHeight: 'inherit',
+  height: 'inherit',
+  selectors: {
+    [`${modal}:is([data-edge=top], [data-edge=bottom]) > &`]: {
+      maxHeight: 'calc(min(88dvh, 48em) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 2px)',
+    },
+  },
+});
+export const title = style({
+  gridColumn: 1,
+  gridRow: 1,
+  alignSelf: 'center',
+  fontSize: '1.125em',
+  letterSpacing: '-.015em',
+  fontWeight: 650,
+  lineHeight: 1.35,
+  paddingBlock: '1em .625em',
+  paddingInlineStart: '1.11em',
+  selectors: {
+    [`${modal}[role=alertdialog] &`]: { paddingInlineEnd: '1.11em', gridColumn: '1 / -1' },
+  },
+});
+export const body = style({
+  gridColumn: '1 / -1',
+  gridRow: 2,
+  overflow: 'auto',
+  overscrollBehavior: 'contain',
+  padding: '.375em 1.25em 1.25em',
+  scrollPaddingBlock: '.5em',
+  selectors: {
+    [`${modal}[role=alertdialog] &`]: { color: quiet, fontSize: '.925em', padding: '0 1.35em 1.35em' },
+  },
+});
+export const close = style({
+  gridColumn: 2,
+  gridRow: 1,
+  alignSelf: 'center',
+  marginInline: '.5em .75em',
+  marginBlock: '.75em .25em',
+});
+export const actions = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: '.5em',
+  alignItems: 'center',
+  justifyContent: 'flex-end',
+  gridColumn: '1 / -1',
+  gridRow: 3,
+  padding: '.875em 1.25em',
+  borderBlockStart: rule,
+  selectors: {
+    [`${modal}[role=alertdialog] &`]: { borderBlockStart: 'none', paddingBlock: '.125em 1.25em' },
+  },
+});
+export const preview = style({
+  inlineSize: 'max-content',
+  maxInlineSize: 'min(21em, calc(100vw - 1em))',
+  padding: '1em',
+  boxShadow: depth,
+  selectors: { '&:focus': { outline: 'none' } },
+});
+export const compactPanel = style([
+  surfacePanel,
+  {
+    display: 'grid',
+    gridTemplateRows: 'auto minmax(0,1fr)',
+    padding: 0,
+    overflow: 'hidden',
+    boxShadow: depth,
+    maxWidth: '100vw',
+    maxHeight: '100dvh',
+    zIndex: 101,
+    selectors: { '&:not(:popover-open)': { display: 'none' } },
+  },
+]);
+export const bar = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '.25em',
+  borderBlockEnd: rule,
+  paddingInlineEnd: '.375em',
+  backgroundColor: ink(3),
+});
+export const handle = style([
+  focusRing,
+  {
+    display: 'flex',
+    flex: 1,
+    alignItems: 'center',
+    gap: '.5em',
+    padding: '.75em',
+    font: 'inherit',
+    fontWeight: 600,
+    background: 'transparent',
+    color: 'inherit',
+    cursor: 'move',
+    touchAction: 'none',
+    userSelect: 'none',
+    textAlign: 'start',
+    '@media': { [allowed]: { transition: feedback } },
+    selectors: {
+      '&:hover:not(:disabled)': { background: hover },
+      '&:focus-visible': { outlineOffset: '-3px' },
+      '&:disabled': { cursor: 'default' },
+      '&[data-resize]': {
+        color: quiet,
+        position: 'absolute',
+        bottom: 0,
+        right: 0,
+        cursor: 'nwse-resize',
+        padding: '.5em .25em .25em .5em',
+        borderTopLeftRadius: '.5em',
+      },
+    },
+  },
+]);
+globalStyle(`${handle} > span`, { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' });
+export const panelBody = style({
+  overflow: 'auto',
+  overscrollBehavior: 'contain',
+  padding: '1em 1em 1.75em',
+});
+export const tour = style([preview, { inlineSize: 'min(20em,calc(100vw - 1.25em))' }]);
+export const progress = style({
+  color: quiet,
+  fontSize: '.8125em',
+  fontVariantNumeric: 'tabular-nums',
+  whiteSpace: 'nowrap',
+});

@@ -7,6 +7,9 @@ import { Button } from './Button.js';
 import { Link } from './Content.js';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
+import * as o from './overlay.css.js';
+import { Icon } from './Icon.js';
+import closeIcon from '@iconify-icons/material-symbols/close';
 export type PortalProps = Box & { mount?: Element };
 export function Portal(p: PortalProps) {
   const [ready, set] = createSignal(false);
@@ -18,7 +21,8 @@ export function Portal(p: PortalProps) {
     const update = () => {
       const src = getComputedStyle(marker);
       el.style.colorScheme = src.colorScheme;
-      el.dir = src.direction;
+      el.dir = p.dir ?? src.direction;
+      el.style.letterSpacing = src.letterSpacing;
       el.style.font = src.font;
       el.style.color = src.color;
       for (const group of Object.values(vars))
@@ -51,7 +55,7 @@ export function Portal(p: PortalProps) {
     </>
   );
 }
-export type FocusTrapProps = Box & { active?: boolean; restoreFocus?: boolean };
+export type FocusTrapProps = Box & { active?: boolean; restoreFocus?: boolean; onEscape?: () => void };
 const traps: HTMLElement[] = [];
 export function FocusTrap(p: FocusTrapProps) {
   const [node, ref] = createSignal<HTMLDivElement>();
@@ -64,28 +68,47 @@ export function FocusTrap(p: FocusTrapProps) {
       traps.push(el);
       const items = () =>
         Array.from(el.querySelectorAll<HTMLElement>(focusable)).filter(
-          (x) => x.tabIndex >= 0 && x.getClientRects().length && !x.closest('[inert]'),
+          (x) =>
+            x.tabIndex >= 0 &&
+            x.getClientRects().length &&
+            !x.closest('[inert]') &&
+            getComputedStyle(x).visibility === 'visible',
         );
       function redirect() {
         if (traps.at(-1) === el && !el!.contains(doc.activeElement)) (items()[0] ?? el!).focus();
       }
       function key(e: KeyboardEvent) {
-        if (e.key !== 'Tab' || traps.at(-1) !== el) return;
+        if (traps.at(-1) !== el || e.defaultPrevented) return;
+        if (e.key === 'Escape' && p.onEscape && !e.isComposing) {
+          e.preventDefault();
+          p.onEscape();
+          return;
+        }
+        if (e.key !== 'Tab') return;
         const list = items(),
           index = list.indexOf(doc.activeElement as HTMLElement);
         if (index < 0 || (e.shiftKey ? index === 0 : index === list.length - 1)) {
           e.preventDefault();
-          (e.shiftKey ? list.at(-1) : (list[0] ?? el))?.focus();
+          ((e.shiftKey ? list.at(-1) : list[0]) ?? el)?.focus();
         }
       }
       redirect();
+      const changes = new MutationObserver(redirect);
+      changes.observe(el, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ['inert', 'disabled', 'hidden'],
+      });
       doc.addEventListener('focusin', redirect);
       doc.addEventListener('keydown', key);
       return () => {
+        changes.disconnect();
         traps.splice(traps.indexOf(el), 1);
         doc.removeEventListener('focusin', redirect);
         doc.removeEventListener('keydown', key);
-        if (p.restoreFocus !== false && previous instanceof HTMLElement) previous.focus();
+        if (p.restoreFocus !== false && previous instanceof HTMLElement && previous.isConnected)
+          previous.focus({ preventScroll: true });
       };
     },
   );
@@ -96,11 +119,17 @@ export function FocusTrap(p: FocusTrapProps) {
   );
 }
 export type DialogProps = OpenProps &
-  Box & { title: string; trigger?: JSX.Element; modal?: boolean; closeLabel?: string };
+  Box & {
+    title: string;
+    trigger?: JSX.Element;
+    modal?: boolean;
+    closeLabel?: string;
+    /** Persistent actions below the scrollable content. */
+    actions?: (close: () => void) => JSX.Element;
+  };
 type SurfaceProps = DialogProps & {
   alert?: boolean;
-  edge?: 'start' | 'end' | 'top' | 'bottom';
-  actions?: (close: () => void) => JSX.Element;
+  edge?: 'start' | 'end' | 'top' | 'bottom' | 'auto';
 };
 function Surface(p: SurfaceProps) {
   const id = 'iu-dialog-' + createUniqueId(),
@@ -111,15 +140,29 @@ function Surface(p: SurfaceProps) {
     ({ el, show, modal }) => {
       if (!el || !show) return;
       const previous = el.ownerDocument.activeElement;
+      const body = el.querySelector<HTMLElement>('#' + CSS.escape(id + '-body'));
+      if (body) body.scrollTop = 0;
       if (modal) el.showModal();
       else el.show();
       return () => {
         el.close();
-        if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+        if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
       };
     },
   );
-  const vertical = () => p.edge === 'start' || p.edge === 'end';
+  const [compact, narrow] = createSignal(false);
+  createEffect(
+    () => p.edge === 'auto',
+    (adaptive) => {
+      if (!adaptive) return;
+      const query = matchMedia('(max-width: 36em)');
+      const resize = () => narrow(query.matches);
+      resize();
+      query.addEventListener('change', resize);
+      return () => query.removeEventListener('change', resize);
+    },
+  );
+  const close = () => set(false);
   return (
     <>
       {p.trigger != null && (
@@ -141,27 +184,12 @@ function Surface(p: SurfaceProps) {
         ref={ref}
         id={p.id ?? id}
         dir={p.dir}
-        class={[s.modal, motion.dialog, p.class]}
-        data-edge={p.edge}
+        class={[o.modal, motion.dialog, p.class]}
+        data-edge={p.edge === 'auto' ? (compact() ? 'bottom' : 'end') : p.edge}
         inert={!open() || p.disabled}
         role={p.alert ? 'alertdialog' : 'dialog'}
         aria-labelledby={id + '-title'}
         aria-describedby={p.alert ? id + '-body' : undefined}
-        style={
-          p.edge
-            ? {
-                margin: 0,
-                'inset-inline-start': p.edge === 'end' ? 'auto' : '0',
-                'inset-inline-end': p.edge === 'start' ? 'auto' : '0',
-                'inset-block-start': p.edge === 'bottom' ? 'auto' : '0',
-                'inset-block-end': p.edge === 'top' ? 'auto' : '0',
-                width: vertical() ? 'min(24em,100vw)' : '100vw',
-                'max-width': '100vw',
-                height: vertical() ? '100dvh' : 'fit-content',
-                'max-height': '100dvh',
-              }
-            : undefined
-        }
         onCancel={(e) => {
           e.preventDefault();
           if (!p.alert) set(false);
@@ -170,13 +198,24 @@ function Surface(p: SurfaceProps) {
           if (e.key === 'Escape' && p.modal === false) set(false);
         }}
       >
-        <div class={s.stack}>
-          <strong id={id + '-title'}>{p.title}</strong>
-          <div id={id + '-body'}>{p.children}</div>
-          {p.actions ? (
-            p.actions(() => set(false))
-          ) : (
-            <Button onClick={() => set(false)}>{p.closeLabel ?? 'Close'}</Button>
+        <div class={o.frame}>
+          <h2 class={o.title} id={id + '-title'}>
+            {p.title}
+          </h2>
+          <div class={o.body} id={id + '-body'}>
+            {p.children}
+          </div>
+          {p.actions && <div class={o.actions}>{p.actions(close)}</div>}
+          {!p.alert && (
+            <Button
+              class={o.close}
+              variant="ghost"
+              padding="fit"
+              aria-label={p.closeLabel ?? 'Close'}
+              onClick={close}
+            >
+              <Icon icon={closeIcon} size="1.25em" />
+            </Button>
           )}
         </div>
       </dialog>
@@ -190,20 +229,42 @@ export type DrawerProps = DialogProps & { edge?: SurfaceProps['edge'] };
 export function Drawer(p: DrawerProps) {
   return <Surface {...p} edge={p.edge ?? 'end'} />;
 }
-export type AlertDialogProps = Omit<DialogProps, 'modal'> & {
-  onConfirm: () => void;
+export type AlertDialogProps = Omit<DialogProps, 'modal' | 'actions'> & {
+  /** Return a promise to keep both actions locked until the operation settles. */
+  onConfirm: () => unknown;
+  errorLabel?: string;
   onCancel?: () => void;
   confirmLabel?: string;
   cancelLabel?: string;
 };
 export function AlertDialog(p: AlertDialogProps) {
+  const [busy, setBusy] = createSignal(false);
+  const [failed, fail] = createSignal(false);
+  async function confirm(close: () => void) {
+    if (busy()) return;
+    setBusy(true);
+    fail(false);
+    try {
+      await p.onConfirm();
+      close();
+    } catch {
+      fail(true);
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <Surface
       {...p}
       alert
+      onOpenChange={(open) => {
+        fail(false);
+        p.onOpenChange?.(open);
+      }}
       actions={(close) => (
-        <div class={s.row}>
+        <>
           <Button
+            disabled={busy()}
             onClick={() => {
               p.onCancel?.();
               close();
@@ -211,18 +272,19 @@ export function AlertDialog(p: AlertDialogProps) {
           >
             {p.cancelLabel ?? 'Cancel'}
           </Button>
-          <Button
-            variant="primary"
-            onClick={() => {
-              p.onConfirm();
-              close();
-            }}
-          >
+          <Button variant="primary" loading={busy()} onClick={() => confirm(close)}>
             {p.confirmLabel ?? 'Confirm'}
           </Button>
+        </>
+      )}
+    >
+      {p.children}
+      {failed() && (
+        <div role="alert" class={s.error}>
+          {p.errorLabel ?? 'Could not complete this action. Try again.'}
         </div>
       )}
-    />
+    </Surface>
   );
 }
 export type PopoverProps = OpenProps & {
@@ -236,15 +298,28 @@ function Preview(p: PopoverProps & { hover?: boolean }) {
     [anchor, ref] = createSignal<HTMLButtonElement>(),
     id = 'iu-popover-' + createUniqueId();
   let timer: ReturnType<typeof setTimeout>;
-  function enter() {
+  function enter(immediate = false) {
     clearTimeout(timer);
-    if (p.hover && !open()) set(true);
+    if (!p.hover || open()) return;
+    if (immediate) set(true);
+    else timer = setTimeout(() => set(true), 180);
   }
   function leave() {
-    if (p.hover)
+    clearTimeout(timer);
+    if (p.hover && open())
       timer = setTimeout(() => {
-        if (!document.getElementById(id)?.contains(document.activeElement)) set(false);
-      }, 200);
+        const doc = anchor()?.ownerDocument;
+        if (
+          doc &&
+          !doc.getElementById(id)?.contains(doc.activeElement) &&
+          !anchor()?.matches(':focus-visible')
+        )
+          set(false);
+      }, 300);
+  }
+  function close() {
+    clearTimeout(timer);
+    set(false);
   }
   onCleanup(() => clearTimeout(timer));
   return (
@@ -255,19 +330,29 @@ function Preview(p: PopoverProps & { hover?: boolean }) {
         aria-haspopup="dialog"
         aria-controls={id}
         aria-expanded={aria(open() && !p.disabled)}
-        onPointerEnter={enter}
+        variant={p.hover ? 'ghost' : 'secondary'}
+        onPointerEnter={(e) => {
+          if (e.pointerType !== 'touch') enter();
+        }}
         onPointerLeave={leave}
         onFocus={() => {
-          if (anchor()?.matches(':focus-visible')) enter();
+          if (anchor()?.matches(':focus-visible')) enter(true);
         }}
-        onClick={() => set(p.hover || !open())}
+        onClick={(e) => {
+          clearTimeout(timer);
+          if (p.hover && e.detail === 0 && open()) {
+            const card = document.getElementById(id);
+            (card?.querySelector<HTMLElement>(focusable) ?? card)?.focus();
+          } else set(!open());
+        }}
       >
         {p.trigger}
       </Button>
       <Floating
         anchor={anchor()}
         open={open() && !p.disabled}
-        close={() => set(false)}
+        close={close}
+        class={o.preview}
         id={id}
         role="dialog"
         label={p.label}

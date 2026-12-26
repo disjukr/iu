@@ -1,24 +1,29 @@
 import { createSignal } from 'solid-js';
-import { Button, CodeBlock, Heading, Paragraph, Tooltip, colors, glass, root } from 'iu';
+import bookmark from '@iconify-icons/material-symbols/bookmark-outline';
+import archive from '@iconify-icons/material-symbols/archive-outline';
+import download from '@iconify-icons/material-symbols/download';
+import { Preview } from './Preview';
+import { Button, CodeBlock, Heading, Icon, Stack, Paragraph, Tooltip, colors, glass, root } from 'iu';
 
 export function TooltipPage() {
   const [dark, setDark] = createSignal(false);
   const [open, setOpen] = createSignal(false);
   return <section id="tooltip">
     <Heading as="h1" size="xl">Tooltip</Heading>
-    <Paragraph>Add a short, non-interactive description to a control. Hover over a trigger or focus it with Tab. Press Escape to dismiss the description without moving focus.</Paragraph>
-    <Heading as="h2">Examples</Heading>
-    <div class={`${root} ${glass} demo demo-actions`} data-theme={dark() ? 'dark' : 'light'}>
-      <Tooltip content="Save your changes">
-        {trigger => <Button {...trigger}>Save</Button>}
-      </Tooltip>
-      <Tooltip content="This action is not available" disabled>
-        {trigger => <Button {...trigger}>Tooltip disabled</Button>}
-      </Tooltip>
-      <Tooltip content="Aligned with the start of the trigger" placement="bottom-start">
-        {trigger => <Button {...trigger}>Bottom start</Button>}
-      </Tooltip>
-    </div>
+    <Paragraph>Give each tool a short description on hover or keyboard focus.</Paragraph>
+    <Preview title="Document tools">
+      <Stack direction="row" align="center" gap=".25em">
+        <Tooltip content="Save your changes">
+          {trigger => <Button {...trigger} aria-label="Save" variant="ghost"><Icon icon={bookmark} size="1.25em"/></Button>}
+        </Tooltip>
+        <Tooltip content="Download a PDF">
+          {trigger => <Button {...trigger} aria-label="Download" variant="ghost"><Icon icon={download} size="1.25em"/></Button>}
+        </Tooltip>
+        <Tooltip content="Move to archive" placement="bottom-start">
+          {trigger => <Button {...trigger} aria-label="Archive" variant="ghost"><Icon icon={archive} size="1.25em"/></Button>}
+        </Tooltip>
+      </Stack>
+    </Preview>
     <Heading as="h3" size="sm">Color and theme</Heading>
     <div class={`${root} ${glass} demo demo-actions`} data-theme={dark() ? 'dark' : 'light'}>
       <Tooltip content="A custom violet tint" color={colors.violet[6]}>
@@ -45,7 +50,7 @@ export function TooltipPage() {
       <div><dt>children</dt><dd>Render function receiving trigger props. Spread them onto one focusable native element or a component that forwards native events and ref.</dd></div>
       <div><dt>color</dt><dd>Any CSS color, including Open Color values and CSS variables. Uses the same contrasting neutral tint approach as Button; the arrow inherits the surface colors.</dd></div>
       <div><dt>placement</dt><dd>top (default), bottom, left, right, optionally followed by -start or -end. Start/end follow the text direction. The position flips and shifts to fit the viewport; the arrow follows the trigger.</dd></div>
-      <div><dt>delay / closeDelay</dt><dd>Hover opening delay (500ms) and closing delay (100ms). Keyboard focus opens immediately.</dd></div>
+      <div><dt>delay / closeDelay</dt><dd>Hover opening delay (500ms) and closing delay (100ms). Keyboard focus opens immediately. With the default delay, nearby tools respond immediately for the next 700ms.</dd></div>
       <div><dt>disabled</dt><dd>Suppresses the tooltip and removes its description reference. This does not disable the trigger.</dd></div>
       <div><dt>open / defaultOpen</dt><dd>Controlled visibility or initial uncontrolled visibility. Both default to closed. Use onOpenChange with open.</dd></div>
       <div><dt>onOpenChange</dt><dd>Receives requested visibility changes from hover, focus, and Escape.</dd></div>

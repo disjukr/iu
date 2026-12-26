@@ -146,7 +146,7 @@ globalStyle(`${fab} > button`, {
 export const palette = style({
   width: 'min(34em, calc(100vw - 1.5em))',
   marginBlockStart: 'min(12dvh, 7em)',
-  padding: '1em',
+  maxHeight: 'calc(100dvh - min(12dvh, 7em) - 1em)',
 });
 export const paletteInput = style({
   display: 'flex',

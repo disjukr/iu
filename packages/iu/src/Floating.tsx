@@ -36,6 +36,7 @@ export function Floating(p: FloatingProps) {
       if (!node || !anchor || !show) return;
       const doc = node.ownerDocument;
       let live = true;
+      let revision = 0;
       const target = point
         ? { contextElement: anchor, getBoundingClientRect: () => new DOMRect(point.x, point.y, 0, 0) }
         : p.referenceRect
@@ -45,6 +46,7 @@ export function Floating(p: FloatingProps) {
       node.showPopover();
       layers.push(node);
       const position = async () => {
+        const turn = ++revision;
         if (p.matchWidth) node.style.inlineSize = target.getBoundingClientRect().width + 'px';
         const {
           x,
@@ -53,10 +55,14 @@ export function Floating(p: FloatingProps) {
         } = await computePosition(target, node, {
           placement: placement ?? 'bottom-start',
           strategy: 'fixed',
-          middleware: [offset(5), flip(), shift({ padding: 6 })],
+          middleware: [offset(6), flip({ padding: 6 }), shift({ padding: 6, crossAxis: true })],
         });
-        if (live) {
+        if (live && turn === revision) {
           node.dataset.side = side.split('-')[0];
+          const box = target.getBoundingClientRect();
+          const cx = Math.round(box.x + box.width / 2 - x);
+          const cy = Math.round(box.y + box.height / 2 - y);
+          node.style.transformOrigin = `clamp(0px, ${cx}px, 100%) clamp(0px, ${cy}px, 100%)`;
           node.style.left = x + 'px';
           node.style.top = y + 'px';
         }
@@ -79,7 +85,7 @@ export function Floating(p: FloatingProps) {
           const previous = doc.activeElement;
           p.close();
           // A tour can return focus to a separate trigger, outside its anchor.
-          if (doc.activeElement === previous) anchor!.focus();
+          if (doc.activeElement === previous) anchor!.focus({ preventScroll: true });
         }
       }
       doc.addEventListener('pointerdown', outside, true);

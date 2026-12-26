@@ -8,7 +8,7 @@ type Native<T extends keyof JSX.IntrinsicElements> = Omit<JSX.IntrinsicElements[
 };
 export type VisuallyHiddenProps = Native<'span'>;
 export function VisuallyHidden(p: VisuallyHiddenProps) {
-  return <span {...omit(p, 'class')} class={[s.hidden, p.class]} />;
+  return <span {...omit(p, 'class')} class={[s.description, p.class]} />;
 }
 export type QuoteProps = Native<'blockquote'>;
 export function Quote(p: QuoteProps) {

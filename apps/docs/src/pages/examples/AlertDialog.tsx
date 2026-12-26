@@ -1,18 +1,25 @@
 import { createSignal } from 'solid-js';
-import { AlertDialog, Stack } from 'iu';
+import { AlertDialog, Button, Stack } from 'iu';
 export default function Example() {
-  const [text, setText] = createSignal('');
+  const [archived, archive] = createSignal(false);
   return (
-    <Stack>
-      <AlertDialog
-        trigger="Archive"
-        title="Archive project?"
-        onConfirm={() => setText('Archived')}
-        onCancel={() => setText('Cancelled')}
-      >
-        You can restore this later.
-      </AlertDialog>
-      <output>{text()}</output>
+    <Stack direction="row" align="center" wrap justify="space-between">
+      <Stack gap=".125em">
+        <strong>Field notes</strong>
+        <output>{archived() ? 'Archived' : 'Active'}</output>
+      </Stack>
+      {archived() ? (
+        <Button onClick={() => archive(false)}>Restore</Button>
+      ) : (
+        <AlertDialog
+          trigger="Archive"
+          title="Archive Field notes?"
+          confirmLabel="Archive project"
+          onConfirm={() => archive(true)}
+        >
+          This project will leave your workspace. You can restore it from the archive.
+        </AlertDialog>
+      )}
     </Stack>
   );
 }

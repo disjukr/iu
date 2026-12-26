@@ -251,6 +251,7 @@ export const hidden = style({
   whiteSpace: 'nowrap',
   border: 0,
 });
+export const description = style([hidden, { insetInlineStart: 0, pointerEvents: 'none' }]);
 export const chip = style({
   display: 'inline-flex',
   gap: '.35em',
@@ -499,15 +500,6 @@ export const surfacePanel = style([
     boxShadow: vars.glass.shadow,
     font: 'inherit',
     zIndex: 100,
-  },
-]);
-export const modal = style([
-  surfacePanel,
-  {
-    inset: 0,
-    margin: 'auto',
-    width: 'min(28em,95vw)',
-    selectors: { '&::backdrop': { background: 'rgba(0,0,0,.42)' } },
   },
 ]);
 export const popupList = style([stack, { gap: '.125em', maxBlockSize: '18em', overflow: 'auto' }]);

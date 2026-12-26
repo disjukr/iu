@@ -1,5 +1,10 @@
 import { createSignal, createEffect, createUniqueId, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
+import drag from '@iconify-icons/material-symbols/drag-indicator';
+import resizeIcon from '@iconify-icons/material-symbols/south-east';
+import closeIcon from '@iconify-icons/material-symbols/close';
+import { Icon } from './Icon.js';
+import * as o from './overlay.css.js';
 import { Button } from './Button.js';
 import { Floating } from './Floating.js';
 import { vars } from './root.css.js';
@@ -85,9 +90,32 @@ export type PanelBounds = { x: number; y: number; width: number; height: number 
 export type FloatingPanelProps = ValueProps<PanelBounds> & Box & { title: string; onClose?: () => void };
 export function FloatingPanel(p: FloatingPanelProps) {
   const [v, set] = state(p, { x: 32, y: 32, width: 320, height: 240 });
+  const [panel, ref] = createSignal<HTMLElement>();
+  createEffect(panel, (node) => {
+    if (!node) return;
+    node.showPopover();
+    const resize = () => {
+      const b = v();
+      if (
+        b.x < 0 ||
+        b.y < 0 ||
+        b.width < 160 ||
+        b.height < 100 ||
+        b.x + b.width > innerWidth ||
+        b.y + b.height > innerHeight
+      )
+        update(b);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+    return () => {
+      window.removeEventListener('resize', resize);
+      if (node.matches(':popover-open')) node.hidePopover();
+    };
+  });
   function update(b: PanelBounds) {
-    const width = clamp(b.width, 160, innerWidth),
-      height = clamp(b.height, 100, innerHeight);
+    const width = Math.min(innerWidth, Math.max(160, b.width)),
+      height = Math.min(innerHeight, Math.max(100, b.height));
     set({ width, height, x: clamp(b.x, 0, innerWidth - width), y: clamp(b.y, 0, innerHeight - height) });
   }
   function handle(resize: boolean) {
@@ -102,9 +130,9 @@ export function FloatingPanel(p: FloatingPanelProps) {
     return (
       <button
         type="button"
-        class={s.item}
+        class={o.handle}
+        data-resize={resize ? '' : undefined}
         disabled={p.disabled}
-        style={{ cursor: resize ? 'nwse-resize' : 'move', 'touch-action': 'none', 'user-select': 'none' }}
         aria-label={resize ? 'Resize panel' : 'Move ' + p.title}
         onPointerDown={(e) => {
           start = v();
@@ -126,7 +154,14 @@ export function FloatingPanel(p: FloatingPanelProps) {
           }
         }}
       >
-        {resize ? 'Resize' : p.title}
+        {resize ? (
+          <Icon icon={resizeIcon} />
+        ) : (
+          <>
+            <Icon icon={drag} size="1.125em" />
+            <span>{p.title}</span>
+          </>
+        )}
       </button>
     );
   }
@@ -134,25 +169,32 @@ export function FloatingPanel(p: FloatingPanelProps) {
     <section
       id={p.id}
       dir={p.dir}
-      class={[s.surfacePanel, s.stack, motion.enter, p.class]}
+      popover="manual"
+      ref={ref}
+      class={[o.compactPanel, motion.enter, p.class]}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && !e.defaultPrevented && !e.isComposing) p.onClose?.();
+      }}
       aria-label={p.title}
       style={{
-        left: v().x + 'px',
-        top: v().y + 'px',
+        left: `clamp(0px, ${v().x}px, 100vw - ${v().width}px)`,
+        top: `clamp(0px, ${v().y}px, 100dvh - ${v().height}px)`,
         width: v().width + 'px',
         height: v().height + 'px',
         'max-width': '100vw',
         'max-height': '100dvh',
       }}
     >
-      <div class={s.row}>
+      <div class={o.bar}>
         {handle(false)}
-        {p.onClose && <Button onClick={() => p.onClose?.()}>Close</Button>}
+        {p.onClose && (
+          <Button variant="ghost" padding="fit" aria-label="Close" onClick={() => p.onClose?.()}>
+            <Icon icon={closeIcon} size="1.125em" />
+          </Button>
+        )}
       </div>
-      <div class={s.scroller} style={{ flex: 1 }}>
-        {p.children}
-      </div>
-      <div style={{ 'align-self': 'end' }}>{handle(true)}</div>
+      <div class={o.panelBody}>{p.children}</div>
+      {handle(true)}
     </section>
   );
 }
@@ -180,18 +222,26 @@ export function Tour(p: TourProps) {
         ref(undefined);
         return;
       }
-      const el = document.querySelector<HTMLElement>(selector);
+      let el: HTMLElement | null;
+      try {
+        el = trigger.ownerDocument.querySelector<HTMLElement>(selector);
+      } catch {
+        el = null;
+      }
       if (!el) {
         ref(undefined);
         close();
         return;
       }
       el.scrollIntoView({ block: 'nearest' });
-      const before = el.style.outline;
+      const before = el.style.outline,
+        offset = el.style.outlineOffset;
+      el.style.outlineOffset = '3px';
       el.style.outline = '3px solid ' + vars.color.focus;
       ref(el);
       return () => {
         el.style.outline = before;
+        el.style.outlineOffset = offset;
       };
     },
   );
@@ -210,6 +260,7 @@ export function Tour(p: TourProps) {
         {p.label ?? 'Start tour'}
       </Button>
       <Floating
+        class={o.tour}
         anchor={anchor()}
         open={open() && !p.disabled && !!anchor()}
         close={close}
@@ -223,17 +274,26 @@ export function Tour(p: TourProps) {
             <Show when={current()} keyed>
               {(step) => (
                 <div class={[s.stack, motion.enter]}>
-                  <strong>{step.title}</strong>
+                  <div class={s.row} style={{ 'justify-content': 'space-between' }}>
+                    <strong>{step.title}</strong>
+                    <span class={o.progress}>
+                      {index() + 1} / {p.steps.length}
+                    </span>
+                  </div>
                   {step.content}
                 </div>
               )}
             </Show>
           </div>
           <div class={s.row}>
+            <Button variant="ghost" style={{ 'margin-inline-end': 'auto' }} onClick={close}>
+              Skip
+            </Button>
             <Button disabled={!index()} onClick={() => go(index() - 1)}>
               Back
             </Button>
             <Button
+              variant="primary"
               ref={(el) => {
                 advance = el;
               }}
@@ -246,7 +306,6 @@ export function Tour(p: TourProps) {
             >
               {index() === p.steps.length - 1 ? 'Finish' : 'Next'}
             </Button>
-            <Button onClick={close}>Skip</Button>
           </div>
         </div>
       </Floating>

@@ -67,7 +67,7 @@ test('component motion', async (t) => {
     };
     await t.test('overlays restore focus and tolerate interrupted exits', async () => {
       for (const [slug, trigger] of [
-        ['dialog', 'Open dialog'],
+        ['dialog', 'Edit members'],
         ['drawer', 'Show filters'],
       ]) {
         await visit(slug);
@@ -502,7 +502,7 @@ test('component motion', async (t) => {
         ['progress', 'Advance'],
         ['chart', 'Forecast'],
         ['calendar', 'Next'],
-        ['floating-panel', 'Open window'],
+        ['floating-panel', 'Open inspector'],
         ['chat-message'],
       ]) {
         await visit(slug);

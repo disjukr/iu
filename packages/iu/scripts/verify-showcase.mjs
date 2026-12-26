@@ -56,15 +56,17 @@ export async function verifyShowcase(page, url) {
     expect(Math.abs(june.width - may.width * 2)).toBeLessThan(1);
   }
   await visit('Dialog');
-  await get('Open dialog').click();
-  await expect(get('Close')).toBeFocused();
+  await get('Edit members').click();
+  await expect(demo.getByRole('searchbox', { name: 'Search people' })).toBeFocused();
+  await expect(get('Close')).toBeVisible();
   await key('Escape');
-  await expect(get('Open dialog')).toBeFocused();
+  await expect(get('Edit members')).toBeFocused();
   await visit('AlertDialog');
   await get('Archive').click();
   await key('Escape');
   await expect(demo.getByRole('alertdialog')).toBeVisible();
-  await get('Confirm').click();
+  await expect(get('Cancel')).toBeFocused();
+  await get('Archive project').click();
   await expect(demo.locator('output')).toHaveText('Archived');
   await visit('Popover');
   await get('Shortcuts').click();
