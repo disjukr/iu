@@ -57,6 +57,9 @@ export const context = style([
   },
 ]);
 export const flyout = style({
+  // Size independently of the anchored left offset. WebKit otherwise
+  // rewraps the labels on every position update near the viewport edge.
+  width: 'max-content',
   padding: '.3125em',
   borderRadius: '.8125em',
   borderColor: ink(14),
