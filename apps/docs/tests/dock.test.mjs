@@ -32,7 +32,7 @@ test('DockLayout keeps live panels through docking, reordering, resizing and rem
       for (const [i, group] of groups.entries())
         await expect(dock.getByRole('tablist').nth(i).getByRole('tab')).toHaveText(group.split(' '));
       const windows = await dock.locator('[data-pane][data-floating]').count();
-      await expect(dock.getByRole('separator')).toHaveCount(groups.length - windows - 1);
+      await expect(dock.getByRole('separator')).toHaveCount(Math.max(0, groups.length - windows - 1));
     };
     const spacing = page.getByRole('button', { name: 'Compact spacing' });
     await expect(tab('Cover')).toBeVisible();
@@ -141,6 +141,35 @@ test('DockLayout keeps live panels through docking, reordering, resizing and rem
     await tab('Cover').press('ArrowRight');
     await expect(tab('Notes')).toHaveAttribute('aria-selected', 'true');
     await expect(notes).toHaveValue('Keep my draft');
+    const choose = async (index, name) => {
+      await grip(index).click();
+      await page.getByRole('menuitem', { name, exact: true }).click();
+    };
+    const tiled = dock.locator('[data-pane]:not([data-floating])');
+    const reopen = get('button', 'Reopen prints');
+    await choose(1, 'Float pane');
+    await order('Inside Notes Cover');
+    await expect(tiled).toHaveCount(0);
+    await expect(get('button', 'Move floating pane 1')).toBeVisible();
+    await expect(reopen).toHaveCount(0);
+    await drag(grip(1), dock, 0.96, 0.88);
+    await order('Inside Notes Cover');
+    await expect(tiled).toHaveCount(1);
+    await expect(tab('Notes')).toBeFocused();
+    await choose(1, 'Float pane');
+    await choose(1, 'Dock tab');
+    await order('Notes', 'Inside Cover');
+    await expect(notes).toHaveValue('Keep my draft');
+    await expect(notes).toHaveAttribute('data-mounted', 'original');
+    await tab('Notes').press('Delete');
+    await order('Inside Cover');
+    await expect(dock.getByRole('tab', { selected: true })).toBeFocused();
+    await tab('Inside').press('Delete');
+    await tab('Cover').press('Delete');
+    await order();
+    await expect(dock.locator('[data-pane]')).toHaveCount(0);
+    await reopen.click();
+    await order('Cover Inside', 'Notes');
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

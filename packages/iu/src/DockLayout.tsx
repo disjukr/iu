@@ -44,6 +44,7 @@ export type DockLayoutProps = Omit<Box, 'children'> &
     stacked?: boolean;
     /** Allow tabs and complete panes to float inside the workspace. Defaults to !stacked. */
     detachable?: boolean;
+    /** Shown only when all tiled and floating tabs are closed. */
     empty?: JSX.Element;
     /** Extra controls at the end of each strip. */
     controls?: (pane: () => DockPane) => JSX.Element;
@@ -101,9 +102,11 @@ export function DockLayout(p: DockLayoutProps) {
     ),
   );
   const frame = createMemo(() => dockGeometry(value().root, stacked(), minimum(), size(), value().floating));
+  // Keep the empty root in the geometry for drops. Only open panes have a strip and a number.
+  const visible = createMemo(() => frame().leaves.filter(({ pane }) => pane.active !== null));
   const tabs = createMemo(() => new Map(p.tabs.map((t) => [t.id, t])));
   const info = (id: string): DockTab => tabs().get(id) ?? { id, label: id };
-  const paneNumber = (pane: DockPane) => panes().findIndex((other) => other.id === pane.id) + 1;
+  const paneNumber = (pane: DockPane) => visible().findIndex((leaf) => leaf.pane.id === pane.id) + 1;
   const open = createMemo(() => Array.from(frame().owners.keys()).sort());
   const find = (id: string) => element()?.ownerDocument.getElementById(tabId(id));
   createEffect(element, (el) => {
@@ -164,6 +167,15 @@ export function DockLayout(p: DockLayoutProps) {
     const leaf = frame().leaves.find((item) => item.pane.id === drop.target);
     return leaf && paneBounds(leaf);
   };
+  function dropLabel() {
+    const drop = drag()?.drop;
+    if (!drop) return 'Cancel';
+    if (drop.float) return 'Float';
+    if (drop.edge) return 'Split ' + drop.edge;
+    if (drop.index !== undefined) return 'Insert';
+    const root = panes()[0];
+    return drop.target === root.id && root.active === null ? 'Dock' : 'Merge';
+  }
   function request(id: string) {
     if (p.disabled || info(id).closable === false) return;
     if (p.onCloseRequest) p.onCloseRequest(id);
@@ -179,7 +191,13 @@ export function DockLayout(p: DockLayoutProps) {
       moves: Action[] = [];
     const index = pane.tabs.indexOf(tab);
     if (floating(pane)) {
-      const target = panes()[0].id;
+      const first = panes()[0];
+      const target = first.id;
+      if (first.active === null && pane.tabs.length > 1)
+        windows.push({
+          label: 'Dock tab',
+          onSelect: () => dispatch({ type: 'move', tab, target }, true),
+        });
       windows.push({
         label: 'Dock pane',
         onSelect: () => dispatch({ type: 'movePane', pane: pane.id, target }, true),
@@ -215,7 +233,7 @@ export function DockLayout(p: DockLayoutProps) {
         },
       );
     }
-    for (const other of panes()) {
+    for (const { pane: other } of visible()) {
       if (other.id === pane.id) continue;
       const target = other.id;
       const name =
@@ -461,9 +479,13 @@ export function DockLayout(p: DockLayoutProps) {
         class={s.canvas}
         tabindex={-1}
         data-dragging={drag() ? '' : undefined}
-        style={{ 'min-width': minimum().min.width + 'px', 'min-height': minimum().min.height + 'px' }}
+        style={
+          visible().length
+            ? { 'min-width': minimum().min.width + 'px', 'min-height': minimum().min.height + 'px' }
+            : undefined
+        }
       >
-        <For each={frame().leaves} keyed={(r) => r.pane.id}>
+        <For each={visible()} keyed={(r) => r.pane.id}>
           {(leaf) => {
             const pane = () => leaf().pane;
             const focus = () => dispatch({ type: 'focus', pane: pane().id });
@@ -478,15 +500,11 @@ export function DockLayout(p: DockLayoutProps) {
                 onPointerDown={focus}
               >
                 {strip(pane, () => leaf().bounds)}
-                {pane().active === null && (
-                  <div class={s.content} style={{ inset: 'var(--iu-dock-header) 0 0' }}>
-                    {p.empty}
-                  </div>
-                )}
               </div>
             );
           }}
         </For>
+        {visible().length === 0 && p.empty}
         <For each={open()}>
           {(id) => {
             const leaf = () => frame().owners.get(id)!;
@@ -557,15 +575,7 @@ export function DockLayout(p: DockLayoutProps) {
               top: `clamp(0px, ${drag()!.y + 14}px, 100% - 2.75em)`,
             }}
           >
-            {drag()!.drop?.float
-              ? 'Float'
-              : drag()!.drop?.edge
-                ? 'Split ' + drag()!.drop!.edge
-                : drag()?.drop?.index !== undefined
-                  ? 'Insert'
-                  : drag()?.drop
-                    ? 'Merge'
-                    : 'Cancel'}
+            {dropLabel()}
           </span>
         )}
       </div>

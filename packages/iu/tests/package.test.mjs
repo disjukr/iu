@@ -237,6 +237,39 @@ test('floating panes share the tab tree and normalize the last empty drop target
   assert.ok(!isDockState({ ...start, root: { ...start.root, first: null } }));
 });
 
+test('closing the last tiled tab focuses the frontmost remaining window', () => {
+  const { createDockState, updateDock, isDockState } = iu;
+  let state = createDockState(['a', 'b', 'c']);
+  state = updateDock(state, { type: 'float', tab: 'b' });
+  state = updateDock(state, { type: 'float', tab: 'c' });
+  state = updateDock(state, { type: 'select', tab: 'b' });
+  state = updateDock(state, { type: 'select', tab: 'a' });
+  for (const tab of ['a', 'b', 'c']) {
+    state = updateDock(state, { type: 'close', tab });
+    assert.ok(isDockState(state));
+    assert.equal(state.root.active, null);
+    assert.equal(state.focused, state.floating.at(-1)?.id ?? state.root.id);
+  }
+  assert.equal(updateDock(state, { type: 'open', tab: 'd' }).root.active, 'd');
+});
+
+test('the empty slot replaces the strip only when every floating and tiled tab has closed', () => {
+  const render = (value) => renderComponent('DockLayout', {
+    label: 'Prints', value, tabs: [], empty: 'Reopen prints',
+    controls: () => 'Strip controls', children: (id) => 'Document ' + id,
+  });
+  const empty = render(iu.createDockState([]));
+  assert.match(empty, /Reopen prints/);
+  assert.doesNotMatch(empty, /data-pane=|role="tablist"|Strip controls|Pane 1 actions/);
+  const dock = iu.createDockState(['a', 'b']);
+  const floating = render(iu.updateDock(dock, { type: 'floatPane', pane: dock.focused }));
+  assert.equal(floating.match(/role="tablist"/g).length, 1);
+  assert.equal(floating.match(/role="tabpanel"/g).length, 2);
+  assert.equal(floating.match(/Strip controls/g).length, 1);
+  assert.match(floating, /Move floating pane 1/);
+  assert.doesNotMatch(floating, /Reopen prints|Pane 2 actions/);
+});
+
 test('a dock renders one associated panel for each tab and one separator per split', () => {
   const value = iu.updateDock(iu.createDockState(['cover', 'notes', 'inside']), { type: 'move', tab: 'notes', edge: 'right' });
   const html = renderComponent('DockLayout', {

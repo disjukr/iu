@@ -197,7 +197,11 @@ panes stay accessible in either mode.
 Actions `float` and `floatPane` accept optional `bounds` with `x`, `y`, `width`
 and `height` in percent. Update the placement with the `bounds` action and use
 `movePane` with a tiled destination to dock. Split edges refer to tiled panes.
-The final empty tiled pane remains a drop target even if all tabs are floating.
+When the last tiled tab closes or floats, the canvas shows the host background.
+The empty root stays in `dockPanes(layout)` as a drop target without a visible
+strip. Drop a tab or a whole pane anywhere on the exposed canvas to dock it.
+The pane menu also offers **Dock pane** and, for a group, **Dock tab**.
+The optional `empty` content appears only when all tabs have closed.
 
 `controls` adds buttons to each strip and `actions` extends its menu.
 `dirty` marks unsaved changes. `closable={false}` on tab metadata hides

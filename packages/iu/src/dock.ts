@@ -190,16 +190,13 @@ function put(state: DockState, id: string, pane: DockNode | DockFloat | null): D
 
 function closeTab(state: DockState, pane: DockPane, tab: string): DockState {
   const next = remove(pane, tab);
-  if (next.tabs.length || state.root.id === pane.id) return put(state, pane.id, next);
-  const result = put(state, pane.id, null);
-  if (state.focused !== pane.id) return result;
+  const root = state.root.id === pane.id;
+  const result = put(state, pane.id, next.tabs.length || root ? next : null);
+  if (next.tabs.length || state.focused !== pane.id) return result;
   const before = tiledPanes(state.root);
   const index = before.indexOf(pane);
-  const neighbor =
-    index >= 0
-      ? (before[index + 1] ?? before[index - 1])
-      : (result.floating?.at(-1) ?? tiledPanes(result.root)[0]);
-  return focus(result, neighbor.id);
+  const neighbor = index >= 0 ? (before[index + 1] ?? before[index - 1]) : undefined;
+  return focus(result, (neighbor ?? result.floating?.at(-1) ?? tiledPanes(result.root)[0]).id);
 }
 
 function detach(state: DockState, pane: DockPane, tab: string | undefined, box?: DockBounds): DockState {

@@ -67,6 +67,10 @@ function destination(
       },
     };
   }
+  // An empty workspace has no strip to hit. Its whole canvas accepts a
+  // floating tab or window, including the edges where a split would go.
+  const root = panes[0];
+  if (root.active === null) return { target: root.id };
 }
 
 export function dockDrag(

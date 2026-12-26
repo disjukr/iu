@@ -147,7 +147,7 @@ export const examples: DocPage[] = [
     'dock-layout',
     'Layout',
     'Drag a tab or the six-dot handle to float a pane, merge it with another pane or split at an edge.',
-    'tabs describe the documents. value holds the split tree, floating windows and active tabs. Drop in the same pane to float, or in another pane to merge. Use updateDock for host actions.',
+    'tabs describe the documents. value holds the split tree, floating windows and active tabs. Drop in the same pane to float, or in another pane to merge. Drop back on the workspace to dock. The empty slot appears once all tabs close. Use updateDock for host actions.',
     'Right-click a tab or press Shift+F10 for the pane menu. Arrow keys select tabs, Shift plus an arrow reorders them and Delete requests closing.',
   ),
   example(
