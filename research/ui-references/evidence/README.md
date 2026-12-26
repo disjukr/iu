@@ -33,3 +33,33 @@ python3 stream.py "${TMPDIR:-/tmp}/iu-study" | node measure.mjs
 ```
 
 이 명령은 JSX 집계 TSV를 갱신한다. npm은 URL에 고정한 별도 기간의 API 응답이다. 이 조사에 사용한 iu 공개 이름은 커밋 `c947f91`의 137개다. 같은 표본을 비교하려면 이 버전의 라이브러리 빌드를 사용한다.
+
+## 디자인 시스템에 얼마나 널리 있는가
+
+[The Component Gallery](https://component.gallery/components/)의 60개 분류에서 2026-12-26에 노출된 예제 2,563건을 [gallery.tsv](gallery.tsv)에 집계했다. 각 페이지의 예제 목록에서 `data-design-system-name` 값이 같은 항목을 한 번만 세면 `systems`가 된다. 자료 선택은 [갤러리 운영자의 기준](https://component.gallery/about/)을 따른다. 갤러리에 들어가지 않은 시스템과 각 팀의 비공개 컴포넌트는 알 수 없다.
+
+**분류마다 범위가 다르다.** [배지](https://component.gallery/components/badge)는 Tag와 Chip까지 포함하고 [모달](https://component.gallery/components/modal)은 Dialog와 AlertDialog를 함께 다룬다. 갤러리의 [Stepper](https://component.gallery/components/stepper)는 수량 조절에 가까워 iu의 NumberField로, [Progress indicator](https://component.gallery/components/progress-indicator)는 단계 진행을 다뤄 iu의 Stepper로 연결했다. 범주를 합산해서 단일 순위를 만들지 않았다.
+
+## 실제로 어떻게 그리는가
+
+[buttons.tsv](buttons.tsv)는 공식 문서 11곳과 iu의 첫 텍스트 버튼을 Chromium에서 측정한 값이다. 밝은 테마와 1360 × 980 창을 사용했다. 첫 예제에는 [Material UI의 텍스트 버튼](https://mui.com/material-ui/react-button/), [토스 모바일 버튼](https://tossmini-docs.toss.im/tds-mobile/components/button/), [Radix의 아이콘을 곁들인 버튼](https://www.radix-ui.com/themes/docs/components/button)도 들어간다. 디자인 시스템의 모든 변형이나 제품의 기본값을 대표하지 않는다.
+
+- 크기는 CSS px이다. `height`는 요소의 offsetHeight, `inlinePadding`은 시작 쪽 한 면, `radius`는 왼쪽 위 모서리다. 큰 반지름은 렌더링 시 박스 크기에 맞춰 줄어들 수 있다.
+- `shadow`는 요소 자체에 box-shadow 선언이 적용된 경우, `gradient`는 배경 이미지에 그라디언트가 있는 경우에 1이다. 가상 요소, 자식, 외곽선, 필터는 여기에 포함되지 않는다.
+- `hoverChanges`는 기본 상태에서 포인터를 올렸을 때, `pressChanges`는 그 상태에서 누르고 있을 때 달라진 CSS 속성이다. 560ms 후에 비교한다. 대시 표시는 관찰한 요소와 속성에서 차이를 찾지 못했다는 뜻이다. 자식 애니메이션이나 잠깐 나타나는 물결 효과는 놓칠 수 있다.
+- `transitionMs`와 `reducedMs`는 기본 상태에서 모션 설정별로 가장 긴 CSS 전환 선언값이다. 실제 재생 시간이나 접근성 준수 여부를 판정하지 않는다. 브라우저나 문서 버전, 동적 효과의 시점에 따라 결과가 달라질 수 있다.
+
+[iu.tsv](iu.tsv)는 커밋 `c947f91`의 문서 133개 중 공통 예제 영역 `.example`을 쓰는 118개를 살펴본 결과다. 예제 안에 해당 스타일을 쓰는 요소가 하나라도 있으면 1이다. 공통 헤더의 테마 및 RTL 버튼과 사용법 코드는 제외했다. 마지막 세 열은 초기 레이아웃에서 상자가 생기고 visibility가 visible인 요소로 제한했다. 스크롤 위치나 가림 여부까지 판정하지 않는다. 공통 스타일과 완성된 화면의 유사성은 별개다.
+
+### 다시 측정하기
+
+저장소 루트에서 문서를 빌드한 뒤 Chromium이 설치된 Playwright 환경에서 실행한다. 공식 예제의 선택자가 달라지면 [버튼 측정 코드](buttons.mjs)의 대상을 확인한다. 갤러리 명령은 기존 분류 목록을 읽어 새 수치를 표준 출력에 쓴다.
+
+```sh
+pnpm --filter iu build
+pnpm --dir apps/docs build
+cd research/ui-references/evidence
+node iu.mjs
+node buttons.mjs
+python3 gallery.py > /tmp/iu-gallery.tsv
+```
