@@ -18,7 +18,9 @@ function example(
   const file = './examples/' + title + '.tsx';
   const Page = lazy(async () => {
     const [{ default: Demo }, code] = await Promise.all([demos[file](), sources[file]()]);
-    const scenes=code.includes("from './scenes'")?(await import('./examples/scenes.ts?raw')).default:undefined;
+    const scenes = code.includes("from './scenes'")
+      ? (await import('./examples/scenes.ts?raw')).default
+      : undefined;
     return {
       default: () => {
         return (
@@ -27,11 +29,29 @@ function example(
               {title}
             </Heading>
             <Paragraph>{description}</Paragraph>
-            <Preview><Demo /></Preview>
+            <Preview>
+              <Demo />
+            </Preview>
             <Heading as="h2">Usage</Heading>
-            {code.includes('@iconify-icons/material-symbols/') &&
-              <Paragraph>Install <code>@iconify-icons/material-symbols</code> to use the icons in this example.</Paragraph>}
-            {scenes && <Paragraph>Use your own images or save <a download="scenes.ts" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(scenes)}>scenes.ts</a> alongside this example.</Paragraph>}
+            {group === 'Typography' && (
+              <Paragraph>
+                <a href="#/typography">Typography guide and type sizes</a>
+              </Paragraph>
+            )}
+            {code.includes('@iconify-icons/material-symbols/') && (
+              <Paragraph>
+                Install <code>@iconify-icons/material-symbols</code> to use the icons in this example.
+              </Paragraph>
+            )}
+            {scenes && (
+              <Paragraph>
+                Use your own images or save{' '}
+                <a download="scenes.ts" href={'data:text/plain;charset=utf-8,' + encodeURIComponent(scenes)}>
+                  scenes.ts
+                </a>{' '}
+                alongside this example.
+              </Paragraph>
+            )}
             <CodeBlock copyable code={code} aria-label={title + ' example'} />
             <Heading as="h2">Props</Heading>
             <Paragraph>{props}</Paragraph>
@@ -135,6 +155,46 @@ export const examples: DocPage[] = [
     'Keep focusable elements visible. Use this for additional text inside a control.',
   ),
   example(
+    'Text',
+    'text',
+    'Typography',
+    'Set size and emphasis for inline text.',
+    'Choose a size from xs to xl. Set muted for supporting text and numeric for tabular figures.',
+    'Renders a span by default. Use as for a paragraph or div.',
+  ),
+  example(
+    'Heading',
+    'heading',
+    'Typography',
+    'Set the level and size of a section title independently.',
+    'Use as for h1 to h6, size for xs to xl and spacing="none" in a layout with its own gaps.',
+    'Follow the heading order in your document. Use lang="ko" to keep Korean words together.',
+  ),
+  example(
+    'Paragraph',
+    'paragraph',
+    'Typography',
+    'Keep lines readable as the available width changes.',
+    'Use size for xs to xl. Paragraphs wrap at 70ch and leave 0.5em before a sibling.',
+    'Use lang to identify a language change and let the browser choose line breaks.',
+  ),
+  example(
+    'Prose',
+    'prose',
+    'Typography',
+    'Style native headings, lists, tables and links together.',
+    'Use as to choose div, section or article. Apply unroot to end the scope.',
+    'Forms, fieldsets and toolbars keep their own control layouts.',
+  ),
+  example(
+    'Code',
+    'code',
+    'Typography',
+    'Mark commands, shortcuts and paths within a sentence.',
+    'Accepts native code attributes. Long paths can wrap inside narrow columns.',
+    'Inline code stays left to right and inherits the surrounding text color.',
+  ),
+  example(
     'Quote',
     'quote',
     'Typography',
@@ -147,7 +207,7 @@ export const examples: DocPage[] = [
     'highlight',
     'Typography',
     'Mark a relevant phrase in context.',
-    'Accepts native mark attributes and inline children.',
+    'Set current to distinguish the active match. Accepts native mark attributes and inline children.',
     'Keep enough context to convey meaning without the background color.',
   ),
   example(
@@ -179,7 +239,7 @@ export const examples: DocPage[] = [
     'markdown',
     'Typography',
     'Display read-only Markdown with safe links.',
-    'source uses the marked GFM lexer. Override link, code and heading through components.',
+    'Pass GitHub Flavored Markdown to source. Override link, code and heading through components. Completed blocks keep their position while more text arrives.',
     'HTML appears as text. Images show alt text only. Links allow HTTP, HTTPS, mailto and relative paths. Keep overrides trusted.',
   ),
   example(

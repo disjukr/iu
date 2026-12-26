@@ -22,9 +22,15 @@ export type QuoteProps = Native<'blockquote'>;
 export function Quote(p: QuoteProps) {
   return <blockquote {...omit(p, 'class')} class={[s.quote, p.class]} />;
 }
-export type HighlightProps = Native<'mark'>;
+export type HighlightProps = Native<'mark'> & { current?: boolean };
 export function Highlight(p: HighlightProps) {
-  return <mark {...omit(p, 'class')} class={[s.mark, p.class]} />;
+  return (
+    <mark
+      {...omit(p, 'class', 'current')}
+      data-current={p.current ? '' : undefined}
+      class={[s.mark, p.class]}
+    />
+  );
 }
 export type KeyboardKeyProps = Native<'kbd'>;
 export function KeyboardKey(p: KeyboardKeyProps) {

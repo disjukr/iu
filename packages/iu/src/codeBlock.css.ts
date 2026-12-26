@@ -1,36 +1,49 @@
 import { fallbackVar, style, styleVariants } from '@vanilla-extract/css';
 import { vars } from './root.css.js';
+import { alpha } from './color.js';
+import { glassFilter, glint, rule, quiet } from './material.js';
 import { codeFontFamily, colors } from './tokens.js';
 
 const surface = style({
   border: `1px solid light-dark(${colors.gray[3]}, ${colors.gray[8]})`,
   borderRadius: '0.625em',
-  backgroundColor: `light-dark(${colors.white}, ${colors.gray[9]})`,
+  backgroundColor: `light-dark(${alpha(colors.white, 0.72)}, ${alpha(colors.black, 0.29)})`,
+  boxShadow: glint,
+  WebkitBackdropFilter: glassFilter,
+  backdropFilter: glassFilter,
 });
 
-export const block = style([surface, {
-  display: 'block',
-  boxSizing: 'border-box',
-  maxWidth: '100%',
-  minWidth: 0,
-  margin: 0,
-  color: fallbackVar(vars.color.text, `light-dark(${colors.gray[9]}, ${colors.gray[0]})`),
-  fontFamily: codeFontFamily,
-  fontSize: 'inherit',
-  fontWeight: 'inherit',
-  fontStyle: 'inherit',
-  lineHeight: 'inherit',
-  letterSpacing: 'inherit',
-  textAlign: 'start',
-  textTransform: 'none',
-  whiteSpace: 'pre',
-  overflowWrap: 'normal',
-  wordBreak: 'normal',
-  tabSize: 2,
-  overflowX: 'auto',
-  direction: 'ltr',
-  selectors: { '&:focus-visible': { outline: `2px solid ${fallbackVar(vars.color.focus, `light-dark(${colors.blue[7]}, ${colors.blue[3]})`)}`, outlineOffset: '2px' } },
-}]);
+export const block = style([
+  surface,
+  {
+    display: 'block',
+    boxSizing: 'border-box',
+    maxWidth: '100%',
+    minWidth: 0,
+    margin: 0,
+    color: fallbackVar(vars.color.text, `light-dark(${colors.gray[9]}, ${colors.gray[0]})`),
+    fontFamily: codeFontFamily,
+    fontSize: 'inherit',
+    fontWeight: 'inherit',
+    fontStyle: 'inherit',
+    lineHeight: 'inherit',
+    letterSpacing: 'inherit',
+    textAlign: 'start',
+    textTransform: 'none',
+    whiteSpace: 'pre',
+    overflowWrap: 'normal',
+    wordBreak: 'normal',
+    tabSize: 2,
+    overflowX: 'auto',
+    direction: 'ltr',
+    selectors: {
+      '&:focus-visible': {
+        outline: `2px solid ${fallbackVar(vars.color.focus, `light-dark(${colors.blue[7]}, ${colors.blue[3]})`)}`,
+        outlineOffset: '2px',
+      },
+    },
+  },
+]);
 export const code = style({
   display: 'block',
   padding: 0,
@@ -63,41 +76,74 @@ export const paddings = styleVariants({
   custom: {},
 });
 
-
-export const copyRow = style([surface, {
-  boxSizing: 'border-box',
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0, 1fr) auto',
-  alignItems: 'start',
-  gap: '0.25em',
-  minWidth: 0,
-}]);
+export const wrapped = style({ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' });
+export const copyRow = style([
+  surface,
+  {
+    boxSizing: 'border-box',
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0,1fr) auto',
+    alignItems: 'center',
+    minInlineSize: 0,
+    maxInlineSize: '100%',
+  },
+]);
 
 export const embedded = style({
+  gridColumn: 1,
+  gridRow: 1,
   border: 0,
   backgroundColor: 'transparent',
+  boxShadow: 'none',
+  backdropFilter: 'none',
+  WebkitBackdropFilter: 'none',
+  borderRadius: 'inherit',
   minHeight: 0,
-  selectors: {
-    [`${copyRow} > &`]: { margin: 0, paddingRight: '0.125em' },
-  },
+  selectors: { [`${copyRow} > &`]: { margin: 0 } },
 });
-
-export const copyButton = style({
+export const singleCopy = style({ paddingInlineEnd: '.25em' });
+export const withHeader = style({
   selectors: {
     [`${copyRow} > &`]: {
-      marginBlockStart: 'calc(0.5em - 1px)',
-      marginInlineEnd: '0.25em',
+      gridColumn: '1 / -1',
+      gridRow: 2,
+      borderTop: rule,
+      borderStartStartRadius: 0,
+      borderStartEndRadius: 0,
     },
   },
 });
-
+export const sourcePadding = style({ padding: '.875em 1em' });
+export const caption = style({
+  gridColumn: 1,
+  gridRow: 1,
+  fontSize: '.8125em',
+  fontWeight: 550,
+  color: quiet,
+  padding: '.75em 1.125em',
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+});
+export const copyButton = style({
+  selectors: {
+    [`${copyRow} > &`]: {
+      gridColumn: 2,
+      gridRow: 1,
+      marginInlineEnd: '.25em',
+      minBlockSize: '2em',
+      minInlineSize: '2em',
+    },
+  },
+});
 export const compactCopyButton = style({
   selectors: {
     [`${copyRow} > &`]: {
       minHeight: 0,
-      paddingBlock: 0,
-      paddingInline: '0.375em',
-      marginBlockStart: '0.125em',
+      minBlockSize: '1.375em',
+      minInlineSize: '1.375em',
+      padding: 0,
+      marginInlineEnd: '.125em',
     },
   },
 });

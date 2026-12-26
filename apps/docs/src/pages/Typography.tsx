@@ -1,4 +1,4 @@
-import { Button, Card, Code, CodeBlock, Heading, Paragraph, Prose, Text, root, typography, unroot } from 'iu';
+import { Button, Card, Code, CodeBlock, Heading, Paragraph, Prose, Table, Text, root, typography, unroot } from 'iu';
 
 export function Typography() {
   return <section id="typography">
@@ -19,6 +19,19 @@ import '@fontsource-variable/noto-sans-kr';
 import '@fontsource-variable/noto-sans';
 import 'iu/styles.css';`} />
           </div>
+          <Heading as="h2">Type sizes</Heading>
+          <Table aria-label="Type sizes">
+            <thead><tr><th scope="col">Size</th><th scope="col">Heading</th><th scope="col">Body</th></tr></thead>
+            <tbody>
+              {(['xs','sm','md','lg','xl'] as const).map(size=>
+                <tr>
+                  <th scope="row"><Code>{size}</Code></th>
+                  <td><Heading as="h3" spacing="none" size={size}>Aa <span lang="ko">한글</span></Heading></td>
+                  <td><Text size={size}>Aa <span lang="ko">한글</span> 09</Text></td>
+                </tr>
+              )}
+            </tbody>
+          </Table>
           <Heading as="h2">Heading, Paragraph, and Text</Heading>
           <Paragraph>Use Heading and Paragraph for document spacing. Text renders a span by default and applies the same body sizes without adding margins.</Paragraph>
           <Card variant="glass" class={[root, 'demo']}>

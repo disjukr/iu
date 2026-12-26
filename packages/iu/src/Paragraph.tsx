@@ -1,6 +1,6 @@
 import { omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import { paragraphSpacing, textSizes, typographyElement } from './typography.css.js';
+import { paragraph, paragraphSpacing, textSizes, typographyElement } from './typography.css.js';
 
 export type ParagraphProps = Omit<JSX.IntrinsicElements['p'], 'class'> & {
   size?: keyof typeof textSizes;
@@ -8,6 +8,10 @@ export type ParagraphProps = Omit<JSX.IntrinsicElements['p'], 'class'> & {
 };
 
 export function Paragraph(props: ParagraphProps) {
-  return <p {...omit(props, 'size', 'class')}
-    class={[typographyElement, paragraphSpacing, textSizes[props.size ?? 'md'], props.class]} />;
+  return (
+    <p
+      {...omit(props, 'size', 'class')}
+      class={[typographyElement, paragraph, paragraphSpacing, textSizes[props.size ?? 'md'], props.class]}
+    />
+  );
 }

@@ -263,15 +263,17 @@ export const scroller = style([
   },
 ]);
 export const grid = style({ display: 'grid', gap: '.75em', minInlineSize: 0 });
-export const quote = style({
-  marginBlock: '.75em',
-  marginInline: '1em',
-  fontStyle: 'italic',
+export const quote=style({
+  maxInlineSize:'62ch',marginBlock:'1.25em',marginInline:'min(1.25em,5%)',fontSize:'1.0625em',
+  lineHeight:1.65,letterSpacing:'-.005em',textWrap:'pretty',overflowWrap:'anywhere',
+  selectors:{'&:lang(ko)':{wordBreak:'keep-all'},'&:first-child':{marginBlockStart:0},'&:last-child':{marginBlockEnd:0}},
 });
-export const mark = style({
-  color: colors.gray[9],
-  backgroundColor: colors.yellow[3],
-  paddingInline: '.125em',
+globalStyle(`${quote} > :is(footer,cite)`,{display:'block',fontStyle:'normal',fontSize:'.825em',color:quiet,marginBlockStart:'.625em'});
+export const mark=style({
+  color:colors.gray[9],backgroundColor:colors.yellow[2],borderRadius:'.1875em',
+  boxDecorationBreak:'clone',WebkitBoxDecorationBreak:'clone',
+  selectors:{'&[data-current]':{backgroundColor:colors.orange[3],boxShadow:`inset 0 -2px 0 ${colors.orange[8]}`}},
+  '@media':{[allowed]:{transition:feedback},'(forced-colors: active)':{backgroundColor:'Highlight',color:'HighlightText',forcedColorAdjust:'none'}},
 });
 export const key = style({
   display: 'inline-flex', alignItems: 'center', justifyContent: 'center', verticalAlign: '.07em',

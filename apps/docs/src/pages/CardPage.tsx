@@ -41,7 +41,7 @@ export function CardPage() {
           <Card as="a" variant="glass" aria-label="Read the typography guide" href="#/typography">
             <Stack direction="row" justify="space-between" align="center" gap="1em">
               <Stack gap=".125em">
-                <Heading as="h3" size="sm">
+                <Heading as="h3" size="sm" spacing="none">
                   Typography guide
                 </Heading>
                 <Text size="sm">Text sizes, weights and line spacing</Text>

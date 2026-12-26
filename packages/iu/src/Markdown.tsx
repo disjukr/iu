@@ -1,8 +1,9 @@
+import { For, createMemo } from 'solid-js';
 import { safeUrl } from './safeUrl.js';
 import { Lexer, type Token, type Tokens } from 'marked';
 import type { JSX } from '@solidjs/web';
 import { Code } from './Code.js';
-import { CodeBlock } from './CodeBlock.js';
+import { CodeBlock, type CodeBlockLanguage } from './CodeBlock.js';
 import { Link, Quote } from './Content.js';
 import { Heading } from './Heading.js';
 import { Prose } from './Prose.js';
@@ -17,6 +18,20 @@ export type MarkdownProps = Omit<Box, 'children'> & {
     heading?: (level: number, content: JSX.Element) => JSX.Element;
   };
 };
+const languages = new Map<string, CodeBlockLanguage>([
+  ['tsx', 'tsx'],
+  ['ts', 'typescript'],
+  ['typescript', 'typescript'],
+  ['js', 'javascript'],
+  ['javascript', 'javascript'],
+  ['json', 'json'],
+  ['css', 'css'],
+  ['html', 'html'],
+  ['sh', 'shellscript'],
+  ['shell', 'shellscript'],
+  ['bash', 'shellscript'],
+  ['shellscript', 'shellscript'],
+]);
 export function Markdown(p: MarkdownProps) {
   function render(tokens: Token[], depth = 0): JSX.Element {
     if (depth > 50) return tokens.map((t) => t.raw).join('');
@@ -49,7 +64,10 @@ export function Markdown(p: MarkdownProps) {
           return p.components?.code ? (
             p.components.code(token.text, token.lang)
           ) : (
-            <CodeBlock language="text" code={token.text} />
+            <CodeBlock
+              language={languages.get((token.lang ?? '').split(/\s/)[0].toLowerCase()) ?? 'text'}
+              code={token.text}
+            />
           );
         case 'link': {
           const body = nested(token.tokens);
@@ -70,7 +88,12 @@ export function Markdown(p: MarkdownProps) {
           return p.components?.heading ? (
             p.components.heading(level, body)
           ) : (
-            <Heading as={(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const)[level - 1]}>{body}</Heading>
+            <Heading
+              size={level === 1 ? 'lg' : level === 2 ? 'md' : level === 3 ? 'sm' : 'xs'}
+              as={(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const)[level - 1]}
+            >
+              {body}
+            </Heading>
           );
         }
         case 'list': {
@@ -90,7 +113,9 @@ export function Markdown(p: MarkdownProps) {
               <thead>
                 <tr>
                   {table.header.map((c) => (
-                    <th scope="col">{nested(c.tokens)}</th>
+                    <th scope="col" style={{ 'text-align': c.align ?? undefined }}>
+                      {nested(c.tokens)}
+                    </th>
                   ))}
                 </tr>
               </thead>
@@ -98,7 +123,7 @@ export function Markdown(p: MarkdownProps) {
                 {table.rows.map((row) => (
                   <tr>
                     {row.map((c) => (
-                      <td>{nested(c.tokens)}</td>
+                      <td style={{ 'text-align': c.align ?? undefined }}>{nested(c.tokens)}</td>
                     ))}
                   </tr>
                 ))}
@@ -111,16 +136,24 @@ export function Markdown(p: MarkdownProps) {
       }
     });
   }
-  function parse(text: string) {
+  function parse(text: string): Token[] {
     try {
       return new Lexer({ gfm: true }).lex(text);
     } catch {
       return [{ type: 'text', raw: text, text }];
     }
   }
+  // Keep completed blocks mounted while the next one streams. A reference
+  // definition may change previously parsed links without changing their raw text.
+  const blocks = createMemo<Token[]>((previous) =>
+    parse(p.source).map((token, index) => {
+      const old = previous?.[index];
+      return old && old.raw === token.raw && JSON.stringify(old) === JSON.stringify(token) ? old : token;
+    }),
+  );
   return (
     <Prose class={p.class} id={p.id} dir={p.dir}>
-      {render(parse(p.source))}
+      <For each={blocks()}>{(token) => render([token])}</For>
     </Prose>
   );
 }

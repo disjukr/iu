@@ -1,7 +1,17 @@
 import { style, styleVariants } from '@vanilla-extract/css';
+import { quiet } from './material.js';
 import { typography } from './tokens.js';
 
-export const typographyElement = style({ margin: 0 });
+export const typographyElement = style({
+  margin: 0,
+  overflowWrap: 'anywhere',
+  minInlineSize: 0,
+  selectors: { '&:lang(ko)': { wordBreak: 'keep-all' } },
+});
+export const subtle = style({ color: quiet });
+export const numbers = style({ fontVariantNumeric: 'tabular-nums' });
+export const title = style({ textWrap: 'balance' });
+export const paragraph = style({ maxInlineSize: '70ch', textWrap: 'pretty' });
 
 export const headingMargins = { marginBlockStart: '1em', marginBlockEnd: '0.5em' };
 export const paragraphMargins = { marginBlockStart: 0, marginBlockEnd: '0.5em' };
@@ -20,9 +30,9 @@ export const paragraphSpacing = style({
 export const headingPresets = {
   xs: { fontSize: '1rem', lineHeight: 1.4, letterSpacing: 'normal', fontWeight: 600 },
   sm: { fontSize: '1.25rem', lineHeight: 1.35, letterSpacing: '-0.01em', fontWeight: 600 },
-  md: { fontSize: '1.5rem', lineHeight: 1.3, letterSpacing: '-0.015em', fontWeight: 600 },
-  lg: { fontSize: '2rem', lineHeight: 1.25, letterSpacing: '-0.02em', fontWeight: 600 },
-  xl: { fontSize: '2.5rem', lineHeight: 1.2, letterSpacing: '-0.025em', fontWeight: 600 },
+  md: { fontSize: '1.5rem', lineHeight: 1.3, letterSpacing: '-0.02em', fontWeight: 625 },
+  lg: { fontSize: '2rem', lineHeight: 1.25, letterSpacing: '-0.025em', fontWeight: 640 },
+  xl: { fontSize: '2.5rem', lineHeight: 1.2, letterSpacing: '-0.03em', fontWeight: 650 },
 };
 
 const textMetrics = { lineHeight: typography.lineHeight, letterSpacing: 'normal' };

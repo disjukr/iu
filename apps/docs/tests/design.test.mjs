@@ -1003,6 +1003,66 @@ test('component design in real layouts', async (t) => {
       await expect(area).not.toHaveAttribute('data-below', '');
     });
 
+    await t.test('reading width and match positions are stable across Korean and Latin text', async () => {
+      await open('heading');
+      await expect(sample.locator('h3')).toHaveCSS('word-break', 'keep-all');
+      await expect(sample.locator('h3')).toHaveCSS('text-wrap-style', 'balance');
+      await open('code');
+      const sentence = sample.locator('p').first();
+      assert.ok(
+        await sentence.evaluate(
+          (p) => Math.abs(p.getBoundingClientRect().height - parseFloat(getComputedStyle(p).lineHeight)) < 1,
+        ),
+      );
+      assert.ok(await sample.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+      await open('highlight');
+      const marks = sample.locator('mark');
+      const positions = () =>
+        marks.evaluateAll((items) =>
+          items.map((el) => {
+            const { x, y, width, height } = el.getBoundingClientRect();
+            return [x, y, width, height];
+          }),
+        );
+      const before = await positions();
+      await expect(marks.first()).toHaveAttribute('data-current', '');
+      await sample.getByRole('button', { name: 'Next match' }).click();
+      await expect(sample.locator('mark[data-current]')).toHaveCount(1);
+      await expect(marks.nth(1)).toHaveAttribute('data-current', '');
+      assert.deepEqual(await positions(), before);
+    });
+
+    await t.test('soft wrapping preserves source text and leaves a separate copy target', async () => {
+      await open('code-block');
+      const pre = sample.locator('pre');
+      const source = await pre.textContent();
+      assert.ok(await pre.evaluate((el) => el.scrollWidth > el.clientWidth));
+      await sample.getByLabel('Wrap long lines').click();
+      await expect(pre).toHaveCSS('white-space', 'pre-wrap');
+      assert.ok(
+        await pre.evaluate(
+          (el) =>
+            el.scrollWidth <= el.clientWidth + 1 &&
+            el.parentElement.querySelector('button').getBoundingClientRect().bottom <=
+              el.getBoundingClientRect().top,
+        ),
+      );
+      assert.equal(await pre.textContent(), source);
+    });
+
+    await t.test('finishing a Markdown fence keeps earlier paragraphs and table alignment', async () => {
+      await open('markdown');
+      await expect(sample.getByRole('cell', { name: '24 MB' })).toHaveCSS('text-align', 'right');
+      const first = sample.locator('p').first();
+      await first.evaluate((el) => (el.dataset.mounted = 'original'));
+      await sample.getByRole('button', { name: 'Finish code block' }).click();
+      await expect(sample.locator('pre')).toContainText('play(track)');
+      await expect(first).toHaveAttribute('data-mounted', 'original');
+      await sample.getByRole('button', { name: 'Reset' }).click();
+      await expect(sample.locator('pre')).not.toContainText('play(track)');
+      await expect(first).toHaveAttribute('data-mounted', 'original');
+    });
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();
