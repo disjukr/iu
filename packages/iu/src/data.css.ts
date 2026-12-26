@@ -122,6 +122,9 @@ export const count = style({
   fontWeight: 550,
   fontVariantNumeric: 'tabular-nums',
 });
+// Only horizontal overflow belongs to the table. Vertical drags and wheel
+// events over a row must still scroll the surrounding list or page.
+export const tableScroller = style([scroller, { overscrollBehaviorY: 'auto' }]);
 export const table = style({
   width: '100%',
   borderCollapse: 'separate',

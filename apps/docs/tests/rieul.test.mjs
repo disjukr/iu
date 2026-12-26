@@ -263,6 +263,23 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       },
     );
 
+    await t.test('a wheel over file cells scrolls the list and dismisses the context menu', async () => {
+      await page.setViewportSize({ width: 550, height: 345 });
+      try {
+        await screen('files');
+        const list = page.locator('.r-dir-table');
+        await button('Print proofs').click({ button: 'right' });
+        await expect(role('menu', 'Print proofs')).toBeVisible();
+        await button('Exports').hover();
+        await page.mouse.wheel(0, 90);
+        await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+        await expect(page.getByRole('menu')).toHaveCount(0);
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+      } finally {
+        await page.setViewportSize({ width: 1280, height: 820 });
+      }
+    });
+
     await t.test(
       'folder context actions keep their place near the viewport edge and respect Trash',
       async () => {

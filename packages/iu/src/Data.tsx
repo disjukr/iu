@@ -18,7 +18,7 @@ import * as motion from './motion.css.js';
 export type TableProps = JSX.IntrinsicElements['table'] & { caption?: JSX.Element; density?: Density };
 export function Table(p: TableProps) {
   return (
-    <div class={s.scroller} data-density={p.density}>
+    <div class={d.tableScroller} data-density={p.density}>
       <table {...omit(p, 'class', 'children', 'caption', 'density')} class={[d.table, p.class]}>
         {p.caption && <caption>{p.caption}</caption>}
         {p.children}
