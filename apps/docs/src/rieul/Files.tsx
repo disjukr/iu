@@ -2,10 +2,12 @@ import { For, Show, createMemo, createSignal, onSettled, untrack } from 'solid-j
 import {
   AlertDialog,
   Button,
+  ContextMenu,
   CopyButton,
   Dialog,
   Drawer,
   Input,
+  type MenuAnchor,
   SearchField,
   Splitter,
   Table,
@@ -59,7 +61,8 @@ export function Files(p: PanelProps) {
   );
   const [inspect, show] = createSignal(true),
     [detail, details] = createSignal(false);
-  const [menu, openMenu] = createSignal(false);
+  const [menu, setMenu] = createSignal<MenuAnchor>();
+  const [menuFile, setMenuFile] = createSignal<Entry>();
   const [rename, edit] = createSignal(initial.page === 'rename');
   const [name, write] = createSignal(untrack(() => get(selected())?.name ?? ''));
   const [search, find] = createSignal(false),
@@ -116,7 +119,7 @@ export function Files(p: PanelProps) {
     filter('');
     find(false);
     confirm(undefined);
-    openMenu(false);
+    setMenu(undefined);
   }
   function pathKey(e: KeyboardEvent & { currentTarget: HTMLInputElement }) {
     if (e.isComposing || e.keyCode === 229 || (e.key !== 'Enter' && e.key !== 'Escape')) return;
@@ -137,12 +140,10 @@ export function Files(p: PanelProps) {
   function open(entry: Entry, fresh = false) {
     if (fresh) {
       ws.open(host, 'files', { key: entry.id, fresh: true });
-      openMenu(false);
       details(false);
     } else navigate(entry.id);
   }
   function startRename(entry: Entry) {
-    openMenu(false);
     details(false);
     select(entry.id);
     write(entry.name);
@@ -175,18 +176,29 @@ export function Files(p: PanelProps) {
       action('Open', 'right', () => open(entry)),
       action('Open in new tab', 'add', () => open(entry, true)),
       ...(!trash() ? [action('Rename', 'edit', () => startRename(entry))] : []),
-      action('Properties', 'info', () => {
-        openMenu(false);
-        details(true);
-      }),
+      action('Properties', 'info', () => details(true)),
     ];
+  }
+  function locations() {
+    return [
+      action('Home', 'home', () => navigate('home')),
+      action('Root', 'root', () => navigate('root')),
+      action('Trash', 'trash', () => navigate('trash')),
+    ];
+  }
+  function openMenu(element: HTMLElement, file?: Entry, event?: MouseEvent) {
+    event?.preventDefault();
+    event?.stopPropagation();
+    if (file) select(file.id);
+    setMenuFile(file);
+    setMenu({ element, point: event && { x: event.clientX, y: event.clientY } });
   }
   function pick(entry: Entry) {
     select(entry.id);
     if (narrow()) details(true);
   }
-  function key(e: KeyboardEvent, file: Entry) {
-    if (e.isComposing) return;
+  function key(e: KeyboardEvent & { currentTarget: HTMLButtonElement }, file: Entry) {
+    if (e.isComposing || e.keyCode === 229) return;
     const rows = listing(),
       index = rows.indexOf(file);
     const target =
@@ -202,7 +214,7 @@ export function Files(p: PanelProps) {
     if (target !== undefined && rows[target]) {
       e.preventDefault();
       select(rows[target].id);
-      (e.currentTarget as HTMLElement)
+      e.currentTarget
         .closest('table')
         ?.querySelectorAll<HTMLButtonElement>('tbody button.r-filename')
         [target]?.focus();
@@ -214,8 +226,8 @@ export function Files(p: PanelProps) {
       open(file);
     } else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) {
       e.preventDefault();
-      select(file.id);
-      openMenu(true);
+      e.stopPropagation();
+      openMenu(e.currentTarget, file);
     }
   }
   function inspector() {
@@ -289,7 +301,12 @@ export function Files(p: PanelProps) {
   }
   function table() {
     return (
-      <div class="r-dir-table">
+      <div
+        class="r-dir-table"
+        tabindex={-1}
+        onContextMenu={(e) => openMenu(e.currentTarget, undefined, e)}
+        onScroll={() => setMenu(undefined)}
+      >
         <Table aria-label={trash() ? 'Trash' : 'Files'} class="r-table">
           <thead>
             <tr>
@@ -326,16 +343,16 @@ export function Files(p: PanelProps) {
                   data-selected={selected() === file().id || undefined}
                   onClick={() => pick(file())}
                   onDblClick={() => !narrow() && open(file())}
-                  onContextMenu={(e) => {
-                    e.preventDefault();
-                    select(file().id);
-                    openMenu(true);
-                  }}
+                  onContextMenu={(e) =>
+                    openMenu(e.currentTarget.querySelector<HTMLButtonElement>('.r-filename')!, file(), e)
+                  }
                 >
                   <td data-column="name">
                     <button
                       type="button"
                       class="r-filename"
+                      aria-haspopup="menu"
+                      aria-keyshortcuts={trash() ? 'Shift+F10' : 'Shift+F10 F2'}
                       aria-pressed={file().id === selected() ? 'true' : 'false'}
                       title={file().name}
                       onKeyDown={(e) => key(e, file())}
@@ -460,15 +477,7 @@ export function Files(p: PanelProps) {
               pressed={!narrow() && inspect()}
               onClick={() => (narrow() ? details(true) : show(!inspect()))}
             />
-            <More
-              label="File actions"
-              actions={[
-                ...(choice() ? more(choice()!) : []),
-                action('Home', 'home', () => navigate('home')),
-                action('Root', 'root', () => navigate('root')),
-                action('Trash', 'trash', () => navigate('trash')),
-              ]}
-            />
+            <More label="File actions" actions={[...(choice() ? more(choice()!) : []), ...locations()]} />
           </>
         )}
       </div>
@@ -518,18 +527,12 @@ export function Files(p: PanelProps) {
       <Drawer title="Properties" open={detail()} onOpenChange={details} edge="auto">
         {detail() && inspector()}
       </Drawer>
-      <Dialog title={choice()?.name ?? 'File actions'} open={menu()} onOpenChange={openMenu}>
-        {menu() && choice() && (
-          <For each={more(choice()!)}>
-            {(item) => (
-              <button type="button" class="r-row" onClick={item.onSelect}>
-                {item.icon}
-                {item.label}
-              </button>
-            )}
-          </For>
-        )}
-      </Dialog>
+      <ContextMenu
+        label={menuFile()?.name ?? 'Folder actions'}
+        anchor={menu()}
+        onClose={() => setMenu(undefined)}
+        actions={menuFile() ? more(menuFile()!) : locations()}
+      />
       <Dialog
         title="Rename"
         open={rename()}

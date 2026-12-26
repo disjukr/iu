@@ -207,6 +207,92 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       },
     );
 
+    await t.test(
+      'file context actions follow the pointer and the keyboard target without a modal',
+      async () => {
+        await screen('files');
+        const file = button('Courtyard.svg');
+        const popup = role('menu', 'Courtyard.svg');
+        const modified = page.locator('tr').filter({ has: file }).locator('td[data-column=modified]');
+        const cell = await modified.boundingBox();
+        const x = Math.round(cell.x + cell.width / 2);
+        const y = Math.round(cell.y + cell.height / 2);
+        await page.mouse.click(x, y, { button: 'right' });
+        await expect(file).toHaveAttribute('aria-pressed', 'true');
+        await expect(menu('Open')).toBeFocused();
+        await expect(page.locator('dialog[open]')).toHaveCount(0);
+        await sameHeight(popup, '[role=menuitem]', 28);
+        const near = async (left, top) => {
+          await expect
+            .poll(async () => {
+              const rect = await popup.boundingBox();
+              return Math.abs(rect.x - left) < 2 && rect.y >= top && rect.y - top < 10;
+            })
+            .toBe(true);
+        };
+        await near(x, y);
+        await page.keyboard.press('Escape');
+        await expect(file).toBeFocused();
+
+        await file.press('Shift+F10');
+        await expect(menu('Open')).toBeFocused();
+        const row = await file.boundingBox();
+        await near(row.x, row.y + row.height);
+        await page.keyboard.press('r');
+        await expect(menu('Rename')).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(popup).toBeHidden();
+        await expect(field('File name')).toHaveValue('Courtyard.svg');
+        await field('File name').fill('Not saved.svg');
+        await page.mouse.click(5, 5);
+        await expect(file).toBeFocused();
+        await expect(button('Not saved.svg')).toHaveCount(0);
+
+        await file.click({ button: 'right' });
+        await expect(popup).toBeVisible();
+        await button('Crossing.svg').click({ button: 'right' });
+        await expect(role('menu', 'Crossing.svg')).toBeVisible();
+        await expect(page.getByRole('menu')).toHaveCount(1);
+        await button('Crossing.svg').click();
+        await expect(page.getByRole('menu')).toHaveCount(0);
+        await file.press('ContextMenu');
+        await menu('Open in new tab').click();
+        await expect(tab('Courtyard.svg')).toHaveAttribute('aria-selected', 'true');
+        await tab('Field notes').click();
+        await expect(file).toHaveAttribute('aria-pressed', 'true');
+      },
+    );
+
+    await t.test(
+      'folder context actions keep their place near the viewport edge and respect Trash',
+      async () => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        try {
+          await screen('files');
+          const list = await page.locator('.r-dir-table').boundingBox();
+          await page.mouse.click(list.x + list.width - 8, list.y + list.height - 8, { button: 'right' });
+          const popup = role('menu', 'Folder actions');
+          await expect(popup).toBeInViewport({ ratio: 1 });
+          await expect(menu('Rename')).toHaveCount(0);
+          await menu('Trash').click();
+          const file = button('Prices.txt');
+          await file.click({ button: 'right' });
+          await expect(role('menu', 'Prices.txt')).toBeVisible();
+          await expect(page.locator('dialog[open]')).toHaveCount(0);
+          await expect(menu('Rename')).toHaveCount(0);
+          await menu('Properties').click();
+          const drawer = role('dialog', 'Properties');
+          await expect(drawer).toContainText('Prices.txt');
+          await expect(page.getByRole('menu')).toHaveCount(0);
+          await page.mouse.click(5, 5);
+          await expect(drawer).toBeHidden();
+          await expect(file).toBeFocused();
+        } finally {
+          await page.setViewportSize({ width: 1280, height: 820 });
+        }
+      },
+    );
+
     await t.test('register, pair, rename and remove a machine', async () => {
       await screen('empty');
       await button('Add machine').first().click();
