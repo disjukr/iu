@@ -203,6 +203,8 @@ test('component motion', async (t) => {
             await button(label).click();
             await expect(demo.getByRole('group')).toHaveCount(1);
             await expect(demo.getByRole('group')).toHaveAccessibleName(to + 1 + ' of 3');
+            await expect(demo.getByRole('status')).toHaveText(to + 1 + ' / 3');
+            await expect(demo.getByRole('status')).toHaveCSS('direction', 'ltr');
             await expect(slides.nth(from)).toHaveAttribute('inert', '');
             await moved(slides.nth(to), 'animation', to === 0 ? 2 : 1);
             await moved(slides.nth(from), 'translate');
@@ -241,6 +243,7 @@ test('component motion', async (t) => {
         await demo.evaluate((el, direction) => {
           el.dir = direction;
         }, dir);
+        await expect(demo.getByText('-2', { exact: true })).toHaveCSS('direction', 'ltr');
         const [positive, negative] = await bars.evaluateAll(
           (elements, direction) =>
             elements.map((el, index) => {

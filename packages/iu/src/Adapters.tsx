@@ -61,7 +61,9 @@ export function Chart(p: ChartProps) {
   });
   return (
     <figure class={s.stack}>
-      <figcaption>{p.label}</figcaption>
+      <figcaption>
+        <bdi>{p.label}</bdi>
+      </figcaption>
       {p.render ? <div aria-hidden="true">{p.render(p.data)}</div> : null}
       <dl
         class={p.render ? s.hidden : s.chart}
@@ -82,7 +84,7 @@ export function Chart(p: ChartProps) {
                     )}
                   </span>
                 )}
-                {Number.isFinite(d().value) ? d().value : '—'}
+                <bdi dir="ltr">{Number.isFinite(d().value) ? d().value : '—'}</bdi>
               </dd>
             </div>
           )}

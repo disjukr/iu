@@ -242,7 +242,7 @@ export function Carousel(p: CarouselProps) {
         <Button disabled={p.disabled || last() < 1 || (!p.loop && !index())} onClick={() => go(-1)}>
           Previous
         </Button>
-        <span role="status">
+        <span role="status" dir="ltr">
           {last() < 0 ? 0 : index() + 1} / {p.slides.length}
         </span>
         <Button disabled={p.disabled || last() < 1 || (!p.loop && index() === last())} onClick={() => go(1)}>
