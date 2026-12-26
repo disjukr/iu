@@ -212,6 +212,7 @@ test('component motion', async (t) => {
       await settle(demo);
       await button('Zoom in').click();
       const image = demo.getByRole('img');
+      await expect(image).toHaveJSProperty('draggable', false);
       await moved(image, 'scale');
       await expect(image).toHaveCSS('scale', '1.5');
       const rect = await demo.getByRole('group', { name: 'Image viewport' }).boundingBox();
@@ -219,15 +220,18 @@ test('component motion', async (t) => {
         y = Math.round(rect.y + rect.height / 2);
       await page.mouse.move(x, y);
       await page.mouse.down();
-      await page.mouse.move(x + 32, y + 12);
-      assert.deepEqual(
-        await image.evaluate((el) => [
-          getComputedStyle(el).translate,
-          el.getAnimations().map((animation) => animation.transitionProperty),
-        ]),
-        ['32px 12px', []],
-      );
-      await page.mouse.up();
+      try {
+        await page.mouse.move(x + 32, y + 12);
+        assert.deepEqual(
+          await image.evaluate((el) => [
+            getComputedStyle(el).translate,
+            el.getAnimations().map((animation) => animation.transitionProperty),
+          ]),
+          ['32px 12px', []],
+        );
+      } finally {
+        await page.mouse.up();
+      }
       await button('Next').click();
       await expect(image).toHaveAccessibleName('Evening');
       await moved(image, 'opacity');

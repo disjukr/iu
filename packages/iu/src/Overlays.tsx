@@ -128,7 +128,11 @@ function Surface(p: SurfaceProps) {
           aria-haspopup="dialog"
           aria-expanded={aria(open() && !p.disabled)}
           aria-controls={p.id ?? id}
-          onClick={() => set(true)}
+          onClick={(event) => {
+            // A pointer click in WebKit can leave focus on a parent instead.
+            event.currentTarget.focus({ preventScroll: true });
+            set(true);
+          }}
         >
           {p.trigger}
         </Button>

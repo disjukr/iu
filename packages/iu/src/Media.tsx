@@ -60,7 +60,7 @@ export function ImageViewer(p: ImageViewerProps) {
               <Image
                 {...image}
                 class={motion.zoomable}
-                draggable={false}
+                draggable="false"
                 style={{
                   display: 'block',
                   width: '100%',
@@ -147,7 +147,7 @@ export function ImageCropper(p: ImageCropperProps) {
           alt={p.alt}
           width={p.width}
           height={p.height}
-          draggable={false}
+          draggable="false"
           style={{ display: 'block', width: '100%', height: 'auto' }}
           onLoad={updateSize}
           onError={updateSize}
