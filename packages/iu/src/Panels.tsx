@@ -1,4 +1,4 @@
-import { createSignal, createEffect, createUniqueId } from 'solid-js';
+import { createSignal, createEffect, createUniqueId, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { Button } from './Button.js';
 import { Floating } from './Floating.js';
@@ -168,16 +168,21 @@ export function Tour(p: TourProps) {
   const current = () => p.steps[index()],
     id = 'iu-tour-' + createUniqueId();
   let trigger: HTMLButtonElement;
+  let advance: HTMLButtonElement;
   function close() {
     set(false);
     trigger.focus();
   }
   createEffect(
-    () => open() && current()?.target,
+    () => open() && !p.disabled && current()?.target,
     (selector) => {
-      if (!selector) return;
+      if (!selector) {
+        ref(undefined);
+        return;
+      }
       const el = document.querySelector<HTMLElement>(selector);
       if (!el) {
+        ref(undefined);
         close();
         return;
       }
@@ -206,21 +211,32 @@ export function Tour(p: TourProps) {
       </Button>
       <Floating
         anchor={anchor()}
-        open={open()}
+        open={open() && !p.disabled && !!anchor()}
         close={close}
         id={id}
         role="dialog"
         label={current()?.title ?? 'Tour'}
-        focus
+        focus={() => advance}
       >
         <div class={s.stack}>
-          <strong>{current()?.title}</strong>
-          {current()?.content}
+          <div aria-live="polite">
+            <Show when={current()} keyed>
+              {(step) => (
+                <div class={[s.stack, motion.enter]}>
+                  <strong>{step.title}</strong>
+                  {step.content}
+                </div>
+              )}
+            </Show>
+          </div>
           <div class={s.row}>
             <Button disabled={!index()} onClick={() => go(index() - 1)}>
               Back
             </Button>
             <Button
+              ref={(el) => {
+                advance = el;
+              }}
               onClick={() => {
                 if (index() === p.steps.length - 1) {
                   p.onFinish?.();

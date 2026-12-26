@@ -17,7 +17,7 @@ type FloatingProps = {
   role: JSX.HTMLAttributes<HTMLDivElement>['role'];
   label: string;
   placement?: Placement;
-  focus?: boolean | 'last';
+  focus?: boolean | 'last' | (() => HTMLElement | undefined);
   point?: { x: number; y: number };
   onEnter?: () => void;
   onLeave?: () => void;
@@ -66,16 +66,22 @@ export function Floating(p: FloatingProps) {
         if (e.key === 'Escape' && layers.at(-1) === node) {
           e.preventDefault();
           e.stopImmediatePropagation();
+          const previous = doc.activeElement;
           p.close();
-          anchor!.focus();
+          // A tour can return focus to a separate trigger, outside its anchor.
+          if (doc.activeElement === previous) anchor!.focus();
         }
       }
       doc.addEventListener('pointerdown', outside, true);
       doc.addEventListener('focusin', outside, true);
       doc.addEventListener('keydown', key, true);
       if (p.focus) {
-        const items = node.querySelectorAll<HTMLElement>(focusable);
-        const initial = items[p.focus === 'last' ? items.length - 1 : 0];
+        const initial =
+          typeof p.focus === 'function'
+            ? p.focus()
+            : p.focus === 'last'
+              ? Array.from(node.querySelectorAll<HTMLElement>(focusable)).at(-1)
+              : node.querySelector<HTMLElement>(focusable);
         (initial ?? node).focus({ preventScroll: true });
         if (p.focus === 'last') initial?.scrollIntoView({ block: 'nearest' });
       }

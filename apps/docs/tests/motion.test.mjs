@@ -97,6 +97,31 @@ test('component motion', async (t) => {
       await expect(popup.locator('a')).toHaveCount(0);
     });
 
+    await t.test('tour steps reveal new instructions and keep Enter on the forward action', async () => {
+      await visit('tour');
+      const start = button('Start tour');
+      const target = demo.locator('#tour-end');
+      await target.evaluate((el) => {
+        el.tabIndex = 0;
+      });
+      await start.press('Enter');
+      await expect(button('Next')).toBeFocused();
+      await page.keyboard.press('Enter');
+      const panel = demo.getByRole('dialog', { name: 'Activity' });
+      await moved(panel.locator('[aria-live] > div'), 'opacity');
+      await expect(button('Finish')).toBeFocused();
+      await page.keyboard.press('Escape');
+      await expect(start).toBeFocused();
+      await expect(target).toHaveCSS('outline-style', 'none');
+      await start.press('Enter');
+      await expect(button('Next')).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(button('Finish')).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(start).toBeFocused();
+      await expect(demo.locator('[popover]')).toBeHidden();
+    });
+
     await t.test('speed dial opens from the trigger and stays usable during motion', async () => {
       await visit('speed-dial');
       const trigger = button('Actions');
@@ -465,6 +490,7 @@ test('component motion', async (t) => {
         ['collapsible', 'Details'],
         ['popover', 'Shortcuts'],
         ['speed-dial', 'Actions'],
+        ['tour', 'Start tour'],
         ['editable', 'Rename New project'],
         ['indicator'],
         ['transfer-list'],
