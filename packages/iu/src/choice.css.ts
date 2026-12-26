@@ -1,3 +1,4 @@
+import { compactStyle } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { alpha } from './color.js';
 import { colors } from './tokens.js';
@@ -279,4 +280,17 @@ globalStyle(`${tags} > input[type=text]`, {
   inlineSize: 'auto',
   padding: '.125em .25em',
   minBlockSize: '1.75em',
+});
+
+compactStyle(toolbar, { gap: '.125em', padding: '.125em', borderRadius: '.5625em' });
+compactStyle(`${toolbar} > :is(button, a[href])`, {
+  minBlockSize: 'max(28px, 1.75em)',
+  padding: '0 .5em',
+  borderRadius: '.375em',
+  '@media': { '(pointer: coarse)': { minBlockSize: '36px' } },
+});
+compactStyle(`${toolbar} > [aria-label]:has(> svg:only-child)`, {
+  minInlineSize: 'max(28px, 1.75em)',
+  paddingInline: '.1875em',
+  '@media': { '(pointer: coarse)': { minInlineSize: '36px' } },
 });

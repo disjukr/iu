@@ -1,3 +1,4 @@
+import { compactStyle } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { colors } from './tokens.js';
 import { vars } from './root.css.js';
@@ -184,3 +185,19 @@ export const path = style([
   { color: quiet, gap: '.25em', fontSize: '.875em', overflowWrap: 'anywhere' },
 ]);
 rtlStyle(`${path} > svg`, { transform: 'scaleX(-1)' });
+
+compactStyle(tree, { gap: 0, padding: '.125em' });
+compactStyle(treeRow, {
+  minBlockSize: 'max(24px, 1.7em)',
+  fontSize: '.875em',
+  paddingBlock: 0,
+  paddingInlineEnd: '.375em',
+  borderRadius: '.3125em',
+  '@media': { '(pointer: coarse)': { minBlockSize: '36px' } },
+});
+compactStyle(`${treeRow} > ${treeExpander}`, {
+  inlineSize: 'max(24px, 1.7em)',
+  blockSize: 'max(24px, 1.7em)',
+  marginBlock: '-1px',
+  '@media': { '(pointer: coarse)': { inlineSize: '32px', blockSize: '32px' } },
+});

@@ -15,6 +15,7 @@ import {
   state,
   move,
   toggle,
+  type Density,
   type ValueProps,
   type Option,
   type Box,
@@ -133,13 +134,14 @@ export function SegmentedControl(p: SegmentedControlProps) {
     </div>
   );
 }
-export type ToolbarProps = Box & { label: string; orientation?: 'horizontal' | 'vertical' };
+export type ToolbarProps = Box & { label: string; orientation?: 'horizontal' | 'vertical'; density?: Density };
 export function Toolbar(p: ToolbarProps) {
   return (
     <div
       id={p.id}
       dir={p.dir}
       class={[c.toolbar, p.class]}
+      data-density={p.density}
       role="toolbar"
       aria-label={p.label}
       aria-orientation={p.orientation ?? 'horizontal'}

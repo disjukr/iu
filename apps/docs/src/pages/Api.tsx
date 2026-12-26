@@ -5,6 +5,7 @@ export function Api() {
           <Heading as="h1" size="xl">API reference</Heading>
           <div class="table-scroll"><table><thead><tr><th>Export</th><th>Purpose</th></tr></thead><tbody>{[
             ['root / unroot', 'Start or stop the scoped reset and inherited defaults'],
+            ['Density', 'Set data-density="compact" on the root or a region. Use "normal" to reset it.'],
             ['Button', 'Native button with variant and padding options'],
             ['CopyButton', 'Copy text with accessible feedback'],
             ['Tooltip', 'Supplementary descriptions on hover and focus'],

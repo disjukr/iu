@@ -10,7 +10,7 @@ import { Button } from './Button.js';
 import { Floating } from './Floating.js';
 import { Icon } from './Icon.js';
 import { Dialog } from './Overlays.js';
-import { aria, disclosure, move, rtl, type Action, type OpenProps } from './state.js';
+import { aria, disclosure, move, rtl, type Action, type Density, type OpenProps } from './state.js';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
 export type MenuButtonProps = OpenProps & { label: string; actions: readonly Action[] };
@@ -208,7 +208,7 @@ export function MenuButton(p: MenuButtonProps) {
 export function ContextMenu(p: ContextMenuProps) {
   return <Actions {...p} context />;
 }
-export type MenubarProps = { label: string; menus: readonly MenuButtonProps[] };
+export type MenubarProps = { label: string; menus: readonly MenuButtonProps[]; density?: Density };
 export function Menubar(p: MenubarProps) {
   const [index, setIndex] = createSignal(0);
   const active = () =>
@@ -216,6 +216,7 @@ export function Menubar(p: MenubarProps) {
   return (
     <div
       class={m.bar}
+      data-density={p.density}
       role="menubar"
       aria-label={p.label}
       onKeyDown={(e) => move(e, e.currentTarget, ':scope > button', 'x')}

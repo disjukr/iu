@@ -34,7 +34,7 @@ export { Switch } from './Switch.js';
 export type { SwitchProps } from './Switch.js';
 export { Input } from './Input.js';
 export type { InputProps } from './Input.js';
-export type { Box, ValueProps, OpenProps, Option, Action } from './state.js';
+export type { Box, ValueProps, OpenProps, Option, Action, Density } from './state.js';
 export * from './Layout.js';
 export * from './Content.js';
 export * from './Feedback.js';

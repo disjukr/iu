@@ -8,11 +8,12 @@ import { Input } from './Input.js';
 import { Button } from './Button.js';
 import { Floating } from './Floating.js';
 import { Select, type Selection } from './Select.js';
-import { state, aria, toggle, rtl, focusAfter, type ValueProps, type Option } from './state.js';
+import { state, aria, toggle, rtl, focusAfter, type Density, type ValueProps, type Option } from './state.js';
 import * as s from './primitives.css.js';
 export type TreeNode = Option & { children?: readonly TreeNode[] };
 export type TreeViewProps = ValueProps<Selection> & {
   label: string;
+  density?: Density;
   items: readonly TreeNode[];
   multiple?: boolean;
   expanded?: readonly string[];
@@ -131,6 +132,7 @@ export function TreeView(p: TreeViewProps) {
         root = el;
       }}
       class={h.tree}
+      data-density={p.density}
       role="tree"
       aria-label={p.label}
       aria-multiselectable={aria(p.multiple)}
@@ -241,7 +243,7 @@ export function TreeSelect(p: TreeSelectProps) {
     show(true);
   }
   return (
-    <div class={h.field}>
+    <div class={h.field} data-density={p.density}>
       <span class={h.label} id={id + '-label'}>
         {p.label}
       </span>

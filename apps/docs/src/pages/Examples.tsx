@@ -651,7 +651,7 @@ export const examples: DocPage[] = [
     'toolbar',
     'Actions',
     'Group actions with keyboard navigation.',
-    'label identifies the group. orientation defaults to horizontal.',
+    'label identifies the group. orientation defaults to horizontal. Set density="compact" for a shorter bar.',
     'Use the matching arrow keys, Home or End to move focus.',
   ),
   example(
@@ -683,7 +683,7 @@ export const examples: DocPage[] = [
     'menubar',
     'Actions',
     'Provide persistent application menus.',
-    'menus supplies a label and list of actions for each trigger.',
+    'Each menu has a label and actions. Use density="compact" for a shorter bar and tighter menus.',
     'Left and Right switch menus. Up and Down move among actions.',
   ),
   example(
@@ -739,7 +739,7 @@ export const examples: DocPage[] = [
     'tree-view',
     'Collections',
     'Browse a hierarchy in place.',
-    'items nest through children. expanded and onExpandedChange control branches. multiple enables several keys.',
+    'items nest through children. expanded and onExpandedChange control branches. multiple enables several keys. Set density="compact" for shorter rows.',
     'Right opens a branch and Left closes it in LTR. Enter selects the focused item.',
   ),
   example(
@@ -747,7 +747,7 @@ export const examples: DocPage[] = [
     'tree-select',
     'Collections',
     'Search and choose from a hierarchy.',
-    'items supply the tree. multiple and checkable allow checked keys.',
+    'items supply the tree. multiple and checkable allow checked keys. Use density="compact" to fit more rows.',
     'Filter and press Down to reach the tree. Selected paths identify items with the same name.',
   ),
   example(

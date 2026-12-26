@@ -1,3 +1,4 @@
+import { compactStyle } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import { colors } from './tokens.js';
 import { vars, focusRing } from './root.css.js';
@@ -216,3 +217,20 @@ globalStyle(`${shortcuts}[popover]`, {
   backdropFilter: 'none',
 });
 globalStyle(`${results} > [aria-selected=false]:hover`, { backgroundColor: 'transparent' });
+
+compactStyle(bar, { gap: 0, padding: '.125em', borderRadius: '.5em' });
+compactStyle(`${bar} > button`, {
+  fontSize: '.875em',
+  minBlockSize: 'max(26px, 1.85em)',
+  padding: '0 .625em',
+  borderRadius: '.375em',
+  '@media': { '(pointer: coarse)': { minBlockSize: '36px' } },
+});
+compactStyle(flyout, { padding: '.1875em', borderRadius: '.625em' });
+compactStyle(action, {
+  fontSize: '.875em',
+  minBlockSize: 'max(28px, 2em)',
+  padding: '.125em .5em',
+  gap: '.5em',
+  '@media': { '(pointer: coarse)': { minBlockSize: '36px' } },
+});

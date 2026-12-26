@@ -84,6 +84,26 @@ function Profile() {
 }
 ```
 
+### Density
+
+Set `data-density="compact"` on the iu root or any region inside it. Use
+`data-density="normal"` on a nested region to restore the default. A new
+`root` starts with normal spacing. Popovers and `Portal` follow their source.
+
+```tsx
+<section class={root} data-density="compact">
+  <Menubar label="Document" menus={menus} />
+  <TreeView label="Folders" items={folders} />
+  <div data-density="normal">
+    <Button>Save</Button>
+  </div>
+</section>
+```
+
+For a single control, `Menubar`, `Toolbar`, `TreeView` and `TreeSelect` also
+accept `density="compact"` or `density="normal"`. Omit it to inherit the
+surrounding density. In the docs, toggle **Compact spacing** in the preview.
+
 ### Motion
 
 The shared stylesheet animates feedback and short transitions when the system

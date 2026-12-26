@@ -1,5 +1,7 @@
 import { createSignal, onSettled } from 'solid-js';
 import type { JSX } from '@solidjs/web';
+/** Inherit the surrounding density when omitted. */
+export type Density = 'normal' | 'compact';
 export type Box = {
   id?: string;
   class?: JSX.ClassValue;

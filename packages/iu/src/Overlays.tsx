@@ -2,7 +2,7 @@ import { createSignal, createUniqueId, createEffect, onSettled, onCleanup } from
 import { Portal as WebPortal, type JSX } from '@solidjs/web';
 import { type Box, type OpenProps, disclosure, aria } from './state.js';
 import { Floating, focusable } from './Floating.js';
-import { root, vars } from './root.css.js';
+import { root, unroot, vars } from './root.css.js';
 import { Button } from './Button.js';
 import { Link } from './Content.js';
 import * as s from './primitives.css.js';
@@ -27,6 +27,9 @@ export function Portal(p: PortalProps) {
       el.style.letterSpacing = src.letterSpacing;
       el.style.font = src.font;
       el.style.color = src.color;
+      const boundary = marker.closest(`.${root}, .${unroot}, [data-density]`);
+      if (boundary?.getAttribute('data-density') === 'compact') el.dataset.density = 'compact';
+      else delete el.dataset.density;
       for (const group of Object.values(vars))
         for (const token of Object.values(group)) {
           const name = token.slice(4, -1);
@@ -36,7 +39,7 @@ export function Portal(p: PortalProps) {
     update();
     const observer = new MutationObserver(update);
     for (let n = marker.parentElement; n; n = n.parentElement)
-      observer.observe(n, { attributes: true, attributeFilter: ['data-theme', 'dir', 'class', 'style'] });
+      observer.observe(n, { attributes: true, attributeFilter: ['data-theme', 'data-density', 'dir', 'class', 'style'] });
     onCleanup(() => observer.disconnect());
   }
   return (
