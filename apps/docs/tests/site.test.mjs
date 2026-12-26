@@ -50,9 +50,21 @@ test('docs support independent pages, search, history, and mobile navigation', a
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('ButtonGroup');
     await expect(page.getByLabel('Search documentation')).toBeInViewport();
     await expect(page.locator('nav [aria-current="page"]')).toBeInViewport();
+    // Focus as soon as the restored catalog appears, before the next paint.
+    await page.evaluate(() => {
+      const observer = new MutationObserver(() => {
+        const search = document.getElementById('component-search');
+        if (!search) return;
+        observer.disconnect();
+        search.focus();
+      });
+      observer.observe(document.getElementById('content'), { subtree: true, childList: true });
+    });
     await page.goBack();
     await expect(filter).toHaveValue('vertical');
     await expect(match).toHaveCount(1);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => resolve())));
+    await expect(filter).toBeFocused();
     await filter.fill('');
     await expect(page).toHaveURL(url + '#/components');
     await page.goForward();
