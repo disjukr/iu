@@ -46,7 +46,7 @@ function CloseTabs(p: { ws: Workspace }) {
   const list = () => ws.closing.value ?? [];
   const session = () => list().some((tab) => tab.tool === 'terminal' &&
     tab.host.sessions.value.some((s) => s.id === tab.place.value.key && !s.ended));
-  const dirty = () => list().filter((tab) => tab.dirty.value);
+  const dirty = () => ws.atRisk(list());
   const cancel = () => { ws.closing.value = undefined; };
   return (
     <Dialog title={list().length > 1 ? 'Close pane?' : dirty().length ? 'Discard changes?' : 'Close terminal?'}
@@ -91,7 +91,7 @@ function Workbench(p: { ws: Workspace; mobile: boolean }) {
       minPaneWidth={p.mobile ? 240 : 276} minPaneHeight={p.mobile ? 290 : 225} stacked={p.mobile}
       tabs={ws.tabs.value.map((tab) => ({
         id: tab.id, label: tab.title.value, title: tab.host.profile.value.name + ' · ' + tab.title.value,
-        dirty: tab.dirty.value, icon: <MachineImage host={tab.host} />,
+        dirty: tab.dirty(), icon: <MachineImage host={tab.host} />,
       }))}
       value={ws.dock.value} onValueChange={(value) => { ws.dock.value = value; }}
       onCloseRequest={(id) => ws.requestClose([id])} controls={controls} actions={actions}

@@ -29,11 +29,10 @@ export function Files(p: PanelProps) {
     const key = initial.key ?? 'prints';
     return key === 'prints' ? 'cover' : entries().find((file) => file.parent === key)?.id;
   }));
-  const choice = () => get(selected());
   const [inspect, show] = createSignal(true), [detail, details] = createSignal(false);
   const [menu, openMenu] = createSignal(false);
   const [rename, edit] = createSignal(initial.page === 'rename');
-  const [name, write] = createSignal(untrack(() => choice()?.name ?? ''));
+  const [name, write] = createSignal(untrack(() => get(selected())?.name ?? ''));
   const [search, find] = createSignal(false), [query, filter] = createSignal('');
   const [sort, order] = createSignal<Column>(), [ascending, direction] = createSignal(true);
   const [pending, confirm] = createSignal<{ key: string; back: boolean }>();
@@ -45,14 +44,15 @@ export function Files(p: PanelProps) {
     if (col) {
       const value = (entry: Entry) => {
         if (col === 'modified') {
-          const date = entry.modified.replace('Today', 'Dec 26, 2026').replace('Yesterday', 'Dec 25, 2026');
+          if (entry.modified === 'Just now') return Number.MAX_SAFE_INTEGER;
+          const date = entry.modified.replace('Today, ', '2026-12-26T').replace('Yesterday, ', '2026-12-25T');
           return Date.parse(date);
         }
         if (col === 'size') {
           const [amount, unit] = entry.size.split(' ');
           return (+amount || 0) * 1024 ** Math.max(0, ['B', 'KB', 'MB', 'GB'].indexOf(unit));
         }
-        return entry[col];
+        return col === 'kind' ? entry.original ?? entry.kind : entry.name;
       };
       rows.sort((a, b) => {
         const x = value(a), y = value(b);
@@ -62,12 +62,15 @@ export function Files(p: PanelProps) {
     }
     return rows;
   });
+  const choice = () => listing().find((file) => file.id === selected());
   function navigate(key: string, back = false, discard = false) {
-    if (tab.dirty.value && !discard) { confirm({ key, back }); return; }
     if (key === id()) return;
+    if (ws.atRisk([tab]).length) {
+      if (!discard) { confirm({ key, back }); return; }
+      tab.buffer()!.value = undefined;
+    }
     const before = id(), file = get(key);
     remember(back ? history().slice(0, -1) : [...history(), before]);
-    tab.dirty.value = false;
     tab.place.value = { key };
     const opened = get(before);
     select(opened?.parent === key ? before : entries().find((entry) => entry.parent === key)?.id);

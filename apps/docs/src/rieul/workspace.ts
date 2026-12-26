@@ -10,9 +10,12 @@ export type Sheet = {
   tool: Tool;
   place: ReturnType<typeof cell<Place>>;
   title: ReturnType<typeof cell<string>>;
-  dirty: ReturnType<typeof cell<boolean>>;
+  buffer: () => ReturnType<typeof cell<string | undefined>> | undefined;
+  dirty: () => boolean;
 };
-export type MachineAction = { type: 'add' | 'edit' | 'remove' | 'pair' | 'native'; host: Machine };
+export type MachineAction =
+  | { type: 'add' | 'edit' | 'remove' | 'native'; host: Machine }
+  | { type: 'pair'; host: Machine; expired?: boolean };
 type Options = Place & { target?: string; edge?: DockEdge; fresh?: boolean };
 export type Cluster = { name: string; primary: string; members: string[] };
 
@@ -20,7 +23,7 @@ function initial(screen: Screen): [Tool, Place] {
   switch (screen) {
     case 'studio': case 'image': return ['files', { key: 'cover', page: 'image' }];
     case 'markdown': return ['files', { key: 'notes', page: 'markdown' }];
-    case 'editor': return ['files', { key: 'list', page: 'draft' }];
+    case 'editor': return ['files', { key: 'list', page: 'text' }];
     case 'pdf': return ['files', { key: 'guide', page: 'pdf' }];
     case 'large': return ['files', { key: 'archive', page: 'large' }];
     case 'hex': return ['files', { key: 'palette', page: 'hex' }];
@@ -47,6 +50,10 @@ export function workspace(screen: Screen) {
   const build = machine('build', 'Build PC', 'laptop', 'Windows 11', 'online');
   const nas = machine('archive', 'Archive', 'server', 'Linux 6.12', 'offline');
   const seed = screen === 'offline' ? nas : studio;
+  if (screen === 'editor' || screen === 'studio') {
+    const file = untrack(() => studio.files.value.find((f) => f.id === 'list')!);
+    studio.drafts.get(file.id)!.value = file.text + '\nLeave 12 mm on the long edge.\n';
+  }
   if (screen === 'old-version') studio.version.value = '0.4.2';
   const machines = cell(screen === 'empty' ? [] : screen === 'missing' ? [build, nas] : [studio, build, nas]);
   const expanded = cell<string[]>([seed.id]);
@@ -55,7 +62,7 @@ export function workspace(screen: Screen) {
   });
   const dialog = cell<MachineAction | undefined>(
     screen === 'machine' ? { type: 'edit', host: seed } :
-    screen === 'pair' || screen === 'expired' ? { type: 'pair', host: seed } :
+    screen === 'pair' || screen === 'expired' ? { type: 'pair', host: seed, expired: screen === 'expired' } :
     screen === 'native' ? { type: 'native', host: seed } : undefined,
   );
   const closing = cell<Sheet[] | undefined>(undefined);
@@ -90,9 +97,11 @@ export function workspace(screen: Screen) {
     const label = untrack(() => tool === 'files' ? host.files.value.find((f) => f.id === (place.key ?? 'prints'))?.name ??
       (place.key === 'trash' ? 'Trash' : 'Root') : tool === 'terminal' ?
       host.sessions.value.find((s) => s.id === place.key)?.shell ?? place.page ?? host.shell : names[tool]);
+    const location = cell(place);
+    const buffer = () => tool === 'files' ? host.drafts.get(location.value.key ?? '') : undefined;
     return {
-      id: 'doc-' + (++counter), host, tool, place: cell(place),
-      title: cell<string>(label), dirty: cell(false),
+      id: 'doc-' + (++counter), host, tool, place: location,
+      title: cell<string>(label), buffer, dirty: () => buffer()?.value !== undefined,
     };
   }
   const [tool, place] = initial(screen);
@@ -108,7 +117,7 @@ export function workspace(screen: Screen) {
   let layout = createDockState(docs.map((doc) => doc.id), first.id);
   if (screen === 'split' || screen === 'studio') {
     const side = screen === 'split' ? sheet(build, 'terminal', { key: 's1' })
-      : sheet(studio, 'files', { key: 'list', page: 'draft' });
+      : sheet(studio, 'files', { key: 'list', page: 'text' });
     docs.push(side);
     layout = updateDock(layout, { type: 'open', tab: side.id, edge: 'right' });
     if (screen === 'studio') {
@@ -138,11 +147,16 @@ export function workspace(screen: Screen) {
     const { fresh, target, edge, page, key } = options;
     showRail.value = false;
     if (!expanded.value.includes(host.id)) expanded.value = [...expanded.value, host.id];
-    const existing = tabs.value.find((t) => t.host === host && t.tool === tool &&
-      (key === undefined || key === t.place.value.key));
-    if (existing && !fresh && !edge && !page) {
-      focus({ type: 'select', tab: existing.id });
-      return existing;
+    if (!fresh && !edge && !page) {
+      const pane = dockPanes(dock.value).find((item) => item.id === (target ?? dock.value.focused));
+      const matches = tabs.value.filter((t) => t.host === host && t.tool === tool &&
+        (key === undefined || key === t.place.value.key));
+      const existing = matches.find((t) => t.id === pane?.active) ??
+        matches.find((t) => pane?.tabs.includes(t.id)) ?? matches[0];
+      if (existing) {
+        focus({ type: 'select', tab: existing.id });
+        return existing;
+      }
     }
     const place = { page, key };
     if (tool === 'terminal' && !key) {
@@ -159,10 +173,23 @@ export function workspace(screen: Screen) {
   function duplicate(tab: Sheet, edge?: DockEdge) {
     return open(tab.host, tab.tool, {
       ...tab.place.value, fresh: true, edge,
+      target: dockPanes(dock.value).find((pane) => pane.tabs.includes(tab.id))?.id,
       ...(tab.tool === 'terminal' && { key: undefined, page: tab.host.sessions.value.find((s) => s.id === tab.place.value.key)?.shell }),
     });
   }
+  // Closing one view must not discard a draft held by another view. Report
+  // each unsaved document once when the last of its views would disappear.
+  function atRisk(sheets: Sheet[]) {
+    const remaining = new Set(tabs.value.filter((tab) => !sheets.includes(tab)).map((tab) => tab.buffer()));
+    return sheets.filter((tab) => {
+      const draft = tab.buffer();
+      if (!draft || draft.value === undefined || remaining.has(draft)) return false;
+      remaining.add(draft);
+      return true;
+    });
+  }
   function close(sheets: Sheet[], end = false) {
+    for (const tab of atRisk(sheets)) tab.buffer()!.value = undefined;
     const removed = new Set(sheets);
     if (end) {
       for (const host of new Set(sheets.map((t) => t.host))) {
@@ -175,13 +202,15 @@ export function workspace(screen: Screen) {
     closing.value = undefined;
     onSettled(() => {
       const pane = document.querySelector<HTMLElement>('[data-pane][data-focused]');
-      pane?.querySelector<HTMLElement>('[role=tab][aria-selected=true], button:enabled')?.focus({ preventScroll: true });
+      const next = pane?.querySelector<HTMLElement>('[role=tab][aria-selected=true]') ??
+        pane?.querySelector<HTMLElement>('button:enabled');
+      next?.focus({ preventScroll: true });
     });
   }
   function requestClose(ids: readonly string[]) {
     const list = tabs.value.filter((t) => ids.includes(t.id));
-    if (list.some((t) => t.dirty.value || (t.tool === 'terminal' &&
-      t.host.sessions.value.some((s) => s.id === t.place.value.key && !s.ended)))) closing.value = list;
+    if (atRisk(list).length || list.some((t) => t.tool === 'terminal' &&
+      t.host.sessions.value.some((s) => s.id === t.place.value.key && !s.ended))) closing.value = list;
     else close(list);
   }
   function reconnect(host: Machine) {
@@ -212,7 +241,7 @@ export function workspace(screen: Screen) {
     dialog.value = { type: 'pair', host };
   }
   return { screen, tabs, dock, byId, active, current, machines, expanded, compactRail, showRail, cluster,
-    closing, dialog, message, notify, later, photo, open, duplicate, requestClose, close, add, remove, reconnect };
+    closing, dialog, message, notify, later, photo, open, duplicate, atRisk, requestClose, close, add, remove, reconnect };
 }
 
 export type Workspace = ReturnType<typeof workspace>;

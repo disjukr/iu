@@ -122,6 +122,7 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       await button('Skip').click();
       await button('Pair').click();
       await expect(role('dialog', 'Pair machine')).toBeVisible();
+      await expect(status('52')).toBeVisible();
       await screen('offline');
       await button('Reconnect').click();
       await expect(status('Daemon information')).toBeVisible();
@@ -130,9 +131,17 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
     await t.test('filter, rename, inspect and edit files without losing drafts on tab changes', async () => {
       await screen('files');
       await expect(button('Crossing.svg')).toHaveAttribute('aria-pressed', 'true');
+      const firstFile = page.locator('.r-filename').first();
+      await button('Modified').click();
+      await expect(firstFile).toHaveText('Swatches.bin');
+      await button('Modified').click();
+      await expect(firstFile).toHaveText('Crossing.svg');
       await button('Name').click();
       await expect(page.getByRole('columnheader', { name: 'Name' })).toHaveAttribute('aria-sort', 'ascending');
       await button('Find files').click();
+      await page.getByRole('searchbox').fill('not-a-file');
+      await expect(status('No matching files')).toBeVisible();
+      await expect(button('Rename')).toHaveCount(0);
       await page.getByRole('searchbox').fill('Courtyard');
       await expect(page.locator('.r-dir-table tbody tr')).toHaveCount(1);
       await button('Courtyard.svg').click();
@@ -167,6 +176,32 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       await screen('large');
       await button('Open sample').click();
       await expect(role('region', 'Hexadecimal data')).toBeVisible();
+    });
+
+    await t.test('split editors share a document and only its last view can discard the draft', async () => {
+      await screen('editor');
+      const contents = field('File contents');
+      await contents.fill('Proof 01');
+      await button('Split right').click();
+      await expect(contents).toHaveCount(2);
+      await expect(contents.last()).toHaveValue('Proof 01');
+      await contents.last().fill('Proof 02');
+      await expect(contents.first()).toHaveValue('Proof 02');
+      await button('Save').last().click();
+      await expect(tab('Production.txt')).toHaveCount(2);
+      await contents.first().fill('Proof 03');
+      const dirty = tab('Production.txt · Unsaved');
+      await expect(dirty).toHaveCount(2);
+      await dirty.first().press('Delete');
+      await expect(dirty).toHaveCount(1);
+      await expect(contents).toHaveValue('Proof 03');
+      await dirty.press('Delete');
+      await expect(role('dialog', 'Discard changes?')).toBeVisible();
+      await button('Discard changes').click();
+      await expect(dirty).toHaveCount(0);
+      await button('Files').click();
+      await button('Production.txt').press('Enter');
+      await expect(contents).toHaveValue('Proof 02');
     });
 
     await t.test('session history, detach and end use different transitions', async () => {

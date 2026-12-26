@@ -109,23 +109,22 @@ export function Viewer(p: PanelProps & { file: () => Entry; readonly: boolean })
     entry.kind === 'Application' ? ['execute', 'hex'] : ['hex'];
   const [mode, setMode] = createSignal<Mode>(modes.includes(start.page as Mode) ? start.page as Mode : modes[0]);
   const [warning, warn] = createSignal(entry.id === 'archive');
-  const sample = start.page === 'draft' ? '\nLeave 12 mm on the long edge.\n' : '';
-  const [draft, write] = createSignal((entry.text ?? '') + sample);
-  const [saved, mark] = createSignal(entry.text ?? '');
-  if (sample) onSettled(() => { tab.dirty.value = true; });
+  const buffer = tab.host.drafts.get(entry.id);
+  const draft = () => buffer?.value ?? p.file().text ?? '';
   function edit(text: string) {
-    write(text);
-    tab.dirty.value = text !== saved();
+    if (buffer) buffer.value = text === p.file().text ? undefined : text;
+  }
+  function switchMode(next: Mode) {
+    setMode(next);
+    tab.place.value = { key: entry.id, page: next };
   }
   function save() {
-    if (p.readonly || !tab.dirty.value) return;
+    if (p.readonly || !buffer || !tab.dirty()) return;
     const text = draft();
     const bytes = new TextEncoder().encode(text).length;
     tab.host.files.value = tab.host.files.value.map((file) => file.id === entry.id ?
       { ...file, text, modified: 'Just now', size: bytes + ' B' } : file);
-    tab.dirty.value = false;
-    mark(text);
-    tab.place.value = { key: entry.id, page: mode() };
+    buffer.value = undefined;
     ws.notify(p.file().name + ' saved');
   }
   const bytes = createMemo(() => {
@@ -157,14 +156,14 @@ export function Viewer(p: PanelProps & { file: () => Entry; readonly: boolean })
       </div>}
       <footer class="r-view-status">
         {modes.length > 1 ? <MenuButton label={modeNames[mode()]} actions={modes.map((m) => ({
-          label: modeNames[m], onSelect: () => { setMode(m); tab.place.value = { key: entry.id, page: m }; },
+          label: modeNames[m], onSelect: () => switchMode(m),
         }))} /> : <span>{modeNames[mode()]}</span>}
         <span class="r-cut">{p.readonly ? 'Read only' : entry.kind === 'Data' || entry.kind === 'PDF' ? 'Sample · ' : ''}
           {entry.kind !== 'Text' && entry.kind !== 'Markdown' ? p.file().size : !p.readonly ? 'UTF-8' : ''}</span>
         <div class="r-space" />
-        {canEdit() && mode() === 'markdown' && <Button variant="ghost" onClick={() => setMode('text')}><Glyph name="edit" />Edit</Button>}
-        {canEdit() && (mode() === 'text' || tab.dirty.value) &&
-          <Button variant={tab.dirty.value ? 'primary' : 'secondary'} disabled={!tab.dirty.value} onClick={save}>
+        {canEdit() && mode() === 'markdown' && <Button variant="ghost" onClick={() => switchMode('text')}><Glyph name="edit" />Edit</Button>}
+        {canEdit() && (mode() === 'text' || tab.dirty()) &&
+          <Button variant={tab.dirty() ? 'primary' : 'secondary'} disabled={!tab.dirty()} onClick={save}>
             <Glyph name="save" />Save
           </Button>}
         {entry.kind !== 'Application' && !p.readonly && <IconButton label="Open with app" icon="apps"

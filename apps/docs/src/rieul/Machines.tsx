@@ -21,8 +21,8 @@ function Settings(p: Props & { add: boolean }) {
     if (p.add) { ws.add(label, value); return; }
     const changed = host.profile.value.url !== value;
     host.profile.value = { ...host.profile.value, name: label, url: value };
-    if (changed) ws.reconnect(host);
     p.close();
+    if (changed) ws.reconnect(host);
     ws.notify('Machine settings saved');
   }
   return (
@@ -158,7 +158,7 @@ function MachineDialog(p: { ws: Workspace; request: MachineAction }) {
       </AlertDialog>
     );
   }
-  return <Pairing ws={ws} host={host} close={close} native={type === 'native'} expired={ws.screen === 'expired'} />;
+  return <Pairing ws={ws} host={host} close={close} native={type === 'native'} expired={type === 'pair' && !!request.expired} />;
 }
 
 export function MachineDialogs(p: { ws: Workspace }) {
