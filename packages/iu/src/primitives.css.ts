@@ -263,8 +263,6 @@ export const scroller = style([
   },
 ]);
 export const grid = style({ display: 'grid', gap: '.75em', minInlineSize: 0 });
-export const columns = style({ columnGap: '1em' });
-globalStyle(`${columns} > *`, { breakInside: 'avoid', marginBlockEnd: '1em' });
 export const quote = style({
   marginBlock: '.75em',
   marginInline: '1em',
@@ -283,27 +281,6 @@ export const key = style({
   border: rule, borderBlockEndColor: ink(25), borderRadius: '.375em',
   backgroundColor: frost, boxShadow: lift, whiteSpace: 'nowrap',
 });
-export const divider = style({
-  border: 0,
-  borderBlockStart: line,
-  alignSelf: 'stretch',
-  selectors: {
-    '&[aria-orientation=vertical]': { borderBlockStart: 0, borderInlineStart: line, minHeight: '1em' },
-  },
-});
-export const resizeHandle = style([
-  focusRing,
-  {
-    backgroundColor: tint,
-    selectors: {
-      '&:is(:hover, :focus-visible):not([aria-disabled=true])': {
-        backgroundColor: `color-mix(in srgb, ${focus} 32%, transparent)`,
-      },
-      '&:active:not([aria-disabled=true])': { backgroundColor: focus },
-    },
-    '@media': { [allowed]: { transition: `background-color ${quick}` } },
-  },
-]);
 export const imageFrame = style({
   display: 'inline-grid',
   gridTemplateColumns: 'minmax(0, 1fr)',

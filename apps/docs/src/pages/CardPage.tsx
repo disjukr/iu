@@ -1,53 +1,122 @@
 import { createSignal } from 'solid-js';
-import { Card, Code, CodeBlock, Heading, Paragraph, Radio, RadioGroup, Text } from 'iu';
+import forward from '@iconify-icons/material-symbols/arrow-forward';
+import archive from '@iconify-icons/material-symbols/archive-outline';
+import {
+  Button,
+  Card,
+  Code,
+  CodeBlock,
+  Grid,
+  Heading,
+  Icon,
+  Paragraph,
+  Radio,
+  RadioGroup,
+  Stack,
+  Text,
+} from 'iu';
+import { Preview } from './Preview';
+import { scenes } from './examples/scenes';
 
 export function CardPage() {
   const [archived, setArchived] = createSignal(0);
 
-  return <section id="card">
-    <Heading as="h1" size="xl">Card</Heading>
-    <Paragraph>Group related content on a surface. Choose a semantic container, a link, a button, or a label for a native selection control.</Paragraph>
-
-    <Heading as="h2">Surfaces</Heading>
-    <div class="component-grid">
-      <Card as="article" aria-labelledby="paper-title">
-        <Heading as="h3" size="sm" id="paper-title">Project overview</Heading>
-        <Paragraph>Paper is the default surface for grouped content.</Paragraph>
+  return (
+    <section id="card">
+      <Heading as="h1" size="xl">
+        Card
+      </Heading>
+      <Paragraph>Group related content or make the whole surface a single action.</Paragraph>
+      <Preview title="Linked cover">
+        <div
+          style={{
+            background: 'url("' + scenes[0].src + '") center / cover',
+            display: 'grid',
+            'align-items': 'end',
+            'min-height': '17em',
+            padding: '1em',
+            'border-radius': '.875em',
+          }}
+        >
+          <Card as="a" variant="glass" aria-label="Read the typography guide" href="#/typography">
+            <Stack direction="row" justify="space-between" align="center" gap="1em">
+              <Stack gap=".125em">
+                <Heading as="h3" size="sm">
+                  Typography guide
+                </Heading>
+                <Text size="sm">Text sizes, weights and line spacing</Text>
+              </Stack>
+              <Icon icon={forward} size="1.375em" />
+            </Stack>
+          </Card>
+        </div>
+      </Preview>
+      <Heading as="h2">Multiple actions</Heading>
+      <Card as="article" aria-labelledby="recordings-title">
+        <Stack gap="1em">
+          <Stack gap=".25em">
+            <strong id="recordings-title">Field recordings</strong>
+            <Text as="p" role="status">
+              {archived()} archived
+            </Text>
+          </Stack>
+          <Stack direction="row" align="center" wrap>
+            <Button onClick={() => setArchived((count) => count + 1)}>
+              <Icon icon={archive} size="1.125em" />
+              Archive an item
+            </Button>
+            <Button variant="ghost" disabled={!archived()} onClick={() => setArchived((count) => count - 1)}>
+              Undo
+            </Button>
+          </Stack>
+        </Stack>
       </Card>
-      <Card as="article" variant="glass" aria-labelledby="glass-title">
-        <Heading as="h3" size="sm" id="glass-title">Recent activity</Heading>
-        <Paragraph>Glass adds blur and a shadow behind the surface.</Paragraph>
-      </Card>
-    </div>
+      <Heading as="h2">Selection</Heading>
+      <RadioGroup legend="Delivery options" name="delivery">
+        <Grid minWidth="13em">
+          <Card as="label">
+            <Stack direction="row" align="center" gap=".75em">
+              <Radio padding="fit" value="standard" aria-label="Standard delivery" checked />
+              <Stack gap=".125em">
+                <strong>Standard delivery</strong>
+                <Text size="sm">3–5 days · Free</Text>
+              </Stack>
+            </Stack>
+          </Card>
+          <Card as="label">
+            <Stack direction="row" align="center" gap=".75em">
+              <Radio padding="fit" value="express" aria-label="Express delivery" />
+              <Stack gap=".125em">
+                <strong>Express delivery</strong>
+                <Text size="sm">Tomorrow · $8</Text>
+              </Stack>
+            </Stack>
+          </Card>
+        </Grid>
+      </RadioGroup>
 
-    <Heading as="h2">Actions</Heading>
-    <div class="component-grid">
-      <Card as="a" href="#/typography">Read the typography guide</Card>
-      <Card as="button" onClick={() => setArchived(count => count + 1)}>Archive an item</Card>
-    </div>
-    <Text as="p" role="status">{archived()} archived</Text>
-
-    <Heading as="h2">Selection</Heading>
-    <Paragraph>Use radio buttons for a single choice and checkboxes for independent choices.</Paragraph>
-    <RadioGroup legend="Delivery options" name="delivery">
-      <div class="component-grid">
-        <Card as="label"><Radio padding="fit" value="standard" checked /> Standard delivery</Card>
-        <Card as="label"><Radio padding="fit" value="express" /> Express delivery</Card>
-      </div>
-    </RadioGroup>
-
-    <Heading as="h2">Usage</Heading>
-    <CodeBlock code={`import { Card, Radio, RadioGroup } from 'iu';
+      <Heading as="h2">Usage</Heading>
+      <CodeBlock
+        code={`import { Card, Radio, RadioGroup } from 'iu';
 
 <Card as="article">Project overview</Card>
-<Card as="a" href="/projects">View projects</Card>
+<Card as="a" variant="glass" href="/projects">View projects</Card>
 <Card as="button" onClick={archive}>Archive</Card>
 <RadioGroup legend="Delivery options" name="delivery">
   <Card as="label">
     <Radio padding="fit" value="express" /> Express delivery
   </Card>
-</RadioGroup>`} />
-    <Paragraph><Code>as</Code> defaults to <Code>div</Code> and also supports <Code>article</Code>, <Code>section</Code>, <Code>a</Code>, <Code>button</Code>, and <Code>label</Code>. Native attributes are forwarded to the rendered element. Button cards default to <Code>type="button"</Code>.</Paragraph>
-    <Paragraph>Use the card itself for a single action. When a card contains several controls, use a container card and place the controls inside it.</Paragraph>
-  </section>;
+</RadioGroup>`}
+      />
+      <Paragraph>
+        <Code>as</Code> defaults to <Code>div</Code> and also supports <Code>article</Code>,{' '}
+        <Code>section</Code>, <Code>a</Code>, <Code>button</Code>, and <Code>label</Code>. Native attributes
+        are forwarded to the rendered element. Button cards default to <Code>type="button"</Code>.
+      </Paragraph>
+      <Paragraph>
+        Use the card itself for a single action. When a card contains several controls, use a container card
+        and place the controls inside it.
+      </Paragraph>
+    </section>
+  );
 }

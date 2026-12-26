@@ -1,7 +1,8 @@
-import { omit } from 'solid-js';
+import { createEffect, createSignal, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import type { Box } from './state.js';
 import { shell } from './navigation.css.js';
+import * as l from './layout.css.js';
 import * as f from './field.css.js';
 import * as s from './primitives.css.js';
 type Div = Omit<JSX.IntrinsicElements['div'], 'style' | 'class'> & Box;
@@ -9,17 +10,19 @@ export type StackProps = Div & {
   direction?: 'row' | 'column';
   wrap?: boolean;
   gap?: string;
+  rowGap?: string;
   align?: JSX.CSSProperties['align-items'];
   justify?: JSX.CSSProperties['justify-content'];
 };
 export function Stack(p: StackProps) {
   return (
     <div
-      {...omit(p, 'direction', 'gap', 'wrap', 'class', 'align', 'justify')}
-      class={[s.stack, p.class]}
+      {...omit(p, 'direction', 'gap', 'rowGap', 'wrap', 'class', 'align', 'justify')}
+      class={[s.stack, l.group, p.class]}
       style={{
         'flex-direction': p.direction ?? 'column',
-        gap: p.gap ?? '.625em',
+        'row-gap': p.rowGap ?? p.gap ?? '.625em',
+        'column-gap': p.gap ?? '.625em',
         'align-items': p.align,
         'justify-content': p.justify,
         'flex-wrap': p.wrap ? 'wrap' : 'nowrap',
@@ -29,14 +32,20 @@ export function Stack(p: StackProps) {
 }
 export type GridProps = Div & { columns?: number; minWidth?: string; gap?: string };
 export function Grid(p: GridProps) {
+  const tracks = () => {
+    const n = p.columns && Math.max(1, Math.floor(p.columns));
+    if (n && !p.minWidth) return `repeat(${n},minmax(0,1fr))`;
+    const min = p.minWidth ?? '14em',
+      gap = p.gap ?? '.75em';
+    const basis = n ? `max(${min},(100% - (${n - 1}) * ${gap}) / ${n})` : min;
+    return `repeat(auto-fit,minmax(min(100%, ${basis}),1fr))`;
+  };
   return (
     <div
       {...omit(p, 'columns', 'minWidth', 'gap', 'class')}
-      class={[s.grid, p.class]}
+      class={[s.grid, l.group, p.class]}
       style={{
-        'grid-template-columns': p.columns
-          ? `repeat(${p.columns}, minmax(0,1fr))`
-          : `repeat(auto-fit,minmax(min(100%, ${p.minWidth ?? '14em'}),1fr))`,
+        'grid-template-columns': tracks(),
         gap: p.gap ?? '.75em',
       }}
     />
@@ -47,11 +56,11 @@ export function Masonry(p: MasonryProps) {
   return (
     <div
       {...omit(p, 'columns', 'minWidth', 'gap', 'class')}
-      class={[s.columns, p.class]}
+      class={[l.masonry, p.class]}
       style={{
         'column-count': p.columns ?? 'auto',
         'column-width': p.minWidth ?? (p.columns ? 'auto' : '14em'),
-        'column-gap': p.gap ?? '1em',
+        '--iu-column-gap': p.gap ?? '1em',
       }}
     />
   );
@@ -61,20 +70,45 @@ export function AspectRatio(p: AspectRatioProps) {
   return (
     <div
       {...omit(p, 'ratio', 'class')}
-      class={p.class}
-      style={{ 'aspect-ratio': String(p.ratio ?? 1), overflow: 'hidden', width: '100%' }}
+      class={[l.ratio, p.class]}
+      style={{ 'aspect-ratio': String(p.ratio && p.ratio > 0 && Number.isFinite(p.ratio) ? p.ratio : 1) }}
     />
   );
 }
 export type ScrollAreaProps = Div & { height?: string; label: string };
 export function ScrollArea(p: ScrollAreaProps) {
+  const [el, ref] = createSignal<HTMLDivElement>();
+  createEffect(el, (node) => {
+    if (!node) return;
+    const edges = () => {
+      node.toggleAttribute('data-above', node.scrollTop > 1);
+      node.toggleAttribute('data-below', node.scrollHeight - node.clientHeight - node.scrollTop > 1);
+    };
+    const resize = new ResizeObserver(edges);
+    const observe = () => {
+      resize.disconnect();
+      resize.observe(node);
+      for (const child of Array.from(node.children)) resize.observe(child);
+      edges();
+    };
+    const changes = new MutationObserver(observe);
+    changes.observe(node, { childList: true, subtree: true, characterData: true });
+    node.addEventListener('scroll', edges, { passive: true });
+    observe();
+    return () => {
+      changes.disconnect();
+      resize.disconnect();
+      node.removeEventListener('scroll', edges);
+    };
+  });
   return (
     <div
       tabindex={0}
       role="region"
       aria-label={p.label}
-      {...omit(p, 'height', 'label', 'class')}
-      class={[s.scroller, p.class]}
+      {...omit(p, 'height', 'label', 'class', 'ref')}
+      ref={[ref, p.ref]}
+      class={[l.scroll, p.class]}
       style={{ 'max-height': p.height ?? '20em' }}
     />
   );
@@ -102,14 +136,21 @@ export function InputGroup(p: InputGroupProps) {
     </div>
   );
 }
-export type SeparatorProps = Box & { orientation?: 'horizontal' | 'vertical'; decorative?: boolean };
+export type SeparatorProps = Box & {
+  orientation?: 'horizontal' | 'vertical';
+  decorative?: boolean;
+  inset?: string;
+};
 export function Separator(p: SeparatorProps) {
   return (
     <div
       id={p.id}
-      class={[s.divider, p.class]}
+      dir={p.dir}
+      class={[l.boundary, p.class]}
+      data-vertical={p.orientation === 'vertical' ? '' : undefined}
+      style={{ '--iu-indent': p.inset ?? '0px' }}
       role={p.decorative ? 'none' : 'separator'}
-      aria-orientation={p.orientation ?? 'horizontal'}
+      aria-orientation={p.decorative ? undefined : (p.orientation ?? 'horizontal')}
     />
   );
 }

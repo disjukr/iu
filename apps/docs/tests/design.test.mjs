@@ -936,6 +936,73 @@ test('component design in real layouts', async (t) => {
       await expect(plane).toHaveAttribute('aria-valuetext', /Saturation 0%, brightness/);
     });
 
+    await t.test(
+      'a single cover link and predictable media tracks fit narrow and wide containers',
+      async () => {
+        await open('card');
+        const cover = sample.getByRole('link');
+        await expect(cover).toHaveAccessibleName('Read the typography guide');
+        await expect(cover.locator('button')).toHaveCount(0);
+        await open('grid');
+        const columns = () =>
+          sample
+            .locator('img')
+            .evaluateAll(
+              (imgs) =>
+                imgs.filter(
+                  (img) =>
+                    Math.abs(img.getBoundingClientRect().top - imgs[0].getBoundingClientRect().top) < 2,
+                ).length,
+            );
+        try {
+          for (const [width, count] of [
+            [1024, 3],
+            [390, 2],
+            [320, 1],
+          ]) {
+            await page.setViewportSize({ width, height: 840 });
+            await expect.poll(columns).toBe(count);
+          }
+        } finally {
+          await page.setViewportSize({ width: 390, height: 840 });
+        }
+        await open('aspect-ratio');
+        const frames = sample.locator('img');
+        const size = () =>
+          frames.evaluateAll((images) =>
+            images.map((img) => [img.parentElement.offsetWidth, img.parentElement.offsetHeight]),
+          );
+        const dims = await size();
+        assert.ok(Math.abs(dims[0][0] / dims[0][1] - 16 / 9) < 0.02);
+        assert.equal(dims[1][0], dims[1][1]);
+        await frames.evaluateAll((images) => images.forEach((img) => (img.src = 'data:,')));
+        await expect
+          .poll(() => frames.first().evaluate((img) => img.complete && img.naturalWidth === 0))
+          .toBe(true);
+        assert.deepEqual(await size(), dims);
+      },
+    );
+
+    await t.test('splitters clamp keyboard steps and scroll hints follow the active region', async () => {
+      await open('splitter');
+      const split = sample.getByRole('separator');
+      await split.press('Shift+ArrowRight');
+      await expect(split).toHaveAttribute('aria-valuenow', '60');
+      await split.press('End');
+      await expect(split).toHaveAttribute('aria-valuenow', '70');
+      await split.dblclick();
+      await expect(split).toHaveAttribute('aria-valuenow', '50');
+      await page.getByRole('button', { name: 'RTL', exact: true }).click();
+      await split.press('ArrowRight');
+      await expect(split).toHaveAttribute('aria-valuenow', '49');
+      await open('scroll-area');
+      const area = sample.getByRole('region', { name: 'Email notifications' });
+      await expect(area).toHaveAttribute('data-below', '');
+      await area.getByRole('switch').last().focus();
+      await expect(area).toHaveAttribute('data-above', '');
+      await expect(area).not.toHaveAttribute('data-below', '');
+    });
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

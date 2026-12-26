@@ -18,6 +18,7 @@ function example(
   const file = './examples/' + title + '.tsx';
   const Page = lazy(async () => {
     const [{ default: Demo }, code] = await Promise.all([demos[file](), sources[file]()]);
+    const scenes=code.includes("from './scenes'")?(await import('./examples/scenes.ts?raw')).default:undefined;
     return {
       default: () => {
         return (
@@ -30,6 +31,7 @@ function example(
             <Heading as="h2">Usage</Heading>
             {code.includes('@iconify-icons/material-symbols/') &&
               <Paragraph>Install <code>@iconify-icons/material-symbols</code> to use the icons in this example.</Paragraph>}
+            {scenes && <Paragraph>Use your own images or save <a download="scenes.ts" href={'data:text/plain;charset=utf-8,'+encodeURIComponent(scenes)}>scenes.ts</a> alongside this example.</Paragraph>}
             <CodeBlock copyable code={code} aria-label={title + ' example'} />
             <Heading as="h2">Props</Heading>
             <Paragraph>{props}</Paragraph>
@@ -73,7 +75,7 @@ export const examples: DocPage[] = [
     'grid',
     'Layout',
     'Align content in responsive columns.',
-    'Set columns for a fixed count or minWidth for automatic fitting. The default minimum is 14em.',
+    'Use columns for a fixed count or minWidth for automatic fitting. With both, columns caps the count. The default minimum is 14em.',
     'DOM order determines reading and focus order.',
   ),
   example(
@@ -105,7 +107,7 @@ export const examples: DocPage[] = [
     'separator',
     'Layout',
     'Divide related content into sections.',
-    'orientation defaults to horizontal. Set decorative to omit the separator role.',
+    'orientation defaults to horizontal. inset aligns the start with nearby labels. decorative omits the separator role.',
     'Use a semantic divider for a meaningful change in topic.',
   ),
   example(
