@@ -91,3 +91,14 @@ python3 gallery.py > /tmp/iu-gallery.tsv
 ```
 
 `node buttons.mjs --frames`와 `node controls.mjs --frames`는 같은 측정을 하면서 버튼의 기본·호버·누름, 체크박스와 스위치의 꺼짐·켜짐 상태를 로컬 `../dist/frames/`에 추가로 기록한다. 상태마다 같은 위치를 잘라 크기와 위치 차이를 유지한다. 결과는 정지 화면이다. 이 폴더는 Git에 넣지 않는다.
+
+## 화면 목록의 범위
+
+[previews.tsv](previews.tsv)는 로컬 비교용 캡처의 목록이다. `width`와 `height`는 주변 여백을 포함한 PNG 전체 크기다. 컨트롤 자체의 실측은 [buttons.tsv](buttons.tsv)와 [controls.tsv](controls.tsv)를 사용한다.
+
+- iu 화면 135장과 외부 21개 문서·데모 출처의 화면 319장이 있다. 135개 이름 각각에 iu와 외부 예제가 모두 있다. Portal과 VisuallyHidden은 고유한 시각적 결과가 없어 문서와 코드로 비교한다. Icon·AvatarGroup·RadioGroup·ChatMessageMetadata는 함께 제공되는 예제에서 해당 부분을 확인했다.
+- `example`은 Chromium에서 렌더링한 문서 예제의 일부다. 구성요소를 알아볼 수 있도록 일부 예제는 선택 목록, 대화상자, 툴팁 등을 연 뒤 촬영했다. 코드나 문서 탐색은 잘라 내고, 겹쳐지는 화면에서는 관련 없는 배경 문서가 보이지 않게 한 경우가 있다. 화면 비율과 예제 문구, 확대 전 표시 배율은 출처마다 다르다.
+- `fixture` 7건은 Image·ImageCropper·ImageViewer 데모에 [iu의 샘플 그림](../../../apps/docs/src/pages/examples/ImageCropper.tsx)을 입력한 결과다. 네트워크에서 원본 사진을 받지 않고 브라우저 안에서 이미지 요청에 같은 그림으로 응답했다. 그림이 같아도 확대 도구와 자르기 영역이 다르게 보이는 이유를 비교할 수 있다. `fallback`은 SEED의 이미지 대체 표식이다.
+- `rest`·`hover`·`press` 36장과 `off`·`on` 40장은 실측 표의 상태 비교에만 사용한다. 다른 문서 화면과 합해서 530장이다. 그림의 크기는 브라우저 100% 배율에서 CSS 픽셀과 같은 수치로 표시한다. 포인터, 포커스 테두리, 배경색 등 실제 예제의 차이가 남아 있다.
+
+원본 출처를 확인할 수 있도록 링크를 함께 표기했다. 스크린샷을 재배포하는 대신 로컬 비교본에만 포함하고 저장소에는 수치와 출처를 남겼다.
