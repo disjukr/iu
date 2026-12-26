@@ -141,6 +141,17 @@ test('density is inherited unless explicitly set on a component boundary', () =>
     }
   }
 });
+test('a shared ContextMenu renders without an extra target or tab stop', () => {
+  const props = { label: 'File actions', actions: [] };
+  const simple = renderComponent('ContextMenu', { ...props, children: 'Notes' });
+  assert.match(simple, /role="group"/);
+  assert.match(simple, /aria-haspopup="menu"/);
+  assert.match(simple, /Notes/);
+  const shared = renderComponent('ContextMenu', { ...props, anchor: undefined, onClose() {} });
+  assert.match(shared, /role="menu"/);
+  assert.match(shared, /aria-label="File actions"/);
+  assert.doesNotMatch(shared, /role="group"|tabindex="0"|<button/);
+});
 test('compact actions, connection states and flush panes keep accessible names', () => {
   const menu = renderComponent('MenuButton', { label: 'More files', icon: '…', actions: [] });
   assert.match(menu, /aria-label="More files"/);

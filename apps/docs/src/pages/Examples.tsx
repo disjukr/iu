@@ -683,7 +683,7 @@ export const examples: DocPage[] = [
     'context-menu',
     'Actions',
     'Open contextual actions at the pointer or keyboard target.',
-    'children create the target. actions supply labels and callbacks.',
+    'Wrap a target in ContextMenu or share one menu across table rows with anchor and onClose. Supply actions with labels and callbacks.',
     'Right-click the target or focus it and press Shift+F10.',
   ),
   example(

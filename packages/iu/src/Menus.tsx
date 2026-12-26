@@ -14,7 +14,16 @@ import { aria, disclosure, move, rtl, type Action, type Density, type OpenProps 
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
 export type MenuButtonProps = OpenProps & { label: string; actions: readonly Action[]; icon?: JSX.Element };
-export type ContextMenuProps = MenuButtonProps & { children: JSX.Element };
+/** Focus returns to element. Omit the viewport point to open beside the keyboard target. */
+export type MenuAnchor = { element: HTMLElement; point?: { x: number; y: number } };
+export type ContextMenuProps =
+  | (MenuButtonProps & { children: JSX.Element })
+  | (Pick<MenuButtonProps, 'label' | 'actions' | 'disabled'> & {
+      /** Control a single menu for existing targets such as table rows. Clear the anchor on close. */
+      anchor: MenuAnchor | undefined;
+      onClose: () => void;
+      children?: never;
+    });
 function shortcut(e: KeyboardEvent, actions: readonly Action[]) {
   if (e.isComposing || e.keyCode === 229) return;
   const actual = [
@@ -50,13 +59,10 @@ function Caption(p: { action: Action }) {
     </>
   );
 }
-// An alternative anchor lets a composite control offer the same actions
-// through its menu button, a context click, or Shift+F10.
-export type MenuAnchor = { element: HTMLElement; point?: { x: number; y: number } };
 export function MenuActions(
   p: MenuButtonProps & {
     contextAnchor?: MenuAnchor;
-    context?: boolean;
+    context?: 'target' | 'anchor';
     children?: JSX.Element;
     bar?: boolean;
     dial?: boolean;
@@ -122,8 +128,9 @@ export function MenuActions(
       }
     }
     if (e.key === 'Tab') {
+      const source = anchor();
       set(false);
-      anchor()?.focus();
+      source?.focus();
     }
     if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1 && e.key !== ' ') {
       const list = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
@@ -135,7 +142,7 @@ export function MenuActions(
   }
   return (
     <>
-      {p.context ? (
+      {p.context === 'anchor' ? null : p.context ? (
         <div
           ref={ref}
           {...trigger}
@@ -177,6 +184,7 @@ export function MenuActions(
       )}
       <Floating
         anchor={anchor()}
+        dismissOnAnchorPress={!!p.context || !!p.contextAnchor}
         point={p.contextAnchor?.point ?? point()}
         class={[p.dial ? m.shortcuts : m.flyout, p.bar && m.barPanel]}
         placement={p.dial ? 'top-end' : undefined}
@@ -218,7 +226,18 @@ export function MenuButton(p: MenuButtonProps) {
   return <MenuActions {...p} />;
 }
 export function ContextMenu(p: ContextMenuProps) {
-  return <MenuActions {...p} context />;
+  if ('anchor' in p) {
+    return (
+      <MenuActions
+        {...p}
+        context="anchor"
+        contextAnchor={p.anchor}
+        open={!!p.anchor}
+        onOpenChange={() => p.onClose()}
+      />
+    );
+  }
+  return <MenuActions {...p} context="target" />;
 }
 export type MenubarProps = { label: string; menus: readonly MenuButtonProps[]; density?: Density };
 export function Menubar(p: MenubarProps) {

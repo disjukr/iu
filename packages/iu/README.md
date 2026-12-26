@@ -118,6 +118,34 @@ Navigation controls, `AppShell`, `Menubar`, `Toolbar`, `TreeView`, `TreeSelect`,
 or `density="normal"` directly. Omit the prop to inherit the surrounding
 density. In the docs, toggle **Compact spacing** in the preview.
 
+### Dialogs and context menus
+
+Clicking a modal backdrop closes a `Dialog` or `Drawer` and restores focus.
+Dragging from inside the dialog onto the backdrop leaves it open.
+For `AlertDialog` the backdrop runs the same handler as **Cancel**.
+Both are disabled while an asynchronous confirmation is pending.
+
+Wrap a single target in `ContextMenu` to get right-click and Shift+F10
+handling. For table rows or other existing controls, render a single menu
+beside the table and supply a `MenuAnchor`. Set `element` to the focusable
+target. For pointer events, prevent the browser menu and include
+`point: { x: event.clientX, y: event.clientY }`. For Shift+F10 or the
+Context Menu key, omit `point` to place the menu beside the target.
+
+```tsx
+import { createSignal } from 'solid-js';
+import { ContextMenu, type MenuAnchor } from 'iu';
+
+const [anchor, setAnchor] = createSignal<MenuAnchor>();
+
+<ContextMenu
+  label="File actions"
+  actions={actions}
+  anchor={anchor()}
+  onClose={() => setAnchor(undefined)}
+/>
+```
+
 ### Docked workspaces
 
 `DockLayout` keeps one mounted panel per open tab, including hidden tabs.

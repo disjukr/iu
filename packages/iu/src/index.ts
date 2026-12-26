@@ -45,7 +45,8 @@ export * from './Disclosure.js';
 export * from './Overlays.js';
 export {
   CommandPalette, ContextMenu, MenuButton, Menubar, SpeedDial,
-  type CommandPaletteProps, type ContextMenuProps, type MenuButtonProps, type MenubarProps, type SpeedDialProps,
+  type CommandPaletteProps, type ContextMenuProps, type MenuAnchor,
+  type MenuButtonProps, type MenubarProps, type SpeedDialProps,
 } from './Menus.js';
 export * from './Navigation.js';
 export * from './Select.js';

@@ -16,6 +16,8 @@ type FloatingProps = {
   referenceRect?: () => DOMRect;
   matchWidth?: boolean;
   anchor?: HTMLElement;
+  /** A context target has its own primary action, unlike a toggle button. */
+  dismissOnAnchorPress?: boolean;
   open: boolean;
   close: () => void;
   children: JSX.Element;
@@ -77,12 +79,11 @@ export function Floating(p: FloatingProps) {
       const events = p.referenceRect ? ['input', 'scroll', 'click', 'keyup'] : [];
       for (const event of events) anchor.addEventListener(event, position);
       function outside(e: Event) {
-        if (
-          layers.at(-1) === node &&
-          !e.composedPath().includes(node!) &&
-          !e.composedPath().includes(anchor!)
-        )
-          p.close();
+        if (layers.at(-1) !== node) return;
+        const path = e.composedPath();
+        // Restoring focus to the target must not request a second dismissal.
+        const dismiss = p.dismissOnAnchorPress && e.type === 'pointerdown';
+        if (!path.includes(node!) && (dismiss || !path.includes(anchor!))) p.close();
       }
       function key(e: KeyboardEvent) {
         if (e.key === 'Escape' && !e.isComposing && e.keyCode !== 229 && layers.at(-1) === node) {
