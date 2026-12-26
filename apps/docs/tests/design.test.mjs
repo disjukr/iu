@@ -884,6 +884,58 @@ test('component design in real layouts', async (t) => {
       },
     );
 
+    await t.test(
+      'hex drafts preserve valid shorthand, recover from invalid input and round-trip alpha',
+      async () => {
+        await open('color-field');
+        const hex = sample.getByRole('textbox');
+        await hex.fill('#abc');
+        await expect(hex).toHaveValue('#abc');
+        await expect(sample.getByRole('alert')).toHaveCount(0);
+        await hex.press('Enter');
+        await expect(hex).toHaveValue('#aabbcc');
+        await hex.fill('#1971c280');
+        await hex.press('Tab');
+        await expect(sample.getByRole('spinbutton', { name: 'Alpha' })).toHaveValue('0.5');
+        await hex.fill('#xyz');
+        await hex.press('Enter');
+        await expect(hex).toHaveAttribute('aria-invalid', 'true');
+        await expect(sample.getByRole('img')).toHaveAccessibleName('#1971c280');
+        await hex.press('Escape');
+        await expect(hex).toHaveValue('#1971c280');
+      },
+    );
+
+    await t.test('color previews, opacity and hue wrapping reflect the same control value', async () => {
+      await open('color-picker');
+      const hex = sample.getByRole('textbox');
+      const sampleColor = (color) => sample.getByRole('button', { name: color, exact: true });
+      await sampleColor('#1971c280').click();
+      await expect(hex).toHaveValue('#1971c280');
+      await expect(sampleColor('#1971c280')).toHaveAttribute('aria-pressed', 'true');
+      await sampleColor('Cancel').click();
+      await expect(hex).toHaveValue('#1971c2');
+      const alpha = sample.getByRole('slider', { name: 'Opacity' });
+      await alpha.press('Home');
+      await expect(hex).toHaveValue('#1971c200');
+      await sampleColor('Apply').click();
+      await sampleColor('#212529').click();
+      await sampleColor('Cancel').click();
+      await expect(hex).toHaveValue('#1971c200');
+      await open('color-wheel');
+      const hue = sample.getByRole('slider');
+      await hue.press('Home');
+      await hue.press('ArrowLeft');
+      await expect(hue).toHaveAttribute('aria-valuenow', '359');
+      await hue.press('ArrowRight');
+      await expect(hue).toHaveAttribute('aria-valuenow', '0');
+      await open('color-area');
+      const plane = sample.getByRole('slider');
+      await plane.press('Home');
+      await plane.press('ArrowUp');
+      await expect(plane).toHaveAttribute('aria-valuetext', /Saturation 0%, brightness/);
+    });
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

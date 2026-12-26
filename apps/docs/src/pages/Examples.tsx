@@ -889,8 +889,8 @@ export const examples: DocPage[] = [
     'color-field',
     'Color',
     'Enter a hex color or individual channels.',
-    'channels shows numeric controls. Six or eight hexadecimal digits follow the # sign.',
-    'Invalid drafts show an error. Escape restores the accepted value.',
+    'channels reveals numeric inputs. Use six or eight hex digits, or confirm a three or four-digit shorthand with Enter.',
+    'Incomplete drafts stay editable. Leaving invalid text shows an error. Escape restores the accepted value.',
   ),
   example(
     'ColorPicker',
@@ -906,7 +906,7 @@ export const examples: DocPage[] = [
     'Color',
     'Adjust an individual color channel.',
     'channel accepts hue, saturation, brightness or alpha. Hue uses degrees and alpha runs from 0 to 1.',
-    'Use the arrow keys for fine adjustment.',
+    'Use the arrow keys for fine adjustment. Supply color as a hex string to update the track with the other channels.',
   ),
   example(
     'ColorSwatch',
@@ -922,7 +922,7 @@ export const examples: DocPage[] = [
     'Color',
     'Choose hue on a circle.',
     'value is a hue in degrees from 0 to 360.',
-    'Drag around the circle or use arrow keys. Home and End reach the endpoints.',
+    'Drag around the ring or use arrow keys. Hue wraps past red. Hold Shift for ten-degree steps.',
   ),
   example(
     'ImageCropper',

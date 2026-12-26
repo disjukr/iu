@@ -1,13 +1,15 @@
-import { For, createSignal, createEffect } from 'solid-js';
+import { For, createSignal, createEffect, createUniqueId } from 'solid-js';
 import { Input } from './Input.js';
 import { colors } from './tokens.js';
-import { focusRing, vars } from './root.css.js';
+import * as f from './colorControls.css.js';
+import * as slider from './slider.css.js';
+import * as input from './input.css.js';
 import { aria, clamp, reconcileInput, state, type ValueProps } from './state.js';
 import * as s from './primitives.css.js';
 export type HSV = { h: number; s: number; v: number; a?: number };
 const initial: HSV = { h: 210, s: 80, v: 90, a: 1 };
 export function colorHex(c: HSV) {
-  const h = c.h / 60,
+  const h = (((c.h % 360) + 360) % 360) / 60,
     s = c.s / 100,
     v = c.v / 100;
   function channel(n: number) {
@@ -28,6 +30,7 @@ export function colorHex(c: HSV) {
   );
 }
 export function parseColor(text: string): HSV | undefined {
+  if (/^#[\da-f]{3,4}$/i.test(text)) text = '#' + Array.from(text.slice(1), (char) => char + char).join('');
   if (!/^#[\da-f]{6}([\da-f]{2})?$/i.test(text)) return;
   const [r, g, b, a] = text
     .slice(1)
@@ -45,15 +48,11 @@ export function ColorSwatch(p: ColorSwatchProps) {
       role="img"
       aria-label={p.label}
       title={p.label}
-      style={{
-        display: 'inline-block',
-        width: p.size ?? '1.75em',
-        height: p.size ?? '1.75em',
-        background: p.color,
-        border: s.line,
-        'border-radius': '.4em',
-      }}
-    />
+      class={f.swatch}
+      style={{ width: p.size ?? '1.75em', height: p.size ?? '1.75em' }}
+    >
+      <span style={{ 'background-color': p.color }} />
+    </span>
   );
 }
 export type ColorSliderProps = ValueProps<number> & {
@@ -64,23 +63,60 @@ export type ColorSliderProps = ValueProps<number> & {
 export function ColorSlider(p: ColorSliderProps) {
   const [v, set] = state(p, 0);
   const max = () => (p.channel === 'hue' ? 360 : p.channel === 'alpha' ? 1 : 100);
+  const value = () => clamp(v(), 0, max());
+  const color = () => parseColor(p.color ?? '') ?? initial;
+  const swatch = () => {
+    const c = color(),
+      n = value();
+    if (p.channel === 'hue') return `hsl(${n} 100% 50%)`;
+    if (p.channel === 'alpha') return colorHex({ ...c, a: n });
+    return colorHex({ ...c, a: 1, [p.channel === 'saturation' ? 's' : 'v']: n });
+  };
+  const gradient = () => {
+    const c = { ...color(), a: 1 };
+    const stops = {
+      hue: 'red,yellow,lime,cyan,blue,magenta,red',
+      saturation: colorHex({ ...c, s: 0 }) + ',' + colorHex({ ...c, s: 100 }),
+      brightness: colors.black + ',' + colorHex({ ...c, v: 100 }),
+      alpha: 'transparent,' + (p.color && !parseColor(p.color) ? p.color : colorHex(c)),
+    };
+    return `linear-gradient(to var(--iu-channel-end), ${stops[p.channel]})`;
+  };
+  const labels = { hue: 'Hue', alpha: 'Opacity', brightness: 'Brightness', saturation: 'Saturation' };
+  const pretty = () =>
+    p.channel === 'hue' ? Math.round(value()) + '°' : Math.round((value() / max()) * 100) + '%';
   return (
-    <label class={s.stack}>
-      {p.label ?? p.channel}
-      <input
-        type="range"
-        class={s.range}
-        style={{ 'accent-color': p.color ?? vars.color.focus }}
-        min={0}
-        max={max()}
-        step={p.channel === 'alpha' ? 0.01 : 1}
-        value={v()}
-        disabled={p.disabled}
-        onInput={(e) => {
-          set(e.currentTarget.valueAsNumber);
-          if (p.value !== undefined) reconcileInput(e.currentTarget, v);
-        }}
-      />
+    <label class={f.channel}>
+      <span class={slider.label}>
+        {p.label ?? labels[p.channel]}{' '}
+        <span class={f.number} aria-hidden="true">
+          {pretty()}
+        </span>
+      </span>
+      <span class={f.channelRail}>
+        <span class={f.track} aria-hidden="true">
+          <span style={{ background: gradient() }} />
+        </span>
+        <input
+          type="range"
+          class={slider.input}
+          min={0}
+          max={max()}
+          step={p.channel === 'alpha' ? 0.01 : 1}
+          value={value()}
+          disabled={p.disabled}
+          aria-valuetext={pretty()}
+          onInput={(e) => {
+            set(e.currentTarget.valueAsNumber);
+            if (p.value !== undefined) reconcileInput(e.currentTarget, value);
+          }}
+        />
+        <span
+          aria-hidden="true"
+          class={f.knob}
+          style={{ 'inset-inline-start': (value() / max()) * 100 + '%', background: swatch() }}
+        />
+      </span>
     </label>
   );
 }
@@ -88,58 +124,101 @@ export type ColorFieldProps = ValueProps<HSV> & { label?: string; channels?: boo
 export function ColorField(p: ColorFieldProps) {
   const [v, set] = state(p, initial),
     [draft, write] = createSignal<string>();
+  const id = 'iu-color-' + createUniqueId();
+  const [checked, check] = createSignal(false);
+  const invalid = () => checked() && draft() != null && !parseColor(draft()!);
+  const reset = () => {
+    check(false);
+    write(undefined);
+  };
   createEffect(
     () => colorHex(v()),
-    () => {
-      write(undefined);
+    (hex) => {
+      const pending = parseColor(draft() ?? '');
+      if (!pending || colorHex(pending) !== hex) reset();
     },
     { defer: true },
   );
-  const invalid = () => draft() != null && !parseColor(draft()!);
+  function commit() {
+    const t = draft();
+    if (t == null) return;
+    const parsed = parseColor(t);
+    if (!parsed) {
+      check(true);
+      return;
+    }
+    set(parsed);
+    reset();
+  }
   return (
     <div class={s.stack}>
-      <div class={s.row}>
-        <ColorSwatch color={colorHex(v())} label={colorHex(v())} />
-        <Input
-          name={p.name}
-          disabled={p.disabled}
-          label={p.label ?? 'Hex color'}
-          aria-invalid={aria(invalid())}
-          pattern="#[a-fA-F0-9]{6}([a-fA-F0-9]{2})?"
-          value={draft() ?? colorHex(v())}
-          onInput={(e) => {
-            const t = e.currentTarget.value;
-            write(t);
-            const next = parseColor(t);
-            if (next) set(next);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') write(undefined);
-          }}
-        />
+      <div class={input.inputLabel}>
+        <label for={id} class={input.label}>
+          {p.label ?? 'Hex color'}
+        </label>
+        <div class={input.compound}>
+          <ColorSwatch color={colorHex(v())} label={colorHex(v())} size="1.375em" />
+          <input
+            id={id}
+            class={[input.inner, f.hex]}
+            name={p.name}
+            disabled={p.disabled}
+            spellcheck={false}
+            autocomplete="off"
+            autocapitalize="off"
+            aria-invalid={aria(invalid())}
+            aria-describedby={invalid() ? id + '-hint' : undefined}
+            pattern="#(?:[a-fA-F0-9]{3,4}|[a-fA-F0-9]{6}|[a-fA-F0-9]{8})"
+            value={draft() ?? colorHex(v())}
+            onInput={(e) => {
+              const t = e.currentTarget.value;
+              write(t);
+              check(false);
+              const parsed = parseColor(t);
+              // Keep a three/four-digit prefix editable until explicit confirmation.
+              if (parsed && t.length >= 7) set(parsed);
+            }}
+            onBlur={commit}
+            onInvalid={() => check(true)}
+            onKeyDown={(e) => {
+              if (e.isComposing) return;
+              if (e.key === 'Escape' && draft() != null) {
+                e.preventDefault();
+                e.stopPropagation();
+                reset();
+              }
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                commit();
+              }
+            }}
+          />
+        </div>
+        {invalid() && (
+          <span id={id + '-hint'} role="alert" class={s.error}>
+            Use a hex color like #1971c2. Escape restores the previous color.
+          </span>
+        )}
       </div>
-      {invalid() && (
-        <span role="alert" class={s.error}>
-          Use #RRGGBB or #RRGGBBAA
-        </span>
-      )}
       {p.channels && (
-        <div class={s.row}>
+        <div class={f.channels}>
           {(['h', 's', 'v', 'a'] as const).map((k) => {
             const limit = k === 'h' ? 360 : k === 'a' ? 1 : 100;
             return (
               <Input
                 type="number"
-                style={{ width: '6em' }}
                 label={{ h: 'Hue', s: 'Saturation', v: 'Brightness', a: 'Alpha' }[k]}
                 min={0}
                 max={limit}
-                step={k === 'a' ? 0.01 : 1}
+                step={0.01}
                 disabled={p.disabled}
                 value={Number((v()[k] ?? 1).toFixed(2))}
+                onBlur={(e) => {
+                  e.currentTarget.value = String(Number((v()[k] ?? 1).toFixed(2)));
+                }}
                 onInput={(e) => {
-                  if (e.currentTarget.value)
-                    set({ ...v(), [k]: clamp(e.currentTarget.valueAsNumber, 0, limit) });
+                  if (e.currentTarget.value && e.currentTarget.validity.valid)
+                    set({ ...v(), [k]: e.currentTarget.valueAsNumber });
                 }}
               />
             );
@@ -159,6 +238,7 @@ function ColorPlane(p: ColorAreaProps & { wheel?: boolean }) {
     const box = e.currentTarget.getBoundingClientRect(),
       x = (e.clientX - box.left) / box.width,
       y = (e.clientY - box.top) / box.height;
+    if (p.wheel && Math.hypot(x - 0.5, y - 0.5) < 0.15) return;
     if (p.wheel) set({ ...v(), h: ((Math.atan2(x - 0.5, 0.5 - y) * 180) / Math.PI + 360) % 360 });
     else set({ ...v(), s: clamp(x * 100, 0, 100), v: clamp((1 - y) * 100, 0, 100) });
   }
@@ -166,7 +246,8 @@ function ColorPlane(p: ColorAreaProps & { wheel?: boolean }) {
     <div class={s.stack}>
       <div
         role="slider"
-        class={focusRing}
+        class={f.plane}
+        data-wheel={p.wheel ? '' : undefined}
         aria-label={p.label ?? (p.wheel ? 'Hue' : 'Saturation and brightness')}
         aria-disabled={aria(p.disabled)}
         aria-valuemin={0}
@@ -179,18 +260,13 @@ function ColorPlane(p: ColorAreaProps & { wheel?: boolean }) {
         }
         tabindex={p.disabled ? -1 : 0}
         style={{
-          position: 'relative',
-          'touch-action': 'none',
-          cursor: 'crosshair',
-          width: 'min(100%,15em)',
-          'aspect-ratio': p.wheel ? '1' : '1.5',
-          'border-radius': p.wheel ? '50%' : '.5em',
           background: p.wheel
-            ? 'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'
+            ? undefined
             : `linear-gradient(transparent,${colors.black}),linear-gradient(to right,${colors.white},hsl(${v().h} 100% 50%))`,
         }}
         onPointerDown={(e) => {
           if (!p.disabled) {
+            e.currentTarget.focus({ preventScroll: true });
             e.currentTarget.setPointerCapture(e.pointerId);
             adjust(e);
           }
@@ -208,19 +284,28 @@ function ColorPlane(p: ColorAreaProps & { wheel?: boolean }) {
             max = p.wheel ? 360 : 100;
           set({
             ...v(),
-            [k]: e.key === 'Home' ? 0 : e.key === 'End' ? max : clamp(v()[k] + dir * inc, 0, max),
+            [k]:
+              e.key === 'Home'
+                ? 0
+                : e.key === 'End'
+                  ? max
+                  : p.wheel
+                    ? (v().h + dir * inc + 360) % 360
+                    : clamp(v()[k] + dir * inc, 0, max),
           });
         }}
       >
+        {p.wheel && (
+          <span class={f.hue} aria-hidden="true">
+            <ColorSwatch label={colorHex(v())} color={colorHex({ ...v(), s: 100, v: 100 })} size="1.5em" />
+            {Math.round(v().h)}°
+          </span>
+        )}
         <span
-          class={s.colorHandle}
+          class={f.handle}
+          aria-hidden="true"
           style={{
-            position: 'absolute',
-            width: '1em',
-            height: '1em',
-            'border-radius': '50%',
-            border: '2px solid ' + colors.white,
-            'box-shadow': '0 0 0 1px ' + colors.black,
+            background: colorHex({ ...v(), a: 1 }),
             left: (p.wheel ? 50 + 43 * Math.sin(angle()) : v().s) + '%',
             top: (p.wheel ? 50 - 43 * Math.cos(angle()) : 100 - v().v) + '%',
           }}
@@ -239,7 +324,7 @@ export function ColorWheel(p: ColorWheelProps) {
       wheel
       disabled={p.disabled}
       label={p.label}
-      value={{ ...initial, h: v() }}
+      value={{ ...initial, s: 100, v: 100, h: v() }}
       onValueChange={(c) => set(c.h)}
     />
   );
@@ -248,7 +333,7 @@ export type ColorPickerProps = ColorFieldProps & { swatches?: readonly string[];
 export function ColorPicker(p: ColorPickerProps) {
   const [v, set] = state(p, initial);
   return (
-    <div class={s.stack} style={{ 'max-width': '20em' }}>
+    <div class={f.picker}>
       <ColorArea disabled={p.disabled} value={v()} onValueChange={set} />
       <ColorSlider
         disabled={p.disabled}
@@ -261,26 +346,30 @@ export function ColorPicker(p: ColorPickerProps) {
         <ColorSlider
           disabled={p.disabled}
           channel="alpha"
+          color={colorHex(v())}
           value={v().a ?? 1}
           onValueChange={(a) => set({ ...v(), a })}
         />
       )}
       <ColorField {...p} value={v()} onValueChange={set} />
-      <div class={s.row}>
-        <For each={p.swatches}>
-          {(color) => (
-            <button
-              type="button"
-              class={s.item}
-              disabled={p.disabled || !parseColor(color)}
-              aria-pressed={aria(colorHex(v()) === color.toLowerCase())}
-              onClick={() => set(parseColor(color)!)}
-            >
-              <ColorSwatch label={color} color={color} />
-            </button>
-          )}
-        </For>
-      </div>
+      {!!p.swatches?.length && (
+        <div class={f.samples}>
+          <For each={p.swatches}>
+            {(color) => (
+              <button
+                type="button"
+                class={f.sample}
+                aria-label={color}
+                disabled={p.disabled || !parseColor(color)}
+                aria-pressed={aria(parseColor(color) && colorHex(v()) === colorHex(parseColor(color)!))}
+                onClick={() => set(parseColor(color)!)}
+              >
+                <ColorSwatch label={color} color={color} />
+              </button>
+            )}
+          </For>
+        </div>
+      )}
     </div>
   );
 }

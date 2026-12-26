@@ -1,4 +1,13 @@
-import { ColorArea } from 'iu';
+import { createSignal } from 'solid-js';
+import { ColorArea, ColorField, Stack, parseColor } from 'iu';
 export default function Example() {
-  return <ColorArea label="Accent" />;
+  const [value, change] = createSignal(parseColor('#7048e8')!);
+  return (
+    <div style={{ 'max-width': '21em' }}>
+      <Stack gap="1em">
+        <ColorArea label="Accent saturation and brightness" value={value()} onValueChange={change} />
+        <ColorField label="Accent" value={value()} onValueChange={change} />
+      </Stack>
+    </div>
+  );
 }

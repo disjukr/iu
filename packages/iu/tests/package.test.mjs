@@ -248,6 +248,8 @@ test('color conversion round trips alpha and QR generation stays local', () => {
     assert.equal(iu.colorHex(iu.parseColor(value)), value);
   }
   assert.equal(iu.parseColor('rgb(1,2,3)'), undefined);
+  assert.equal(iu.colorHex(iu.parseColor('#abc')), '#aabbcc');
+  assert.equal(iu.colorHex(iu.parseColor('#f0a8')), '#ff00aa88');
   const html = renderComponent('QRCode', { label: 'Scan', value: 'https://example.org' });
   assert.match(html, /<path\b/);
   assert.doesNotMatch(html, /https:\/\/example.org/);

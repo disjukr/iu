@@ -304,18 +304,6 @@ export const resizeHandle = style([
     '@media': { [allowed]: { transition: `background-color ${quick}` } },
   },
 ]);
-export const colorHandle = style({
-  pointerEvents: 'none',
-  translate: '-50% -50%',
-  '@media': {
-    [allowed]: {
-      transition: `scale ${quick}`,
-      selectors: {
-        '[role=slider]:is(:active, :focus-visible):not([aria-disabled=true]) > &': { scale: '1.25' },
-      },
-    },
-  },
-});
 export const imageFrame = style({
   display: 'inline-grid',
   gridTemplateColumns: 'minmax(0, 1fr)',

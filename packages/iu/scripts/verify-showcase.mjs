@@ -241,7 +241,7 @@ export async function verifyShowcase(page, url) {
   await demo.getByRole('gridcell', { name: /June 15,/ }).click();
   await expect(demo.locator('input')).toHaveValue('2026-06-15');
   await visit('ColorPicker');
-  await demo.getByRole('button').last().click();
+  await get('#e8590c').click();
   await expect(text).toHaveValue('#e8590c');
   await visit('SignaturePad');
   const canvas = demo.locator('canvas');
