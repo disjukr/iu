@@ -4,10 +4,11 @@ import close from '@iconify-icons/material-symbols/close';
 import dragIndicator from '@iconify-icons/material-symbols/drag-indicator';
 import { Icon } from './Icon.js';
 import { MenuButton } from './Menus.js';
+import { DockWindowHandle } from './DockWindowHandle.js';
 import { SplitHandle } from './SplitHandle.js';
 import { aria, move, rtl, state, type Action, type Box, type Density, type ValueProps } from './state.js';
-import { createDockState, dockPanes, updateDock, type DockAction, type DockPane, type DockState } from './dock.js';
-import { dividerBounds, dockGeometry, minimumSizes, paneBounds } from './dockGeometry.js';
+import { createDockState, dockPanes, updateDock, type DockAction, type DockBounds, type DockPane, type DockState } from './dock.js';
+import { dividerBounds, dockGeometry, fitWindow, minimumSizes, paneBounds } from './dockGeometry.js';
 import { dockDrag } from './dockDrag.js';
 import * as s from './dock.css.js';
 
@@ -30,6 +31,8 @@ export type DockLayoutProps = Omit<Box, 'children'> & ValueProps<DockState> & {
   minPaneHeight?: number;
   /** Display all splits vertically without rewriting the saved directions. */
   stacked?: boolean;
+  /** Allow tabs and complete panes to float inside the workspace. Defaults to !stacked. */
+  detachable?: boolean;
   empty?: JSX.Element;
   /** Extra controls at the end of each strip. */
   controls?: (pane: () => DockPane) => JSX.Element;
@@ -55,10 +58,12 @@ export function DockLayout(p: DockLayoutProps) {
   const contentId = (id: string) => prefix + 'panel-' + encodeURIComponent(id);
   const panes = createMemo(() => dockPanes(value()));
   const stacked = () => !!p.stacked;
+  const detachable = () => p.detachable ?? !stacked();
+  const floating = (pane: DockPane) => value().floating?.some((item) => item.id === pane.id);
   const minimum = createMemo(() => minimumSizes(value().root, {
     width: Math.max(1, p.minPaneWidth ?? 210), height: Math.max(1, p.minPaneHeight ?? 124),
   }, stacked()));
-  const frame = createMemo(() => dockGeometry(value().root, stacked(), minimum(), size()));
+  const frame = createMemo(() => dockGeometry(value().root, stacked(), minimum(), size(), value().floating));
   const tabs = createMemo(() => new Map(p.tabs.map((t) => [t.id, t])));
   const info = (id: string): DockTab => tabs().get(id) ?? { id, label: id };
   const paneNumber = (pane: DockPane) => panes().findIndex((other) => other.id === pane.id) + 1;
@@ -92,7 +97,17 @@ export function DockLayout(p: DockLayoutProps) {
       target?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
   }
-  const { drag, start } = dockDrag(() => element()!, panes, stacked, (action) => dispatch(action, true));
+  const { drag, start } = dockDrag(() => element()!, panes, stacked, detachable, (action) => dispatch(action, true));
+  const preview = () => {
+    const drop = drag()?.drop;
+    if (!drop || drop.index !== undefined) return;
+    if (drop.float) {
+      const { x, y, width: w, height: h } = fitWindow(drop.float, minimum().single, size());
+      return paneBounds({ x, y, w, h, level: 1 });
+    }
+    const leaf = frame().leaves.find((item) => item.pane.id === drop.target);
+    return leaf && paneBounds(leaf);
+  };
   function request(id: string) {
     if (p.disabled || info(id).closable === false) return;
     if (p.onCloseRequest) p.onCloseRequest(id);
@@ -103,8 +118,18 @@ export function DockLayout(p: DockLayoutProps) {
     const tab = pane.active;
     if (tab === null) return entries;
     const index = pane.tabs.indexOf(tab);
+    if (floating(pane)) {
+      const target = panes()[0].id;
+      entries.push({ label: 'Dock pane', onSelect: () => dispatch({ type: 'movePane', pane: pane.id, target }, true) });
+    }
+    if (detachable() && (!floating(pane) || pane.tabs.length > 1)) {
+      entries.push({ label: 'Float tab', onSelect: () => dispatch({ type: 'float', tab }, true) });
+      if (pane.tabs.length > 1 && !floating(pane))
+        entries.push({ label: 'Float pane', onSelect: () => dispatch({ type: 'floatPane', pane: pane.id }, true) });
+    }
     if (pane.tabs.length > 1) {
       for (const edge of ['left', 'right', 'top', 'bottom'] as const) {
+        if (floating(pane)) break;
         if (stacked() && (edge === 'left' || edge === 'right')) continue;
         entries.push({
           label: 'Split ' + (edge === 'top' ? 'up' : edge === 'bottom' ? 'down' : edge),
@@ -131,12 +156,15 @@ export function DockLayout(p: DockLayoutProps) {
     return entries;
   }
 
-  function strip(pane: () => DockPane) {
+  function strip(pane: () => DockPane, bounds: () => DockBounds | undefined) {
     const number = () => paneNumber(pane());
     const actions = createMemo(() => menu(pane()));
     const drop = () => drag()?.drop?.target === pane().id ? drag()?.drop : undefined;
     return (
       <div class={s.bar}>
+        {bounds() && <DockWindowHandle label={'Move floating pane ' + number()} bounds={bounds()!}
+          minimum={minimum().single} size={size()} disabled={p.disabled}
+          onChange={(bounds) => dispatch({ type: 'bounds', pane: pane().id, bounds })} />}
         <div class={s.strip} role="tablist" aria-label={p.label + ' · Pane ' + number()}
           onWheel={(e) => {
             if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
@@ -207,16 +235,12 @@ export function DockLayout(p: DockLayoutProps) {
           {(leaf) => {
             const pane = () => leaf().pane;
             const focus = () => dispatch({ type: 'focus', pane: pane().id });
-            const drop = () => drag()?.drop;
             return (
-              <div class={s.pane} style={paneBounds(leaf())} data-pane={pane().id}
+              <div class={s.pane} style={paneBounds(leaf())} data-pane={pane().id} data-floating={leaf().bounds ? '' : undefined}
                 data-focused={value().focused === pane().id || undefined}
                 onFocusIn={focus} onPointerDown={focus}>
-                {strip(pane)}
+                {strip(pane, () => leaf().bounds)}
                 {pane().active === null && <div class={s.content} style={{ inset: 'var(--iu-dock-header) 0 0' }}>{p.empty}</div>}
-                {drop()?.target === pane().id && drop()?.index === undefined && (
-                  <div class={s.preview} aria-hidden="true" data-edge={drop()?.edge} />
-                )}
               </div>
             );
           }}
@@ -228,7 +252,7 @@ export function DockLayout(p: DockLayoutProps) {
             return (
               <div class={s.content} role="tabpanel" id={contentId(id)}
                 aria-labelledby={tabId(id)} tabindex={0} hidden={leaf().pane.active !== id}
-                style={paneBounds(leaf(), true)} onPointerDown={focus} onFocusIn={focus}>
+                style={paneBounds(leaf(), true)} data-floating={leaf().bounds ? '' : undefined} onPointerDown={focus} onFocusIn={focus}>
                 {p.children(id)}
               </div>
             );
@@ -243,9 +267,19 @@ export function DockLayout(p: DockLayoutProps) {
               onChange={(ratio) => dispatch({ type: 'resize', split: line().split.id, ratio })} />
           )}
         </For>
+        <For each={frame().leaves.filter((leaf) => leaf.bounds)} keyed={(r) => r.pane.id}>
+          {(leaf) => <DockWindowHandle label={'Resize floating pane ' + paneNumber(leaf().pane)}
+            bounds={leaf().bounds!} minimum={minimum().single} size={size()} disabled={p.disabled}
+            resizeLevel={leaf().level! + 2}
+            onChange={(bounds) => dispatch({ type: 'bounds', pane: leaf().pane.id, bounds })} />}
+        </For>
+        {preview() && <div class={s.dropLayer} aria-hidden="true" style={{ ...preview(), 'z-index': 10000 }}>
+          <div class={s.preview} data-edge={drag()?.drop?.edge} />
+        </div>}
         {drag() && <span class={s.marker} aria-hidden="true"
           style={{ left: drag()!.x + 12 + 'px', top: drag()!.y + 14 + 'px' }}>
-          {drag()!.source.tab === undefined ? 'Move pane' : info(drag()!.source.tab!).label}
+          {drag()!.drop?.float ? 'Float' : drag()!.drop?.edge ? 'Split ' + drag()!.drop!.edge :
+            drag()?.drop?.index !== undefined ? 'Insert' : drag()?.drop ? 'Merge' : 'Cancel'}
         </span>}
       </div>
     </div>

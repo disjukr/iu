@@ -20,7 +20,7 @@ export function RieulPage() {
       <iframe class={glass} src="./rieul.html#/files" loading="lazy" title="Interactive Rieul workspace"
         style={{ display: 'block', width: '100%', height: 'min(65vh, 36rem)', 'margin-block': '24px 12px' }} />
       <Paragraph>
-        Drag a tab or the six-dot pane handle to an edge to split, or to the center to merge.
+        Drag a tab or the six-dot handle into its own pane to float, over another pane to merge or to an edge to split.
         Click the handle for keyboard-accessible actions. Choose Examples or press Ctrl or ⌘ with K to change screens.
       </Paragraph>
       <Heading as="h2">Screens</Heading>

@@ -197,6 +197,34 @@ test('docking a tab or a group preserves identity, order, focus and saved geomet
   assert.equal(updateDock(empty, { type: 'open', tab: 'first', edge: 'top' }).root.active, 'first');
 });
 
+test('floating panes share the tab tree and normalize the last empty drop target', () => {
+  const { createDockState, dockPanes, isDockState, updateDock } = iu;
+  const start = createDockState(['a', 'b', 'c']);
+  let view = updateDock(start, { type: 'float', tab: 'c' });
+  const editor = view.focused;
+  assert.deepEqual(view.root.tabs, ['a', 'b']);
+  assert.deepEqual(view.floating[0].tabs, ['c']);
+  const bounds = { x: 12, y: 18, width: 54, height: 45 };
+  view = updateDock(view, { type: 'bounds', pane: editor, bounds });
+  view = updateDock(view, { type: 'move', tab: 'a', target: editor, index: 0 });
+  assert.deepEqual(view.floating[0].tabs, ['a', 'c']);
+  assert.deepEqual(view.floating[0].bounds, bounds);
+  view = updateDock(view, { type: 'floatPane', pane: start.focused });
+  assert.equal(view.root.active, null);
+  assert.notEqual(view.root.id, start.focused);
+  assert.ok(isDockState(view));
+  view = updateDock(view, { type: 'focus', pane: editor });
+  assert.equal(view.floating.at(-1).id, editor);
+  view = updateDock(view, { type: 'movePane', pane: editor, target: view.root.id });
+  view = updateDock(view, { type: 'movePane', pane: start.focused, edge: 'right' });
+  assert.deepEqual(dockPanes(view).map((item) => item.tabs), [['a', 'c'], ['b']]);
+  assert.equal(view.floating.length, 0);
+  assert.ok(isDockState(view));
+  assert.equal(updateDock(view, { type: 'float', tab: 'a', bounds: { ...bounds, width: NaN } }), view);
+  const invalid = { ...view, floating: [{ id: 'win', tabs: ['new'], active: 'new', bounds: { ...bounds, y: 70 } }] };
+  assert.ok(!isDockState(invalid));
+});
+
 test('a dock renders one associated panel for each tab and one separator per split', () => {
   const value = iu.updateDock(iu.createDockState(['cover', 'notes', 'inside']), { type: 'move', tab: 'notes', edge: 'right' });
   const html = renderComponent('DockLayout', {

@@ -26,7 +26,7 @@ function initial(screen: Screen): [Tool, Place] {
     case 'hex': return ['files', { key: 'palette', page: 'hex' }];
     case 'trash': return ['files', { key: 'trash' }];
     case 'rename': return ['files', { key: 'prints', page: 'rename' }];
-    case 'files': case 'split': return ['files', { key: 'prints' }];
+    case 'files': case 'split': case 'floating': return ['files', { key: 'prints' }];
     case 'displays': case 'screen': case 'quality': return ['screen', { page: screen }];
     case 'apps': case 'add-app': return ['apps', { page: screen }];
     case 'execute': return ['execute', { key: 'press', page: 'guide' }];
@@ -118,6 +118,13 @@ export function workspace(screen: Screen) {
     }
     layout = updateDock(layout, { type: 'select', tab: first.id });
   }
+  if (screen === 'floating') {
+    const viewer = sheet(studio, 'files', { key: 'train', page: 'image' });
+    docs.push(viewer);
+    layout = updateDock(layout, { type: 'open', tab: viewer.id });
+    layout = updateDock(layout, { type: 'select', tab: first.id });
+    layout = updateDock(layout, { type: 'float', tab: viewer.id, bounds: { x: 38, y: 14, width: 56, height: 70 } });
+  }
   const tabs = cell(docs);
   const dock = cell<DockState>(layout);
   const byId = (id: string) => tabs.value.find((tab) => tab.id === id);
@@ -145,7 +152,8 @@ export function workspace(screen: Screen) {
     }
     const tab = sheet(host, tool, place);
     tabs.value = [...tabs.value, tab];
-    focus({ type: 'open', tab: tab.id, target, edge });
+    const splitFromFloat = edge && dock.value.floating?.some((item) => item.id === (target ?? dock.value.focused));
+    focus({ type: 'open', tab: tab.id, target: splitFromFloat ? dockPanes(dock.value)[0].id : target, edge });
     return tab;
   }
   function duplicate(tab: Sheet, edge?: DockEdge) {

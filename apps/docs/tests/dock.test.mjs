@@ -30,7 +30,8 @@ test('DockLayout keeps live panels through docking, reordering, resizing and rem
       await expect(dock.getByRole('tablist')).toHaveCount(groups.length);
       for (const [i, group] of groups.entries())
         await expect(dock.getByRole('tablist').nth(i).getByRole('tab')).toHaveText(group.split(' '));
-      await expect(dock.getByRole('separator')).toHaveCount(groups.length - 1);
+      const windows = await dock.locator('[data-pane][data-floating]').count();
+      await expect(dock.getByRole('separator')).toHaveCount(groups.length - windows - 1);
     };
     const notes = get('textbox', 'Print notes');
     await notes.fill('Keep my draft');
@@ -42,6 +43,20 @@ test('DockLayout keeps live panels through docking, reordering, resizing and rem
     await drag(grip(2), get('tabpanel', 'Cover'), .5, .5);
     await order('Cover Notes', 'Inside');
     await expect(notes).toHaveValue('Keep my draft');
+    await expect(notes).toHaveAttribute('data-mounted', 'original');
+    await drag(tab('Notes'), get('tabpanel', 'Notes'), .45, .46);
+    await order('Cover', 'Inside', 'Notes');
+    const floating = get('button', 'Move floating pane 3');
+    await expect(floating).toBeVisible();
+    const before = await floating.boundingBox();
+    await floating.press('ArrowRight');
+    await expect.poll(async () => (await floating.boundingBox()).x).toBeGreaterThan(before.x + 5);
+    const panel = get('tabpanel', 'Notes');
+    const width = (await panel.boundingBox()).width;
+    await get('button', 'Resize floating pane 3').press('Shift+ArrowLeft');
+    await expect.poll(async () => (await panel.boundingBox()).width).toBeLessThan(width - 20);
+    await drag(grip(3), tab('Cover'), .9, .5);
+    await order('Cover Notes', 'Inside');
     await expect(notes).toHaveAttribute('data-mounted', 'original');
     await tab('Notes').press('Shift+ArrowLeft');
     await order('Notes Cover', 'Inside');

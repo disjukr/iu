@@ -1,9 +1,9 @@
 import { clamp } from './state.js';
-import type { DockNode, DockPane, DockSplit } from './dock.js';
+import type { DockBounds, DockFloat, DockNode, DockPane, DockSplit } from './dock.js';
 
 type Rect = { x: number; y: number; w: number; h: number };
 type Size = { width: number; height: number };
-type Leaf = Rect & { pane: DockPane };
+type Leaf = Rect & { pane: DockPane; level?: number; bounds?: DockBounds };
 type Divider = Rect & {
   split: DockSplit;
   horizontal: boolean;
@@ -25,12 +25,13 @@ export function minimumSizes(root: DockNode, min: Size, stacked: boolean) {
     sizes.set(node.id, size);
     return size;
   }
-  return { min: visit(root), sizes };
+  return { min: visit(root), sizes, single: min };
 }
 
 // Flatten the tree to sibling frames. A tab's DOM and reactive owner survive
 // reparenting, and saved proportions return when the workspace grows again.
-export function dockGeometry(root: DockNode, stacked: boolean, min: ReturnType<typeof minimumSizes>, size: Size) {
+export function dockGeometry(root: DockNode, stacked: boolean, min: ReturnType<typeof minimumSizes>, size: Size,
+  windows: readonly DockFloat[] = []) {
   const leaves: Leaf[] = [], dividers: Divider[] = [];
   function visit(node: DockNode, rect: Rect) {
     if ('tabs' in node) {
@@ -51,12 +52,28 @@ export function dockGeometry(root: DockNode, stacked: boolean, min: ReturnType<t
       : { ...rect, x: rect.x + a, w: rect.w - a });
   }
   visit(root, { x: 0, y: 0, w: 100, h: 100 });
+  windows.forEach((pane, i) => {
+    const bounds = fitWindow(pane.bounds, min.single, size);
+    const { x, y, width: w, height: h } = bounds;
+    leaves.push({ pane, x, y, w, h, bounds, level: 3 * i + 3 });
+  });
   const owners = new Map<string, Leaf>();
   for (const leaf of leaves) for (const tab of leaf.pane.tabs) owners.set(tab, leaf);
   return { leaves, dividers, owners };
 }
 
-export function paneBounds(r: Rect, content = false) {
+export function fitWindow(bounds: DockBounds, min: Size, area: Size): DockBounds {
+  const width = clamp(bounds.width, area.width ? Math.min(100, 100 * min.width / area.width) : 0, 100);
+  const height = clamp(bounds.height, area.height ? Math.min(100, 100 * min.height / area.height) : 0, 100);
+  return { x: clamp(bounds.x, 0, 100 - width), y: clamp(bounds.y, 0, 100 - height), width, height };
+}
+
+export function paneBounds(r: Rect & { level?: number }, content = false) {
+  if (r.level) return {
+    left: r.x + '%', top: `calc(${r.y}% + ${content ? 'var(--iu-dock-header)' : '0px'})`,
+    right: 100 - r.x - r.w + '%', bottom: 100 - r.y - r.h + '%',
+    'z-index': r.level + (content ? 1 : 0),
+  };
   const top = (r.y ? 'var(--iu-dock-gap)' : '0px') + (content ? ' + var(--iu-dock-header)' : '');
   return {
     left: `calc(${r.x}% + ${r.x ? 'var(--iu-dock-gap)' : '0px'})`,

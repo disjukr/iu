@@ -1,7 +1,7 @@
 import { globalStyle, style } from '@vanilla-extract/css';
 import { compactStyle } from './density.js';
 import { focusRing, vars } from './root.css.js';
-import { frost, hover, ink, lift, pressed, quiet, rule, selection, well } from './material.js';
+import { raisedGlass, frost, hover, ink, lift, pressed, quiet, rule, selection, well } from './material.js';
 import { allowed, feedback, quick, standard } from './motion.css.js';
 
 const touch = '(pointer: coarse)';
@@ -144,6 +144,35 @@ export const content = style([focusRing, {
   '@media': { [allowed]: { transition: `opacity ${quick}`, '@starting-style': { opacity: 0.5 } } },
 }]);
 export const divider = style({ position: 'absolute', zIndex: 1 });
+export const windowHandle = style([control, {
+  inlineSize: '1.5em',
+  blockSize: '1.5em',
+  cursor: 'move',
+  borderRadius: '.35em',
+  color: quiet,
+  touchAction: 'none',
+  userSelect: 'none',
+  selectors: {
+    '&[data-resize]': {
+      position: 'absolute',
+      cursor: 'nwse-resize',
+      borderRadius: '.375em 0 .625em 0',
+      backgroundColor: vars.color.surface,
+    },
+    '&:is(:hover,:focus-visible)': { backgroundColor: pressed, color: vars.color.text },
+  },
+  '@media': { [allowed]: { transition: feedback }, [touch]: { inlineSize: '2em', blockSize: '2em' } },
+}]);
+globalStyle(`${pane}[data-floating]`, {
+  ...raisedGlass, borderRadius: '.75em',
+  boxShadow: `${vars.glass.shadow}, 0 6px 28px ${ink(21)}`,
+});
+globalStyle(`${content}[data-floating]`, {
+  borderRadius: '0 0 .75em .75em',
+  border: `1px solid ${vars.color.border}`,
+  borderBlockStart: 'none',
+});
+export const dropLayer = style({ position: 'absolute', pointerEvents: 'none' });
 export const preview = style({
   pointerEvents: 'none',
   position: 'absolute',
@@ -162,7 +191,7 @@ export const preview = style({
 });
 export const marker = style({
   position: 'absolute',
-  zIndex: 3,
+  zIndex: 10001,
   pointerEvents: 'none',
   maxInlineSize: '14em',
   overflow: 'hidden',

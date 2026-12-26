@@ -142,6 +142,18 @@ order. Validate a saved layout with `isDockState` and verify its tab ids against
 your own documents before restoring. `stacked` displays vertical splits on a
 narrow screen while preserving the saved directions.
 
+Drag into the center of the source pane to detach, or choose **Float tab** or
+**Float pane**. Floating panes live inside the workspace. Use the four-arrow
+handle to reposition, the bottom corner to resize, and the six-dot handle to
+dock. Keyboard users can move and resize with arrow keys and dock through the
+menu. `detachable` defaults to off while `stacked` is set. Existing floating
+panes stay accessible in either mode.
+
+Actions `float` and `floatPane` accept optional `bounds` with `x`, `y`, `width`
+and `height` in percent. Update the placement with the `bounds` action and use
+`movePane` with a tiled destination to dock. Split edges refer to tiled panes.
+The final empty tiled pane remains a drop target even if all tabs are floating.
+
 `controls` adds buttons to each strip and `actions` extends its menu.
 `dirty` marks unsaved changes. `closable={false}` on tab metadata hides
 the close control. With `onCloseRequest`, dispatch the close after confirming

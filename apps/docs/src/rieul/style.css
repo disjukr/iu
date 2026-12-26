@@ -138,9 +138,10 @@ body { background: #c2d6e2; }
 }
 .r-workspace { flex: 1; min-height: 0; }
 .r-dock { font-size: 14px; }
-.r-dock [data-pane] { background: light-dark(#e6eaf27a, #20263480); }
-.r-dock [data-pane][data-focused] { background: transparent; }
+.r-dock [data-pane]:not([data-floating]) { background: light-dark(#e6eaf27a, #20263480); }
+.r-dock [data-pane][data-focused]:not([data-floating]) { background: transparent; }
 .r-dock > div > [role=tabpanel] { background: var(--sheet); }
+.r-dock > div > [role=tabpanel][data-floating] :is(.r-view-status,.r-status) { padding-inline-end: 27px; }
 .r-dock [data-pane] [role=tab] { font-size: 12.5px; }
 .r-dock [data-pane] [role=tab] .r-machine-icon { font-size: 1.12em; }
 .r-tab-actions { display: flex; gap: 2px; align-items: center; flex: none; }
