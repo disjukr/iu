@@ -107,7 +107,7 @@ export async function verifyShowcase(page, url) {
   await key('Tab');
   await expect(upload).toBeFocused();
   await expect(demo.locator('label')).toHaveCSS('outline-style', 'solid');
-  const [picker] = await Promise.all([page.waitForEvent('filechooser'), key('Enter')]);
+  const [picker] = await Promise.all([page.waitForEvent('filechooser'), upload.press('Enter')]);
   const note = { name: 'note.txt', mimeType: 'text/plain', buffer: Buffer.from('Note') };
   await picker.setFiles(note);
   await expect(get('Remove note.txt')).toBeVisible();
@@ -153,7 +153,7 @@ export async function verifyShowcase(page, url) {
   const support = demo.getByRole('option', { name: 'Support' });
   await expect(support).toHaveCSS('outline-style', 'solid');
   await key('Space');
-  await expect(demo.getByRole('option', { selected: true })).toHaveText('Support');
+  await expect(demo.getByRole('option', { selected: true })).toHaveText(['Research', 'Support']);
   await key('ArrowUp');
   await expect(support).toHaveCSS('outline-style', 'none');
   await expect(support.locator('svg')).toBeVisible();
@@ -180,7 +180,7 @@ export async function verifyShowcase(page, url) {
   await key('ArrowLeft');
   await key('ArrowLeft');
   await expect(demo.getByRole('treeitem')).toHaveCount(2);
-  await treeRows.first().locator('svg').click();
+  await treeRows.first().locator('[data-expand] svg').click();
   await expect(treeRows).toHaveCount(4);
   await expect(treeRows.first()).toHaveAttribute('aria-selected', 'false');
   await visit('Cascader');

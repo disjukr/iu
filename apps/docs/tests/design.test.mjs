@@ -335,6 +335,96 @@ test('component design in real layouts', async (t) => {
       await page.setViewportSize({ width: 390, height: 840 });
     });
 
+    await t.test('long choices reopen at the committed item and IME does not prematurely select', async () => {
+      await open('select');
+      const combo = sample.getByRole('combobox');
+      await combo.click();
+      const review = sample.getByRole('option', { name: /Accessibility/ });
+      await review.click();
+      await combo.click();
+      await expect(combo).toHaveAttribute('aria-activedescendant', await review.getAttribute('id'));
+      await combo.press('ArrowUp');
+      await expect(review).toHaveAttribute('aria-selected', 'true');
+      await combo.press('Escape');
+      await expect(combo).toHaveText('Accessibility review for mobile checkout');
+      await expect(combo).toBeFocused();
+
+      await open('combobox');
+      await combo.click();
+      // Firefox's fill() commits its own composition before the next key.
+      await combo.evaluate(el => {
+        el.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+        el.value = '한국';
+        el.dispatchEvent(new InputEvent('input', { bubbles: true, data: el.value, isComposing: true }));
+      });
+      await combo.press('Enter');
+      await expect(sample.locator('output')).toHaveText('');
+      await combo.dispatchEvent('compositionend');
+      await expect(sample.getByRole('option')).toHaveCount(1);
+      await combo.press('Enter');
+      await expect(sample.locator('output')).toHaveText('한국어 지원');
+      await combo.press('Backspace');
+      await expect(sample.locator('output')).toHaveText('');
+      await combo.fill('something missing');
+      await expect(sample.getByText('No matches')).toBeVisible();
+    });
+
+    await t.test('grid navigation follows resized columns and returns through a short last row', async () => {
+      await open('grid-list');
+      const grid = sample.getByRole('grid');
+      const cells = sample.getByRole('gridcell');
+      const cursor = async i => expect(grid).toHaveAttribute('aria-activedescendant', await cells.nth(i).getAttribute('id'));
+      await page.setViewportSize({ width: 600, height: 840 });
+      await expect(grid.getByRole('row')).toHaveCount(3);
+      await grid.press('Home');
+      await grid.press('ArrowRight');
+      await grid.press('ArrowRight');
+      await grid.press('ArrowDown');
+      await cursor(5);
+      await grid.press('ArrowDown');
+      await cursor(7);
+      await grid.press('ArrowUp');
+      await cursor(5);
+      await grid.press('Space');
+      await page.setViewportSize({ width: 320, height: 840 });
+      await expect(grid.getByRole('row')).toHaveCount(4);
+      await cursor(5);
+      await grid.press('ArrowUp');
+      await cursor(3);
+      await expect(grid.getByRole('gridcell', { selected: true })).toHaveCount(3);
+      await page.setViewportSize({ width: 390, height: 840 });
+    });
+
+    await t.test('identical leaf names retain their paths and a filter never hides a moved item', async () => {
+      await open('tree-select');
+      const trigger = sample.getByRole('button', { name: /Sync folders/ });
+      await expect(trigger).toHaveText('Work / Documents');
+      await trigger.click();
+      const input = sample.getByRole('searchbox');
+      await input.fill('documents');
+      const docs = sample.getByRole('treeitem', { name: 'Documents' });
+      await expect(docs).toHaveCount(2);
+      await docs.last().click();
+      await page.keyboard.press('Escape');
+      await expect(trigger).toHaveText('Work / Documents, Home / Documents');
+      await trigger.click();
+      await expect(input).toHaveValue('');
+      await expect(docs).toHaveCount(2);
+      await page.keyboard.press('Escape');
+
+      await open('transfer-list');
+      const filters = sample.getByRole('searchbox');
+      await filters.last().fill('Research');
+      await filters.first().fill('support');
+      await sample.getByRole('option', { name: 'Support' }).click();
+      await sample.getByRole('button', { name: 'Add' }).click();
+      await expect(filters.last()).toHaveValue('');
+      await expect(filters.first()).toHaveValue('support');
+      const chosen = sample.getByRole('listbox', { name: 'Chosen' });
+      await expect(chosen).toBeFocused();
+      await expect(chosen.getByRole('option', { name: 'Support' })).toBeVisible();
+    });
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

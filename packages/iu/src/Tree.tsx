@@ -1,4 +1,7 @@
-import { For, createSignal, createUniqueId, createMemo } from 'solid-js';
+import { For, createEffect, createSignal, createUniqueId, createMemo } from 'solid-js';
+import check from '@iconify-icons/material-symbols/check';
+import expandMore from '@iconify-icons/material-symbols/expand-more';
+import * as h from './picker.css.js';
 import chevronRight from '@iconify-icons/material-symbols/chevron-right';
 import { Icon } from './Icon.js';
 import { Input } from './Input.js';
@@ -17,17 +20,24 @@ export type TreeViewProps = ValueProps<Selection> & {
   onExpandedChange?: (keys: readonly string[]) => void;
   checkable?: boolean;
 };
-type Row = { node: TreeNode; level: number; parent?: TreeNode; size: number; pos: number };
+type Row = {
+  node: TreeNode;
+  path: readonly TreeNode[];
+  level: number;
+  parent?: TreeNode;
+  size: number;
+  pos: number;
+};
 function flatten(
   items: readonly TreeNode[],
   expanded?: (node: TreeNode) => boolean,
   level = 1,
-  parent?: TreeNode,
+  path: readonly TreeNode[] = [],
 ): Row[] {
   return items.flatMap((node, i) => [
-    { node, level, parent, size: items.length, pos: i + 1 },
+    { node, level, path, parent: path.at(-1), size: items.length, pos: i + 1 },
     ...(node.children && (!expanded || expanded(node))
-      ? flatten(node.children, expanded, level + 1, node)
+      ? flatten(node.children, expanded, level + 1, [...path, node])
       : []),
   ]);
 }
@@ -56,9 +66,22 @@ export function TreeView(p: TreeViewProps) {
     set(p.multiple ? toggle(typeof keys === 'string' ? [] : keys, node.value) : node.value);
   }
   let root: HTMLDivElement;
+  let last: Row | undefined;
+  // If a controlled expansion hides the focused item, keep its nearest
+  // visible parent as the keyboard entry point.
+  createEffect(rows, (visible) => {
+    if (!last || visible.some((r) => r.node.value === last!.node.value)) return;
+    const parent = [...last.path]
+      .reverse()
+      .find((n) => visible.some((row) => row.node.value === n.value && !row.node.disabled));
+    last = undefined;
+    point(parent?.value);
+    if (root.ownerDocument.activeElement === root.ownerDocument.body)
+      focusAfter(() => root.querySelector<HTMLElement>('[tabindex="0"]'));
+  });
   function key(e: KeyboardEvent) {
     const row = active();
-    if (!row || p.disabled) return;
+    if (!row || p.disabled || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
     const list = enabled(),
       i = list.indexOf(row),
       { node } = row;
@@ -107,9 +130,8 @@ export function TreeView(p: TreeViewProps) {
       ref={(el) => {
         root = el;
       }}
-      class={s.stack}
+      class={h.tree}
       role="tree"
-      style={{ gap: '.125em' }}
       aria-label={p.label}
       aria-multiselectable={aria(p.multiple)}
       onKeyDown={key}
@@ -121,7 +143,7 @@ export function TreeView(p: TreeViewProps) {
             open = () => expanded().includes(n().value);
           return (
             <button
-              class={s.item}
+              class={[s.item, h.treeRow]}
               type="button"
               role="treeitem"
               aria-level={r().level}
@@ -133,21 +155,37 @@ export function TreeView(p: TreeViewProps) {
               disabled={p.disabled || n().disabled}
               tabindex={active()?.node.value === n().value ? 0 : -1}
               style={{
-                'padding-inline-start': (r().level - 1) * 1.5 + 0.25 + 'em',
-                'padding-block': '.25em',
+                'padding-inline-start': `min(50%, ${(r().level - 1) * 1.375 + 0.125}em)`,
               }}
-              onFocus={() => point(n().value)}
+              onFocus={() => {
+                last = r();
+                point(n().value);
+              }}
+              onBlur={(e) => {
+                if (e.relatedTarget) last = undefined;
+              }}
               onClick={(e) => {
+                e.currentTarget.focus({ preventScroll: true });
                 if (branch() && (e.target as HTMLElement).closest('[data-expand]'))
                   expand(toggle(expanded(), n().value));
                 else choose(n());
               }}
             >
               <span class={s.treeExpander} data-expand="" aria-hidden="true">
-                {branch() && <Icon icon={chevronRight} />}
+                {branch() && <Icon icon={chevronRight} size="1.25em" />}
               </span>
+              {p.checkable && (
+                <span aria-hidden="true" class={h.box}>
+                  {selected(n()) && <Icon icon={check} />}
+                </span>
+              )}
               {n().icon}
               {n().label}
+              {!p.checkable && selected(n()) && (
+                <span class={s.optionMark}>
+                  <Icon icon={check} size="1.125em" />
+                </span>
+              )}
             </button>
           );
         }}
@@ -173,52 +211,118 @@ export function TreeSelect(p: TreeSelectProps) {
     });
   }
   const result = createMemo(() => (query() ? filter(p.items) : p.items));
+  const selected = () =>
+    flatten(p.items).filter(({ node }) =>
+      typeof v() === 'string' ? node.value === v() : v().includes(node.value),
+    );
   const label = () =>
-    flatten(p.items)
-      .filter(({ node }) => (typeof v() === 'string' ? node.value === v() : v().includes(node.value)))
-      .map((r) => r.node.label)
+    selected()
+      .map(({ node, path }) => [...path, node].map((part) => part.label).join(' / '))
       .join(', ');
+  const [expanded, expand] = state<readonly string[]>(
+    {
+      get value() {
+        return p.expanded;
+      },
+      defaultValue: p.defaultExpanded,
+      onValueChange: (keys) => p.onExpandedChange?.(keys),
+    },
+    [],
+  );
+  function close() {
+    show(false);
+    search('');
+  }
+  function reveal() {
+    if (p.expanded === undefined) {
+      const paths = selected().flatMap((row) => row.path.map((parent) => parent.value));
+      if (paths.some((value) => !expanded().includes(value))) expand([...new Set([...expanded(), ...paths])]);
+    }
+    show(true);
+  }
   return (
-    <>
+    <div class={h.field}>
+      <span class={h.label} id={id + '-label'}>
+        {p.label}
+      </span>
       <Button
         ref={ref}
+        variant="ghost"
+        padding="custom"
+        class={[h.trigger, s.expandTrigger]}
         aria-haspopup="dialog"
         aria-expanded={aria(open())}
         aria-controls={id}
+        aria-labelledby={id + '-label ' + id + '-value'}
         disabled={p.disabled}
-        onClick={() => show(!open())}
+        onClick={() => (open() ? close() : reveal())}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown' && !open()) {
+            e.preventDefault();
+            reveal();
+          }
+        }}
       >
-        {p.label} {label() || p.placeholder}
+        <span class={!label() && h.placeholder} id={id + '-value'}>
+          {label() || p.placeholder || 'Choose'}
+        </span>
+        <Icon icon={expandMore} size="1.25em" />
       </Button>
       <Floating
+        class={h.treePopup}
+        matchWidth
         open={open() && !p.disabled}
         anchor={anchor()}
         id={id}
         label={p.label}
         role="dialog"
         focus
-        close={() => show(false)}
+        close={close}
       >
-        <Input type="search" label="Filter" value={query()} onInput={(e) => search(e.currentTarget.value)} />
+        <Input
+          type="search"
+          aria-label="Filter"
+          placeholder="Filter"
+          value={query()}
+          onInput={(e) => search(e.currentTarget.value)}
+          onKeyDown={(e) => {
+            if (e.isComposing || e.key !== 'ArrowDown') return;
+            e.preventDefault();
+            e.currentTarget.parentElement
+              ?.querySelector<HTMLElement>('[role=treeitem][tabindex="0"]')
+              ?.focus();
+          }}
+        />
         <TreeView
           {...p}
           items={result()}
           value={v()}
-          expanded={query() ? flatten(result()).map((r) => r.node.value) : p.expanded}
+          expanded={query() ? flatten(result()).map((r) => r.node.value) : expanded()}
+          onExpandedChange={(keys) => {
+            if (!query()) expand(keys);
+          }}
           onValueChange={(x) => {
             set(x);
             if (!p.multiple) {
-              show(false);
+              close();
               anchor()?.focus();
             }
           }}
         />
-        {!result().length && <div role="status">No matches</div>}
+        {!result().length && (
+          <div class={h.empty} role="status">
+            No matches
+          </div>
+        )}
       </Floating>
-    </>
+    </div>
   );
 }
-export type CascaderProps = ValueProps<readonly string[]> & { label: string; items: readonly TreeNode[] };
+export type CascaderProps = ValueProps<readonly string[]> & {
+  label: string;
+  items: readonly TreeNode[];
+  levelLabels?: readonly string[];
+};
 export function Cascader(p: CascaderProps) {
   const [path, set] = state(p, []);
   const levels = () => {
@@ -230,20 +334,37 @@ export function Cascader(p: CascaderProps) {
     }
     return result;
   };
+  const parts = createMemo(() =>
+    levels().map((options, i) => options.find((o) => o.value === path()[i])?.label),
+  );
   return (
-    <div class={s.cascader}>
-      <For each={levels()}>
-        {(options, i) => (
-          <Select
-            native
-            label={p.label + ' ' + (i() + 1)}
-            options={options}
-            disabled={p.disabled}
-            value={path()[i()] ?? ''}
-            onValueChange={(choice) => set([...path().slice(0, i()), ...(choice ? [String(choice)] : [])])}
-          />
-        )}
-      </For>
+    <div role="group" aria-label={p.label} class={h.field}>
+      <div class={s.cascader}>
+        <For each={levels()}>
+          {(options, i) => (
+            <Select
+              native
+              label={p.levelLabels?.[i()] ?? p.label + ' ' + (i() + 1)}
+              options={options}
+              disabled={p.disabled}
+              value={path()[i()] ?? ''}
+              onValueChange={(choice) => set([...path().slice(0, i()), ...(choice ? [String(choice)] : [])])}
+            />
+          )}
+        </For>
+      </div>
+      {parts().length > 1 && parts().every(Boolean) && (
+        <output class={h.path}>
+          <For each={parts()}>
+            {(part, i) => (
+              <>
+                {i() > 0 && <Icon icon={chevronRight} />}
+                <bdi>{part}</bdi>
+              </>
+            )}
+          </For>
+        </output>
+      )}
     </div>
   );
 }

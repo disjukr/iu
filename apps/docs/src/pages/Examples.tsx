@@ -641,7 +641,7 @@ export const examples: DocPage[] = [
     'grid-list',
     'Collections',
     'Choose items in a grid.',
-    'columns defaults to 3. Each option supplies a value and label.',
+    'columns caps the number of items per row at 3 by default. Narrow containers fit fewer columns.',
     'Arrow keys move across rows and columns. Space selects.',
   ),
   example(
@@ -649,7 +649,7 @@ export const examples: DocPage[] = [
     'cascader',
     'Collections',
     'Choose a path through dependent options.',
-    'items nest through children. value contains the keys of the path.',
+    'items nest through children. value stores path keys. levelLabels can name each step.',
     'Each level is a native select. Changing a parent clears its descendants.',
   ),
   example(
@@ -666,14 +666,14 @@ export const examples: DocPage[] = [
     'Collections',
     'Search and choose from a hierarchy.',
     'items supply the tree. multiple and checkable allow checked keys.',
-    'Filter in the popup, Tab to the tree, then navigate with arrows.',
+    'Filter and press Down to reach the tree. Selected paths identify items with the same name.',
   ),
   example(
     'TransferList',
     'transfer-list',
     'Collections',
     'Move items between two lists.',
-    'options supply both sides. value contains the chosen keys.',
+    'options supply both sides. value contains the chosen keys. filterable adds a search field to each list.',
     'Select with Space, then use Add or Remove. Focus follows the first moved item.',
   ),
   example(

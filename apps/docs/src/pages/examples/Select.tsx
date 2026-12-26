@@ -1,15 +1,25 @@
 import { Select, Stack } from 'iu';
 export default function Example() {
-  const options = [
+  const projects = [
     { value: 'design', label: 'Design' },
     { value: 'research', label: 'Research' },
-    { value: 'support', label: 'Support' },
-    { value: 'legal', label: 'Legal', disabled: true },
+    { value: 'accessibility', label: 'Accessibility review for mobile checkout' },
+    { value: 'archive', label: 'Archive', disabled: true },
   ];
   return (
-    <Stack>
-      <Select label="Project" options={options} />
-      <Select label="Native choices" options={options} native multiple />
+    <Stack gap="1em">
+      <Select label="Project" options={projects} placeholder="Choose a project" />
+      <Select
+        label="Reviewers"
+        native
+        multiple
+        defaultValue={['mina']}
+        options={[
+          { value: 'mina', label: 'Mina Park' },
+          { value: 'ben', label: 'Ben Lee' },
+          { value: 'sara', label: 'Sara Kim' },
+        ]}
+      />
     </Stack>
   );
 }

@@ -12,6 +12,7 @@ type FloatingProps = {
   class?: JSX.ClassValue;
   /** A moving reference inside the anchor, such as a text caret. */
   referenceRect?: () => DOMRect;
+  matchWidth?: boolean;
   anchor?: HTMLElement;
   open: boolean;
   close: () => void;
@@ -44,6 +45,7 @@ export function Floating(p: FloatingProps) {
       node.showPopover();
       layers.push(node);
       const position = async () => {
+        if (p.matchWidth) node.style.inlineSize = target.getBoundingClientRect().width + 'px';
         const {
           x,
           y,

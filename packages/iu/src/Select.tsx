@@ -1,9 +1,13 @@
-import { onSettled, createSignal, createUniqueId, For, createMemo } from 'solid-js';
+import { createEffect, onSettled, createSignal, createUniqueId, For, createMemo } from 'solid-js';
+import searchIcon from '@iconify-icons/material-symbols/search';
 import check from '@iconify-icons/material-symbols/check';
 import expandMore from '@iconify-icons/material-symbols/expand-more';
 import { Icon } from './Icon.js';
 import { Button } from './Button.js';
 import { Floating } from './Floating.js';
+import { Tag } from './Choices.js';
+import * as field from './input.css.js';
+import * as h from './picker.css.js';
 import { Input } from './Input.js';
 import { state, aria, toggle, rtl, type ValueProps, type Option } from './state.js';
 import * as s from './primitives.css.js';
@@ -27,6 +31,9 @@ type PickerProps = ComboboxProps & {
   mode: 'list' | 'combo' | 'select' | 'grid';
   columns?: number;
   registerFocus?: (focus: FocusOption) => void;
+  count?: number;
+  filterText?: string;
+  onFilter?: (query: string) => void;
 };
 function Picker(p: PickerProps) {
   const [value, set] = state(p, p.multiple ? [] : ''),
@@ -38,7 +45,27 @@ function Picker(p: PickerProps) {
   const grid = p.mode === 'grid',
     combo = p.mode === 'combo',
     popup = combo || p.mode === 'select';
-  const cols = () => (grid ? Math.max(1, p.columns ?? 3) : 1);
+  const [capacity, size] = createSignal(Infinity);
+  const cols = () => (grid ? Math.max(1, Math.min(capacity(), Math.floor(p.columns ?? 3))) : 1);
+  if (grid)
+    createEffect(anchor, (node) => {
+      if (!node) return;
+      let frame = 0;
+      let capacity = 0;
+      const observer = new ResizeObserver(([entry]) => {
+        const em = parseFloat(getComputedStyle(node).fontSize);
+        const next = Math.max(1, Math.floor((entry.contentRect.width + em * .5) / (em * 6.75)));
+        if (capacity === next) return;
+        capacity = next;
+        // Redistributing cells changes the height of the observed grid.
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => { column = undefined; size(next); });
+      });
+      observer.observe(node);
+      return () => { observer.disconnect(); cancelAnimationFrame(frame); };
+    });
+  let composing = false;
+  const [boundary, attach] = createSignal<HTMLDivElement>();
   const values = () => {
     const v = value();
     return typeof v === 'string' ? (v ? [v] : []) : v;
@@ -64,8 +91,13 @@ function Picker(p: PickerProps) {
   );
   const activeId = () => (current() ? id + '-' + options().indexOf(current()) : undefined);
   function search(q: string) {
+    if (q === query()) return;
     write(q);
     p.onQueryChange?.(q);
+  }
+  function reveal() {
+    show(true);
+    focusAfterScroll();
   }
   function close() {
     show(false);
@@ -81,8 +113,52 @@ function Picker(p: PickerProps) {
   }
   let buffer = '',
     lastKey = 0;
+  // Keep the visual column through short rows and disabled grid cells.
+  let column: number | undefined;
+  function gridMove(e: KeyboardEvent) {
+    if (!grid || !e.key.startsWith('Arrow')) return false;
+    const items = options(),
+      index = items.indexOf(current());
+    if (index < 0) return false;
+    e.preventDefault();
+    const width = cols();
+    const row = Math.floor(index / width);
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      column = undefined;
+      const dx = (e.key === 'ArrowRight' ? 1 : -1) * (rtl(e.currentTarget as Element) ? -1 : 1);
+      for (let i = index + dx; items[i] && Math.floor(i / width) === row; i += dx) {
+        if (!items[i].disabled) {
+          point(items[i].value);
+          break;
+        }
+      }
+    } else {
+      const delta = e.key === 'ArrowDown' ? 1 : -1;
+      const x = column ?? index % width;
+      column = x;
+      for (let y = row + delta; y >= 0 && y * width < items.length; y += delta) {
+        const candidates = items.slice(y * width, (y + 1) * width);
+        const target = candidates
+          .map((item, i) => ({ item, dist: Math.abs(i - x) }))
+          .filter((entry) => !entry.item.disabled)
+          .sort((a, b) => a.dist - b.dist)[0];
+        if (target) {
+          point(target.item.value);
+          break;
+        }
+      }
+    }
+    focusAfterScroll();
+    return true;
+  }
   function key(e: KeyboardEvent) {
-    if (p.disabled || e.isComposing) return;
+    if (p.disabled || composing || e.isComposing || e.keyCode === 229) return;
+    if (gridMove(e)) return;
+    if (combo && p.multiple && !query() && e.key === 'Backspace' && values().length) {
+      e.preventDefault();
+      set(values().slice(0, -1));
+      return;
+    }
     if (e.key === 'Tab') {
       if (popup) close();
       return;
@@ -98,16 +174,14 @@ function Picker(p: PickerProps) {
     let next = index;
     if (e.key === 'Enter' || (!combo && e.key === ' ')) {
       e.preventDefault();
-      if (popup && !open()) show(true);
+      if (popup && !open()) reveal();
       else if (current()) choose(current());
       return;
     }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       if (!popup || open()) next += (e.key === 'ArrowDown' ? 1 : -1) * cols();
       else if (e.key === 'ArrowUp') next = all.length - 1;
-    } else if (grid && ['ArrowLeft', 'ArrowRight'].includes(e.key))
-      next += (e.key === 'ArrowRight' ? 1 : -1) * (rtl(e.currentTarget as Element) ? -1 : 1);
-    else if (e.key === 'Home') next = 0;
+    } else if (e.key === 'Home') next = 0;
     else if (e.key === 'End') next = all.length - 1;
     else if (!combo && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
       buffer = (Date.now() - lastKey < 650 ? buffer : '') + e.key.toLowerCase();
@@ -116,6 +190,7 @@ function Picker(p: PickerProps) {
       if (next < 0) return;
     } else return;
     e.preventDefault();
+    column = undefined;
     show(true);
     point(all[Math.min(all.length - 1, Math.max(0, next))]?.value);
     focusAfterScroll();
@@ -143,6 +218,7 @@ function Picker(p: PickerProps) {
         onPointerDown={(e) => e.preventDefault()}
         onClick={() => {
           if (!p.disabled && !o.disabled) {
+            column = undefined;
             point(o.value);
             choose(o);
           }
@@ -150,9 +226,9 @@ function Picker(p: PickerProps) {
       >
         {o.icon}
         {o.label}
-        {!grid && (
-          <span class={s.optionMark}>
-            <Icon icon={check} />
+        {(!grid || p.multiple) && (
+          <span class={[s.optionMark, grid && h.selected]}>
+            <Icon icon={check} size={grid ? '1em' : '1.125em'} />
           </span>
         )}
       </div>
@@ -164,7 +240,7 @@ function Picker(p: PickerProps) {
         {(r) => (
           <div
             role="row"
-            class={s.grid}
+            class={h.tiles}
             style={{ 'grid-template-columns': `repeat(${cols()},minmax(0,1fr))` }}
           >
             {options()
@@ -174,11 +250,19 @@ function Picker(p: PickerProps) {
         )}
       </For>
     ) : (
-      <For each={options()} fallback={<div role="status">No options</div>}>
+      <For
+        each={options()}
+        fallback={
+          <div class={h.empty} role="status">
+            {query() || p.filterText ? 'No matches' : 'No options'}
+          </div>
+        }
+      >
         {(o, i) => option(o, i)}
       </For>
     );
   const attrs = {
+    id: id + '-control',
     role: 'combobox' as const,
     'aria-label': p.label,
     'aria-controls': id,
@@ -194,12 +278,30 @@ function Picker(p: PickerProps) {
     onKeyDown: key,
   };
   return (
-    <div class={s.stack}>
-      <span>{p.label}</span>
+    <div class={h.field}>
+      <label class={h.label} for={popup || p.native ? id + '-control' : undefined}>
+        {p.label}
+        {p.count != null && (
+          <span aria-hidden="true" class={h.count}>
+            {p.count}
+          </span>
+        )}
+      </label>
+      {p.onFilter && (
+        <Input
+          type="search"
+          aria-label={'Filter ' + p.label}
+          placeholder="Filter"
+          value={p.filterText}
+          disabled={p.disabled}
+          onInput={(e) => p.onFilter?.(e.currentTarget.value)}
+        />
+      )}
       {p.native ? (
         <select
           ref={ref}
-          class={s.control}
+          class={[s.control, h.native]}
+          id={id + '-control'}
           aria-label={p.label}
           name={p.name}
           required={p.required}
@@ -253,41 +355,82 @@ function Picker(p: PickerProps) {
           {popup ? (
             <>
               {combo ? (
-                <>
-                  <Input
+                <div
+                  ref={attach}
+                  class={[field.compound, h.combo]}
+                  onClick={(e) => {
+                    if (!p.disabled && !(e.target as Element).closest('button')) {
+                      anchor()?.focus();
+                      reveal();
+                    }
+                  }}
+                >
+                  {!values().length && <Icon icon={searchIcon} size="1.125em" />}
+                  {p.multiple && (
+                    <output class={h.tokens}>
+                      <For each={p.options.filter((o) => values().includes(o.value))}>
+                        {(o) => (
+                          <Tag
+                            label={o.label}
+                            disabled={p.disabled || o.disabled}
+                            onRemove={() => {
+                              choose(o);
+                              anchor()?.focus();
+                            }}
+                          />
+                        )}
+                      </For>
+                    </output>
+                  )}
+                  <input
                     {...attrs}
                     ref={ref}
+                    class={field.inner}
+                    type="text"
                     aria-autocomplete="list"
                     autocomplete="off"
-                    placeholder={p.placeholder}
+                    placeholder={!p.multiple && labels() ? labels() : p.placeholder}
                     disabled={p.disabled}
                     value={open() ? query() : p.multiple ? '' : labels()}
-                    onClick={() => show(true)}
-                    onInput={(e) => {
+                    onCompositionStart={() => {
+                      composing = true;
+                    }}
+                    onCompositionEnd={(e) => {
+                      composing = false;
                       search(e.currentTarget.value);
                       point(undefined);
-                      show(true);
+                      reveal();
+                    }}
+                    onInput={(e) => {
+                      if (e.isComposing || composing) return;
+                      search(e.currentTarget.value);
+                      point(undefined);
+                      reveal();
                     }}
                   />
-                  {p.multiple && <output>{labels()}</output>}
-                </>
+                </div>
               ) : (
                 <Button
                   {...attrs}
                   ref={ref}
-                  class={s.expandTrigger}
+                  variant="ghost"
+                  padding="custom"
+                  class={[s.expandTrigger, h.trigger]}
                   disabled={p.disabled}
-                  onClick={() => (open() ? close() : show(true))}
+                  onClick={() => (open() ? close() : reveal())}
                 >
-                  {labels() || p.placeholder || 'Choose'}
-                  <Icon icon={expandMore} />
+                  {labels() || <span class={h.placeholder}>{p.placeholder || 'Choose'}</span>}
+                  <Icon icon={expandMore} size="1.25em" />
                 </Button>
               )}
               <Floating
                 id={id}
                 role="listbox"
                 label={p.label}
+                class={h.popup}
+                matchWidth
                 anchor={anchor()}
+                referenceRect={combo ? () => boundary()!.getBoundingClientRect() : undefined}
                 open={open() && !p.disabled}
                 close={close}
                 multiple={p.multiple}
@@ -300,7 +443,7 @@ function Picker(p: PickerProps) {
               id={id}
               ref={ref}
               aria-required={aria(p.required)}
-              class={[s.popupList, s.panel, !current() && focusRing]}
+              class={[s.popupList, grid ? h.grid : h.list, !current() && focusRing]}
               role={grid ? 'grid' : 'listbox'}
               tabindex={p.disabled ? -1 : 0}
               aria-label={p.label}
@@ -334,23 +477,35 @@ export type TransferListProps = ValueProps<readonly string[]> & {
   options: readonly Option[];
   availableLabel?: string;
   chosenLabel?: string;
+  filterable?: boolean;
 };
 export function TransferList(p: TransferListProps) {
   const [v, set] = state(p, []),
     [available, checkAvailable] = createSignal<readonly string[]>([]),
     [chosen, checkChosen] = createSignal<readonly string[]>([]);
+  const [sourceFilter, filterSource] = createSignal('');
+  const [targetFilter, filterTarget] = createSignal('');
+  const options = (chosen: boolean, query = '') =>
+    p.options.filter(
+      (o) => v().includes(o.value) === chosen && o.label.toLowerCase().includes(query.trim().toLowerCase()),
+    );
   let focusAvailable: FocusOption, focusChosen: FocusOption;
   function transfer(add: boolean) {
-    const keys = add ? available() : chosen();
+    const keys = (add ? available() : chosen()).filter(
+      (key) => v().includes(key) !== add && p.options.some((o) => o.value === key && !o.disabled),
+    );
+    if (!keys.length) return;
     set(add ? [...v(), ...keys] : v().filter((key) => !keys.includes(key)));
     // When the action becomes disabled, keep keyboard focus on the moved option.
     onSettled(() => {
       const moved = keys.find((key) => v().includes(key) === add);
       if (moved === undefined) return;
       if (add) {
+        if (!options(true, targetFilter()).some((o) => o.value === moved)) filterTarget('');
         checkAvailable([]);
         focusChosen(moved);
       } else {
+        if (!options(false, sourceFilter()).some((o) => o.value === moved)) filterSource('');
         checkChosen([]);
         focusAvailable(moved);
       }
@@ -366,7 +521,10 @@ export function TransferList(p: TransferListProps) {
         multiple
         label={p.availableLabel ?? 'Available'}
         disabled={p.disabled}
-        options={p.options.filter((o) => !v().includes(o.value))}
+        count={options(false).length}
+        filterText={sourceFilter()}
+        onFilter={p.filterable ? filterSource : undefined}
+        options={options(false, p.filterable ? sourceFilter() : '')}
         value={available()}
         onValueChange={(x) => checkAvailable(typeof x === 'string' ? [x] : x)}
       />
@@ -386,7 +544,10 @@ export function TransferList(p: TransferListProps) {
         multiple
         label={p.chosenLabel ?? 'Chosen'}
         disabled={p.disabled}
-        options={p.options.filter((o) => v().includes(o.value))}
+        count={options(true).length}
+        filterText={targetFilter()}
+        onFilter={p.filterable ? filterTarget : undefined}
+        options={options(true, p.filterable ? targetFilter() : '')}
         value={chosen()}
         onValueChange={(x) => checkChosen(typeof x === 'string' ? [x] : x)}
       />

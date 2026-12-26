@@ -148,8 +148,10 @@ globalStyle(`${item}[role=treeitem]:not([aria-level="1"])`, {
 export const option = style([
   item,
   {
+    minBlockSize: '2.375em', flexShrink: 0,
     selectors: {
-      '&[aria-selected=true]': { color: text },
+      '&[aria-selected=true]': { color: text, backgroundColor: pressed },
+      '&:hover:not([aria-disabled=true],[aria-selected=true])': { backgroundColor: hover },
       ':is([role=listbox], [role=grid]):is(:focus, :popover-open) &[data-cursor=true]': {
         outline: `2px solid ${focus}`,
         outlineOffset: -2,
@@ -158,12 +160,13 @@ export const option = style([
   },
 ]);
 export const optionMark = style({
-  flexShrink: 0,
+  display: 'inline-grid', placeItems: 'center', flexShrink: 0,
   marginInlineStart: 'auto',
   selectors: { '[aria-selected=false] > &': { opacity: 0, visibility: 'hidden', scale: '.8' } },
   '@media': { [allowed]: { transition: `opacity ${quick}, scale ${quick}, visibility 140ms` } },
 });
-export const cascader = style([row, { alignItems: 'flex-start' }]);
+export const cascader = style([row, { alignItems: 'flex-start', gap: '.625em' }]);
+globalStyle(`${cascader} > div`, { flex: '1 1 9em', minInlineSize: 0 });
 globalStyle(`${cascader} > :not(:first-child)`, {
   '@media': {
     [allowed]: {
@@ -195,9 +198,9 @@ export const transferActions = style([
   },
 ]);
 globalStyle(`${transfer} [role=listbox]`, {
-  blockSize: '11em',
+  blockSize: 'calc(10.875em + 2px)',
   padding: '.5em',
-  '@container': { [narrowTransfer]: { blockSize: '9em' } },
+  '@container': { [narrowTransfer]: { blockSize: 'calc(8.375em + 2px)' } },
 });
 globalStyle(`${transfer} ${option}`, {
   flexShrink: 0,

@@ -1,15 +1,31 @@
 import { TreeSelect } from 'iu';
 export default function Example() {
-  const tree = [
+  const folders = [
     {
       value: 'work',
       label: 'Work',
       children: [
         { value: 'reports', label: 'Reports' },
-        { value: 'meetings', label: 'Meetings' },
+        { value: 'work-docs', label: 'Documents' },
       ],
     },
-    { value: 'home', label: 'Home' },
+    {
+      value: 'home',
+      label: 'Home',
+      children: [
+        { value: 'home-docs', label: 'Documents' },
+        { value: 'books', label: 'Books' },
+      ],
+    },
   ];
-  return <TreeSelect label="Folders" items={tree} multiple checkable />;
+  return (
+    <TreeSelect
+      label="Sync folders"
+      placeholder="Choose folders"
+      items={folders}
+      defaultValue={['work-docs']}
+      multiple
+      checkable
+    />
+  );
 }
