@@ -696,7 +696,7 @@ export const examples: DocPage[] = [
     'Collections',
     'Move items between two lists.',
     'options supply both sides. value contains the chosen keys.',
-    'Select with Space and use Add or Remove to move the selection.',
+    'Select with Space, then use Add or Remove. Focus follows the first moved item.',
   ),
   example(
     'Virtualizer',

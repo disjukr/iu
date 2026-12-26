@@ -22,7 +22,13 @@ export type ComboboxProps = SelectProps & {
   filter?: (option: Option, query: string) => boolean;
 };
 export type GridListProps = ListboxProps & { columns?: number };
-function Picker(p: ComboboxProps & { mode: 'list' | 'combo' | 'select' | 'grid'; columns?: number }) {
+type FocusOption = (value: string) => void;
+type PickerProps = ComboboxProps & {
+  mode: 'list' | 'combo' | 'select' | 'grid';
+  columns?: number;
+  registerFocus?: (focus: FocusOption) => void;
+};
+function Picker(p: PickerProps) {
   const [value, set] = state(p, p.multiple ? [] : ''),
     [query, write] = createSignal(''),
     [open, show] = createSignal(false);
@@ -120,6 +126,11 @@ function Picker(p: ComboboxProps & { mode: 'list' | 'combo' | 'select' | 'grid';
       if (key) document.getElementById(key)?.scrollIntoView({ block: 'nearest' });
     });
   }
+  p.registerFocus?.((value) => {
+    point(value);
+    anchor()?.focus({ preventScroll: true });
+    focusAfterScroll();
+  });
   function option(o: Option, i: () => number) {
     return (
       <div
@@ -326,45 +337,58 @@ export type TransferListProps = ValueProps<readonly string[]> & {
 };
 export function TransferList(p: TransferListProps) {
   const [v, set] = state(p, []),
-    [left, a] = createSignal<readonly string[]>([]),
-    [right, b] = createSignal<readonly string[]>([]);
+    [available, checkAvailable] = createSignal<readonly string[]>([]),
+    [chosen, checkChosen] = createSignal<readonly string[]>([]);
+  let focusAvailable: FocusOption, focusChosen: FocusOption;
+  function transfer(add: boolean) {
+    const keys = add ? available() : chosen();
+    set(add ? [...v(), ...keys] : v().filter((key) => !keys.includes(key)));
+    // When the action becomes disabled, keep keyboard focus on the moved option.
+    onSettled(() => {
+      const moved = keys.find((key) => v().includes(key) === add);
+      if (moved === undefined) return;
+      if (add) {
+        checkAvailable([]);
+        focusChosen(moved);
+      } else {
+        checkChosen([]);
+        focusAvailable(moved);
+      }
+    });
+  }
   return (
-    <div class={s.row}>
-      <Listbox
+    <div class={s.transfer}>
+      <Picker
+        mode="list"
+        registerFocus={(focus) => {
+          focusAvailable = focus;
+        }}
         multiple
         label={p.availableLabel ?? 'Available'}
         disabled={p.disabled}
         options={p.options.filter((o) => !v().includes(o.value))}
-        value={left()}
-        onValueChange={(x) => a(typeof x === 'string' ? [x] : x)}
+        value={available()}
+        onValueChange={(x) => checkAvailable(typeof x === 'string' ? [x] : x)}
       />
-      <div class={s.stack}>
-        <Button
-          disabled={p.disabled || !left().length}
-          onClick={() => {
-            set([...v(), ...left()]);
-            a([]);
-          }}
-        >
+      <div class={s.transferActions}>
+        <Button disabled={p.disabled || !available().length} onClick={() => transfer(true)}>
           Add
         </Button>
-        <Button
-          disabled={p.disabled || !right().length}
-          onClick={() => {
-            set(v().filter((x) => !right().includes(x)));
-            b([]);
-          }}
-        >
+        <Button disabled={p.disabled || !chosen().length} onClick={() => transfer(false)}>
           Remove
         </Button>
       </div>
-      <Listbox
+      <Picker
+        mode="list"
+        registerFocus={(focus) => {
+          focusChosen = focus;
+        }}
         multiple
         label={p.chosenLabel ?? 'Chosen'}
         disabled={p.disabled}
         options={p.options.filter((o) => v().includes(o.value))}
-        value={right()}
-        onValueChange={(x) => b(typeof x === 'string' ? [x] : x)}
+        value={chosen()}
+        onValueChange={(x) => checkChosen(typeof x === 'string' ? [x] : x)}
       />
     </div>
   );

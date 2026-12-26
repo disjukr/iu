@@ -179,6 +179,51 @@ export const optionMark = style({
   selectors: { '[aria-selected=false] > &': { opacity: 0, visibility: 'hidden', scale: '.8' } },
   '@media': { [allowed]: { transition: `opacity ${quick}, scale ${quick}, visibility 140ms` } },
 });
+export const cascader = style([row, { alignItems: 'flex-start' }]);
+globalStyle(`${cascader} > :not(:first-child)`, {
+  '@media': {
+    [allowed]: {
+      transition: `opacity ${quick}, translate ${standard}`,
+      '@starting-style': { opacity: 0, translate: '0 .25em' },
+    },
+  },
+});
+
+// Keep both lists and the actions in place as options change sides.
+const narrowTransfer = '(max-width: 28em)';
+export const transfer = style({
+  containerType: 'inline-size',
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
+  alignItems: 'center',
+  inlineSize: '100%',
+  gap: '.75em',
+});
+globalStyle(`${transfer} > *`, {
+  '@container': { [narrowTransfer]: { gridColumn: '1 / -1' } },
+});
+export const transferActions = style([
+  stack,
+  {
+    '@container': {
+      [narrowTransfer]: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
+    },
+  },
+]);
+globalStyle(`${transfer} [role=listbox]`, {
+  blockSize: '11em',
+  padding: '.5em',
+  '@container': { [narrowTransfer]: { blockSize: '9em' } },
+});
+globalStyle(`${transfer} ${option}`, {
+  flexShrink: 0,
+  '@media': {
+    [allowed]: {
+      transition: `${feedback}, opacity ${quick}, translate ${quick}`,
+      '@starting-style': { opacity: 0, translate: '0 -.25em' },
+    },
+  },
+});
 export const disclosure = style([item, { inlineSize: '100%', fontWeight: 600 }]);
 export const expandTrigger = style({});
 globalStyle(`:is(${disclosure}, ${expandTrigger}) > svg:last-child`, {
@@ -232,6 +277,12 @@ export const dot = style({
   borderRadius: '50%',
   backgroundColor: focus,
   boxShadow: `0 0 0 2px ${surface}`,
+  '@media': {
+    [allowed]: {
+      transition: `background-color ${quick}, opacity ${quick}, scale ${standard}`,
+      '@starting-style': { opacity: 0, scale: '.7' },
+    },
+  },
 });
 export const scroller = style([
   focusRing,

@@ -305,6 +305,54 @@ test('component motion', async (t) => {
       await expect(demo.getByText('Copied').first()).toBeAttached();
     });
 
+    await t.test('revealing fields keeps focus and respects the current edit', async () => {
+      await visit('editable');
+      await button('Rename New project').press('Enter');
+      const input = demo.getByRole('textbox', { name: 'Rename' });
+      await expect(input).toBeFocused();
+      await moved(input.locator('../..'), 'opacity');
+      await input.fill('Trip');
+      await input.press('Enter');
+      await expect(button('Rename Trip')).toBeFocused();
+
+      await visit('cascader');
+      const first = demo.getByLabel('Folder 1');
+      await first.focus();
+      await first.selectOption('work');
+      const second = demo.getByLabel('Folder 2');
+      await moved(second.locator('..'), 'translate');
+      await expect(first).toBeFocused();
+      await second.selectOption('reports');
+      await first.selectOption('home');
+      await expect(second).toHaveCount(0);
+    });
+
+    await t.test('transfers reveal moved options without shifting the actions or losing focus', async () => {
+      await visit('transfer-list');
+      const available = demo.getByRole('listbox', { name: 'Available' });
+      const chosen = demo.getByRole('listbox', { name: 'Chosen' });
+      const bounds = () =>
+        button('Add').evaluate((el) => [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]);
+      const checkArrival = async (destination) => {
+        await expect(destination).toBeFocused();
+        const row = destination.getByRole('option', { name: 'Support' });
+        await moved(row, 'translate');
+        await expect(destination).toHaveAttribute('aria-activedescendant', await row.getAttribute('id'));
+      };
+      await settle(demo);
+      const before = await bounds();
+      await available.press('ArrowDown');
+      await available.press('Space');
+      await button('Add').press('Enter');
+      await checkArrival(chosen);
+      assert.deepEqual(await bounds(), before);
+      await chosen.press('Space');
+      await button('Remove').press('Enter');
+      await checkArrival(available);
+      assert.deepEqual(await bounds(), before);
+      await expect(available.getByRole('option', { name: 'Legal' })).toHaveAttribute('aria-disabled', 'true');
+    });
+
     await t.test('calendar, tree and table motion follows the user action', async () => {
       await visit('calendar');
       await settle(demo);
@@ -414,6 +462,9 @@ test('component motion', async (t) => {
         ['collapsible', 'Details'],
         ['popover', 'Shortcuts'],
         ['speed-dial', 'Actions'],
+        ['editable', 'Rename New project'],
+        ['indicator'],
+        ['transfer-list'],
         ['loading-overlay', 'Loading'],
         ['skeleton'],
         ['spinner'],

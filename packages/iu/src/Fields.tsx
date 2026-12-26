@@ -4,6 +4,7 @@ import { Button } from './Button.js';
 import { Input, type InputProps } from './Input.js';
 import { rtl, focusAfter, reconcileInput, state, type ValueProps, type Box } from './state.js';
 import * as s from './primitives.css.js';
+import * as motion from './motion.css.js';
 export type FieldProps = Omit<Box, 'children'> & {
   label: JSX.Element;
   description?: JSX.Element;
@@ -367,7 +368,7 @@ export function Editable(p: EditableProps) {
   return (
     <>
       {editing() ? (
-        <div class={s.row}>
+        <div class={[s.row, motion.fade]}>
           <TextField
             label={p.label}
             ref={(el) => focusAfter(() => el)}

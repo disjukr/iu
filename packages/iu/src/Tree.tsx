@@ -231,7 +231,7 @@ export function Cascader(p: CascaderProps) {
     return result;
   };
   return (
-    <div class={s.row}>
+    <div class={s.cascader}>
       <For each={levels()}>
         {(options, i) => (
           <Select

@@ -68,7 +68,7 @@ export function Statistic(p: StatisticProps) {
     <div id={p.id} dir={p.dir} class={[s.stack, p.class]}>
       <div class={s.muted}>{p.label}</div>
       <div class={s.row}>
-        <strong style={{ 'font-size': '1.6em' }}>
+        <strong style={{ 'font-size': '1.6em', 'font-variant-numeric': 'tabular-nums' }}>
           {p.countdownTo != null && clock() != null ? duration(p.countdownTo - clock()!) : (p.value ?? '—')}
         </strong>
         {p.unit}
