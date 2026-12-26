@@ -53,7 +53,7 @@ export const day = style([
     selectors: {
       '&:focus-visible': { outlineOffset: '-2px', zIndex: 1 },
       '&[aria-disabled=true]': { opacity: 0.38, cursor: 'not-allowed' },
-      '&[data-outside]': { color: ink(59) },
+      '&[data-outside]': { color: quiet },
       '&::before': {
         content: '""',
         position: 'absolute',

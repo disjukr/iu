@@ -3,7 +3,7 @@ import { createVar, style, styleVariants } from '@vanilla-extract/css';
 import { focusRing, vars } from './root.css.js';
 import { colors } from './tokens.js';
 import { alpha } from './color.js';
-import { frost, glassFilter, hover, ink, lift, pressed } from './material.js';
+import { caution, frost, glassFilter, hover, ink, lift, pressed } from './material.js';
 import { allowed, quick, spin } from './motion.css.js';
 
 export const buttonRules = {
@@ -102,7 +102,7 @@ export const variants = styleVariants({
     },
   },
   warning: {
-    color: `light-dark(${colors.orange[9]}, ${colors.orange[2]})`,
+    color: caution,
     backgroundColor: `light-dark(${alpha(colors.orange[1], .82)}, ${alpha(colors.orange[6], .14)})`,
     borderColor: alpha(colors.orange[7], .36),
     selectors: { '&:hover:not(:disabled)': { backgroundColor: alpha(colors.orange[5], .25) } },

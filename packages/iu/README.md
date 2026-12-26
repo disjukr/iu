@@ -220,7 +220,7 @@ import { CodeBlock } from 'iu';
 - `language`: `tsx` (default), `javascript`, `typescript`, `json`, `css`, `html`, `shellscript`, or `text`.
 - `padding`: `fit`, `normal` (default), or `custom`. Fit uses compact spacing and a `1.5em` minimum height; normal matches a normal Button with a `2.5em` minimum height. Custom leaves padding and minimum height to your class or style.
 - `theme`: `auto` (default), `light`, or `dark`. Auto follows the inherited CSS color scheme, including iu roots with `data-theme`.
-- Uses Shiki with GitHub light/dark colors and a JavaScript regex engine.
+- Uses Shiki with GitHub’s high-contrast light and dark themes and a JavaScript regex engine.
 - Uses a monospace font while inheriting surrounding font size, weight, line height, and letter spacing.
 - A single line matches the normal Button height at the same font size.
 - Preserves indentation and line breaks. Long lines scroll horizontally.

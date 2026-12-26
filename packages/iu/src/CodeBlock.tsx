@@ -9,8 +9,8 @@ import typescript from 'shiki/langs/typescript.mjs';
 import json from 'shiki/langs/json.mjs';
 import css from 'shiki/langs/css.mjs';
 import html from 'shiki/langs/html.mjs';
-import githubLight from 'shiki/themes/github-light.mjs';
-import githubDark from 'shiki/themes/github-dark.mjs';
+import githubLight from 'shiki/themes/github-light-high-contrast.mjs';
+import githubDark from 'shiki/themes/github-dark-high-contrast.mjs';
 import { CopyButton } from './CopyButton.js';
 import * as styles from './codeBlock.css.js';
 
@@ -64,7 +64,7 @@ export function CodeBlock(props: CodeBlockProps) {
   const highlighted = () =>
     getHighlighter().codeToTokens(props.code, {
       lang: props.language ?? 'tsx',
-      themes: { light: 'github-light', dark: 'github-dark' },
+      themes: { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' },
       defaultColor: 'light-dark()',
     });
   const framed = () => Boolean(props.filename || props.copyable);

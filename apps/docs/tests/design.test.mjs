@@ -1318,6 +1318,52 @@ test('component design in real layouts', async (t) => {
       },
     );
 
+    await t.test('small text stays legible over the rendered glass in either theme', async () => {
+      // Sample the composite below the text. A CSS background-color alone misses
+      // the gradient, the backdrop and the fill of a translucent badge.
+      async function contrast(label) {
+        const png = await label.screenshot({
+          style: '.example * { -webkit-text-fill-color: transparent !important; }',
+        });
+        return label.evaluate(async (element, source) => {
+          const image = new Image();
+          image.src = 'data:image/png;base64,' + source;
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = 1;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(image, -(image.width >> 1), -(image.height >> 1));
+          const luminance = () => {
+            const [r, g, b] = Array.from(ctx.getImageData(0, 0, 1, 1).data, (byte) => {
+              const channel = byte / 255;
+              return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+            });
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          };
+          const background = luminance();
+          ctx.fillStyle = getComputedStyle(element).color;
+          ctx.fillRect(0, 0, 1, 1);
+          const foreground = luminance();
+          return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
+        }, png.toString('base64'));
+      }
+      for (const [slug, labels] of [
+        ['badge', ['Delayed']],
+        ['text', ['Field notes · 04']],
+        ['field', ['Already taken. Try mina27.']],
+        ['markdown', ['track list', 'const']],
+      ]) {
+        await open(slug);
+        for (const theme of ['light', 'dark']) {
+          if (theme === 'dark') await page.getByRole('button', { name: 'Dark theme' }).click();
+          for (const label of labels) {
+            const ratio = await contrast(sample.getByText(label, { exact: true }));
+            assert.ok(ratio >= 4.5, `${theme} ${label} contrast is ${ratio.toFixed(2)}`);
+          }
+        }
+      }
+    });
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

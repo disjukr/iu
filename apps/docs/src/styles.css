@@ -138,7 +138,7 @@ main .demo {
 .preview .settings > label + label { border-block-start: 1px solid color-mix(in srgb, currentColor 12%, transparent); }
 .preview .settings > label:first-child { padding-block-start: 0; }
 .preview .settings > label:last-child { padding-block-end: 0; }
-.preview .hint { display: block; color: color-mix(in srgb, currentColor 72%, transparent); font-size: .875em; }
+.preview .hint { display: block; font-size: .875em; }
 .preview .demo-actions .confirmation { display: inline-flex; align-items: center; gap: 4px; }
 .preview output:not(:empty) { font-variant-numeric: tabular-nums; }
 .inline-button-paragraph { max-inline-size: 34em; }

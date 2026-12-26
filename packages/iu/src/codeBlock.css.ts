@@ -7,7 +7,7 @@ import { codeFontFamily, colors } from './tokens.js';
 const surface = style({
   border: `1px solid light-dark(${colors.gray[3]}, ${colors.gray[8]})`,
   borderRadius: '0.625em',
-  backgroundColor: `light-dark(${alpha(colors.white, 0.72)}, ${alpha(colors.black, 0.29)})`,
+  backgroundColor: `light-dark(${alpha(colors.white, 0.94)}, ${alpha(colors.gray[9], 0.92)})`,
   boxShadow: glint,
   WebkitBackdropFilter: glassFilter,
   backdropFilter: glassFilter,

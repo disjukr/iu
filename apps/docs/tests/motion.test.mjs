@@ -480,6 +480,24 @@ test('component motion', async (t) => {
       },
     );
 
+    await t.test('moving selection marks leave their labels in place', async () => {
+      for (const [slug, role, name] of [
+        ['switch', 'switch', 'Live updates'],
+        ['checkbox', 'checkbox', 'SMS'],
+        ['radio', 'radio', /Express/],
+      ]) {
+        await visit(slug);
+        const mark = demo.getByRole(role, { name });
+        const label = mark.locator('..');
+        const original = await label.boundingBox();
+        await mark.press('Space');
+        await expect(mark).toBeChecked();
+        await moved(mark, 'transform');
+        await settle(label);
+        assert.deepEqual(await label.boundingBox(), original);
+      }
+    });
+
     await t.test(
       'loading keeps button dimensions and name, and a live preference change stops the spinner',
       async () => {
@@ -527,8 +545,14 @@ test('component motion', async (t) => {
         ['chat-message'],
         ['chat-tool-calls'],
         ['chat-composer'],
+        ['switch'],
+        ['checkbox'],
+        ['radio'],
       ]) {
         await visit(slug);
+        if (slug === 'switch' || slug === 'checkbox' || slug === 'radio') {
+          await demo.locator('input:enabled:not(:checked)').first().press('Space');
+        }
         if (trigger) await button(trigger).click();
         assert.deepEqual(
           await demo.evaluate((el) =>

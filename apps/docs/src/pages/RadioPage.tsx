@@ -1,6 +1,6 @@
 import { Preview } from './Preview';
 import { createSignal } from 'solid-js';
-import { Button, Code, CodeBlock, Heading, Paragraph, Radio, RadioGroup } from 'iu';
+import { Button, Code, CodeBlock, Heading, Paragraph, Radio, RadioGroup, Text } from 'iu';
 
 export function RadioPage() {
   const [applied, setApplied] = createSignal('');
@@ -13,8 +13,8 @@ export function RadioPage() {
         setApplied(String(new FormData(event.currentTarget).get('delivery')));
       }} onInput={() => setApplied('')}>
         <RadioGroup legend="Delivery method" name="delivery">
-          <Radio value="Standard" checked label={<>Standard <span class="hint">3–5 business days · Free</span></>} />
-          <Radio value="Express" label={<>Express <span class="hint">Next business day · $12</span></>} />
+          <Radio value="Standard" checked label={<>Standard <Text class="hint" muted size="sm">3–5 business days · Free</Text></>} />
+          <Radio value="Express" label={<>Express <Text class="hint" muted size="sm">Next business day · $12</Text></>} />
         </RadioGroup>
         <div class="demo-actions">
           <Button type="submit" variant="primary">Continue</Button>

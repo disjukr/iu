@@ -1,5 +1,5 @@
 import { globalStyle, style, styleVariants } from '@vanilla-extract/css';
-import { ink, labelText, lift, well } from './material.js';
+import { ink, labelText, lift, quiet, well } from './material.js';
 import { vars } from './root.css.js';
 import { allowed, feedback, quick } from './motion.css.js';
 
@@ -14,11 +14,10 @@ export const selectionLabel = style({
   overflowWrap: 'anywhere',
   selectors: {
     '&:has(> input:enabled)': { cursor: 'pointer' },
-    '&:has(> input:disabled)': { cursor: 'not-allowed', opacity: .55 },
+    '&:has(> input:disabled)': { cursor: 'not-allowed', color: quiet },
   },
 });
 export const roomyLabel = style({ paddingBlock: '.375em', minBlockSize: '2.25em' });
-globalStyle(`${selectionLabel} > input:disabled`, { opacity: 1 });
 export const group = style({ display: 'grid', gap: '.125em', minInlineSize: 0 });
 globalStyle(`${group} > legend`, { ...labelText, marginBlockEnd: '.375em' });
 

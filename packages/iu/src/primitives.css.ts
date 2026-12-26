@@ -1,4 +1,4 @@
-import { danger, frost, hover, ink, lift, pressed, quiet, rule, selection } from './material.js';
+import { danger, frost, hover, ink, lift, linkInk, pressed, quiet, rule, selection } from './material.js';
 import { rtlStyle } from './direction.js';
 import { style, globalStyle } from '@vanilla-extract/css';
 import { vars, focusRing } from './root.css.js';
@@ -229,7 +229,7 @@ export const disclosurePanel = style({
 export const link = style([
   focusRing,
   {
-    color: `light-dark(${colors.blue[8]}, ${colors.blue[3]})`,
+    color: linkInk,
     textDecorationLine: 'underline',
     textDecorationThickness: 'max(1px, .06em)',
     textDecorationColor: 'color-mix(in srgb, currentColor 62%, transparent)',

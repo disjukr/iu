@@ -2,8 +2,7 @@ import { globalStyle, style } from '@vanilla-extract/css';
 import type { GlobalStyleRule } from '@vanilla-extract/css';
 import { button, buttonRules, normalPadding, secondaryRules } from './button.css.js';
 import { unroot, vars } from './root.css.js';
-import { quiet, rule } from './material.js';
-import { colors } from './tokens.js';
+import { linkInk, quiet, rule } from './material.js';
 import {
   headingMargins,
   headingPresets,
@@ -42,7 +41,7 @@ scoped(`:where(p:not(.${typographyElement}))`, {
 scoped(`:where(p:not(.${typographyElement}):last-child)`, { marginBlockEnd: 0 });
 const nativeLink = `a[href]:not(.${button})`;
 scoped(`:where(${nativeLink})`, {
-  color: `light-dark(${colors.blue[8]}, ${colors.blue[3]})`,
+  color: linkInk,
   textDecoration: 'underline',
   textUnderlineOffset: '0.15em',
 });

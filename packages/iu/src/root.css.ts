@@ -90,7 +90,7 @@ export const focusRing = style({
 /** Translucent surface; apply within a root. */
 export const glass = style({
   backgroundColor: vars.color.surface,
-  backgroundImage: `linear-gradient(155deg, light-dark(${alpha(colors.white, .32)}, ${alpha(colors.white, .043)}), transparent 62%)`,
+  backgroundImage: `linear-gradient(155deg, light-dark(${alpha(colors.white, .32)}, ${alpha(colors.white, .026)}), light-dark(transparent, ${alpha(colors.black, .17)}) 62%)`,
   border: `1px solid ${vars.color.border}`,
   borderRadius: vars.glass.radius,
   boxShadow: vars.glass.shadow,

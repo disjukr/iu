@@ -6,7 +6,7 @@ export function SwitchPage() {
   const [updates, setUpdates] = createSignal(false);
   const [previews, setPreviews] = createSignal(false);
 
-  const [sound, setSound] = createSignal(false);
+  const [sound, setSound] = createSignal(true);
   return <section id="switch">
     <Heading as="h1" size="xl">Switch</Heading>
     <Paragraph>Use a switch for a setting that takes effect as soon as it changes.</Paragraph>
