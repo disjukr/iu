@@ -384,3 +384,6 @@ compactStyle(option, compactRow);
 compactStyle(disclosure, { ...compactControl, padding: '.25em .5em' });
 compactStyle(disclosurePanel, { paddingBlock: '.125em .625em' });
 compactStyle(`${cascader}, ${transfer}`, { gap: '.375em' });
+
+compactStyle(quote, { marginInline: 'min(.75em, 4%)', marginBlock: '.75em' });
+compactStyle(`${quote} > :is(footer,cite)`, { marginBlockStart: '.375em' });

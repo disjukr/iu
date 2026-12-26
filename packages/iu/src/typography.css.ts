@@ -1,3 +1,4 @@
+import { compactStyle } from './density.js';
 import { style, styleVariants } from '@vanilla-extract/css';
 import { quiet } from './material.js';
 import { typography } from './tokens.js';
@@ -46,3 +47,7 @@ export const textPresets = {
 
 export const headingSizes = styleVariants(headingPresets);
 export const textSizes = styleVariants(textPresets);
+
+// Adjust rhythm between blocks without changing the type scale or line height.
+compactStyle(headingSpacing, { marginBlockStart: '.625em', marginBlockEnd: '.375em' });
+compactStyle(paragraphSpacing, { marginBlockEnd: '.375em' });

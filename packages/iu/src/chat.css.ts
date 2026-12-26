@@ -346,3 +346,5 @@ compactStyle(`${actions} > button`, { ...compactRow, minInlineSize: '1.75em', pa
 compactStyle(heading, { ...compactRow, paddingInline: '.25em' });
 compactStyle(call, { paddingBlock: '.125em' });
 compactStyle(`button${latest}`, { ...compactControl, borderRadius: '3em' });
+
+compactStyle(event, { gap: '.5em' });

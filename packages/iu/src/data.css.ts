@@ -372,11 +372,13 @@ compactStyle(sortButton, {
   paddingInline: 'calc(.5rem - 1px)',
 });
 compactStyle(selectionTarget, {
-  blockSize: '1.875em',
-  inlineSize: '1.875em',
-  margin: '-.25em -.4375em',
+  blockSize: '2em',
+  inlineSize: '2em',
+  margin: '-.3125em -.5em',
   '@media': { '(pointer: coarse)': { inlineSize: '2.25em', blockSize: '2.25em' } },
 });
 compactStyle(header, { paddingInline: '.5rem 1rem' });
 compactStyle(`${cell}, ${viewport} [role=listitem]`, { paddingInline: '.5rem' });
 compactStyle(chart, { rowGap: '.375em' });
+
+compactStyle(statistic, { gap: '.125em' });
