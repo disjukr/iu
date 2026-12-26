@@ -3,13 +3,13 @@ import { ChatComposer, ChatLayout, ChatMessage, ChatSystemMessage } from 'iu';
 import { scenes } from './scenes';
 
 const history = [
-  ['Mina Park', 'The print shop can fit us in on Friday.'],
+  ['최종찬', 'The print shop can fit us in on Friday.'],
   ['Rae Lee', 'I can send the cover before lunch.'],
-  ['Mina Park', 'Can you leave room for the title above the bridge?'],
+  ['최종찬', 'Can you leave room for the title above the bridge?'],
   ['Rae Lee', 'I’ll move the train down a little.'],
 ];
 const recent = [
-  ['Mina Park', 'Which print should we use for the cover?'],
+  ['최종찬', 'Which print should we use for the cover?'],
   ['Rae Lee', 'Last train. The evening sky leaves space for the title.'],
   ['Rae Lee', 'I’ll send a proof after lunch.'],
 ];

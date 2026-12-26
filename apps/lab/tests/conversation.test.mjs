@@ -21,10 +21,10 @@ test('draft, composition, late responses and reading position', async () => {
     const click = (name) => lab.getByRole('button', { name, exact: true }).click({ timeout: 3000 });
     await expect(draft).toBeVisible();
     await expect(lab.getByRole('button', { name: 'Send', exact: true })).toBeInViewport({ ratio: 1 });
-    await draft.fill('@mi');
-    await expect(lab.getByRole('option')).toHaveAccessibleName('Min @min');
+    await draft.fill('@jo');
+    await expect(lab.getByRole('option')).toHaveAccessibleName('최종찬 @jongchan');
     await draft.press('Enter');
-    await expect(draft).toHaveValue('@min ');
+    await expect(draft).toHaveValue('@jongchan ');
     await draft.press('Shift+Enter');
     await page.keyboard.insertText('한글');
     await draft.dispatchEvent('compositionstart');

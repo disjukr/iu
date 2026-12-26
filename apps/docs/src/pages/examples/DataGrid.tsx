@@ -9,7 +9,7 @@ export default function Example() {
   const rows = Array.from({ length: 1000 }, (_, i) => ({
     name: ['Market', 'Station', 'Library', 'Harbor'][i % 4] + ' ' + String(i + 1).padStart(4, '0'),
     length: '0' + ((i % 8) + 1) + ':' + String((i * 7) % 60).padStart(2, '0'),
-    owner: i % 2 ? 'Mina' : 'Sam',
+    owner: i % 2 ? '최종찬' : 'Sam',
   }));
   const [records, save] = createSignal(rows);
   return (

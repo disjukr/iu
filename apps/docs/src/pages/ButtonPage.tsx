@@ -5,8 +5,8 @@ import { createSignal, onCleanup } from 'solid-js';
 
 export function ButtonPage() {
   const [count, setCount] = createSignal(0);
-  const [name, setName] = createSignal('Mina Park');
-  const [original, setOriginal] = createSignal('Mina');
+  const [original, setOriginal] = createSignal('최종찬');
+  const [name, setName] = createSignal(original());
   const [saved, setSaved] = createSignal(false);
   const [saveState, setSaveState] = createSignal<'idle' | 'saving' | 'done'>('idle');
   let timer: ReturnType<typeof setTimeout>;

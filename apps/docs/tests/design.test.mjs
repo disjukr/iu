@@ -212,8 +212,8 @@ test('component design in real layouts', async (t) => {
     await t.test('inline validation retains the draft, and edits can be cancelled', async () => {
       await open('field');
       const username = sample.getByLabel('Username');
-      await expect(username).toHaveAccessibleDescription('Already taken. Try mina27.');
-      await username.fill('mina27');
+      await expect(username).toHaveAccessibleDescription('Already taken. Try jongchan27.');
+      await username.fill('jongchan27');
       await expect(username).toHaveAccessibleDescription('Your public profile name');
       await expect(username).toBeFocused();
       await open('editable');
@@ -327,7 +327,7 @@ test('component design in real layouts', async (t) => {
       await button('Undo').click();
       await expect(value).toHaveValue(saved);
       await sample.getByRole('radio', { name: 'Type' }).click();
-      await sample.getByRole('textbox').fill('Mina');
+      await sample.getByRole('textbox').fill('최종찬');
       await sample.getByRole('radio', { name: 'Draw' }).click();
       await expect(value).toHaveValue(saved);
       await button('Save').click();
@@ -587,7 +587,7 @@ test('component design in real layouts', async (t) => {
       const input = sample.getByLabel('Value');
       await expect(input).toBeFocused();
       await input.fill('Closed');
-      await action('Remove Owner is Mina').click();
+      await action('Remove Owner is 최종찬').click();
       await expect(input).toBeFocused();
       await expect(input).toHaveValue('Closed');
       await input.press('Enter');
@@ -630,7 +630,7 @@ test('component design in real layouts', async (t) => {
     );
     await t.test('keyboard access to profiles, dynamic focus boundaries and hidden file labels', async () => {
       await open('hover-card');
-      const name = sample.getByRole('button', { name: 'Mina Park' });
+      const name = sample.getByRole('button', { name: '최종찬' });
       await page.keyboard.press('Tab');
       await name.focus();
       await expect(sample.getByRole('dialog')).toBeVisible();
@@ -708,7 +708,7 @@ test('component design in real layouts', async (t) => {
         await sample.getByRole('button', { name: 'Next' }).click();
         await expect(sample.getByRole('status')).toContainText('5 hidden');
         await expect(checkbox).not.toBeChecked();
-        await sample.getByRole('searchbox').fill('mina');
+        await sample.getByRole('searchbox').fill('최종찬');
         await expect(sample.getByRole('status')).toContainText('3 hidden');
         await expect(checkbox).toBeChecked();
         await checkbox.uncheck();
@@ -1383,7 +1383,7 @@ test('component design in real layouts', async (t) => {
       for (const [slug, labels] of [
         ['badge', ['Delayed']],
         ['text', ['Field notes · 04']],
-        ['field', ['Already taken. Try mina27.']],
+        ['field', ['Already taken. Try jongchan27.']],
         ['power-search', ['is']],
         ['segmented-control', ['Day', 'Month']],
         ['sidebar', ['Getting started', 'Components']],
@@ -1393,7 +1393,7 @@ test('component design in real layouts', async (t) => {
         for (const theme of ['light', 'dark']) {
           if (theme === 'dark') await page.getByRole('button', { name: 'Dark theme' }).click();
           const scope =
-            slug === 'power-search' ? sample.getByRole('button', { name: 'Edit Owner is Mina' }) : sample;
+            slug === 'power-search' ? sample.getByRole('button', { name: 'Edit Owner is 최종찬' }) : sample;
           for (const label of labels) {
             // Exercise the docs background and the opposite end of the range under the glass.
             for (const backdrop of ['transparent', theme === 'dark' ? 'white' : 'black']) {

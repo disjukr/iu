@@ -1,10 +1,10 @@
 import { createSignal } from 'solid-js';
 import { Field, TextField } from 'iu';
 export default function Example() {
-  const [handle, change] = createSignal('mina');
+  const [handle, change] = createSignal('jongchan');
   const issue = () =>
-    handle().toLowerCase() === 'mina'
-      ? 'Already taken. Try mina27.'
+    handle().toLowerCase() === 'jongchan'
+      ? 'Already taken. Try jongchan27.'
       : /^[a-z0-9]{3,20}$/i.test(handle())
         ? undefined
         : 'Use 3–20 letters or numbers.';

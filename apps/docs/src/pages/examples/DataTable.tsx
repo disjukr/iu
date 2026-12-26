@@ -4,9 +4,9 @@ export default function Example() {
   const [selected, select] = createSignal<readonly string[]>([]);
   const [projects, setProjects] = createSignal([
     { name: 'Field notes', owner: 'Jun' },
-    { name: 'City guide', owner: 'Mina' },
+    { name: 'City guide', owner: '최종찬' },
     { name: 'Interviews', owner: 'Noah' },
-    { name: 'Seoul walks', owner: 'Mina' },
+    { name: 'Seoul walks', owner: '최종찬' },
     { name: 'Sound map', owner: 'Jun' },
     { name: 'Night train', owner: 'Eli' },
     { name: 'Oral history', owner: 'Jae' },

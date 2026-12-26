@@ -208,7 +208,7 @@ export async function verifyShowcase(page, url) {
   expect(await tablePosition()).toEqual(top);
   await key('Space');
   await expect(project).not.toBeChecked();
-  await demo.getByRole('searchbox').fill('Mina');
+  await demo.getByRole('searchbox').fill('최종찬');
   await demo.getByRole('checkbox').first().check();
   await expect(demo.getByText('2 selected')).toBeVisible();
   await get('Name').click();
@@ -272,7 +272,7 @@ export async function verifyShowcase(page, url) {
   expect(loadingRows).toHaveLength(5);
   await get('Loading').click();
   await expect(members).toHaveAttribute('aria-busy', 'false');
-  await expect(members).toContainText('Mina Park');
+  await expect(members).toContainText('최종찬');
   expect(await positions()).toEqual(loadingRows);
   const response = Promise.withResolvers();
   await page.route('**/delayed.svg', async (route) => {

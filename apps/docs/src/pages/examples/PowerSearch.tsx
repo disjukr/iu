@@ -2,12 +2,12 @@ import { createSignal } from 'solid-js';
 import { PowerSearch, Stack, Text, type FilterToken } from 'iu';
 export default function Example() {
   const [filters, update] = createSignal<readonly FilterToken[]>([
-    { field: 'owner', operator: 'is', value: 'Mina' },
+    { field: 'owner', operator: 'is', value: '최종찬' },
     { field: 'status', operator: 'is', value: 'Open' },
   ]);
   const tickets = [
-    { owner: 'Mina', status: 'Open' },
-    { owner: 'Mina', status: 'Closed' },
+    { owner: '최종찬', status: 'Open' },
+    { owner: '최종찬', status: 'Closed' },
     { owner: 'Ben', status: 'Open' },
   ];
   const count = () =>
@@ -21,7 +21,7 @@ export default function Example() {
     <Stack>
       <PowerSearch
         fields={[
-          { label: 'Owner', value: 'owner', operators: ['is', 'is not'], suggestions: ['Mina', 'Ben'] },
+          { label: 'Owner', value: 'owner', operators: ['is', 'is not'], suggestions: ['최종찬', 'Ben'] },
           { label: 'Status', value: 'status', operators: ['is', 'is not'], suggestions: ['Open', 'Closed'] },
         ]}
         value={filters()}

@@ -6,8 +6,8 @@ export default function Example() {
       label: 'Profile',
       content: (
         <Stack gap=".375em">
-          <Input label="Display name" value="Mina Park" />
-          <Text size="sm">mina@example.com</Text>
+          <Input label="Display name" value="최종찬" />
+          <Text size="sm">jongchan@example.com</Text>
         </Stack>
       ),
     },
@@ -17,7 +17,7 @@ export default function Example() {
       content: (
         <Stack gap=".375em">
           <Switch label="Two-step sign-in" checked />
-          <Text size="sm">Recovery email · m•••@example.com</Text>
+          <Text size="sm">Recovery email · j•••@example.com</Text>
         </Stack>
       ),
     },

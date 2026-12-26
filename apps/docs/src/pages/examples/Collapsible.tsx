@@ -9,7 +9,7 @@ export default function Example() {
       <Collapsible label="Details">
         <Stack gap=".25em">
           <Text>Last updated on Monday.</Text>
-          <Text size="sm">Uploaded by Mina Park · 12 pages</Text>
+          <Text size="sm">Uploaded by 최종찬 · 12 pages</Text>
         </Stack>
       </Collapsible>
     </Stack>

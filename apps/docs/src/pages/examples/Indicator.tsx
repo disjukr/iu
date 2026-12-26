@@ -7,10 +7,10 @@ export default function Example() {
     <Stack direction="row" align="center" wrap justify="space-between">
       <Stack direction="row" align="center">
         <Indicator position="bottom" label={status()} color={online() ? colors.teal[7] : colors.orange[6]}>
-          <Avatar name="Mina Park" />
+          <Avatar name="최종찬" />
         </Indicator>
         <Stack gap="0">
-          <strong>Mina Park</strong>
+          <strong>최종찬</strong>
           <Text size="sm" aria-hidden="true">
             {status()}
           </Text>

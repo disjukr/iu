@@ -6,7 +6,7 @@ export default function Example() {
   const [feedback, rate] = createSignal<boolean>();
   return (
     <ChatMessage
-      author="Mina Park"
+      author="최종찬"
       avatar={scenes[1].src}
       timestamp="2026-06-26T09:41Z"
       text="The new cover is ready. I left **12 mm** above the title for trimming."

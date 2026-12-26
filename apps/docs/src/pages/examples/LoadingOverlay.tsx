@@ -20,7 +20,7 @@ export default function Example() {
       </Stack>
       <LoadingOverlay loading={busy()} showLabel label="Saving profile">
         <Stack align="start">
-          <TextField label="Display name" defaultValue="Mina Park" />
+          <TextField label="Display name" defaultValue="최종찬" />
           <Button
             variant="primary"
             onClick={() => {

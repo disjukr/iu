@@ -440,8 +440,8 @@ test('component motion', async (t) => {
       const suggestions = demo.getByRole('listbox');
       await moved(suggestions, 'translate');
       await settle(suggestions);
-      await field.fill('@mi');
-      await expect(demo.getByRole('option')).toHaveCount(1);
+      await field.fill('@jo');
+      await expect(demo.getByRole('option')).toHaveAccessibleName('최종찬 @jongchan');
       assert.equal(await suggestions.evaluate((el) => el.getAnimations().length), 0);
       await visit('file-upload');
       await demo.locator('input[type=file]').setInputFiles({

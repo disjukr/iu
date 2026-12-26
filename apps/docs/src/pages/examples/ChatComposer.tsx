@@ -3,7 +3,7 @@ import { ChatComposer, Stack } from 'iu';
 
 export default function Example() {
   const suggestions = [
-    { value: 'mina', label: 'Mina Park' },
+    { value: 'jongchan', label: '최종찬' },
     { value: 'max', label: 'Max Lee' },
     { trigger: '/', value: 'help', label: 'Help' },
   ];

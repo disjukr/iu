@@ -4,7 +4,7 @@ import { Avatar, Skeleton, Stack, Text, ToggleButton } from 'iu';
 export default function Example() {
   const [loading, setLoading] = createSignal(true);
   const members = [
-    { name: 'Mina Park', role: '09:42' },
+    { name: '최종찬', role: '09:42' },
     { name: 'Rae Lee', role: '09:15' },
     { name: 'Alex Kim', role: '08:38' },
     { name: 'Jun Seo', role: '08:10' },

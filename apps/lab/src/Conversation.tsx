@@ -105,7 +105,7 @@ export function Conversation() {
             placeholder="Message or @mention"
             attachments={{ accept: '.txt', maxSize: 1024 }}
             suggestions={[
-              { value: 'min', label: 'Min' },
+              { value: 'jongchan', label: '최종찬' },
               { trigger: '/', value: 'help', label: 'Help' },
             ]}
             onSend={send}

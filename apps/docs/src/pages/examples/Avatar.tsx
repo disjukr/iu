@@ -2,7 +2,7 @@ import { Avatar, Stack, Text } from 'iu';
 import { scenes } from './scenes';
 
 const people = [
-  { name: 'Mina Park', src: scenes[0].src, role: 'Editor' },
+  { name: '최종찬', src: scenes[0].src, role: 'Editor' },
   { name: '윤', role: 'Illustrator' },
   { name: 'Alexander Hughes', src: 'data:,', role: 'Writer' },
 ];

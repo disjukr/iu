@@ -13,9 +13,9 @@ export default function Example() {
         label="Reviewers"
         native
         multiple
-        defaultValue={['mina']}
+        defaultValue={['jongchan']}
         options={[
-          { value: 'mina', label: 'Mina Park' },
+          { value: 'jongchan', label: '최종찬' },
           { value: 'ben', label: 'Ben Lee' },
           { value: 'sara', label: 'Sara Kim' },
         ]}

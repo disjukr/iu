@@ -24,7 +24,7 @@ export default function Example() {
               <span>{events[i % 4]}</span>
               <Text size="sm">#{i + 1}</Text>
             </Stack>
-            {i % 4 === 0 && <Text size="sm">Field notes · Mina Park</Text>}
+            {i % 4 === 0 && <Text size="sm">Field notes · 최종찬</Text>}
           </Stack>
         )}
       </Virtualizer>

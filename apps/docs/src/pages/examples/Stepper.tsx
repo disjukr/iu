@@ -2,7 +2,7 @@ import { createSignal } from 'solid-js';
 import { Button, Stack, Stepper, TextField, Text } from 'iu';
 export default function Example() {
   const [step, move] = createSignal(1);
-  const [name, rename] = createSignal('Mina Park');
+  const [name, rename] = createSignal('최종찬');
   const [address, update] = createSignal('48 Maple Street');
   const [day, schedule] = createSignal('Friday');
   return (

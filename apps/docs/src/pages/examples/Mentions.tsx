@@ -1,7 +1,7 @@
 import { Mentions } from 'iu';
 export default function Example() {
   const suggestions = [
-    { value: 'mina', label: 'Mina Park' },
+    { value: 'jongchan', label: '최종찬' },
     { value: 'max', label: 'Max Lee' },
     { value: 'max.design', label: 'Max Lee' },
     { value: 'seoyeon', label: '김서연' },

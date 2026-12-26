@@ -1,7 +1,7 @@
 import { createSignal, For } from 'solid-js';
 import { Button, Checkbox, Dialog, SearchField, Stack } from 'iu';
 export default function Example() {
-  const people = ['Mina Park', 'Jun Seo', 'Noah Chen', 'Alex Kim', 'Olive Han'];
+  const people = ['최종찬', 'Jun Seo', 'Noah Chen', 'Alex Kim', 'Olive Han'];
   const [query, search] = createSignal('');
   const [selection, select] = createSignal<string[]>([]);
   const [members, save] = createSignal<string[]>(['Jun Seo']);

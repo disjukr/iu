@@ -2,7 +2,7 @@ import { AvatarGroup, Stack, Text } from 'iu';
 import { scenes } from './scenes';
 
 const people = [
-  'Mina Park',
+  '최종찬',
   'Space Studio',
   '윤',
   'Rae Lee',

@@ -38,7 +38,7 @@ export default function Example() {
       <div style={{ 'min-block-size': '7em' }}>
         {panel() === 'inbox' ? (
           <Stack gap=".375em">
-            <Text size="sm">Mina Park · 9:12</Text>
+            <Text size="sm">최종찬 · 9:12</Text>
             <strong>New proofs for the spring issue</strong>
             <Text>Can we check the cover before Friday?</Text>
           </Stack>

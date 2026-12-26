@@ -15,7 +15,7 @@ export default function Example() {
           Activity
         </Button>
       </Stack>
-      {activity() && <p>Mina added a new recording.</p>}
+      {activity() && <p>최종찬 added a new recording.</p>}
       <Tour
         steps={[
           { target: '#tour-start', title: 'Workspace', content: 'The current project appears here.' },
