@@ -276,6 +276,61 @@ test('component motion', async (t) => {
       await expect(demo.getByText('Copied').first()).toBeAttached();
     });
 
+    await t.test('calendar, tree and table motion follows the user action', async () => {
+      await visit('calendar');
+      await settle(demo);
+      const month = demo.getByRole('rowgroup');
+      const day = demo.locator('[role=gridcell][tabindex="0"]');
+      await day.press('ArrowRight');
+      await expect(day).toBeFocused();
+      assert.deepEqual(await month.evaluate((el) => el.getAnimations().map((a) => a.transitionProperty)), []);
+      await day.press('PageDown');
+      await expect(day).toBeFocused();
+      await moved(month, 'opacity');
+
+      await visit('tree-view');
+      const work = demo.getByRole('treeitem', { name: 'Work' });
+      await work.press('ArrowLeft');
+      await expect(demo.getByRole('treeitem')).toHaveCount(2);
+      await settle(work);
+      await work.press('ArrowRight');
+      await moved(work.locator('[data-expand]'), 'transform');
+      await moved(demo.getByRole('treeitem', { name: 'Reports' }), 'translate');
+      await expect(work).toBeFocused();
+
+      await visit('data-table');
+      const name = button('Name');
+      await name.click();
+      await name.click();
+      await moved(name.locator('svg'), 'transform');
+      await demo.locator('tbody tr').first().click();
+      await moved(demo.getByRole('group', { name: 'Selection actions' }), 'translate');
+    });
+
+    await t.test('inserted suggestions, files and chat messages enter once', async () => {
+      await visit('mentions');
+      const field = demo.getByRole('textbox');
+      await field.fill('@');
+      const suggestions = demo.getByRole('listbox');
+      await moved(suggestions, 'translate');
+      await settle(suggestions);
+      await field.fill('@mi');
+      await expect(demo.getByRole('option')).toHaveCount(1);
+      assert.equal(await suggestions.evaluate((el) => el.getAnimations().length), 0);
+      await visit('file-upload');
+      await demo.locator('input[type=file]').setInputFiles({
+        name: 'draft.txt',
+        mimeType: 'text/plain',
+        buffer: Buffer.from('Sample'),
+      });
+      await moved(button('Remove draft.txt').locator('..'), 'translate');
+      await visit('chat-layout');
+      const message = demo.getByRole('textbox', { name: 'Message' });
+      await message.fill('First reply');
+      await message.press('Enter');
+      await moved(demo.getByRole('article', { name: 'You' }), 'translate');
+    });
+
     await t.test('reduced motion skips transitions and looping indicators', async () => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       for (const [slug, trigger] of [
@@ -289,6 +344,9 @@ test('component motion', async (t) => {
         ['stepper', '2. Details'],
         ['progress', 'Advance'],
         ['chart', 'Forecast'],
+        ['calendar', 'Next'],
+        ['floating-panel', 'Open window'],
+        ['chat-message'],
       ]) {
         await visit(slug);
         if (trigger) await button(trigger).click();

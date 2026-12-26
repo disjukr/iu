@@ -45,21 +45,42 @@ test('draft, composition, late responses and reading position', async () => {
     await click('Stop');
     const reply = lab.getByRole('article', { name: 'Assistant' }).first();
     const stopped = await reply.textContent();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const log = lab.getByRole('log');
+    await log.evaluate((el) => {
+      window.entered = [];
+      el.addEventListener('transitionrun', (event) => {
+        if (event.target.tagName === 'ARTICLE' && event.propertyName === 'translate')
+          window.entered.push(event.target.getAttribute('aria-label'));
+      });
+    });
     await draft.fill('again');
     await draft.press('Enter');
     await expect(lab.getByRole('article')).toHaveCount(4);
     await expect(lab.getByText('Line 12', { exact: false }).last()).toBeVisible();
     assert.equal(await reply.textContent(), stopped);
     await expect(lab.getByText('test.txt')).toBeVisible();
-    const log = lab.getByRole('log');
+    await expect(log).toHaveAttribute('aria-busy', 'false');
+    assert.deepEqual(await page.evaluate(() => window.entered), ['Assistant']);
     await expect
       .poll(() => log.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop))
       .toBeLessThan(3);
-    await log.evaluate((el) => (el.scrollTop = 0));
-    await page.waitForTimeout(80);
+    await log.evaluate(async (el) => {
+      el.scrollTop = 0;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    });
+    const readingPosition = () =>
+      log.evaluate(
+        (el) =>
+          el.querySelector('article[aria-label=You]').getBoundingClientRect().top -
+          el.getBoundingClientRect().top,
+      );
+    const beforeHistory = await readingPosition();
     await click('Load earlier messages');
     await expect(lab.getByRole('article')).toHaveCount(12);
     await expect.poll(() => log.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    assert.ok(Math.abs((await readingPosition()) - beforeHistory) < 1);
+    assert.deepEqual(await page.evaluate(() => window.entered), ['Assistant']);
     await click('RTL');
     await expect(lab).toHaveAttribute('dir', 'rtl');
     await expect(lab.getByRole('button', { name: 'RTL' })).toHaveAttribute('aria-pressed', 'true');

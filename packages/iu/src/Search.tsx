@@ -5,6 +5,7 @@ import { Button } from './Button.js';
 import { Tag } from './Choices.js';
 import { state, aria, type Option, type ValueProps } from './state.js';
 import * as s from './primitives.css.js';
+import * as motion from './motion.css.js';
 export type Suggestion = Option & { trigger?: string };
 export type MentionsProps = Omit<TextareaProps, 'ref' | 'onKeyDown' | 'onInput' | 'onBlur' | 'onClick'> & {
   suggestions: readonly Suggestion[];
@@ -106,7 +107,7 @@ export function Mentions(p: MentionsProps) {
         onKeyDown={key}
       />
       {matches().length > 0 && (
-        <div class={s.popupList} id={id} role="listbox" aria-label="Suggestions">
+        <div class={[s.popupList, motion.enter]} id={id} role="listbox" aria-label="Suggestions">
           <For each={matches()}>
             {(o, i) => (
               <div

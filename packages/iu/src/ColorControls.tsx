@@ -213,6 +213,7 @@ function ColorPlane(p: ColorAreaProps & { wheel?: boolean }) {
         }}
       >
         <span
+          class={s.colorHandle}
           style={{
             position: 'absolute',
             width: '1em',
@@ -220,7 +221,6 @@ function ColorPlane(p: ColorAreaProps & { wheel?: boolean }) {
             'border-radius': '50%',
             border: '2px solid ' + colors.white,
             'box-shadow': '0 0 0 1px ' + colors.black,
-            transform: 'translate(-50%,-50%)',
             left: (p.wheel ? 50 + 43 * Math.sin(angle()) : v().s) + '%',
             top: (p.wheel ? 50 - 43 * Math.cos(angle()) : 100 - v().v) + '%',
           }}

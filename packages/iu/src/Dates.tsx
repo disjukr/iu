@@ -1,8 +1,9 @@
-import { createEffect, For, createSignal, createUniqueId, createMemo } from 'solid-js';
+import { createEffect, For, Show, createSignal, createUniqueId, createMemo } from 'solid-js';
 import { Button } from './Button.js';
 import { Floating } from './Floating.js';
 import { reconcileInput, state, aria, rtl, focusAfter, type ValueProps } from './state.js';
 import * as s from './primitives.css.js';
+import * as motion from './motion.css.js';
 export type DateSelection = string | readonly [string, string];
 type DateOptions = ValueProps<DateSelection> & {
   label: string;
@@ -141,40 +142,46 @@ export function Calendar(p: CalendarProps) {
               </span>
             ))}
         </div>
-        <For each={[0, 1, 2, 3, 4, 5]}>
-          {(week) => (
-            <div
-              role="row"
-              class={s.grid}
-              style={{ 'grid-template-columns': 'repeat(7,minmax(0,1fr))', gap: 0 }}
-            >
-              <For each={days().slice(week * 7, week * 7 + 7)}>
-                {(day) => (
-                  <button
-                    type="button"
-                    role="gridcell"
-                    class={s.item}
-                    style={{
-                      padding: '.15em',
-                      'justify-content': 'center',
-                      opacity: disabled(day) ? 0.36 : day.startsWith(month()) ? 1 : 0.65,
-                    }}
-                    aria-label={full().format(dateOf(day))}
-                    aria-current={day === today ? 'date' : undefined}
-                    aria-selected={aria(selected(day))}
-                    disabled={p.disabled}
-                    aria-disabled={aria(disabled(day))}
-                    tabindex={day === cursor() ? 0 : -1}
-                    onKeyDown={(e) => key(e, day)}
-                    onClick={() => choose(day)}
+        <Show when={month()} keyed>
+          {(visibleMonth) => (
+            <div role="rowgroup" class={motion.fade}>
+              <For each={[0, 1, 2, 3, 4, 5]}>
+                {(week) => (
+                  <div
+                    role="row"
+                    class={s.grid}
+                    style={{ 'grid-template-columns': 'repeat(7,minmax(0,1fr))', gap: 0 }}
                   >
-                    {Number(day.slice(-2))}
-                  </button>
+                    <For each={days().slice(week * 7, week * 7 + 7)}>
+                      {(day) => (
+                        <button
+                          type="button"
+                          role="gridcell"
+                          class={s.item}
+                          style={{
+                            padding: '.15em',
+                            'justify-content': 'center',
+                            opacity: disabled(day) ? 0.36 : day.startsWith(visibleMonth) ? 1 : 0.65,
+                          }}
+                          aria-label={full().format(dateOf(day))}
+                          aria-current={day === today ? 'date' : undefined}
+                          aria-selected={aria(selected(day))}
+                          disabled={p.disabled}
+                          aria-disabled={aria(disabled(day))}
+                          tabindex={day === cursor() ? 0 : -1}
+                          onKeyDown={(e) => key(e, day)}
+                          onClick={() => choose(day)}
+                        >
+                          {Number(day.slice(-2))}
+                        </button>
+                      )}
+                    </For>
+                  </div>
                 )}
               </For>
             </div>
           )}
-        </For>
+        </Show>
       </div>
     </div>
   );

@@ -5,6 +5,7 @@ import { Icon } from './Icon.js';
 import { Progress } from './Feedback.js';
 import { state, type ValueProps } from './state.js';
 import * as s from './primitives.css.js';
+import * as motion from './motion.css.js';
 export type FileUploadProps = ValueProps<readonly File[]> & {
   label: string;
   accept?: string;
@@ -91,7 +92,7 @@ export function FileUpload(p: FileUploadProps) {
       )}
       <For each={files()}>
         {(f, i) => (
-          <div class={s.row}>
+          <div class={[s.row, motion.enter]}>
             <span style={{ 'overflow-wrap': 'anywhere' }}>{f.name}</span>
             {p.progress?.(f) != null && <Progress label={f.name} value={p.progress(f)} />}
             {p.error?.(f) && (

@@ -2,6 +2,7 @@ import { createSignal, omit, For, onSettled } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import type { Box } from './state.js';
 import * as s from './primitives.css.js';
+import * as motion from './motion.css.js';
 type Native<T extends keyof JSX.IntrinsicElements> = Omit<JSX.IntrinsicElements[T], 'class'> & {
   class?: JSX.ClassValue;
 };
@@ -68,7 +69,7 @@ export function Alert(p: AlertProps) {
     <div
       id={p.id}
       dir={p.dir}
-      class={[s.panel, s.row, p.urgent && s.error, p.class]}
+      class={[s.panel, s.row, motion.enter, p.urgent && s.error, p.class]}
       role={p.urgent ? 'alert' : 'status'}
     >
       {p.title && <strong>{p.title}</strong>}
@@ -84,7 +85,7 @@ export function Alert(p: AlertProps) {
 export type EmptyStateProps = Box & { title: string; actions?: JSX.Element };
 export function EmptyState(p: EmptyStateProps) {
   return (
-    <section id={p.id} dir={p.dir} class={[s.stack, s.panel, p.class]}>
+    <section id={p.id} dir={p.dir} class={[s.stack, s.panel, motion.fade, p.class]}>
       <strong>{p.title}</strong>
       {p.children}
       {p.actions}
@@ -97,7 +98,7 @@ export function Result(p: ResultProps) {
     <section
       id={p.id}
       dir={p.dir}
-      class={[s.stack, s.panel, p.class]}
+      class={[s.stack, s.panel, motion.fade, p.class]}
       style={{ 'align-items': 'center', 'text-align': 'center' }}
     >
       <div role={p.status === 'error' ? 'alert' : 'status'} class={p.status === 'error' && s.error}>

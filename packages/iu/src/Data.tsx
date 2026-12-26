@@ -1,7 +1,6 @@
 import { Checkbox } from './Checkbox.js';
 import { onSettled, For, createMemo, createSignal, createUniqueId, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
-import arrowDownward from '@iconify-icons/material-symbols/arrow-downward';
 import arrowUpward from '@iconify-icons/material-symbols/arrow-upward';
 import unfoldMore from '@iconify-icons/material-symbols/unfold-more';
 import { Button } from './Button.js';
@@ -10,6 +9,7 @@ import { Input } from './Input.js';
 import { focusRing } from './root.css.js';
 import { state, clamp, rtl, aria, toggle, focusAfter, type ValueProps } from './state.js';
 import * as s from './primitives.css.js';
+import * as motion from './motion.css.js';
 export type TableProps = JSX.IntrinsicElements['table'] & { caption?: JSX.Element };
 export function Table(p: TableProps) {
   return (
@@ -88,7 +88,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
       >
         <strong id={title}>{p.label}</strong>
         {p.selectable && selected().length > 0 && (
-          <div class={s.row} role="group" aria-label="Selection actions">
+          <div class={[s.row, motion.enter]} role="group" aria-label="Selection actions">
             <span role="status" class={s.muted} dir="auto">
               {selected().length} selected
             </span>
@@ -156,15 +156,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                       onClick={() => order({ col, desc: sort()?.col.key === col.key && !sort()?.desc })}
                     >
                       {col.label}
-                      <Icon
-                        icon={
-                          sort()?.col.key === col.key
-                            ? sort()?.desc
-                              ? arrowDownward
-                              : arrowUpward
-                            : unfoldMore
-                        }
-                      />
+                      <Icon icon={sort()?.col.key === col.key ? arrowUpward : unfoldMore} />
                     </button>
                   )}
                 </th>
@@ -372,8 +364,9 @@ export function DataGrid<T>(p: DataGridProps<T>) {
                   aria-valuemin={72}
                   aria-valuemax={1200}
                   aria-valuenow={width(c)}
-                  class={focusRing}
-                  style={{ cursor: 'col-resize', width: '.75em', background: s.tint, 'touch-action': 'none' }}
+                  aria-disabled={aria(p.disabled)}
+                  class={s.resizeHandle}
+                  style={{ cursor: 'col-resize', width: '.75em', 'touch-action': 'none' }}
                   onPointerDown={(e) => {
                     if (!p.disabled) {
                       x = e.clientX;

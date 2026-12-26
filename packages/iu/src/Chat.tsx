@@ -1,4 +1,4 @@
-import { children, For, createSignal, createEffect, onCleanup, onSettled } from 'solid-js';
+import { children, For, Show, createSignal, createEffect, onCleanup, onSettled } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { Button } from './Button.js';
 import { Avatar, Link } from './Content.js';
@@ -12,6 +12,7 @@ import { FileUpload, type FileUploadProps } from './FileUpload.js';
 import { Mentions, type Suggestion } from './Search.js';
 import { state, aria, type Box, type ValueProps } from './state.js';
 import * as s from './primitives.css.js';
+import * as motion from './motion.css.js';
 export type ChatComposerProps = ValueProps<string> & {
   label?: string;
   placeholder?: string;
@@ -248,14 +249,16 @@ export function ChatLayout(p: ChatLayoutProps) {
         {p.loading ? 'Loading conversation' : p.streaming ? 'Receiving response' : ''}
       </span>
       {unread() && (
-        <Button
-          onClick={() => {
-            bottom();
-            viewport.focus();
-          }}
-        >
-          New messages
-        </Button>
+        <div class={[s.stack, motion.enter]}>
+          <Button
+            onClick={() => {
+              bottom();
+              viewport.focus();
+            }}
+          >
+            New messages
+          </Button>
+        </div>
       )}
       <div class={s.scroller} style={{ 'max-height': '65%', 'flex-shrink': 0 }}>
         {p.composer}
@@ -345,7 +348,7 @@ export type ChatSystemMessageProps = Box & { separator?: boolean; urgent?: boole
 export function ChatSystemMessage(p: ChatSystemMessageProps) {
   return (
     <div
-      class={[s.muted, p.class]}
+      class={[s.muted, !p.separator && motion.fade, p.class]}
       dir={p.dir}
       id={p.id}
       role={p.separator ? 'separator' : p.urgent ? 'alert' : 'status'}
@@ -384,7 +387,7 @@ export function ChatToolCalls(p: ChatToolCallsProps) {
     <div class={[s.stack, s.panel]}>
       <For each={p.calls} keyed={(call) => call.id}>
         {(call) => (
-          <div class={s.toolCall}>
+          <div class={[s.toolCall, motion.fade]}>
             {call().input != null || call().output != null ? (
               <Collapsible label={call().name}>
                 <div class={s.scroller} style={{ 'max-height': '16em', 'white-space': 'pre-wrap' }}>
@@ -397,7 +400,9 @@ export function ChatToolCalls(p: ChatToolCallsProps) {
             )}
             <div class={[s.row, s.disclosurePanel]}>
               <span role="status" class={[s.muted, call().status === 'error' && s.error]}>
-                {callStatus[call().status]}
+                <Show when={call().status} keyed>
+                  {(status) => <span class={motion.fade}>{callStatus[status]}</span>}
+                </Show>
               </span>
               {call().status === 'pending' && call().onApprove && (
                 <Button onClick={() => call().onApprove?.()}>Approve</Button>

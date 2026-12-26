@@ -35,6 +35,16 @@ export const panel = style({
   maxInlineSize: '100%',
 });
 export const message = style([panel, { paddingBlock: '.75em' }]);
+// Only newly mounted messages at the end enter. Prepending history and
+// streaming more text into the same message should keep the log still.
+globalStyle(`${message}:last-child`, {
+  '@media': {
+    [allowed]: {
+      transition: `opacity ${quick}, translate ${standard}`,
+      '@starting-style': { opacity: 0, translate: '0 .25em' },
+    },
+  },
+});
 export const control = style([input, paddings.normal, focusRing, { minInlineSize: 0, accentColor: focus }]);
 export const fileDrop = style([
   row,
@@ -143,6 +153,14 @@ export const treeExpander = style({
   },
 });
 rtlStyle(`[aria-expanded=false] > ${treeExpander}`, { transform: 'rotate(180deg)' });
+globalStyle(`${item}[role=treeitem]:not([aria-level="1"])`, {
+  '@media': {
+    [allowed]: {
+      transition: `${feedback}, opacity ${quick}, translate ${quick}`,
+      '@starting-style': { opacity: 0, translate: '0 -.2em' },
+    },
+  },
+});
 export const option = style([
   item,
   {
@@ -285,6 +303,36 @@ export const sortButton = style([
     selectors: { '&:focus-visible': { outlineOffset: -2 } },
   },
 ]);
+globalStyle(`${sortButton} > svg`, {
+  '@media': { [allowed]: { transition: `transform ${standard}, color ${quick}` } },
+});
+globalStyle(`[aria-sort] > ${sortButton} > svg`, { color: focus });
+globalStyle(`[aria-sort=descending] > ${sortButton} > svg`, { transform: 'rotate(180deg)' });
+export const resizeHandle = style([
+  focusRing,
+  {
+    backgroundColor: tint,
+    selectors: {
+      '&:is(:hover, :focus-visible):not([aria-disabled=true])': {
+        backgroundColor: `color-mix(in srgb, ${focus} 32%, transparent)`,
+      },
+      '&:active:not([aria-disabled=true])': { backgroundColor: focus },
+    },
+    '@media': { [allowed]: { transition: `background-color ${quick}` } },
+  },
+]);
+export const colorHandle = style({
+  pointerEvents: 'none',
+  translate: '-50% -50%',
+  '@media': {
+    [allowed]: {
+      transition: `scale ${quick}`,
+      selectors: {
+        '[role=slider]:is(:active, :focus-visible):not([aria-disabled=true]) > &': { scale: '1.25' },
+      },
+    },
+  },
+});
 export const selectableRow = style({
   cursor: 'pointer',
   '@media': { [allowed]: { transition: `background-color ${quick}` } },

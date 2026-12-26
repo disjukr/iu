@@ -2,9 +2,10 @@ import { createSignal, createEffect, createUniqueId } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { Button } from './Button.js';
 import { Floating } from './Floating.js';
-import { focusRing, vars } from './root.css.js';
-import { clamp, disclosure, state, rtl, type OpenProps, type ValueProps, type Box } from './state.js';
+import { vars } from './root.css.js';
+import { aria, clamp, disclosure, state, rtl, type OpenProps, type ValueProps, type Box } from './state.js';
 import * as s from './primitives.css.js';
+import * as motion from './motion.css.js';
 export type SplitterProps = ValueProps<number> & {
   label: string;
   first: JSX.Element;
@@ -43,10 +44,10 @@ export function Splitter(p: SplitterProps) {
         aria-valuemax={max()}
         aria-orientation={vertical() ? 'horizontal' : 'vertical'}
         tabindex={p.disabled ? -1 : 0}
-        class={focusRing}
+        aria-disabled={aria(p.disabled)}
+        class={s.resizeHandle}
         style={{
           flex: '0 0 .8em',
-          background: s.tint,
           cursor: vertical() ? 'row-resize' : 'col-resize',
           'touch-action': 'none',
         }}
@@ -133,7 +134,7 @@ export function FloatingPanel(p: FloatingPanelProps) {
     <section
       id={p.id}
       dir={p.dir}
-      class={[s.surfacePanel, s.stack, p.class]}
+      class={[s.surfacePanel, s.stack, motion.enter, p.class]}
       aria-label={p.title}
       style={{
         left: v().x + 'px',
