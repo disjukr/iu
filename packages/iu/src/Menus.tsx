@@ -13,7 +13,7 @@ import { Dialog } from './Overlays.js';
 import { aria, disclosure, move, rtl, type Action, type Density, type OpenProps } from './state.js';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
-export type MenuButtonProps = OpenProps & { label: string; actions: readonly Action[] };
+export type MenuButtonProps = OpenProps & { label: string; actions: readonly Action[]; icon?: JSX.Element };
 export type ContextMenuProps = MenuButtonProps & { children: JSX.Element };
 function shortcut(e: KeyboardEvent, actions: readonly Action[]) {
   if (e.isComposing || e.keyCode === 229) return;
@@ -151,11 +151,12 @@ function Actions(
         <Button
           ref={ref}
           {...trigger}
-          class={p.dial ? s.dial : !p.bar && s.expandTrigger}
-          variant={p.dial ? 'primary' : p.bar ? 'ghost' : 'secondary'}
+          class={p.dial ? s.dial : !p.bar && !p.icon && s.expandTrigger}
+          variant={p.dial ? 'primary' : p.bar || p.icon ? 'ghost' : 'secondary'}
           tabindex={p.tab}
           aria-label={p.label}
-          title={p.dial ? p.label : undefined}
+          padding={p.icon ? 'fit' : 'normal'}
+          title={p.dial || p.icon ? p.label : undefined}
           onFocus={() => p.point?.()}
           role={p.bar ? 'menuitem' : undefined}
           disabled={p.disabled}
@@ -164,8 +165,8 @@ function Actions(
             set(!open());
           }}
         >
-          {p.dial ? <Icon icon={add} size="1.25em" /> : p.label}
-          {!p.bar && !p.dial && <Icon icon={expand} size="1.125em" />}
+          {p.dial ? <Icon icon={add} size="1.25em" /> : p.icon ?? p.label}
+          {!p.bar && !p.dial && !p.icon && <Icon icon={expand} size="1.125em" />}
         </Button>
       )}
       <Floating

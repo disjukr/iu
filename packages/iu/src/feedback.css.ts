@@ -7,6 +7,33 @@ import { caution, danger, dangerFill, frost, ink, quiet, rule, glint, glassFilte
 import { allowed, feedback, quick, spin, standard } from './motion.css.js';
 import { surfacePanel } from './primitives.css.js';
 
+export const statusDot = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  verticalAlign: 'middle',
+  gap: '.5em',
+  flexShrink: 0,
+});
+export const light = style({
+  display: 'block',
+  inlineSize: '.57em',
+  blockSize: '.57em',
+  flexShrink: 0,
+  borderRadius: '50%',
+  backgroundColor: ink(52),
+  boxShadow: `inset 0 0 0 1px ${ink(10)}`,
+  selectors: {
+    '&[data-tone=success]': { backgroundColor: `light-dark(${colors.teal[7]}, ${colors.teal[4]})` },
+    '&[data-tone=warning]': { backgroundColor: `light-dark(${colors.orange[7]}, ${colors.orange[4]})` },
+    '&[data-tone=danger]': { backgroundColor: dangerFill },
+    '&[data-tone=info]': { backgroundColor: vars.color.focus },
+  },
+  '@media': {
+    [allowed]: { transition: feedback },
+    '(forced-colors: active)': { backgroundColor: 'CanvasText' },
+  },
+});
+
 export const badge = style({
   display: 'inline-flex',
   justifyContent: 'center',

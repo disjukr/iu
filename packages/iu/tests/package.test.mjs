@@ -141,6 +141,20 @@ test('density is inherited unless explicitly set on a component boundary', () =>
     }
   }
 });
+test('compact actions, connection states and flush panes keep accessible names', () => {
+  const menu = renderComponent('MenuButton', { label: 'More files', icon: '…', actions: [] });
+  assert.match(menu, /aria-label="More files"/);
+  assert.match(menu, /…/);
+  const status = renderComponent('StatusDot', { label: 'Connecting', tone: 'warning', pulse: true });
+  assert.match(status, /role="img"[^>]*aria-label="Connecting"/);
+  assert.match(status, /data-tone="warning"/);
+  const visible = renderComponent('StatusDot', { label: 'Connected', tone: 'success', showLabel: true });
+  assert.match(visible, /Connected/);
+  assert.doesNotMatch(visible, /aria-label=/);
+  const split = renderComponent('Splitter', { label: 'Files', first: 'A', second: 'B', flush: true });
+  assert.match(split, /data-flush/);
+  assert.match(split, /role="separator"[^>]*aria-label="Files"/);
+});
 test('compact virtual lists render the initial window with application row sizes taking precedence', () => {
   const list = (props) => renderComponent('Virtualizer', {
     label: 'Files', count: 10000, height: 160, overscan: 0, children: (i) => 'File ' + i, ...props,

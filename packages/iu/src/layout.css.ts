@@ -106,5 +106,11 @@ export const handle = style([
   },
 ]);
 
+globalStyle(`${split}[data-flush]`, { border: 0, borderRadius: 0 });
+globalStyle(`${split}[data-flush] > ${pane}`, { padding: 0 });
+globalStyle(`${split}[data-flush] > ${handle}`, {
+  flexBasis: '.75em',
+  '@media': { '(pointer:coarse)': { flexBasis: '1.375em' } },
+});
 compactStyle(pane, { padding: '.5em' });
 compactStyle(masonry, { vars: { '--iu-column-gap': '.625em' } });

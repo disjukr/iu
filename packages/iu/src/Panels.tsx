@@ -9,7 +9,8 @@ import * as o from './overlay.css.js';
 import { Button } from './Button.js';
 import { Floating } from './Floating.js';
 import { vars } from './root.css.js';
-import { aria, clamp, disclosure, state, rtl, type OpenProps, type ValueProps, type Box } from './state.js';
+import { SplitHandle } from './SplitHandle.js';
+import { clamp, disclosure, state, type OpenProps, type ValueProps, type Box } from './state.js';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
 export type SplitterProps = ValueProps<number> & {
@@ -20,6 +21,7 @@ export type SplitterProps = ValueProps<number> & {
   max?: number;
   direction?: 'row' | 'column';
   height?: string;
+  flush?: boolean;
 };
 export function Splitter(p: SplitterProps) {
   const [v, set] = state(p, 50);
@@ -29,14 +31,13 @@ export function Splitter(p: SplitterProps) {
     vertical = () => p.direction === 'column';
   const change = (x: number) => set(clamp(x, min(), max()));
   let container: HTMLDivElement;
-  let origin = 0;
-  let start = 0;
   return (
     <div
       ref={(el) => {
         container = el;
       }}
       class={l.split}
+      data-flush={p.flush || undefined}
       style={{
         'flex-direction': p.direction ?? 'row',
         height: p.height ?? (vertical() ? '20em' : 'auto'),
@@ -45,48 +46,18 @@ export function Splitter(p: SplitterProps) {
       <div class={l.pane} style={{ flex: `${percent()} 1 0%` }}>
         {p.first}
       </div>
-      <div
-        role="separator"
-        aria-label={p.label}
-        aria-valuenow={percent()}
-        aria-valuetext={Math.round(percent()) + '%'}
-        aria-valuemin={min()}
-        aria-valuemax={max()}
-        aria-orientation={vertical() ? 'horizontal' : 'vertical'}
-        tabindex={p.disabled ? -1 : 0}
-        aria-disabled={aria(p.disabled)}
-        class={l.handle}
-        style={{
-          cursor: p.disabled ? 'default' : vertical() ? 'row-resize' : 'col-resize',
-        }}
-        onKeyDown={(e) => {
-          if (p.disabled) return;
-          const sign = rtl(container) ? -1 : 1;
-          const inc = e.shiftKey ? 10 : 1;
-          if (e.key === 'Home') change(min());
-          else if (e.key === 'End') change(max());
-          else if (e.key === (vertical() ? 'ArrowDown' : 'ArrowRight'))
-            change(percent() + inc * (vertical() ? 1 : sign));
-          else if (e.key === (vertical() ? 'ArrowUp' : 'ArrowLeft'))
-            change(percent() - inc * (vertical() ? 1 : sign));
-          else return;
-          e.preventDefault();
-        }}
-        onDblClick={() => change(p.defaultValue ?? 50)}
-        onPointerDown={(e) => {
-          if (p.disabled || e.button !== 0) return;
-          start = percent();
-          origin = vertical() ? e.clientY : e.clientX;
-          e.currentTarget.setPointerCapture(e.pointerId);
-        }}
-        onPointerMove={(e) => {
-          if (p.disabled || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
-          const delta = vertical() ? e.clientY - origin : (e.clientX - origin) * (rtl(container) ? -1 : 1);
-          const length = vertical()
-            ? container.clientHeight - e.currentTarget.offsetHeight
-            : container.clientWidth - e.currentTarget.offsetWidth;
-          if (length > 0) change(Math.round(clamp(start + (100 * delta) / length, min(), max()) * 10) / 10);
-        }}
+      <SplitHandle
+        label={p.label}
+        min={min()}
+        max={max()}
+        horizontal={vertical()}
+        value={percent()}
+        defaultValue={p.defaultValue}
+        disabled={p.disabled}
+        length={(handle) => vertical()
+          ? container.clientHeight - handle.offsetHeight
+          : container.clientWidth - handle.offsetWidth}
+        onChange={change}
       />
       <div class={l.pane} style={{ flex: `${100 - percent()} 1 0%` }}>
         {p.second}

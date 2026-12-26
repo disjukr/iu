@@ -147,7 +147,7 @@ export const examples: DocPage[] = [
     'splitter',
     'Layout',
     'Resize two adjacent panes.',
-    'first and second hold the panes. value is the first percentage, initially 50. min and max default to 10 and 90.',
+    'first and second hold the panes. value is the first percentage, initially 50. min and max default to 10 and 90. flush removes the frame and padding.',
     'Drag the divider or use arrow keys, Home and End.',
   ),
   example(
@@ -269,6 +269,14 @@ export const examples: DocPage[] = [
     'Label a status or count.',
     'Set tone to neutral, success, danger or warning. Keep the text short.',
     'Describe counts in context, including the item being counted.',
+  ),
+  example(
+    'StatusDot',
+    'status-dot',
+    'Feedback',
+    'Show connection or activity alongside a name.',
+    'label names the state. showLabel displays it alongside the dot. tone defaults to neutral. Use pulse for pending work.',
+    'Keep the state in words when it changes a decision.',
   ),
   example(
     'EmptyState',
@@ -659,7 +667,7 @@ export const examples: DocPage[] = [
     'menu-button',
     'Actions',
     'Open a list of actions.',
-    'label names the button. Give each action a label and onSelect. shortcut adds a key combination and danger separates destructive actions.',
+    'label names the button even when icon replaces its text. Give each action a label and onSelect. shortcut adds a key combination and danger separates destructive actions.',
     'Open with Down. Use arrows or initial letters and Escape to return.',
   ),
   example(

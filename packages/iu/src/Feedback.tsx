@@ -10,6 +10,28 @@ import { ink } from './material.js';
 import * as motion from './motion.css.js';
 import * as progress from './progress.css.js';
 import { presence } from './presence.js';
+export type StatusDotProps = Omit<Box, 'children'> & {
+  label: string;
+  tone?: 'neutral' | 'success' | 'warning' | 'danger' | 'info';
+  showLabel?: boolean;
+  pulse?: boolean;
+};
+export function StatusDot(p: StatusDotProps) {
+  return (
+    <span
+      id={p.id}
+      dir={p.dir}
+      class={[f.statusDot, p.class]}
+      role={p.showLabel ? undefined : 'img'}
+      aria-label={p.showLabel ? undefined : p.label}
+      title={p.showLabel ? undefined : p.label}
+    >
+      <span aria-hidden="true" data-tone={p.tone ?? 'neutral'} class={[f.light, p.pulse && motion.skeleton]} />
+      {p.showLabel && p.label}
+    </span>
+  );
+}
+
 export type SpinnerProps = Box & { label?: string; delay?: number; size?: string };
 export function Spinner(p: SpinnerProps) {
   const [visible, show] = createSignal(!p.delay);
