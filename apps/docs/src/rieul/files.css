@@ -98,7 +98,7 @@
   .r-file-nav.r-bar { padding-inline: 4px; gap: 0; }
 }
 @container tool (max-width: 335px) {
-  .r-file-nav > [aria-label="Parent folder"], .r-file-nav > [aria-label="Selection details"] { display: none; }
+  .r-file-nav > button:is([aria-label="Parent folder"], [aria-label="Selection details"]) { display: none; }
 }
 @media (hover: hover) {
   .r-crumbs > button:enabled:hover, .r-table tbody tr:not([data-selected]):hover td { background-color: var(--hover); }

@@ -118,6 +118,15 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
         await expect(pick).toHaveCount(0);
         await touch.setViewportSize({ width: 320, height: 620 });
         await expect(pick).toBeVisible();
+        await touch.goto(url + 'rieul.html#/detached');
+        const folder = touch.locator('[data-floating] .r-file-path [aria-current=page]');
+        await expect(folder).toHaveText('Field notes');
+        await expect.poll(() => folder.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+        assert.ok((await edit.boundingBox()).width >= 40);
+        await edit.tap();
+        await expect(path).toBeFocused();
+        await expect(path).toHaveValue('/Users/jongchan/Projects/Field notes');
+        await path.press('Escape');
         await touch.goto(url + 'rieul.html#/studio');
         await touch.getByRole('button', { name: 'Split below' }).first().tap();
         await expect(touch.getByRole('tablist')).toHaveCount(4);
