@@ -348,7 +348,7 @@ QRCode	Chakra UI	example	144	145	https://chakra-ui.com/docs/components/qr-code
 QRCode	Mantine	example	184	185	https://mantine.dev/core/qr-code/
 Quote	iu	example	520	72	#/components/quote
 Quote	Meta Astryx	example	528	49	https://astryx.atmeta.com/components/Blockquote
-Radio	iu	example	506	123	#/components/radio
+Radio	iu	example	123	54	#/components/radio
 Radio	Chakra UI	example	642	45	https://chakra-ui.com/docs/components/radio
 Radio	GitHub Primer	example	84	46	https://primer.style/product/components/radio/
 Radio	Mantine	example	204	45	https://mantine.dev/core/radio/
@@ -516,7 +516,7 @@ Tooltip	iu	example	170	101	#/components/tooltip
 Tooltip	GitHub Primer	example	132	83	https://primer.style/product/components/tooltip/
 Tooltip	Kobalte · Solid	example	145	123	https://kobalte.dev/docs/core/components/tooltip
 Tooltip	Mantine	example	192	102	https://mantine.dev/core/tooltip/
-Tour	iu	example	262	152	#/components/tour
+Tour	iu	example	518	193	#/components/tour
 Tour	Mantine	example	380	151	https://mantine.dev/core/tour/
 TransferList	iu	example	520	234	#/components/transfer-list
 TransferList	Ant Design	example	829	170	https://ant.design/components/transfer/
