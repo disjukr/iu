@@ -15,14 +15,18 @@ export const input = style({
   borderRadius: '0.5em',
   boxShadow: `inset 0 1px 2px ${ink(5)}`,
   caretColor: vars.color.focus,
-  '@media': { [allowed]: { transition: feedback } },
+  outline: 'none',
+  '@media': {
+    [allowed]: { transition: feedback },
+    '(forced-colors: active)': { selectors: { '&:focus': { outline: '2px solid Highlight', outlineOffset: 1 } } },
+  },
   selectors: {
     '&::placeholder': { color: quiet, opacity: 1 },
     '&:where(:enabled:hover)': { borderColor: ink(50) },
-    '&:focus': { borderColor: vars.color.focus, boxShadow: `0 0 0 3px color-mix(in srgb, ${vars.color.focus} 14%, transparent)` },
+    '&:focus': { borderColor: vars.color.focus, boxShadow: `0 0 0 .5px ${vars.color.focus}, 0 0 0 3px color-mix(in srgb, ${vars.color.focus} 14%, transparent)` },
     '&[aria-invalid="true"]': { borderColor: danger },
     '&[aria-invalid="true"]:focus': { boxShadow: `0 0 0 3px color-mix(in srgb, ${danger} 14%, transparent)` },
-    '&[readonly]': { backgroundColor: ink(4), boxShadow: 'none' },
+    '&[readonly]:not(:focus)': { backgroundColor: ink(4), boxShadow: 'none' },
     '&:disabled': { opacity: .55, cursor: 'not-allowed' },
   },
 });

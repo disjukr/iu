@@ -1,4 +1,8 @@
 import { NumberField } from 'iu';
 export default function Example() {
-  return <NumberField label="Quantity" min={1} max={20} defaultValue={3} steppers />;
+  return (
+    <div style={{ 'max-inline-size': '13em' }}>
+      <NumberField label="Guests" min={1} max={6} defaultValue={2} steppers />
+    </div>
+  );
 }

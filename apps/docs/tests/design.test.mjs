@@ -167,6 +167,115 @@ test('component design in real layouts', async (t) => {
       await expect(command('Redo')).toBeDisabled();
     });
 
+    await t.test('units are outside the value and actions preserve field state', async () => {
+      await open('input-group');
+      const budget = sample.getByRole('textbox', { name: 'Budget' });
+      await expect(budget).toHaveValue('2,400.00');
+      await budget.focus();
+      await expect(budget).toHaveCSS('outline-style', 'none');
+      const bounds = await budget.boundingBox();
+      assert.ok((await sample.getByText('USD').boundingBox()).x < bounds.x);
+      assert.ok((await sample.getByText('per month').boundingBox()).x >= bounds.x + bounds.width - 1);
+
+      await open('password-field');
+      const secret = sample.getByLabel('Password', { exact: true });
+      await secret.fill('sample only');
+      await secret.evaluate(el => el.setSelectionRange(2, 5));
+      await sample.getByRole('button', { name: 'Show password' }).click();
+      await expect(secret).toHaveAttribute('type', 'text');
+      assert.deepEqual(await secret.evaluate(el => [el.selectionStart, el.selectionEnd]), [2,5]);
+      await sample.getByRole('button', { name: 'Hide password' }).click();
+      await expect(secret).toHaveAttribute('type', 'password');
+
+      await open('number-field');
+      const count = sample.getByRole('spinbutton');
+      await sample.getByRole('button', { name: 'Decrease' }).click();
+      await expect(count).toHaveValue('1');
+      await expect(sample.getByRole('button', { name: 'Decrease' })).toBeDisabled();
+      await count.fill('6');
+      await expect(sample.getByRole('button', { name: 'Increase' })).toBeDisabled();
+
+      await open('search-field');
+      const search = sample.getByRole('searchbox');
+      const original = await search.boundingBox();
+      await search.fill('City');
+      await search.press('Enter');
+      await expect(sample.getByText('City guide')).toBeVisible();
+      await expect(sample.getByText('Acorn')).toBeHidden();
+      assert.deepEqual(await search.boundingBox(), original);
+      await sample.getByRole('button', { name: 'Clear' }).click();
+      await expect(search).toBeFocused();
+      await expect(search).toHaveValue('');
+      await expect(sample.getByText('Acorn')).toBeVisible();
+    });
+
+    await t.test('inline validation retains the draft, and edits can be cancelled', async () => {
+      await open('field');
+      const username = sample.getByLabel('Username');
+      await expect(username).toHaveAccessibleDescription('Already taken. Try mina27.');
+      await username.fill('mina27');
+      await expect(username).toHaveAccessibleDescription('Your public profile name');
+      await expect(username).toBeFocused();
+      await open('editable');
+      const name = sample.getByRole('button', { name: 'Rename New project' });
+      const before = await name.boundingBox();
+      await name.click();
+      const draft = sample.getByRole('textbox');
+      const after = await draft.boundingBox();
+      assert.ok(Math.abs(before.y - after.y) < 1 && Math.abs(before.x - after.x) < 1);
+      await draft.fill('   ');
+      await draft.press('Enter');
+      await expect(draft).toHaveAccessibleDescription('Enter a project name.');
+      await expect(draft).toHaveValue('   ');
+      await expect(draft).toBeFocused();
+      await draft.press('Escape');
+      await expect(name).toBeFocused();
+    });
+
+    await t.test('editing digits across separators and filling all six cells works', async () => {
+      await open('masked-field');
+      const phone = sample.getByRole('textbox');
+      await phone.fill('1234567890');
+      await phone.evaluate(el => el.setSelectionRange(4, 4));
+      await phone.press('Backspace');
+      await expect(phone).toHaveValue('124-567-890');
+      assert.equal(await phone.evaluate(el => el.selectionStart), 2);
+      await phone.press('3');
+      await expect(phone).toHaveValue('123-456-7890');
+      await open('pin-input');
+      const code = sample.getByRole('textbox');
+      await code.first().fill('012345');
+      await expect(code.last()).toHaveValue('5');
+      await expect(code.last()).toBeFocused();
+      await expect(sample.locator('output')).toHaveText('Code entered');
+      await code.nth(2).click();
+      await page.keyboard.press('8');
+      await expect(code.nth(3)).toBeFocused();
+      await expect(sample.locator('input[type=hidden]')).toHaveValue('018345');
+      assert.equal(await code.first().evaluate(el => el.offsetTop), await code.last().evaluate(el => el.offsetTop));
+    });
+
+    await t.test('Korean mentions follow the caret without moving the surrounding form', async () => {
+      await open('mentions');
+      const comment = sample.getByRole('textbox');
+      const list = sample.getByRole('listbox');
+      const panel = page.locator('.demo');
+      const initial = await panel.boundingBox();
+      const sentence = '검토 부탁드려요.\n@서';
+      await comment.fill(sentence);
+      await expect(list).toBeVisible();
+      await expect(list).toContainText('김서연');
+      assert.deepEqual(await panel.boundingBox(), initial);
+      await comment.press('Escape');
+      await expect(list).toBeHidden();
+      await expect(comment).toHaveValue(sentence);
+      await expect(comment).toBeFocused();
+      await comment.fill(sentence + '연');
+      await comment.press('Enter');
+      await expect(comment).toHaveValue('검토 부탁드려요.\n@seoyeon ');
+      await expect(comment).toBeFocused();
+    });
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

@@ -9,6 +9,9 @@ export const focusable =
   'button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]';
 type FloatingProps = {
   multiple?: boolean;
+  class?: JSX.ClassValue;
+  /** A moving reference inside the anchor, such as a text caret. */
+  referenceRect?: () => DOMRect;
   anchor?: HTMLElement;
   open: boolean;
   close: () => void;
@@ -34,11 +37,13 @@ export function Floating(p: FloatingProps) {
       let live = true;
       const target = point
         ? { contextElement: anchor, getBoundingClientRect: () => new DOMRect(point.x, point.y, 0, 0) }
-        : anchor;
+        : p.referenceRect
+          ? { contextElement: anchor, getBoundingClientRect: p.referenceRect }
+          : anchor;
       node.dataset.side = (placement ?? 'bottom-start').split('-')[0];
       node.showPopover();
       layers.push(node);
-      const stop = autoUpdate(target, node, async () => {
+      const position = async () => {
         const {
           x,
           y,
@@ -53,7 +58,10 @@ export function Floating(p: FloatingProps) {
           node.style.left = x + 'px';
           node.style.top = y + 'px';
         }
-      });
+      };
+      const stop = autoUpdate(target, node, position);
+      const events = p.referenceRect ? ['input', 'scroll', 'click', 'keyup'] : [];
+      for (const event of events) anchor.addEventListener(event, position);
       function outside(e: Event) {
         if (
           layers.at(-1) === node &&
@@ -63,7 +71,7 @@ export function Floating(p: FloatingProps) {
           p.close();
       }
       function key(e: KeyboardEvent) {
-        if (e.key === 'Escape' && layers.at(-1) === node) {
+        if (e.key === 'Escape' && !e.isComposing && e.keyCode !== 229 && layers.at(-1) === node) {
           e.preventDefault();
           e.stopImmediatePropagation();
           const previous = doc.activeElement;
@@ -88,6 +96,7 @@ export function Floating(p: FloatingProps) {
       return () => {
         live = false;
         stop();
+        for (const event of events) anchor.removeEventListener(event, position);
         layers.splice(layers.indexOf(node), 1);
         doc.removeEventListener('pointerdown', outside, true);
         doc.removeEventListener('focusin', outside, true);
@@ -105,7 +114,7 @@ export function Floating(p: FloatingProps) {
       aria-label={p.label}
       popover="manual"
       tabindex={-1}
-      class={[s.surfacePanel, motion.popover]}
+      class={[s.surfacePanel, motion.popover, p.class]}
       inert={!p.open}
       onPointerEnter={() => p.onEnter?.()}
       onPointerLeave={() => p.onLeave?.()}

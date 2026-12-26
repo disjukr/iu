@@ -441,7 +441,7 @@ export const examples: DocPage[] = [
     'editable',
     'Inputs',
     'Edit a value in place.',
-    'label identifies the trigger. onCancel runs when a draft is discarded.',
+    'label identifies the trigger. Return an error from validate to keep a draft open. onCancel runs when a draft is discarded.',
     'Enter saves, Escape cancels and focus returns to the trigger.',
   ),
   example(
@@ -458,7 +458,7 @@ export const examples: DocPage[] = [
     'Inputs',
     'Format typed digits with a pattern.',
     'Each # in mask accepts one digit. Other characters are separators.',
-    'Show the expected format in the label.',
+    'The mask keeps separators in place when typing, deleting or pasting a number.',
   ),
   example(
     'Mentions',
@@ -482,7 +482,7 @@ export const examples: DocPage[] = [
     'Inputs',
     'Enter a password with a visibility control.',
     'Use autocomplete to describe the credential. The value starts concealed.',
-    'The toggle reports its pressed state and keeps the same name.',
+    'Show password and Hide password preserve the selection.',
   ),
   example(
     'PinInput',

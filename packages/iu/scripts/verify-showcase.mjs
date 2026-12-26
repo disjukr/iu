@@ -120,8 +120,9 @@ export async function verifyShowcase(page, url) {
   await reopened.setFiles(note);
   await expect(get('Remove note.txt')).toBeVisible();
   await visit('PinInput');
-  await text.first().fill('0123');
-  await expect(text.last()).toHaveValue('3');
+  await text.first().fill('012345');
+  await expect(text.last()).toHaveValue('5');
+  await expect(demo.locator('output')).toHaveText('Code entered');
   await expect(text.last()).toBeFocused();
   await visit('MaskedField');
   await text.fill('1234567890');

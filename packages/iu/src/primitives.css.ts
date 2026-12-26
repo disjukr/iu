@@ -46,7 +46,7 @@ globalStyle(`${message}:last-child`, {
     },
   },
 });
-export const control = style([input, paddings.normal, focusRing, { minInlineSize: 0, accentColor: focus }]);
+export const control = style([input, paddings.normal, { minInlineSize: 0, accentColor: focus }]);
 export const fileDrop = style([
   row,
   {

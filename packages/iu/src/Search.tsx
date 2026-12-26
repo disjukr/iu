@@ -4,8 +4,9 @@ import { Select } from './Select.js';
 import { Button } from './Button.js';
 import { Tag } from './Choices.js';
 import { state, aria, type Option, type ValueProps } from './state.js';
+import { Floating } from './Floating.js';
+import * as f from './field.css.js';
 import * as s from './primitives.css.js';
-import * as motion from './motion.css.js';
 export type Suggestion = Option & { trigger?: string };
 export type MentionsProps = Omit<TextareaProps, 'ref' | 'onKeyDown' | 'onInput' | 'onBlur' | 'onClick'> & {
   suggestions: readonly Suggestion[];
@@ -13,6 +14,47 @@ export type MentionsProps = Omit<TextareaProps, 'ref' | 'onKeyDown' | 'onInput' 
   onKeyDown?: (e: KeyboardEvent) => void;
   ref?: (node: HTMLTextAreaElement) => void;
 };
+// Mirror the textarea's wrapping to locate the caret on any line. Measure
+// only while suggestions are open. No user text is parsed as markup.
+function caretRect(input: HTMLTextAreaElement) {
+  const doc = input.ownerDocument;
+  const style = getComputedStyle(input);
+  const mirror = doc.createElement('div');
+  Object.assign(mirror.style, {
+    position: 'fixed',
+    inset: '0 auto auto 0',
+    visibility: 'hidden',
+    pointerEvents: 'none',
+    boxSizing: 'border-box',
+    width: input.clientWidth + 'px',
+    padding: style.padding,
+    margin: 0,
+    font: style.font,
+    lineHeight: style.lineHeight,
+    letterSpacing: style.letterSpacing,
+    tabSize: style.tabSize,
+    direction: style.direction,
+    textAlign: style.textAlign,
+    whiteSpace: 'pre-wrap',
+    overflowWrap: 'break-word',
+  });
+  const marker = doc.createElement('span');
+  marker.textContent = input.value.slice(input.selectionStart) || '\u200b';
+  mirror.append(input.value.slice(0, input.selectionStart), marker);
+  doc.body.append(mirror);
+  const bounds = input.getBoundingClientRect(),
+    line = marker.getClientRects()[0];
+  mirror.remove();
+  if (!line) return bounds;
+  const x = style.direction === 'rtl' ? line.right : line.left;
+  return new DOMRect(
+    bounds.left + input.clientLeft + x - input.scrollLeft,
+    bounds.top + input.clientTop + line.top - input.scrollTop,
+    0,
+    line.height,
+  );
+}
+
 export function Mentions(p: MentionsProps) {
   const [v, set] = state(p, ''),
     [caret, move] = createSignal(-1),
@@ -20,6 +62,7 @@ export function Mentions(p: MentionsProps) {
     [composing, ime] = createSignal(false);
   const id = 'iu-suggestions-' + createUniqueId();
   let input: HTMLTextAreaElement;
+  const [anchor, attach] = createSignal<HTMLTextAreaElement>();
   const token = () => v().slice(0, Math.max(0, caret())).split(/\s/).at(-1) ?? '';
   const matches = createMemo(() =>
     composing() || !token() || p.disabled || p.readonly
@@ -34,6 +77,7 @@ export function Mentions(p: MentionsProps) {
           );
         }),
   );
+  const visible = createMemo(() => matches().length > 0);
   function update() {
     move(input.selectionStart);
     point(0);
@@ -75,7 +119,7 @@ export function Mentions(p: MentionsProps) {
     p.onKeyDown?.(e);
   }
   return (
-    <div class={s.stack}>
+    <div>
       <Textarea
         {...omit(
           p,
@@ -89,6 +133,7 @@ export function Mentions(p: MentionsProps) {
         )}
         ref={(el) => {
           input = el;
+          attach(el);
           p.ref?.(el);
         }}
         aria-autocomplete="list"
@@ -106,8 +151,17 @@ export function Mentions(p: MentionsProps) {
         }}
         onKeyDown={key}
       />
-      {matches().length > 0 && (
-        <div class={[s.popupList, motion.enter]} id={id} role="listbox" aria-label="Suggestions">
+      <Floating
+        open={visible()}
+        close={() => move(-1)}
+        anchor={anchor()}
+        referenceRect={() => caretRect(input)}
+        class={f.matches}
+        id={id}
+        role="listbox"
+        label="Suggestions"
+      >
+        <div class={s.popupList}>
           <For each={matches()}>
             {(o, i) => (
               <div
@@ -118,13 +172,19 @@ export function Mentions(p: MentionsProps) {
                 onPointerDown={(e) => e.preventDefault()}
                 onClick={() => choose(o)}
               >
-                {o.icon}
-                {o.label}
+                <span>
+                  {o.icon}
+                  {o.label}
+                </span>
+                <span class={s.muted}>
+                  {o.trigger ?? '@'}
+                  {o.value}
+                </span>
               </div>
             )}
           </For>
         </div>
-      )}
+      </Floating>
     </div>
   );
 }

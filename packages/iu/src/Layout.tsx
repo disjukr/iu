@@ -1,6 +1,7 @@
 import { omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import type { Box } from './state.js';
+import * as f from './field.css.js';
 import * as s from './primitives.css.js';
 type Div = Omit<JSX.IntrinsicElements['div'], 'style' | 'class'> & Box;
 export type StackProps = Div & {
@@ -93,10 +94,10 @@ export function AppShell(p: AppShellProps) {
 export type InputGroupProps = Div & { leading?: JSX.Element; trailing?: JSX.Element };
 export function InputGroup(p: InputGroupProps) {
   return (
-    <div {...omit(p, 'leading', 'trailing', 'class', 'children')} class={[s.row, p.class]}>
-      {p.leading}
+    <div {...omit(p, 'leading', 'trailing', 'class', 'children')} class={[f.group, p.class]}>
+      {p.leading != null && <span class={f.leading}>{p.leading}</span>}
       {p.children}
-      {p.trailing}
+      {p.trailing != null && <span class={f.trailing}>{p.trailing}</span>}
     </div>
   );
 }

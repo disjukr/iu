@@ -1,7 +1,6 @@
 import { omit, Show } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { input, inputLabel, label, paddings } from './input.css.js';
-import { focusRing } from './root.css.js';
 
 export type InputProps = Omit<JSX.IntrinsicElements['input'], 'class' | 'type'> & {
   class?: JSX.ClassValue;
@@ -14,7 +13,7 @@ export function Input(props: InputProps) {
   const field = <input
     {...omit(props, 'class', 'label', 'padding', 'type')}
     type={props.type ?? 'text'}
-    class={[input, paddings[props.padding ?? 'normal'], focusRing, props.class]}
+    class={[input, paddings[props.padding ?? 'normal'], props.class]}
   />;
 
   return <Show when={props.label != null} fallback={field}>
