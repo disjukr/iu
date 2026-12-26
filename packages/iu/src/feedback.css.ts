@@ -202,6 +202,7 @@ export const content = style({
   fontWeight: 500,
 });
 
+compactStyle(badge, { minBlockSize: '1.5em', minInlineSize: '1.5em', padding: '.0625em .5em' });
 compactStyle(alert, { padding: '.625em .75em', gap: '.5em' });
 compactStyle(detail, { gap: '.125em' });
 compactStyle(dismiss, { margin: '-.375em' });

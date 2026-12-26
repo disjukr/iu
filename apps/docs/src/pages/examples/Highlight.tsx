@@ -3,7 +3,7 @@ import { Highlight, Button, Paragraph, Stack, Text } from 'iu';
 export default function Example() {
   const [index, setIndex] = createSignal(0);
   return (
-    <Stack gap="1em">
+    <Stack>
       <Stack direction="row" align="center" justify="space-between">
         <Text size="sm" muted numeric role="status">
           {index() + 1} of 3

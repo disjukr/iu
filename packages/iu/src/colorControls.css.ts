@@ -172,6 +172,7 @@ export const hex = style({ fontVariantNumeric: 'tabular-nums', letterSpacing: '.
 export const number = style({ color: quiet, fontVariantNumeric: 'tabular-nums', fontWeight: 500 });
 
 compactStyle([picker, channels], { gap: '.5em' });
+compactStyle(`${plane}[data-wheel]`, { '@media': { '(pointer: fine)': { maxInlineSize: '12.5em' } } });
 compactStyle(sample, {
   '@media': { '(pointer: fine)': { minBlockSize: '2em', minInlineSize: '2em', padding: '.125em' } },
 });

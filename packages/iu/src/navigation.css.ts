@@ -365,9 +365,15 @@ compactStyle([sideTrigger, menuTrigger], { ...compactRow, gap: '.375em' });
 compactStyle(menu, { gap: '.125em' });
 compactStyle(panel, { padding: '.1875em', borderRadius: '.625em' });
 compactStyle(`${trail} > li > a`, { paddingBlock: '.125em' });
+compactStyle(overflow, { gap: '.375em' });
+compactStyle(`${overflow} > button`, {
+  minBlockSize: 'max(30px, 1.875em)',
+  '@media': { '(pointer: coarse)': { minBlockSize: '36px' } },
+});
 compactStyle(`${overflowItem} > a:only-child`, {
+  minBlockSize: '30px',
   paddingBlock: '.1875em',
-  '@media': { '(pointer: coarse)': { paddingBlock: '.375em' } },
+  '@media': { '(pointer: coarse)': { minBlockSize: '36px', paddingBlock: '.375em' } },
 });
 compactStyle(more, { ...compactRow, minInlineSize: '1.75em', paddingInline: '.25em' });
 compactStyle(`${bottom} > a`, { minBlockSize: 'max(44px, 3.5em)', paddingBlock: '.25em', gap: '.125em' });

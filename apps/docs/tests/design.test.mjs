@@ -1033,16 +1033,16 @@ test('component design in real layouts', async (t) => {
       await open('color-wheel');
       const hue = sample.getByRole('slider');
       const wheel = await hue.boundingBox();
-      assert.equal(wheel.width, 240);
+      assert.equal(wheel.width, compact ? 200 : 240);
       assert.equal(wheel.height, wheel.width);
       const stack = hue.locator('..');
       await stack.evaluate((el) => {
         el.style.width = '180px';
       });
-      const compact = await hue.boundingBox();
-      assert.equal(compact.width, 180);
-      assert.equal(compact.height, compact.width);
-      await hue.click({ position: { x: compact.width - 9, y: compact.height / 2 } });
+      const constrained = await hue.boundingBox();
+      assert.equal(constrained.width, 180);
+      assert.equal(constrained.height, constrained.width);
+      await hue.click({ position: { x: constrained.width - 9, y: constrained.height / 2 } });
       await expect(hue).toHaveAttribute('aria-valuetext', '90°');
       await hue.press('Home');
       await hue.press('ArrowLeft');
