@@ -85,8 +85,11 @@ function Profile() {
   and statuses. Applications own transport, cancellation, redaction and access
   decisions. Only pass trusted JSX to slots.
 - Chart accepts an optional custom renderer and keeps a text alternative.
-  ImageCropper returns source-pixel bounds. SignaturePad exposes strokes
-  and optional PNG output. QRCode encodes locally.
+  SignaturePad exposes strokes and optional PNG output. QRCode encodes locally.
+- Pass image dimensions to Image, ImageCropper and each item in ImageViewer
+  to reserve the aspect ratio during loading. Image places its placeholder in
+  the same space. ImageCropper returns source-pixel bounds even when the
+  displayed image is resized.
 
 ### Shared exports and existing controls
 

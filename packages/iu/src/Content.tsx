@@ -1,4 +1,4 @@
-import { createSignal, omit, For } from 'solid-js';
+import { createSignal, omit, For, onSettled } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import type { Box } from './state.js';
 import * as s from './primitives.css.js';
@@ -185,29 +185,63 @@ export type ImageProps = Omit<Native<'img'>, 'alt' | 'src' | 'onLoad' | 'onError
   onLoad?: () => void;
 };
 export function Image(p: ImageProps) {
-  const [loaded, setLoaded] = createSignal<string>(),
-    [failed, setFailed] = createSignal<string>();
-  return (
+  const [state, setState] = createSignal<'loading' | 'loaded' | 'failed'>(() => {
+    // Reset on a new request, including a return to a previously failed source.
+    void p.src;
+    void p.srcset;
+    return 'loading' as const;
+  });
+  function finish(result: 'loaded' | 'failed') {
+    if (state() === result) return;
+    setState(result);
+    if (result === 'loaded') p.onLoad?.();
+    else p.onError?.();
+  }
+  function checkImage(image: HTMLImageElement) {
+    // A cached server-rendered image can finish before hydration attaches listeners.
+    onSettled(() => {
+      if (image.isConnected && image.complete) finish(image.naturalWidth ? 'loaded' : 'failed');
+    });
+  }
+  const sized = () => Number(p.width) > 0 && Number(p.height) > 0;
+  const content = () => (
     <>
-      {failed() === p.src ? (
-        <span role="img" aria-label={p.alt}>
+      {state() === 'failed' ? (
+        <span
+          role="img"
+          aria-label={p.alt}
+          class={s.imageFallback}
+          style={
+            sized()
+              ? { 'inline-size': p.width + 'px', 'aspect-ratio': p.width + ' / ' + p.height }
+              : undefined
+          }
+        >
           {p.fallback ?? p.alt}
         </span>
       ) : (
-        <>
-          {loaded() !== p.src && p.placeholder}
-          <img
-            {...omit(p, 'placeholder', 'fallback', 'onLoad', 'onError')}
-            onLoad={() => {
-              setLoaded(p.src);
-              p.onLoad?.();
-            }}
-            onError={() => {
-              setFailed(p.src);
-              p.onError?.();
-            }}
-          />
-        </>
+        <img
+          {...omit(p, 'placeholder', 'fallback', 'onLoad', 'onError', 'ref')}
+          ref={[p.ref, checkImage]}
+          onLoad={() => finish('loaded')}
+          onError={() => finish('failed')}
+        />
+      )}
+    </>
+  );
+  return (
+    <>
+      {p.placeholder != null ? (
+        <span class={s.imageFrame}>
+          {content()}
+          {state() === 'loading' && (
+            <span class={s.imagePlaceholder} style={{ contain: sized() ? 'size' : undefined }}>
+              {p.placeholder}
+            </span>
+          )}
+        </span>
+      ) : (
+        content()
       )}
     </>
   );

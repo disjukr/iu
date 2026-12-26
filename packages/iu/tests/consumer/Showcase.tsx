@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import { render } from '@solidjs/web';
-import { root, Markdown, TextField, ToggleButton, Stack, type JSX } from 'iu';
+import { root, Image, Markdown, TextField, ToggleButton, Stack, type JSX } from 'iu';
 import 'iu/styles.css';
 import './reset.css';
 
@@ -10,7 +10,21 @@ const Demo = demos['./examples/' + name + '.tsx']?.default;
 render(
   () => (
     <div class={root} id="showcase">
-      {Demo ? (
+      {name === 'DelayedImage' ? (
+        <Stack align="start">
+          <Image
+            ref={(el) => {
+              el.dataset.ref = 'ready';
+            }}
+            src="/delayed.svg"
+            alt="Landscape"
+            width={240}
+            height={135}
+            placeholder="Loading preview"
+          />
+          <p>Below the preview</p>
+        </Stack>
+      ) : Demo ? (
         <Demo />
       ) : (
         <Stack>

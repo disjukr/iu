@@ -1,12 +1,13 @@
 import { createEffect, createSignal } from 'solid-js';
 import { Button } from './Button.js';
-import { Image } from './Content.js';
+import { Image, type ImageProps } from './Content.js';
 import { Dialog, type DialogProps } from './Overlays.js';
 import { vars, focusRing } from './root.css.js';
 import { clamp, state, type ValueProps } from './state.js';
 import * as s from './primitives.css.js';
+type ImageSource = Pick<ImageProps, 'src' | 'alt' | 'width' | 'height'>;
 export type ImageViewerProps = Omit<DialogProps, 'children'> &
-  ValueProps<number> & { images: readonly { src: string; alt: string }[] };
+  ValueProps<number> & { images: readonly ImageSource[] };
 export function ImageViewer(p: ImageViewerProps) {
   const [index, set] = state(p, 0),
     [zoom, scale] = createSignal(1),
@@ -60,6 +61,7 @@ export function ImageViewer(p: ImageViewerProps) {
               style={{
                 display: 'block',
                 width: '100%',
+                height: 'auto',
                 'max-height': '55dvh',
                 'object-fit': 'contain',
                 transform: `translate(${pos()[0]}px,${pos()[1]}px) scale(${zoom()})`,
@@ -90,15 +92,20 @@ export function ImageViewer(p: ImageViewerProps) {
   );
 }
 export type Crop = { x: number; y: number; width: number; height: number };
-export type ImageCropperProps = ValueProps<Crop> & {
-  src: string;
-  alt: string;
-  onCrop?: (pixels: Crop) => void;
-};
+export type ImageCropperProps = ValueProps<Crop> &
+  ImageSource & {
+    onCrop?: (pixels: Crop) => void;
+  };
 /** Crop coordinates are percentages of the source image. */
 export function ImageCropper(p: ImageCropperProps) {
   const [v, set] = state(p, { x: 10, y: 10, width: 80, height: 80 });
   const [size, measure] = createSignal([0, 0]);
+  let image: HTMLImageElement;
+  function updateSize() {
+    measure(image.complete ? [image.naturalWidth, image.naturalHeight] : [0, 0]);
+  }
+  // Hydration can follow load. A replacement source must also clear the old bounds.
+  createEffect(() => p.src, updateSize);
   let start: Crop,
     x = 0,
     y = 0;
@@ -128,12 +135,17 @@ export function ImageCropper(p: ImageCropperProps) {
         }}
       >
         <img
+          ref={(el) => {
+            image = el;
+          }}
           src={p.src}
           alt={p.alt}
+          width={p.width}
+          height={p.height}
           draggable={false}
-          style={{ display: 'block', width: '100%' }}
-          onLoad={(e) => measure([e.currentTarget.naturalWidth, e.currentTarget.naturalHeight])}
-          onError={() => measure([0, 0])}
+          style={{ display: 'block', width: '100%', height: 'auto' }}
+          onLoad={updateSize}
+          onError={updateSize}
         />
         <div
           style={{

@@ -271,7 +271,7 @@ export const examples: DocPage[] = [
     'skeleton',
     'Feedback',
     'Reserve space while content loads.',
-    'width and height default to 100% and 1em.',
+    'width and height default to 100% and 1em. Use the same width and height with a 50% radius for an avatar.',
     'Placeholders are hidden from screen readers. Mark the parent busy.',
   ),
   example(
@@ -951,7 +951,7 @@ export const examples: DocPage[] = [
     'image-cropper',
     'Media',
     'Select a rectangular image region.',
-    'value uses x, y, width and height in percentages. onCrop returns source pixel coordinates.',
+    'Set width and height to reserve the image area. Crop values use percentages. onCrop returns source pixel coordinates.',
     'Drag to move or use the four keyboard-accessible sliders.',
   ),
   example(
@@ -959,7 +959,7 @@ export const examples: DocPage[] = [
     'image-viewer',
     'Media',
     'Inspect images in a gallery dialog.',
-    'images supplies src and alt pairs. value is a zero-based index.',
+    'Each image takes src, alt and optional width and height. value is a zero-based index.',
     'Focus the viewport to navigate with arrows. Plus and minus zoom. Arrows pan while zoomed.',
   ),
   example(

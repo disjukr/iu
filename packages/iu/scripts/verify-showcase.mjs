@@ -8,6 +8,10 @@ export async function verifyShowcase(page, url) {
   page.setDefaultTimeout(3500);
   await page.goto(new URL('examples.html', url).href);
   await expect(page.locator('html')).toHaveAttribute('data-reused', 'true');
+  await expect(page.locator('[data-example="Image"] img')).toHaveCSS('opacity', '1');
+  const cropper = page.locator('[data-example="ImageCropper"]');
+  await cropper.getByRole('button', { name: 'Apply crop' }).click();
+  await expect(cropper.locator('output')).toHaveText('{"x":32,"y":18,"width":256,"height":144}');
   const hydrated = page.locator('[data-example="Tabs"]');
   await hydrated.getByRole('tab').last().click();
   await expect(hydrated.getByRole('tabpanel')).toHaveText('Manage your sign-in methods.');
@@ -38,9 +42,9 @@ export async function verifyShowcase(page, url) {
   await visit('Chart');
   for (const direction of ['ltr', 'rtl']) {
     await demo.evaluate((el, dir) => (el.dir = dir), direction);
-    const [april, may, june] = await demo.locator('dd [aria-hidden] > span').evaluateAll((bars) =>
-      bars.map((bar) => bar.getBoundingClientRect().toJSON()),
-    );
+    const [april, may, june] = await demo
+      .locator('dd [aria-hidden] > span')
+      .evaluateAll((bars) => bars.map((bar) => bar.getBoundingClientRect().toJSON()));
     const [start, end] = direction === 'ltr' ? ['left', 'right'] : ['right', 'left'];
     expect(april.width).toBeGreaterThan(0);
     expect(Math.abs(april[start] - may[end])).toBeLessThan(1);
@@ -197,6 +201,45 @@ export async function verifyShowcase(page, url) {
   await get('Next').click();
   await get('Finish').click();
   await expect(get('Start tour')).toBeFocused();
+  await visit('Skeleton');
+  const members = demo.getByRole('list', { name: 'Members' });
+  const positions = () =>
+    members.getByRole('listitem').evaluateAll((rows) => rows.map((row) => [row.offsetTop, row.offsetHeight]));
+  await expect(members).toHaveAttribute('aria-busy', 'true');
+  const loadingRows = await positions();
+  expect(loadingRows).toHaveLength(3);
+  await get('Loading').click();
+  await expect(members).toHaveAttribute('aria-busy', 'false');
+  await expect(members).toContainText('Mina Park');
+  expect(await positions()).toEqual(loadingRows);
+  const response = Promise.withResolvers();
+  await page.route('**/delayed.svg', async (route) => {
+    await response.promise;
+    await route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"/>',
+    });
+  });
+  await page.goto(new URL('showcase.html?DelayedImage', url).href, { waitUntil: 'domcontentloaded' });
+  const below = demo.getByText('Below the preview');
+  const preview = demo.getByRole('img', { name: 'Landscape' });
+  await expect(preview).toHaveAttribute('data-ref', 'ready');
+  await expect(demo.getByText('Loading preview')).toBeVisible();
+  const beforeLoad = await below.boundingBox();
+  response.resolve();
+  await expect(demo.getByText('Loading preview')).toHaveCount(0);
+  await expect(preview).toHaveCSS('opacity', '1');
+  expect(await below.boundingBox()).toEqual(beforeLoad);
+  await page.unroute('**/delayed.svg');
+  await visit('Image');
+  const simulateError = get('Simulate error');
+  const belowImage = await simulateError.boundingBox();
+  await simulateError.click();
+  await expect(demo.getByText('Preview unavailable')).toBeVisible();
+  expect(await simulateError.boundingBox()).toEqual(belowImage);
+  await simulateError.click();
+  await expect(demo.locator('img')).toHaveCSS('opacity', '1');
+  expect(await simulateError.boundingBox()).toEqual(belowImage);
   await visit('ImageViewer');
   await get('Open gallery').click();
   await get('Zoom in').click();

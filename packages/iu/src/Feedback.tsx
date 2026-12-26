@@ -7,7 +7,7 @@ export type SpinnerProps = Box & { label?: string };
 export function Spinner(p: SpinnerProps) {
   return <span id={p.id} class={[s.spinner, p.class]} role="status" aria-label={p.label ?? 'Loading'} />;
 }
-export type SkeletonProps = Box & { width?: string; height?: string };
+export type SkeletonProps = Box & { width?: string; height?: string; radius?: string };
 export function Skeleton(p: SkeletonProps) {
   return (
     <span
@@ -17,7 +17,7 @@ export function Skeleton(p: SkeletonProps) {
       style={{
         display: 'block',
         background: s.tint,
-        'border-radius': '.4em',
+        'border-radius': p.radius ?? '.4em',
         width: p.width ?? '100%',
         height: p.height ?? '1em',
       }}

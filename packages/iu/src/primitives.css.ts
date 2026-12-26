@@ -223,6 +223,21 @@ export const cover = style({
   backdropFilter: 'blur(3px)',
   zIndex: 1,
 });
+export const imageFrame = style({
+  display: 'inline-grid',
+  gridTemplateColumns: 'minmax(0, 1fr)',
+  inlineSize: 'fit-content',
+  maxInlineSize: '100%',
+});
+globalStyle(`${imageFrame} > *`, { gridArea: '1 / 1', maxInlineSize: '100%' });
+globalStyle(`${imageFrame} > img:not(:last-child)`, { opacity: 0 });
+export const imagePlaceholder = style({ display: 'grid', placeItems: 'center', overflow: 'hidden' });
+export const imageFallback = style({
+  display: 'inline-grid',
+  maxInlineSize: '100%',
+  placeItems: 'center',
+  overflowWrap: 'anywhere',
+});
 export const avatar = style({
   display: 'inline-grid',
   flexShrink: 0,
