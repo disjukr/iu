@@ -7,7 +7,7 @@ export default function Example() {
     return !end ? 'Choose a check-out date' : (Date.parse(end) - Date.parse(start)) / 86400000 + ' nights';
   };
   return (
-    <Stack>
+    <Stack align="center">
       <Calendar label="Stay" range value={stay()} onValueChange={select} />
       <output>
         <Text size="sm">{nights()}</Text>

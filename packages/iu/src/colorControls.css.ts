@@ -41,6 +41,7 @@ export const picker = style({
   display: 'grid',
   gap: '.875em',
   gridTemplateColumns: 'minmax(0,1fr)',
+  inlineSize: '100%',
   maxInlineSize: '21em',
 });
 export const samples = style({

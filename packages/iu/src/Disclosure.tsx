@@ -1,5 +1,6 @@
 import { For, createEffect, createUniqueId } from 'solid-js';
-import type { JSX } from '@solidjs/web';
+import { dynamic, type JSX } from '@solidjs/web';
+import type { HeadingProps } from './Heading.js';
 import expandMore from '@iconify-icons/material-symbols/expand-more';
 import { Icon } from './Icon.js';
 import {
@@ -59,15 +60,18 @@ export function Collapsible(p: CollapsibleProps) {
 export type AccordionProps = ValueProps<readonly string[]> & {
   items: readonly Section[];
   multiple?: boolean;
+  /** Match the surrounding document outline. Defaults to h3. */
+  heading?: HeadingProps['as'];
 };
 export function Accordion(p: AccordionProps) {
+  const Title = dynamic(() => p.heading ?? 'h3');
   const [v, set] = state(p, []);
   return (
     <div
       class={c.accordion}
       onKeyDown={(e) => {
         if ((e.target as HTMLElement).hasAttribute('data-accordion'))
-          move(e, e.currentTarget, ':scope > div > h3 > button', 'y');
+          move(e, e.currentTarget, ':scope > div > * > button[data-accordion]', 'y');
       }}
     >
       <For each={p.items}>
@@ -76,7 +80,7 @@ export function Accordion(p: AccordionProps) {
             open = () => v().includes(o.value);
           return (
             <div>
-              <h3 style={{ font: 'inherit' }}>
+              <Title style={{ font: 'inherit' }}>
                 <button
                   type="button"
                   data-accordion=""
@@ -91,7 +95,7 @@ export function Accordion(p: AccordionProps) {
                   {o.label}
                   <Icon icon={expandMore} size="1.25em" />
                 </button>
-              </h3>
+              </Title>
               <div
                 ref={foldFocus(open)}
                 class={motion.fold}

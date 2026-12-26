@@ -8,10 +8,7 @@ export function SwitchPage() {
 
   const [sound, setSound] = createSignal(true);
   return <section id="switch">
-    <Heading as="h1" size="xl">Switch</Heading>
-    <Paragraph>Use a switch for a setting that takes effect as soon as it changes.</Paragraph>
-
-    <Preview title="Notifications">
+    <Preview name="Switch" description="Toggle a setting that takes effect immediately." title="Notifications">
       <div class="settings">
         <Switch label="Live updates" checked={updates()} onChange={event => setUpdates(event.currentTarget.checked)} />
         <Switch label="Sound effects" checked={sound()} onChange={event => setSound(event.currentTarget.checked)} />
@@ -39,7 +36,7 @@ export function SwitchPage() {
     </div>
 
     <Heading as="h2">Usage</Heading>
-    <CodeBlock code={`import { Switch } from 'iu';
+    <CodeBlock class="example-source" aria-label="Switch example" copyable wrap code={`import { Switch } from 'iu';
 
 <Switch label="Live updates" checked={updates()} onChange={event => {
   setUpdates(event.currentTarget.checked);

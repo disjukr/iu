@@ -9,7 +9,7 @@ export default function Example() {
   ];
   const view = () => options.find((option) => option.value === period())!;
   return (
-    <Stack align="start">
+    <Stack align="center">
       <SegmentedControl label="Time range" value={period()} onValueChange={choose} options={options} />
       <output>
         <strong>{view().time}</strong> <Text size="sm">worked · {view().dates}</Text>

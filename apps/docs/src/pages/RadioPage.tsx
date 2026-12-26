@@ -5,9 +5,7 @@ import { Button, Code, CodeBlock, Heading, Paragraph, Radio, RadioGroup, Text } 
 export function RadioPage() {
   const [applied, setApplied] = createSignal('');
   return <section id="radio">
-    <Heading as="h1" size="xl">Radio</Heading>
-    <Paragraph>Choose one option from a named group.</Paragraph>
-    <Preview title="Shipping">
+    <Preview name="Radio" description="Choose one option from a group." title="Shipping">
       <form onSubmit={event => {
         event.preventDefault();
         setApplied(String(new FormData(event.currentTarget).get('delivery')));
@@ -32,7 +30,7 @@ export function RadioPage() {
     </RadioGroup>
 
     <Heading as="h2">Usage</Heading>
-    <CodeBlock code={`import { Radio, RadioGroup } from 'iu';
+    <CodeBlock class="example-source" aria-label="Radio example" copyable wrap code={`import { Radio, RadioGroup } from 'iu';
 
 <RadioGroup legend="Delivery options" name="delivery">
   <Radio value="standard" checked label="Standard" />

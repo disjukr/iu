@@ -924,6 +924,18 @@ test('component design in real layouts', async (t) => {
       await expect(hex).toHaveValue('#1971c200');
       await open('color-wheel');
       const hue = sample.getByRole('slider');
+      const wheel = await hue.boundingBox();
+      assert.equal(wheel.width, 240);
+      assert.equal(wheel.height, wheel.width);
+      const stack = hue.locator('..');
+      await stack.evaluate((el) => {
+        el.style.width = '180px';
+      });
+      const compact = await hue.boundingBox();
+      assert.equal(compact.width, 180);
+      assert.equal(compact.height, compact.width);
+      await hue.click({ position: { x: compact.width - 9, y: compact.height / 2 } });
+      await expect(hue).toHaveAttribute('aria-valuetext', '90°');
       await hue.press('Home');
       await hue.press('ArrowLeft');
       await expect(hue).toHaveAttribute('aria-valuenow', '359');
@@ -1005,8 +1017,8 @@ test('component design in real layouts', async (t) => {
 
     await t.test('reading width and match positions are stable across Korean and Latin text', async () => {
       await open('heading');
-      await expect(sample.locator('h3')).toHaveCSS('word-break', 'keep-all');
-      await expect(sample.locator('h3')).toHaveCSS('text-wrap-style', 'balance');
+      await expect(sample.locator('h2')).toHaveCSS('word-break', 'keep-all');
+      await expect(sample.locator('h2')).toHaveCSS('text-wrap-style', 'balance');
       await open('code');
       const sentence = sample.locator('p').first();
       assert.ok(
@@ -1362,6 +1374,19 @@ test('component design in real layouts', async (t) => {
           }
         }
       }
+    });
+
+    await t.test('accordion navigation follows the document heading level', async () => {
+      await open('accordion');
+      await expect(sample.getByRole('heading', { level: 2 })).toHaveCount(3);
+      const profile = sample.getByRole('button', { name: 'Profile' });
+      const security = sample.getByRole('button', { name: 'Security' });
+      await profile.press('ArrowDown');
+      await expect(security).toBeFocused();
+      await security.press('Enter');
+      await expect(sample.getByRole('switch')).toBeVisible();
+      await security.press('ArrowUp');
+      await expect(profile).toBeFocused();
     });
 
     assert.deepEqual(errors, []);

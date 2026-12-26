@@ -8,9 +8,7 @@ export function CheckboxPage() {
   const [sms, setSms] = createSignal(false);
 
   return <section id="checkbox">
-    <Heading as="h1" size="xl">Checkbox</Heading>
-    <Paragraph>Choose one or more options before saving.</Paragraph>
-    <Preview title="Notification channels">
+    <Preview name="Checkbox" description="Choose one or more options before saving." title="Notification channels">
       <form onSubmit={event => {
         event.preventDefault();
         const channels = new FormData(event.currentTarget).getAll('channel');
@@ -46,7 +44,7 @@ export function CheckboxPage() {
       <Checkbox label="참여 중인 프로젝트에 새 댓글이 달리면 이메일로 알림 받기" />
     </div>
     <Heading as="h2">Usage</Heading>
-    <CodeBlock code={`import { Checkbox } from 'iu';
+    <CodeBlock class="example-source" aria-label="Checkbox example" copyable wrap code={`import { Checkbox } from 'iu';
 
 <Checkbox name="updates" label="Email updates" />
 <Checkbox name="selection" aria-label="Select row" />`} />

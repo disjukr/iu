@@ -8,9 +8,7 @@ export function ButtonGroupPage() {
   const history = ['May', 'May report', 'May sales report'];
   const [step, setStep] = createSignal(1);
   return <section id="button-group">
-          <Heading as="h1" size="xl">ButtonGroup</Heading>
-          <Paragraph>Join related actions into a shared visual boundary, horizontally or vertically.</Paragraph>
-          <Preview title="Document history">
+          <Preview name="ButtonGroup" description="Group related actions in a row or column." title="Document history">
             <div class="demo-actions">
               <ButtonGroup aria-label="History">
                 <Button disabled={step() === 0} onClick={() => setStep(step() - 1)}><Icon icon={undo} />Undo</Button>
@@ -25,7 +23,7 @@ export function ButtonGroupPage() {
             <Button href={'data:application/json,' + encodeURIComponent(JSON.stringify({ title: history[step()] }))} download="title.json">Download JSON</Button>
           </ButtonGroup>
           <Heading as="h2">Usage</Heading>
-          <CodeBlock code={`import { Button, ButtonGroup } from 'iu';
+          <CodeBlock class="example-source" aria-label="ButtonGroup example" copyable wrap code={`import { Button, ButtonGroup } from 'iu';
 
 <ButtonGroup aria-label="History">
   <Button>Undo</Button>

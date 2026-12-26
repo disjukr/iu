@@ -139,7 +139,7 @@ test('docs support independent pages, search, history, and mobile navigation', a
     await page.goto(`${url}#/components/card`);
     await expect(page.locator('main')).toBeFocused();
     await page.getByRole('button', { name: 'Archive an item' }).press('Enter');
-    await expect(page.getByRole('status')).toHaveText('1 archived');
+    await expect(page.getByRole('article', { name: 'Field recordings' }).getByRole('status')).toHaveText('1 archived');
     const standard = page.getByRole('radio', { name: 'Standard delivery' });
     const express = page.getByRole('radio', { name: 'Express delivery' });
     await expect(standard).toBeChecked();
@@ -202,7 +202,7 @@ test('docs support independent pages, search, history, and mobile navigation', a
     assert.equal(await email.evaluate(el => el.validity.typeMismatch), true);
     await email.fill('name@example.com');
     await email.press('Enter');
-    await expect(page.getByRole('status')).toHaveText('Submitted: name@example.com');
+    await expect(page.locator('.example').getByRole('status')).toHaveText('Submitted: name@example.com');
     await expect(page.getByRole('textbox', { name: 'Disabled', exact: true })).toBeDisabled();
     await expect(page.getByRole('textbox', { name: 'Read only', exact: true })).not.toBeEditable();
     const inline = await page.getByRole('textbox', { name: 'Recipient' }).evaluate(input => {
@@ -290,7 +290,7 @@ test(
         .evaluateAll((cards) =>
           Object.fromEntries(cards.map((card) => [card.querySelector('h2').textContent, card.href])),
         );
-      for (const name of names) assert.ok(pages[name],name);
+      for (const name of names) assert.ok(pages[name], name);
       for (const name of Object.keys(pages)) {
         await page.goto(pages[name]);
         await expect(page.locator('main h1'), name).toHaveText(name);
@@ -304,8 +304,11 @@ test(
           await page.getByRole('menuitem', { name: 'Folder' }).click();
           await expect(example.locator('output')).toHaveText('New folder');
         }
-        if (names.includes(name)) await expect(page.locator('main pre.shiki').last()).toContainText("from 'iu'");
-        else await expect(page.locator('main pre.shiki').first()).toBeAttached();
+        const source = page.locator('main pre.example-source');
+        await expect(source).toHaveAccessibleName(name + ' example');
+        await expect(source.locator('..').getByRole('button', { name: 'Copy code' })).toBeVisible();
+        if (names.includes(name)) await expect(source).toContainText("from 'iu'");
+        assert.ok(await source.evaluate(el => el.scrollWidth <= el.clientWidth), name + ' snippet overflows');
         const excess = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
         if (excess > 0) errors.push([name, excess]);
       }

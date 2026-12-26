@@ -8,7 +8,7 @@ const symbols = { add, search, close };
 export default function Example() {
   const [selected, choose] = createSignal('search');
   return (
-    <Stack>
+    <Stack align="center">
       {['1em', '1.25em'].map((size, i) => (
         <Stack direction="row" align="center" gap=".5em" wrap>
           <Text numeric muted size="sm">

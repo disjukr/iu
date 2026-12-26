@@ -1,6 +1,6 @@
 import { Preview } from './Preview';
 import close from '@iconify-icons/material-symbols/close';
-import { Button, Code, CodeBlock, Heading, Icon, Input, Paragraph, colors, glass, root } from 'iu';
+import { Avatar, Button, Code, CodeBlock, Heading, Icon, Input, Paragraph, colors, glass, root } from 'iu';
 import { createSignal, onCleanup } from 'solid-js';
 
 export function ButtonPage() {
@@ -19,12 +19,13 @@ export function ButtonPage() {
   }
   onCleanup(() => clearTimeout(timer));
   return <section id="button">
-          <Heading as="h1" size="xl">Button</Heading>
-          <Paragraph>Trigger an action with a native button. Choose a variant to express its importance.</Paragraph>
-          <Preview title="Profile">
+          <Preview name="Button" description="Give the main action more emphasis than its alternatives." title="Profile">
             <form onSubmit={event => { event.preventDefault(); save(); }}>
-              <Input label="Display name" required value={name()} disabled={saveState() === 'saving'}
-                onInput={event => { setName(event.currentTarget.value); setSaveState('idle'); }} />
+              <div class="profile-name">
+                <Avatar decorative name={name()} />
+                <Input label="Display name" required value={name()} disabled={saveState() === 'saving'}
+                  onInput={event => { setName(event.currentTarget.value); setSaveState('idle'); }} />
+              </div>
               <div class="demo-actions">
                 <Button variant="primary" type="submit" loading={saveState() === 'saving'}>Save changes</Button>
                 <Button variant="ghost" disabled={saveState() === 'saving'}
@@ -73,7 +74,7 @@ export function ButtonPage() {
   {' '}and continue reading the rest of the paragraph.
 </p>`} />
           <Heading as="h2">Usage</Heading>
-          <CodeBlock code={`import { Button, colors } from 'iu';
+          <CodeBlock class="example-source" aria-label="Button example" copyable wrap code={`import { Button, colors } from 'iu';
 
 <Button variant="primary" loading={saving()} onClick={save}>Save</Button>
 <Button padding="fit">Cancel</Button>

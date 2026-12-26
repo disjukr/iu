@@ -2,28 +2,63 @@ import darkMode from '@iconify-icons/material-symbols/dark-mode';
 import lightMode from '@iconify-icons/material-symbols/light-mode';
 import direction from '@iconify-icons/material-symbols/format-textdirection-r-to-l';
 import { createSignal } from 'solid-js';
-import { Button, Heading, Icon, glass, root, type JSX } from 'iu';
+import { Button, Heading, Icon, Paragraph, glass, root, type JSX } from 'iu';
 
-/** Keep documentation controls out of the example's reading direction. */
-export function Preview(props: { children: JSX.Element; title?: string }) {
+type PreviewProps = {
+  name: string;
+  description: string;
+  title?: string;
+  children: JSX.Element;
+};
+
+export function Preview(props: PreviewProps) {
   const [dark, setDark] = createSignal(false);
   const [rtl, setRtl] = createSignal(false);
   return (
-    <div class={[root, glass, 'demo', 'preview']} data-theme={dark() ? 'dark' : 'light'}>
-      <div class="demo-header">
-        <Heading as="h2" size="xs">{props.title ?? 'Preview'}</Heading>
-        <div class="preview-controls">
-          <Button variant="ghost" padding="fit" aria-label="Dark theme" title="Dark theme"
-            aria-pressed={dark() ? 'true' : 'false'} onClick={() => setDark(value => !value)}>
+    <div class="preview">
+      <div class="preview-heading">
+        <Heading as="h1" size="xl" spacing="none">
+          {props.name.split(/(?=[A-Z][a-z])/).map((part, i) => (
+            <>
+              {i > 0 && <wbr />}
+              {part}
+            </>
+          ))}
+        </Heading>
+        <div class="preview-controls" role="group" aria-label="Example settings">
+          <Button
+            variant="ghost"
+            padding="fit"
+            aria-label="Dark theme"
+            title="Dark theme"
+            aria-pressed={dark() ? 'true' : 'false'}
+            onClick={() => setDark((value) => !value)}
+          >
             <Icon icon={dark() ? lightMode : darkMode} size="1.25em" />
           </Button>
-          <Button variant="ghost" padding="fit" aria-label="RTL" title="Right to left"
-            aria-pressed={rtl() ? 'true' : 'false'} onClick={() => setRtl(value => !value)}>
+          <Button
+            variant="ghost"
+            padding="fit"
+            aria-label="RTL"
+            title="Right to left"
+            aria-pressed={rtl() ? 'true' : 'false'}
+            onClick={() => setRtl((value) => !value)}
+          >
             <Icon icon={direction} size="1.25em" />
           </Button>
         </div>
       </div>
-      <div class="example" dir={rtl() ? 'rtl' : 'ltr'}>{props.children}</div>
+      <Paragraph>{props.description}</Paragraph>
+      <div class={[root, glass, 'demo']} dir={rtl() ? 'rtl' : 'ltr'} data-theme={dark() ? 'dark' : 'light'}>
+        {props.title && (
+          <Heading as="h2" size="xs" class="example-title">
+            {props.title}
+          </Heading>
+        )}
+        <div class="example" dir={rtl() ? 'rtl' : 'ltr'}>
+          {props.children}
+        </div>
+      </div>
     </div>
   );
 }

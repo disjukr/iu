@@ -3,7 +3,6 @@ import { rtlStyle } from './direction.js';
 import { style, globalStyle } from '@vanilla-extract/css';
 import { vars, focusRing } from './root.css.js';
 import { colors } from './tokens.js';
-import { alpha } from './color.js';
 import { input, paddings } from './input.css.js';
 import { allowed, fade, feedback, quick, standard } from './motion.css.js';
 const { text, surface, focus } = vars.color;

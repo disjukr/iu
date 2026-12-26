@@ -9,5 +9,5 @@ export default function Example() {
       content: 'Your next payment of $12 is due June 1. Receipts go to mina@example.com.',
     },
   ];
-  return <Accordion items={sections} multiple defaultValue={['profile']} />;
+  return <Accordion heading="h2" items={sections} multiple defaultValue={['profile']} />;
 }

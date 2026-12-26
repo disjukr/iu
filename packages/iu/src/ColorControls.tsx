@@ -243,74 +243,72 @@ function ColorPlane(p: ColorAreaProps & { wheel?: boolean }) {
     else set({ ...v(), s: clamp(x * 100, 0, 100), v: clamp((1 - y) * 100, 0, 100) });
   }
   return (
-    <div class={s.stack}>
-      <div
-        role="slider"
-        class={f.plane}
-        data-wheel={p.wheel ? '' : undefined}
-        aria-label={p.label ?? (p.wheel ? 'Hue' : 'Saturation and brightness')}
-        aria-disabled={aria(p.disabled)}
-        aria-valuemin={0}
-        aria-valuemax={p.wheel ? 360 : 100}
-        aria-valuenow={p.wheel ? v().h : v().s}
-        aria-valuetext={
-          p.wheel
-            ? Math.round(v().h) + '°'
-            : `Saturation ${Math.round(v().s)}%, brightness ${Math.round(v().v)}%`
+    <div
+      role="slider"
+      class={f.plane}
+      data-wheel={p.wheel ? '' : undefined}
+      aria-label={p.label ?? (p.wheel ? 'Hue' : 'Saturation and brightness')}
+      aria-disabled={aria(p.disabled)}
+      aria-valuemin={0}
+      aria-valuemax={p.wheel ? 360 : 100}
+      aria-valuenow={p.wheel ? v().h : v().s}
+      aria-valuetext={
+        p.wheel
+          ? Math.round(v().h) + '°'
+          : `Saturation ${Math.round(v().s)}%, brightness ${Math.round(v().v)}%`
+      }
+      tabindex={p.disabled ? -1 : 0}
+      style={{
+        background: p.wheel
+          ? undefined
+          : `linear-gradient(transparent,${colors.black}),linear-gradient(to right,${colors.white},hsl(${v().h} 100% 50%))`,
+      }}
+      onPointerDown={(e) => {
+        if (!p.disabled) {
+          e.currentTarget.focus({ preventScroll: true });
+          e.currentTarget.setPointerCapture(e.pointerId);
+          adjust(e);
         }
-        tabindex={p.disabled ? -1 : 0}
+      }}
+      onPointerMove={(e) => {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) adjust(e);
+      }}
+      onKeyDown={(e) => {
+        if (p.disabled) return;
+        const inc = e.shiftKey ? 10 : 1,
+          dir = ['ArrowUp', 'ArrowRight'].includes(e.key) ? 1 : -1;
+        if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+        e.preventDefault();
+        const k = p.wheel ? 'h' : ['ArrowUp', 'ArrowDown'].includes(e.key) ? 'v' : 's',
+          max = p.wheel ? 360 : 100;
+        set({
+          ...v(),
+          [k]:
+            e.key === 'Home'
+              ? 0
+              : e.key === 'End'
+                ? max
+                : p.wheel
+                  ? (v().h + dir * inc + 360) % 360
+                  : clamp(v()[k] + dir * inc, 0, max),
+        });
+      }}
+    >
+      {p.wheel && (
+        <span class={f.hue} aria-hidden="true">
+          <ColorSwatch label={colorHex(v())} color={colorHex({ ...v(), s: 100, v: 100 })} size="1.5em" />
+          {Math.round(v().h)}°
+        </span>
+      )}
+      <span
+        class={f.handle}
+        aria-hidden="true"
         style={{
-          background: p.wheel
-            ? undefined
-            : `linear-gradient(transparent,${colors.black}),linear-gradient(to right,${colors.white},hsl(${v().h} 100% 50%))`,
+          background: colorHex({ ...v(), a: 1 }),
+          left: (p.wheel ? 50 + 43 * Math.sin(angle()) : v().s) + '%',
+          top: (p.wheel ? 50 - 43 * Math.cos(angle()) : 100 - v().v) + '%',
         }}
-        onPointerDown={(e) => {
-          if (!p.disabled) {
-            e.currentTarget.focus({ preventScroll: true });
-            e.currentTarget.setPointerCapture(e.pointerId);
-            adjust(e);
-          }
-        }}
-        onPointerMove={(e) => {
-          if (e.currentTarget.hasPointerCapture(e.pointerId)) adjust(e);
-        }}
-        onKeyDown={(e) => {
-          if (p.disabled) return;
-          const inc = e.shiftKey ? 10 : 1,
-            dir = ['ArrowUp', 'ArrowRight'].includes(e.key) ? 1 : -1;
-          if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
-          e.preventDefault();
-          const k = p.wheel ? 'h' : ['ArrowUp', 'ArrowDown'].includes(e.key) ? 'v' : 's',
-            max = p.wheel ? 360 : 100;
-          set({
-            ...v(),
-            [k]:
-              e.key === 'Home'
-                ? 0
-                : e.key === 'End'
-                  ? max
-                  : p.wheel
-                    ? (v().h + dir * inc + 360) % 360
-                    : clamp(v()[k] + dir * inc, 0, max),
-          });
-        }}
-      >
-        {p.wheel && (
-          <span class={f.hue} aria-hidden="true">
-            <ColorSwatch label={colorHex(v())} color={colorHex({ ...v(), s: 100, v: 100 })} size="1.5em" />
-            {Math.round(v().h)}°
-          </span>
-        )}
-        <span
-          class={f.handle}
-          aria-hidden="true"
-          style={{
-            background: colorHex({ ...v(), a: 1 }),
-            left: (p.wheel ? 50 + 43 * Math.sin(angle()) : v().s) + '%',
-            top: (p.wheel ? 50 - 43 * Math.cos(angle()) : 100 - v().v) + '%',
-          }}
-        />
-      </div>
+      />
     </div>
   );
 }

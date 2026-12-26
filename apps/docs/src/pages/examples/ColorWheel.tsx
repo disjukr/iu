@@ -1,4 +1,8 @@
-import { ColorWheel } from 'iu';
+import { ColorWheel, Stack } from 'iu';
 export default function Example() {
-  return <ColorWheel label="Accent hue" defaultValue={315} />;
+  return (
+    <Stack align="center">
+      <ColorWheel label="Accent hue" defaultValue={315} />
+    </Stack>
+  );
 }

@@ -25,11 +25,7 @@ function example(
       default: () => {
         return (
           <section id={slug}>
-            <Heading as="h1" size="xl">
-              {title}
-            </Heading>
-            <Paragraph>{description}</Paragraph>
-            <Preview>
+            <Preview name={title} description={description}>
               <Demo />
             </Preview>
             <Heading as="h2">Usage</Heading>
@@ -52,7 +48,7 @@ function example(
                 alongside this example.
               </Paragraph>
             )}
-            <CodeBlock copyable code={code} aria-label={title + ' example'} />
+            <CodeBlock class="example-source" wrap copyable code={code} aria-label={title + ' example'} />
             <Heading as="h2">Props</Heading>
             <Paragraph>{props}</Paragraph>
             <Heading as="h2">Accessibility and behavior</Heading>
@@ -415,7 +411,7 @@ export const examples: DocPage[] = [
     'accordion',
     'Content',
     'Expand one or more related sections.',
-    'items supply value, label and content. multiple permits several open keys.',
+    'Each item has a value, label and content. Set heading to match the page outline. Use multiple to keep sections open together.',
     'Enter toggles a section. Up and Down move between headings.',
   ),
   example(

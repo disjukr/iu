@@ -14,11 +14,7 @@ export function CodeBlockPage() {
   const [wrap, setWrap] = createSignal(false);
   return (
     <section id="code-block">
-      <Heading as="h1" size="xl">
-        CodeBlock
-      </Heading>
-      <Paragraph>Highlight source code and copy the original with its indentation intact.</Paragraph>
-      <Preview>
+      <Preview name="CodeBlock" description="Highlight source code and preserve indentation when copying.">
         <Stack>
           <CodeBlock
             code={sample}
@@ -34,7 +30,7 @@ export function CodeBlockPage() {
           />
         </Stack>
       </Preview>
-      <Heading as="h3" size="sm">
+      <Heading as="h2" size="sm">
         Single-line code with copy
       </Heading>
       <div class={`${root} code-action-row`}>
@@ -57,7 +53,7 @@ export function CodeBlockPage() {
           />
         </div>
       </div>
-      <Heading as="h3" size="sm">
+      <Heading as="h2" size="sm">
         Alongside a button
       </Heading>
       <Paragraph>
@@ -69,7 +65,7 @@ export function CodeBlockPage() {
           Copy
         </CopyButton>
       </div>
-      <Heading as="h3" size="sm">
+      <Heading as="h2" size="sm">
         Padding
       </Heading>
       <div class={`${root} code-action-row`}>
@@ -77,16 +73,20 @@ export function CodeBlockPage() {
         <CodeBlock code="Normal" language="text" />
         <CodeBlock code="Custom" language="text" padding="custom" style={{ padding: '1em 2em' }} />
       </div>
-      <Heading as="h3" size="sm">
+      <Heading as="h2" size="sm">
         Shell commands
       </Heading>
       <CodeBlock code="pnpm add /path/to/iu-0.0.0.tgz" language="shellscript" />
-      <Heading as="h3" size="sm">
+      <Heading as="h2" size="sm">
         Plain text
       </Heading>
       <CodeBlock code={'No highlighting required.\n  Indentation stays intact.'} language="text" />
       <Heading as="h2">Usage</Heading>
       <CodeBlock
+        class="example-source"
+        aria-label="CodeBlock example"
+        copyable
+        wrap
         code={`import 'iu/styles.css';
 
 <CodeBlock code={'const answer = 42;'} language="typescript" copyable />

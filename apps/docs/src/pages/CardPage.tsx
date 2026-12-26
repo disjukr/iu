@@ -23,14 +23,10 @@ export function CardPage() {
 
   return (
     <section id="card">
-      <Heading as="h1" size="xl">
-        Card
-      </Heading>
-      <Paragraph>Group related content or make the whole surface a single action.</Paragraph>
-      <Preview title="Linked cover">
+      <Preview name="Card" description="Group related content or make the entire card a link.">
         <div
           style={{
-            background: 'url("' + scenes[0].src + '") center / cover',
+            background: 'url("' + scenes[4].src + '") center / cover',
             display: 'grid',
             'align-items': 'end',
             'min-height': '17em',
@@ -41,7 +37,7 @@ export function CardPage() {
           <Card as="a" variant="glass" href="#/typography">
             <Stack direction="row" justify="space-between" align="center" gap="1em">
               <Stack gap=".125em">
-                <Heading as="h3" size="sm" spacing="none">
+                <Heading as="h2" size="sm" spacing="none">
                   Typography guide
                 </Heading>
                 <Text size="sm">Text sizes, weights and line spacing</Text>
@@ -97,6 +93,10 @@ export function CardPage() {
 
       <Heading as="h2">Usage</Heading>
       <CodeBlock
+        class="example-source"
+        aria-label="Card example"
+        copyable
+        wrap
         code={`import { Card, Radio, RadioGroup } from 'iu';
 
 <Card as="article">Project overview</Card>

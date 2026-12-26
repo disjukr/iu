@@ -7,9 +7,7 @@ export function CopyButtonPage() {
   const [failed, setFailed] = createSignal(false);
   let source!: HTMLInputElement;
   return <section id="copy-button">
-    <Heading as="h1" size="xl">CopyButton</Heading>
-    <Paragraph>Copy text to the clipboard with a button. Material Symbols icons and a live status announcement provide feedback for success, progress, and failure.</Paragraph>
-    <Preview title="Install command">
+    <Preview name="CopyButton" description="Copy text and show whether it reached the clipboard." title="Install command">
       <div class="demo-actions" style={{ 'align-items': 'end' }}>
         <Input ref={source} label="Text to copy" value={text()} onInput={event => { setText(event.currentTarget.value); setFailed(false); }} />
         <CopyButton text={text} aria-label="Copy current text" tooltip="Copy the current text"
@@ -23,7 +21,7 @@ export function CopyButtonPage() {
       <CopyButton text={text} padding="normal" style={{ 'min-inline-size': '7em' }}>{state => state === 'copied' ? 'Copied' : 'Copy'}</CopyButton>
     </div>
     <Heading as="h2">Usage</Heading>
-    <CodeBlock code={`import { CopyButton } from 'iu';
+    <CodeBlock class="example-source" aria-label="CopyButton example" copyable wrap code={`import { CopyButton } from 'iu';
 
 <CopyButton text="pnpm install">Copy</CopyButton>
 <CopyButton text={() => source()} padding="fit">Copy source</CopyButton>

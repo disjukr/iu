@@ -2,7 +2,7 @@ import { Prose, Checkbox } from 'iu';
 export default function Example() {
   return (
     <Prose as="article">
-      <h3>Publish a recording</h3>
+      <h2>Publish a recording</h2>
       <p>
         Choose a format for the <a href="#/components/list">sound library</a>.
       </p>
@@ -27,7 +27,7 @@ export default function Example() {
           </tr>
         </tbody>
       </table>
-      <h4>Before publishing</h4>
+      <h3>Before publishing</h3>
       <ol>
         <li>Check the title and the recording date.</li>
         <li>Credit everyone who took part.</li>

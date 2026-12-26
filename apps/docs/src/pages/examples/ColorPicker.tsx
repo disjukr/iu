@@ -5,7 +5,7 @@ export default function Example() {
   const [color, preview] = createSignal(saved());
   const changed = () => colorHex(color()) !== colorHex(saved());
   return (
-    <div style={{ 'max-width': '21em' }}>
+    <div style={{ 'max-width': '21em', 'margin-inline': 'auto' }}>
       <Stack gap="1em">
         <Stack direction="row" align="center" wrap gap="1.25em">
           <Stack direction="row" align="center" gap=".5em">

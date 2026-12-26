@@ -9,9 +9,7 @@ export function TooltipPage() {
   const [dark, setDark] = createSignal(false);
   const [open, setOpen] = createSignal(false);
   return <section id="tooltip">
-    <Heading as="h1" size="xl">Tooltip</Heading>
-    <Paragraph>Give each tool a short description on hover or keyboard focus.</Paragraph>
-    <Preview title="Document tools">
+    <Preview name="Tooltip" description="Show a short hint on hover or keyboard focus." title="Document tools">
       <Stack direction="row" align="center" gap=".25em">
         <Tooltip content="Save your changes">
           {trigger => <Button {...trigger} aria-label="Save" variant="ghost"><Icon icon={bookmark} size="1.25em"/></Button>}
@@ -39,7 +37,7 @@ export function TooltipPage() {
       <Button aria-pressed={open() ? 'true' : 'false'} onClick={() => setOpen(value => !value)}>Toggle tooltip</Button>
     </div>
     <Heading as="h2">Usage</Heading>
-    <CodeBlock code={`import { Button, Tooltip } from 'iu';
+    <CodeBlock class="example-source" aria-label="Tooltip example" copyable wrap code={`import { Button, Tooltip } from 'iu';
 
 <Tooltip content="Save your changes" placement="top">
   {trigger => <Button {...trigger} onClick={save}>Save</Button>}

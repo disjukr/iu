@@ -6,10 +6,7 @@ export function InputPage() {
   const [submitted, setSubmitted] = createSignal('');
 
   return <section id="input">
-    <Heading as="h1" size="xl">Input</Heading>
-    <Paragraph>Enter text in a native form field. Use <Code>label</Code> to give the field a visible name.</Paragraph>
-
-    <Preview title="Sign in">
+    <Preview name="Input" description="Collect a single line of text with a visible label." title="Sign in">
       <form onInput={() => setSubmitted('')} onSubmit={event => {
         event.preventDefault();
         setSubmitted(String(new FormData(event.currentTarget).get('email')));
@@ -41,7 +38,7 @@ export function InputPage() {
     </Paragraph>
 
     <Heading as="h2">Usage</Heading>
-    <CodeBlock code={`import { Input } from 'iu';
+    <CodeBlock class="example-source" aria-label="Input example" copyable wrap code={`import { Input } from 'iu';
 
 <Input label="Email" type="email" name="email" required />
 <Input aria-label="Search" type="search" padding="fit" />`} />
