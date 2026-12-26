@@ -1,20 +1,40 @@
 import { createSignal } from 'solid-js';
-import { ChatToolCalls } from 'iu';
+import { ChatToolCalls, type ToolCall } from 'iu';
+
+const checks: ToolCall[] = ['Check page size', 'Embed fonts', 'Flatten artwork', 'Save PDF'].map(
+  (name, i) => ({ id: String(i), name, status: 'success' }),
+);
+
 export default function Example() {
-  const [on, setOn] = createSignal(false);
+  const [approval, decide] = createSignal<ToolCall['status']>('pending');
+  const [failed, fail] = createSignal(true);
+  const [running, run] = createSignal(true);
   return (
     <ChatToolCalls
-      label="Review"
-      defaultOpen
+      label="Cover proof"
       calls={[
+        ...checks,
         {
-          id: 'draft',
-          name: 'Publish draft',
-          status: on() ? 'success' : 'pending',
-          input: 'Draft 4',
-          onApprove: () => setOn(true),
+          id: 'share',
+          name: 'Share draft',
+          status: approval(),
+          input: 'Give Rae Lee read access to Cover proof.pdf.',
+          onApprove: () => decide('success'),
+          onReject: () => decide('rejected'),
         },
-        { id: 'lint', name: 'Check format', status: 'success', output: 'No issues' },
+        {
+          id: 'export',
+          name: 'Export preview',
+          status: failed() ? 'error' : 'success',
+          output: failed() ? 'The preview file is locked. Close it and try again.' : 'Preview saved.',
+          onRetry: () => fail(false),
+        },
+        {
+          id: 'archive',
+          name: 'Archive originals',
+          status: running() ? 'running' : 'cancelled',
+          onCancel: () => run(false),
+        },
       ]}
     />
   );

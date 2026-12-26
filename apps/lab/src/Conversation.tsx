@@ -23,6 +23,7 @@ export function Conversation() {
     [streaming, stream] = createSignal(false),
     [fail, reject] = createSignal(false);
   const [status, update] = createSignal<ToolCall['status']>('pending');
+  const [readStatus, read] = createSignal<ToolCall['status']>('error');
   const [rtl, reverse] = createSignal(false);
   let id = 0,
     prior = 0,
@@ -78,7 +79,9 @@ export function Conversation() {
         <Button onClick={() => reject(!fail())} aria-pressed={fail() ? 'true' : 'false'}>
           Fail next send
         </Button>
-        <Button aria-pressed={rtl() ? 'true' : 'false'} onClick={() => reverse(!rtl())}>RTL</Button>
+        <Button aria-pressed={rtl() ? 'true' : 'false'} onClick={() => reverse(!rtl())}>
+          RTL
+        </Button>
         <Button
           aria-label="Clear transcript"
           onClick={() => {
@@ -99,6 +102,7 @@ export function Conversation() {
         }}
         composer={
           <ChatComposer
+            placeholder="Message or @mention"
             attachments={{ accept: '.txt', maxSize: 1024 }}
             suggestions={[
               { value: 'min', label: 'Min' },
@@ -133,13 +137,13 @@ export function Conversation() {
         </For>
       </ChatLayout>
       <ChatToolCalls
-        label="Parallel operations"
+        label="Document review"
         defaultOpen
         calls={[
           {
             id: 'a',
             name: 'Review draft',
-            input: 'Example input',
+            input: 'Give the editor read access to Draft 4.',
             status: status(),
             onApprove: () => update('success'),
             onReject: () => update('rejected'),
@@ -147,11 +151,19 @@ export function Conversation() {
           {
             id: 'b',
             name: 'Read file',
-            status: 'error',
-            output: 'Sample error\n'.repeat(100),
-            onRetry: () => update('pending'),
+            status: readStatus(),
+            output:
+              readStatus() === 'error'
+                ? 'Draft 4 could not be read. Check the file permissions.'
+                : readStatus() === 'running'
+                  ? 'Reading Draft 4…'
+                  : '24 pages',
+            onRetry: () => {
+              read('running');
+              later(() => read('success'), 800);
+            },
           },
-          { id: 'c', name: 'Cancelled job', status: 'cancelled' },
+          { id: 'c', name: 'Export as PDF', status: 'cancelled' },
         ]}
       />
     </Stack>

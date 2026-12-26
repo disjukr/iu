@@ -19,7 +19,6 @@ import { safeUrl } from './safeUrl.js';
 import { Markdown } from './Markdown.js';
 import { Timestamp } from './Time.js';
 import { Citation, type CitationProps } from './Overlays.js';
-import { Collapsible } from './Disclosure.js';
 import { FileArea, type FileUploadProps } from './FileUpload.js';
 import { Mentions, type Suggestion } from './Search.js';
 import { state, aria, type Box, type ValueProps } from './state.js';
@@ -510,77 +509,5 @@ export function ChatSystemMessage(p: ChatSystemMessageProps) {
     >
       <span>{p.children}</span>
     </div>
-  );
-}
-export type ToolCall = {
-  id: string;
-  name: string;
-  status: 'pending' | 'running' | 'success' | 'error' | 'cancelled' | 'rejected';
-  input?: JSX.Element;
-  output?: JSX.Element;
-  onApprove?: () => void;
-  onReject?: () => void;
-  onRetry?: () => void;
-  onCancel?: () => void;
-};
-export type ChatToolCallsProps = { calls: readonly ToolCall[]; label?: string; defaultOpen?: boolean };
-const callStatus = {
-  pending: 'Pending',
-  running: 'Running',
-  success: 'Completed',
-  error: 'Failed',
-  cancelled: 'Cancelled',
-  rejected: 'Rejected',
-};
-export function ChatToolCalls(p: ChatToolCallsProps) {
-  const list = () => (
-    <div class={[s.stack, s.panel]}>
-      <For each={p.calls} keyed={(call) => call.id}>
-        {(call) => (
-          <div class={[s.toolCall, motion.fade]}>
-            {call().input != null || call().output != null ? (
-              <Collapsible label={call().name}>
-                <div class={s.scroller} style={{ 'max-height': '16em', 'white-space': 'pre-wrap' }}>
-                  {call().input}
-                  <div>{call().output}</div>
-                </div>
-              </Collapsible>
-            ) : (
-              <strong class={s.disclosurePanel}>{call().name}</strong>
-            )}
-            <div class={[s.row, s.disclosurePanel]}>
-              <span role="status" class={[s.muted, call().status === 'error' && s.error]}>
-                <Show when={call().status} keyed>
-                  {(status) => <span class={motion.fade}>{callStatus[status]}</span>}
-                </Show>
-              </span>
-              {call().status === 'pending' && call().onApprove && (
-                <Button onClick={() => call().onApprove?.()}>Approve</Button>
-              )}
-              {call().status === 'pending' && call().onReject && (
-                <Button onClick={() => call().onReject?.()}>Reject</Button>
-              )}
-              {call().status === 'error' && call().onRetry && (
-                <Button onClick={() => call().onRetry?.()}>Retry</Button>
-              )}
-              {['pending', 'running'].includes(call().status) && call().onCancel && (
-                <Button onClick={() => call().onCancel?.()}>Cancel</Button>
-              )}
-            </div>
-          </div>
-        )}
-      </For>
-    </div>
-  );
-  return (
-    <>
-      {p.label ? (
-        <Collapsible label={p.label} defaultOpen={p.defaultOpen}>
-          {list()}
-        </Collapsible>
-      ) : (
-        list()
-      )}
-    </>
   );
 }

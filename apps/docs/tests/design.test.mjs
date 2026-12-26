@@ -1267,6 +1267,30 @@ test('component design in real layouts', async (t) => {
       },
     );
 
+    await t.test(
+      'only actionable calls start expanded and keyboard focus follows state changes',
+      async () => {
+        await open('chat-tool-calls');
+        const button = (name) => sample.getByRole('button', { name, exact: true });
+        const history = button('4 tasks completed');
+        await expect(history).toHaveAttribute('aria-expanded', 'false');
+        await expect(sample.getByText('Embed fonts')).toBeHidden();
+        await expect(button('Share draft')).toHaveAttribute('aria-expanded', 'true');
+        await expect(sample.getByText('Give Rae Lee read access to Cover proof.pdf.')).toBeVisible();
+        await expect(button('Export preview')).toHaveAttribute('aria-expanded', 'true');
+        await expect(sample.getByText(/file is locked/)).toBeVisible();
+        await button('Approve').press('Enter');
+        await expect(button('Export preview')).toBeFocused();
+        await button('Retry').press('Enter');
+        await expect(button('Cancel')).toBeFocused();
+        await button('Cancel').press('Enter');
+        await expect(button('7 past tasks')).toBeFocused();
+        await page.keyboard.press('Space');
+        await expect(sample.getByText('Completed', { exact: true })).toHaveCount(6);
+        await expect(sample.getByText('Cancelled', { exact: true })).toBeVisible();
+      },
+    );
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

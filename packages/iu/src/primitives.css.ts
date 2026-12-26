@@ -19,11 +19,6 @@ export const row = style({
   minInlineSize: 0,
 });
 export const stack = style({ display: 'flex', flexDirection: 'column', gap: '.625em', minInlineSize: 0 });
-export const toolCall = style({
-  display: 'grid',
-  overflowWrap: 'anywhere',
-  selectors: { '& + &': { borderBlockStart: line, paddingBlockStart: '.625em' } },
-});
 export const panel = style({
   boxSizing: 'border-box',
   padding: '1em',
@@ -61,14 +56,19 @@ export const item = style([
       '&:where(:hover:not(:disabled, [aria-disabled=true]))': { backgroundColor: hover },
       '&:where(:active:not(:disabled, [aria-disabled=true]))': { backgroundColor: pressed },
       '&:is([aria-pressed=true],[aria-selected=true],[aria-checked=true],[aria-current],[data-active=true])':
-        { backgroundColor: tint, color: text, '@media': { '(forced-colors: active)': { borderColor: 'Highlight' } } },
+        {
+          backgroundColor: tint,
+          color: text,
+          '@media': { '(forced-colors: active)': { borderColor: 'Highlight' } },
+        },
       '&:is(:disabled, [aria-disabled=true])': { cursor: 'not-allowed', opacity: 0.5 },
     },
   },
 ]);
 // Use the selected button as the sizing and positioning reference, even for
 // wrapped or vertical rows. Other browsers keep the item's own highlight.
-export const anchorSupport = '(anchor-scope: --iu-choice) and (left: anchor(left)) and (width: anchor-size(width))';
+export const anchorSupport =
+  '(anchor-scope: --iu-choice) and (left: anchor(left)) and (width: anchor-size(width))';
 const chosen = ':is([aria-selected=true],[aria-checked=true],[aria-pressed=true],[aria-current])';
 export const choices = style({
   '@supports': {
@@ -137,7 +137,8 @@ globalStyle(`${item}[role=treeitem]:not([aria-level="1"])`, {
 export const option = style([
   item,
   {
-    minBlockSize: '2.375em', flexShrink: 0,
+    minBlockSize: '2.375em',
+    flexShrink: 0,
     selectors: {
       '&[aria-selected=true]': { color: text, backgroundColor: pressed },
       '&:hover:not([aria-disabled=true],[aria-selected=true])': { backgroundColor: hover },
@@ -149,7 +150,9 @@ export const option = style([
   },
 ]);
 export const optionMark = style({
-  display: 'inline-grid', placeItems: 'center', flexShrink: 0,
+  display: 'inline-grid',
+  placeItems: 'center',
+  flexShrink: 0,
   marginInlineStart: 'auto',
   selectors: { '[aria-selected=false] > &': { opacity: 0, visibility: 'hidden', scale: '.8' } },
   '@media': { [allowed]: { transition: `opacity ${quick}, scale ${quick}, visibility 140ms` } },
@@ -200,9 +203,15 @@ globalStyle(`${transfer} ${option}`, {
     },
   },
 });
-export const disclosure = style([item, {
-  inlineSize: '100%', minBlockSize: '3.125em', padding: '.75em .5em', fontWeight: 575,
-}]);
+export const disclosure = style([
+  item,
+  {
+    inlineSize: '100%',
+    minBlockSize: '3.125em',
+    padding: '.75em .5em',
+    fontWeight: 575,
+  },
+]);
 export const expandTrigger = style({});
 globalStyle(`:is(${disclosure}, ${expandTrigger}) > svg:last-child`, {
   marginInlineStart: 'auto',
@@ -212,7 +221,11 @@ globalStyle(`:is(${disclosure}, ${expandTrigger}) > svg:last-child`, {
 globalStyle(`:is(${disclosure}, ${expandTrigger})[aria-expanded=true] > svg:last-child`, {
   transform: 'rotate(180deg)',
 });
-export const disclosurePanel = style({ padding: '.125em calc(.5em + 1px) 1em', overflowWrap: 'anywhere', lineHeight: 1.6 });
+export const disclosurePanel = style({
+  padding: '.125em calc(.5em + 1px) 1em',
+  overflowWrap: 'anywhere',
+  lineHeight: 1.6,
+});
 export const link = style([
   focusRing,
   {
@@ -220,11 +233,19 @@ export const link = style([
     textDecorationLine: 'underline',
     textDecorationThickness: 'max(1px, .06em)',
     textDecorationColor: 'color-mix(in srgb, currentColor 62%, transparent)',
-    textUnderlineOffset: '.16em', textDecorationSkipInk: 'auto',
+    textUnderlineOffset: '.16em',
+    textDecorationSkipInk: 'auto',
     overflowWrap: 'anywhere',
-    '@media': { [allowed]: { transition: `text-underline-offset ${quick}, text-decoration-color ${quick}, color ${quick}` } },
+    '@media': {
+      [allowed]: {
+        transition: `text-underline-offset ${quick}, text-decoration-color ${quick}, color ${quick}`,
+      },
+    },
     selectors: {
-      '&:hover:not([aria-disabled=true])': { textUnderlineOffset: '.22em', textDecorationColor: 'currentColor' },
+      '&:hover:not([aria-disabled=true])': {
+        textUnderlineOffset: '.22em',
+        textDecorationColor: 'currentColor',
+      },
       '&[aria-disabled=true]': { opacity: 0.55, cursor: 'not-allowed' },
     },
   },
@@ -252,25 +273,66 @@ export const scroller = style([
   },
 ]);
 export const grid = style({ display: 'grid', gap: '.75em', minInlineSize: 0 });
-export const quote=style({
-  maxInlineSize:'62ch',marginBlock:'1.25em',marginInline:'min(1.25em,5%)',fontSize:'1.0625em',
-  lineHeight:1.65,letterSpacing:'-.005em',textWrap:'pretty',overflowWrap:'anywhere',
-  selectors:{'&:lang(ko)':{wordBreak:'keep-all'},'&:first-child':{marginBlockStart:0},'&:last-child':{marginBlockEnd:0}},
+export const quote = style({
+  maxInlineSize: '62ch',
+  marginBlock: '1.25em',
+  marginInline: 'min(1.25em,5%)',
+  fontSize: '1.0625em',
+  lineHeight: 1.65,
+  letterSpacing: '-.005em',
+  textWrap: 'pretty',
+  overflowWrap: 'anywhere',
+  selectors: {
+    '&:lang(ko)': { wordBreak: 'keep-all' },
+    '&:first-child': { marginBlockStart: 0 },
+    '&:last-child': { marginBlockEnd: 0 },
+  },
 });
-globalStyle(`${quote} > :is(footer,cite)`,{display:'block',fontStyle:'normal',fontSize:'.825em',color:quiet,marginBlockStart:'.625em'});
-export const mark=style({
-  color:colors.gray[9],backgroundColor:colors.yellow[2],borderRadius:'.1875em',
-  boxDecorationBreak:'clone',WebkitBoxDecorationBreak:'clone',
-  selectors:{'&[data-current]':{backgroundColor:colors.orange[3],boxShadow:`inset 0 -2px 0 ${colors.orange[8]}`}},
-  '@media':{[allowed]:{transition:feedback},'(forced-colors: active)':{backgroundColor:'Highlight',color:'HighlightText',forcedColorAdjust:'none'}},
+globalStyle(`${quote} > :is(footer,cite)`, {
+  display: 'block',
+  fontStyle: 'normal',
+  fontSize: '.825em',
+  color: quiet,
+  marginBlockStart: '.625em',
+});
+export const mark = style({
+  color: colors.gray[9],
+  backgroundColor: colors.yellow[2],
+  borderRadius: '.1875em',
+  boxDecorationBreak: 'clone',
+  WebkitBoxDecorationBreak: 'clone',
+  selectors: {
+    '&[data-current]': { backgroundColor: colors.orange[3], boxShadow: `inset 0 -2px 0 ${colors.orange[8]}` },
+  },
+  '@media': {
+    [allowed]: { transition: feedback },
+    '(forced-colors: active)': {
+      backgroundColor: 'Highlight',
+      color: 'HighlightText',
+      forcedColorAdjust: 'none',
+    },
+  },
 });
 export const key = style({
-  display: 'inline-flex', alignItems: 'center', justifyContent: 'center', verticalAlign: '.07em',
-  minInlineSize: '1.75em', minBlockSize: '1.75em', fontFamily: 'inherit',
-  fontSize: '.8125em', fontVariantNumeric: 'tabular-nums', fontWeight: 550,
-  lineHeight: 1, padding: '.25em .4375em', color: quiet,
-  border: rule, borderBlockEndColor: ink(25), borderRadius: '.375em',
-  backgroundColor: frost, boxShadow: lift, whiteSpace: 'nowrap',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  verticalAlign: '.07em',
+  minInlineSize: '1.75em',
+  minBlockSize: '1.75em',
+  fontFamily: 'inherit',
+  fontSize: '.8125em',
+  fontVariantNumeric: 'tabular-nums',
+  fontWeight: 550,
+  lineHeight: 1,
+  padding: '.25em .4375em',
+  color: quiet,
+  border: rule,
+  borderBlockEndColor: ink(25),
+  borderRadius: '.375em',
+  backgroundColor: frost,
+  boxShadow: lift,
+  whiteSpace: 'nowrap',
 });
 const panelBase = `light-dark(${colors.white}, ${colors.gray[9]})`;
 const panelBlur = `blur(${vars.glass.blur}) saturate(120%)`;

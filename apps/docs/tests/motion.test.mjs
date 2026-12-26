@@ -311,10 +311,31 @@ test('component motion', async (t) => {
         await page.mouse.up();
       }
       await button('Next').click();
-      await expect(image).toHaveAccessibleName('A red train crosses a high bridge against a pink evening sky.');
+      await expect(image).toHaveAccessibleName(
+        'A red train crosses a high bridge against a pink evening sky.',
+      );
       await moved(image, 'opacity');
       await expect(image).toHaveCSS('scale', '1');
       await page.keyboard.press('Escape');
+    });
+
+    await t.test('only the running operation loops and completed tasks expand on request', async () => {
+      await visit('chat-tool-calls');
+      const active = demo.locator('[data-state=running]');
+      await expect(active).toHaveCount(1);
+      await settle(demo);
+      const loops = () =>
+        demo.evaluate((el) =>
+          el
+            .getAnimations({ subtree: true })
+            .filter((a) => a.effect?.getComputedTiming().iterations === Infinity)
+            .map((a) => a.effect.target.closest('[data-state]')?.dataset.state),
+        );
+      assert.deepEqual(await loops(), ['running']);
+      await button('4 tasks completed').click();
+      await expect(demo.getByText('Embed fonts')).toBeVisible();
+      await button('Cancel').click();
+      assert.deepEqual(await loops(), []);
     });
 
     await t.test('completion feedback stays on the icon', async () => {
@@ -504,6 +525,8 @@ test('component motion', async (t) => {
         ['calendar', 'Next'],
         ['floating-panel', 'Open inspector'],
         ['chat-message'],
+        ['chat-tool-calls'],
+        ['chat-composer'],
       ]) {
         await visit(slug);
         if (trigger) await button(trigger).click();

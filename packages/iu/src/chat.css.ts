@@ -13,7 +13,7 @@ import {
   hover,
   danger,
 } from './material.js';
-import { allowed, fade, feedback, quick, standard } from './motion.css.js';
+import { allowed, fade, feedback, quick, spin, standard } from './motion.css.js';
 export const composer = style({
   minInlineSize: 0,
   padding: '.4375em',
@@ -228,3 +228,105 @@ export const event = style({
     },
   },
 });
+
+export const jobs = style([
+  focusRing,
+  {
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0,1fr)',
+    containerType: 'inline-size',
+    overflowWrap: 'anywhere',
+  },
+]);
+export const jobsTitle = style({
+  fontSize: '.875em',
+  fontWeight: 550,
+  color: quiet,
+  paddingBlockEnd: '.375em',
+});
+export const call = style({
+  display: 'grid',
+  gridTemplateColumns: 'minmax(0,1fr)',
+  paddingBlock: '.25em',
+  selectors: { '& + &': { borderBlockStart: rule } },
+});
+export const heading = style([
+  focusRing,
+  {
+    display: 'grid',
+    alignItems: 'center',
+    gridTemplateColumns: '1.25em minmax(0,1fr) auto 1.125em',
+    columnGap: '.5em',
+    rowGap: '.0625em',
+    textAlign: 'start',
+    minBlockSize: '2.625em',
+    padding: '.375em .25em',
+    borderRadius: '.5em',
+    backgroundColor: 'transparent',
+    selectors: { 'button&': { cursor: 'pointer' }, 'button&:hover': { backgroundColor: hover } },
+    '@media': { [allowed]: { transition: feedback } },
+  },
+]);
+globalStyle(`${heading} > :first-child`, { color: quiet, justifySelf: 'center' });
+globalStyle(`button${heading} > svg:last-child`, {
+  gridColumn: 4,
+  gridRow: 1,
+  color: quiet,
+  '@media': { [allowed]: { transition: `rotate ${standard}` } },
+});
+globalStyle(`button${heading}[aria-expanded=true] > svg:last-child`, { rotate: '180deg' });
+export const name = style({ gridRow: 1, gridColumn: 2, fontWeight: 575, lineHeight: 1.375 });
+export const state = style({
+  color: quiet,
+  fontSize: '.8125em',
+  lineHeight: 1.45,
+  gridColumn: 3,
+  gridRow: 1,
+  '@container': { '(max-width: 23em)': { gridColumn: '2 / 4', gridRow: 2 } },
+});
+globalStyle(`${call}[data-state=error] :is(${state}, ${heading} > :first-child)`, { color: danger });
+export const running = style({
+  display: 'block',
+  height: '1em',
+  width: '1em',
+  border: `.125em solid ${ink(16)}`,
+  borderTopColor: 'currentColor',
+  borderRadius: '50%',
+  '@media': { [allowed]: { animation: `${spin} 900ms linear infinite` } },
+});
+export const payload = style({
+  marginBlock: '.125em .625em',
+  marginInline: '2.25em .375em',
+  maxBlockSize: '12em',
+  whiteSpace: 'pre-wrap',
+  color: quiet,
+  fontSize: '.875em',
+  overflow: 'auto',
+  overscrollBehavior: 'contain',
+  scrollbarWidth: 'thin',
+});
+globalStyle(`${payload} > div+div`, { marginBlockStart: '.5em' });
+export const decisions = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: '.5em',
+  marginInlineStart: '2em',
+  marginBlock: '.125em .75em',
+  selectors: { '&:not(:has(button))': { display: 'none' } },
+});
+globalStyle(`${decisions} button`, { fontSize: '.875em', minBlockSize: '2.5em' });
+export const historyToggle = style({
+  color: quiet,
+  marginBlockStart: '.375em',
+  selectors: {
+    [`${call} + &`]: { borderBlockStart: rule, borderStartStartRadius: 0, borderStartEndRadius: 0 },
+  },
+});
+globalStyle(`${historyToggle} > span`, { gridColumn: '2 / 4', fontWeight: 500, fontSize: '.875em' });
+
+globalStyle(`${call}[data-state=running]:not(:has(${payload})):has(${decisions} button)`, {
+  gridTemplateColumns: 'minmax(0,1fr) auto',
+  alignItems: 'center',
+});
+globalStyle(`${call}[data-state=running]:not(:has(${payload})) ${decisions}`, { margin: 0 });

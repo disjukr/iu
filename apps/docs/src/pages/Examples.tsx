@@ -1063,8 +1063,8 @@ export const examples: DocPage[] = [
     'chat-tool-calls',
     'Communication',
     'Inspect grouped tool requests and results.',
-    'calls take stable IDs, names, statuses, slots and action callbacks. label adds a group disclosure.',
-    'Expand a call to read details. The app owns execution, authorization and redaction.',
+    'Each call needs a stable id, name and status. Add input, output and actions as needed. defaultOpen shows past tasks.',
+    'Pending requests and failures open with their details visible. The app controls execution, authorization and redaction.',
   ),
   example(
     'Citation',
