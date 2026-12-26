@@ -9,6 +9,10 @@
 - [examples.tsv](examples.tsv)는 앱·태그별로 수집 순서상 첫 사용처를 정확한 커밋과 줄 번호로 연결한다. 모범 사례 순위와는 관계가 없다. [imports.tsv](imports.tsv)는 직접 가져온 모듈과 명시적으로 제외한 이름 충돌을 남긴다. `(local)`에는 파일 내 선언과 직접 import를 찾지 못한 이름이 섞인다.
 - [props.tsv](props.tsv)는 두 앱 이상에서 확인된 속성을 기록한다. 속성 하나마다 그 이름을 사용한 앱 수와 태그 수가 있다. `disabled={false}`도 명시 1회다. 객체 전개는 `{...}` 1회로 세고 내부 값은 추측하지 않는다. 한 태그에 여러 속성이 있어 합계가 100%를 넘을 수 있다.
 - [button-options.tsv](button-options.tsv)는 Button의 variant, size, type을 나눠 센다. 고정된 문자열 외에는 `(expression)`에 넣었고 생략한 기본값은 추론하지 않았다. 값이 같은 경우에도 제품마다 색, 높이, 의미가 다를 수 있다.
+- [button-variants-by-app.tsv](button-variants-by-app.tsv)는 앱마다 각 variant를 얼마나 자주 쓰는지 보여 준다. 16개 앱 중 9개가 variant를 명시했고 7개에서 secondary, outline, ghost 중 하나 이상이 보였다. 이 세 값 2,019건 중 1,202건은 Langfuse와 Formbricks 두 앱에서 나왔다.
+- [button-groups.tsv](button-groups.tsv)에는 한 JSX 요소나 프래그먼트 바로 아래 Button이 두 개 이상 있는 경우를 모았다. 중간에 다른 요소가 있어도 같은 그룹이다. 분기나 반복 안쪽은 별개로 처리한다. 이 표는 선언 관계를 보여 준다. 화면에서 나란히 노출되는지, 다른 CSS가 어떻게 적용되는지는 별도 확인이 필요하다.
+
+15개 앱의 549묶음 중 모든 버튼에 고정된 variant 문자열이 있고 객체 전개가 없는 묶음은 8개 앱의 155개였다. 서로 다른 값을 사용한 묶음이 83개, 모두 같은 값을 사용한 묶음이 72개였다. [조직 삭제 대화상자](https://github.com/documenso/documenso/blob/1af80278910157ec04783552cfeafd2ce017fbad/apps/remix/app/components/dialogs/admin-organisation-delete-dialog.tsx#L174)와 [편집기의 이미지 설정](https://github.com/documenso/documenso/blob/1af80278910157ec04783552cfeafd2ce017fbad/apps/remix/app/components/forms/editor/editor-content-image-settings.tsx#L70)은 한 앱에서 두 방식을 비교할 수 있는 예다.
 
 ## 표본과 한계
 

@@ -14,6 +14,8 @@ const totals = new Map([...names, ...native].map(name => [name, {
   apps: 0, files: 0, uses: 0, attributes: new Map(), byApp: new Map(),
 }]));
 const options = new Map();
+const siblingSets = [['repository', 'buttons', 'variants', 'allLiteral', 'distinctVariants', 'example']];
+const variantPerApp = new Map();
 const sources = new Map();
 const ignored = new Map();
 function collision(name, path) {
@@ -33,13 +35,19 @@ for await (const line of createInterface({ input: process.stdin })) {
   const [repo, commit, file, source] = JSON.parse(line);
   const app = apps.get(repo);
   const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.JSX;
-  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, false, kind);
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, kind);
   if (tree.parseDiagnostics.length) {
     app.skipped++;
     continue;
   }
   let containsJSX = false;
   const seen = new Set();
+  const siblings = new Map();
+  function permalink(node) {
+    const line = tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1;
+    const path = file.split('/').map(encodeURIComponent).join('/');
+    return 'https://github.com/' + repo + '/blob/' + commit + '/' + path + '#L' + line;
+  }
   const imports = new Map();
   for (const stmt of tree.statements) {
     if (!ts.isImportDeclaration(stmt)) continue;
@@ -70,15 +78,12 @@ for await (const line of createInterface({ input: process.stdin })) {
           seen.add(tag);
           record.files++;
           total.files++;
-          if (!record.url) {
-            const line = tree.getLineAndCharacterOfPosition(node.getStart(tree)).line + 1;
-            const path = file.split('/').map(encodeURIComponent).join('/');
-            record.url = 'https://github.com/' + repo + '/blob/' + commit + '/' + path + '#L' + line;
-          }
+          if (!record.url) record.url = permalink(node);
         }
         record.uses++;
         total.uses++;
         const attrs = new Set();
+        let variant = '(omitted)';
         for (const attr of node.attributes.properties) {
           if (ts.isJsxSpreadAttribute(attr)) attrs.add('{...}');
           else {
@@ -90,7 +95,17 @@ for await (const line of createInterface({ input: process.stdin })) {
               const value = literal && ts.isStringLiteralLike(literal) && /^[\w-]+$/.test(literal.text)
                 ? literal.text : '(expression)';
               observe(options, [key, value].join('\t'), repo);
+              if (key === 'variant') variant = value;
             }
+          }
+        }
+        if (tag === 'Button') {
+          count(variantPerApp, repo + '\t' + variant);
+          const button = ts.isJsxOpeningElement(node) ? node.parent : node;
+          const parent = button.parent;
+          if (ts.isJsxElement(parent) || ts.isJsxFragment(parent)) {
+            if (!siblings.has(parent)) siblings.set(parent, []);
+            siblings.get(parent).push({ button, variant: attrs.has('{...}') ? '(spread)' : variant });
           }
         }
         for (const attr of attrs) {
@@ -103,6 +118,13 @@ for await (const line of createInterface({ input: process.stdin })) {
     ts.forEachChild(node, inspect);
   }
   inspect(tree);
+  for (const group of siblings.values()) {
+    if (group.length < 2) continue;
+    const values = group.map(item => item.variant);
+    const literal = values.every(value => !value.startsWith('('));
+    siblingSets.push([repo, values.length, values.join(' '), literal ? 'yes' : 'no',
+      literal ? new Set(values).size : 'unknown', permalink(group[0].button)]);
+  }
   if (containsJSX) app.files++;
 }
 
@@ -139,6 +161,10 @@ for (const [key, { projects, uses }] of [...options].sort((a, b) => b[1].uses - 
   variants.push([...key.split('\t'), projects.size, uses]);
 }
 tsv('button-options.tsv', variants);
+tsv('button-groups.tsv', siblingSets);
+tsv('button-variants-by-app.tsv', [['repository', 'variant', 'uses'],
+  ...[...variantPerApp.keys()].sort().map(key => [...key.split('\t'), variantPerApp.get(key)]),
+]);
 tsv('imports.tsv', [['component', 'repository', 'specifier', 'uses', 'included'],
   ...[sources, ignored].flatMap(table => [...table.keys()].sort()
     .map(key => [...key.split('\t'), table.get(key).uses, table === sources ? 'yes' : 'no'])),
