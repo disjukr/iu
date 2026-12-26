@@ -48,11 +48,29 @@ export const grip = style({
   userSelect: 'none',
 });
 globalStyle(`${grip} > button`, {
-  cursor: 'grab', color: quiet, inlineSize: '1.875em', paddingInline: 0,
+  cursor: 'grab',
+  color: quiet,
+  inlineSize: '1.875em',
+  paddingInline: 0,
   '@media': { [touch]: { inlineSize: '2.25em' } },
 });
 globalStyle(`${grip} > button:active`, { cursor: 'grabbing' });
+export const tabs = style({
+  display: 'flex',
+  alignItems: 'center',
+  minInlineSize: 0,
+  height: '100%',
+  flex: 1,
+});
+globalStyle(`${tabs} > button`, {
+  flex: 'none',
+  color: quiet,
+  inlineSize: '1.75em',
+  paddingInline: 0,
+  '@media': { [touch]: { inlineSize: '2.25em' } },
+});
 export const strip = style({
+  minInlineSize: 0,
   display: 'flex',
   alignItems: 'center',
   gap: '.125em',
@@ -60,6 +78,8 @@ export const strip = style({
   height: '100%',
   overflowX: 'auto',
   overscrollBehaviorX: 'contain',
+  cursor: 'grab',
+  touchAction: 'pan-x',
   scrollbarWidth: 'none',
   userSelect: 'none',
 });
@@ -69,7 +89,7 @@ export const item = style({
   flex: '0 0 auto',
   alignItems: 'center',
   blockSize: 'calc(100% - .5em)',
-  maxInlineSize: 'min(15em, max(8em, 90%))',
+  maxInlineSize: 'min(15em, 100%)',
   borderRadius: '.46em',
   color: quiet,
   selectors: {
@@ -78,93 +98,122 @@ export const item = style({
     '&[data-dragging]': { opacity: 0.5 },
     '&:has(:disabled)': { opacity: 0.55, pointerEvents: 'none' },
     '&[data-insert]::before': {
-      content: '""', position: 'absolute', insetBlock: 2, insetInlineStart: '-1px',
+      content: '""',
+      position: 'absolute',
+      insetBlock: 2,
+      insetInlineStart: '-1px',
       borderInlineStart: `2px solid ${vars.color.focus}`,
     },
     '&[data-insert=end]::before': { insetInlineStart: 'auto', insetInlineEnd: '-1px' },
   },
-  '@media': { [allowed]: { transition: feedback }, '(forced-colors: active)': {
-    selectors: { '&[data-selected]': { outline: '2px solid Highlight', outlineOffset: '-2px' } },
-  } },
+  '@media': {
+    [allowed]: { transition: feedback },
+    '(forced-colors: active)': {
+      selectors: { '&[data-selected]': { outline: '2px solid Highlight', outlineOffset: '-2px' } },
+    },
+  },
 });
 globalStyle(`${pane}[data-focused] ${item}[data-selected]`, {
   backgroundColor: `color-mix(in srgb, ${frost} 55%, ${vars.color.surface})`,
 });
-const control = style([focusRing, {
-  flex: 'none',
-  display: 'inline-flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  background: 'transparent',
-  color: 'inherit',
-  borderRadius: 'inherit',
-  cursor: 'pointer',
-  selectors: { '&:focus-visible': { outlineOffset: '-2px' } },
-}]);
-export const tab = style([control, {
-  flex: '1 1 auto',
-  minInlineSize: 0,
-  blockSize: '100%',
-  gap: '.475em',
-  paddingInline: '.7em',
-  fontSize: '.875em',
-  lineHeight: 1.35,
-  fontWeight: 525,
-  touchAction: 'none',
-  WebkitTouchCallout: 'none',
-  selectors: {
-    '&:not(:last-child)': { paddingInlineEnd: '.375em' },
-    '&:active': { cursor: 'grabbing' },
-    '&[data-dirty]::after': {
-      content: '""', backgroundColor: 'currentColor', width: '.45em', height: '.45em',
-      borderRadius: '50%', flex: 'none',
+const control = style([
+  focusRing,
+  {
+    flex: 'none',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    background: 'transparent',
+    color: 'inherit',
+    borderRadius: 'inherit',
+    cursor: 'pointer',
+    selectors: { '&:focus-visible': { outlineOffset: '-2px' } },
+  },
+]);
+export const tab = style([
+  control,
+  {
+    flex: '1 1 auto',
+    minInlineSize: 0,
+    blockSize: '100%',
+    gap: '.475em',
+    paddingInline: '.7em',
+    fontSize: '.875em',
+    lineHeight: 1.35,
+    fontWeight: 525,
+    touchAction: 'pan-x',
+    WebkitTouchCallout: 'none',
+    selectors: {
+      '&:not(:last-child)': { paddingInlineEnd: '.375em' },
+      '&:active': { cursor: 'grabbing' },
+      '&[data-dirty]::after': {
+        content: '""',
+        backgroundColor: 'currentColor',
+        width: '.45em',
+        height: '.45em',
+        borderRadius: '50%',
+        flex: 'none',
+      },
     },
   },
-}]);
+]);
 globalStyle(`${tab} > svg`, { flexShrink: 0 });
 export const caption = style({ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' });
-export const close = style([control, {
-  inlineSize: 'max(22px, 1.5em)',
-  blockSize: 'min(100%, max(22px, 1.5em))',
-  touchAction: 'manipulation',
-  marginInlineEnd: '.2em',
-  opacity: 0.64,
-  selectors: {
-    '&:is(:hover,:focus-visible)': { backgroundColor: pressed, opacity: 1 },
-    '&:active': { backgroundColor: ink(15) },
-  },
-  '@media': { [allowed]: { transition: feedback }, [touch]: { inlineSize: '32px', blockSize: '100%' } },
-}]);
-export const content = style([focusRing, {
-  position: 'absolute',
-  overflow: 'auto',
-  scrollbarWidth: 'thin',
-  backgroundColor: well,
-  selectors: { '&:focus-visible': { outlineOffset: '-2px' }, '&[hidden]': { display: 'none' } },
-  '@media': { [allowed]: { transition: `opacity ${quick}`, '@starting-style': { opacity: 0.5 } } },
-}]);
-export const divider = style({ position: 'absolute', zIndex: 1 });
-export const windowHandle = style([control, {
-  inlineSize: '1.5em',
-  blockSize: '1.5em',
-  cursor: 'move',
-  borderRadius: '.35em',
-  color: quiet,
-  touchAction: 'none',
-  userSelect: 'none',
-  selectors: {
-    '&[data-resize]': {
-      position: 'absolute',
-      cursor: 'nwse-resize',
-      borderRadius: '.375em 0 .625em 0',
-      backgroundColor: vars.color.surface,
+export const close = style([
+  control,
+  {
+    inlineSize: 'max(22px, 1.5em)',
+    blockSize: 'min(100%, max(22px, 1.5em))',
+    touchAction: 'manipulation',
+    marginInlineEnd: '.2em',
+    opacity: 0.64,
+    selectors: {
+      '&:is(:hover,:focus-visible)': { backgroundColor: pressed, opacity: 1 },
+      '&:active': { backgroundColor: ink(15) },
     },
-    '&:is(:hover,:focus-visible)': { backgroundColor: pressed, color: vars.color.text },
+    '@media': { [allowed]: { transition: feedback }, [touch]: { inlineSize: '32px', blockSize: '100%' } },
   },
-  '@media': { [allowed]: { transition: feedback }, [touch]: { inlineSize: '2em', blockSize: '2em' } },
-}]);
+]);
+globalStyle(`${item}:not([data-selected]) > ${close}`, {
+  '@media': { [touch]: { display: 'none' } },
+});
+export const content = style([
+  focusRing,
+  {
+    position: 'absolute',
+    overflow: 'auto',
+    scrollbarWidth: 'thin',
+    backgroundColor: well,
+    selectors: { '&:focus-visible': { outlineOffset: '-2px' }, '&[hidden]': { display: 'none' } },
+    '@media': { [allowed]: { transition: `opacity ${quick}`, '@starting-style': { opacity: 0.5 } } },
+  },
+]);
+export const divider = style({ position: 'absolute', zIndex: 1 });
+export const windowHandle = style([
+  control,
+  {
+    inlineSize: '1.5em',
+    blockSize: '1.5em',
+    cursor: 'move',
+    borderRadius: '.35em',
+    color: quiet,
+    touchAction: 'none',
+    userSelect: 'none',
+    selectors: {
+      '&[data-resize]': {
+        position: 'absolute',
+        cursor: 'nwse-resize',
+        borderRadius: '.375em 0 .625em 0',
+        backgroundColor: vars.color.surface,
+      },
+      '&:is(:hover,:focus-visible)': { backgroundColor: pressed, color: vars.color.text },
+    },
+    '@media': { [allowed]: { transition: feedback }, [touch]: { inlineSize: '2em', blockSize: '2em' } },
+  },
+]);
 globalStyle(`${pane}[data-floating]`, {
-  ...raisedGlass, borderRadius: '.75em',
+  ...raisedGlass,
+  borderRadius: '.75em',
   boxShadow: `${vars.glass.shadow}, 0 6px 28px ${ink(21)}`,
 });
 globalStyle(`${content}[data-floating]`, {
@@ -187,13 +236,15 @@ export const preview = style({
     '&[data-edge=top]': { bottom: '50%' },
     '&[data-edge=bottom]': { top: '50%' },
   },
-  '@media': { [allowed]: { transition: `inset ${standard}, opacity ${quick}`, '@starting-style': { opacity: 0 } } },
+  '@media': {
+    [allowed]: { transition: `inset ${standard}, opacity ${quick}`, '@starting-style': { opacity: 0 } },
+  },
 });
 export const marker = style({
   position: 'absolute',
   zIndex: 10001,
   pointerEvents: 'none',
-  maxInlineSize: '14em',
+  maxInlineSize: '8em',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',

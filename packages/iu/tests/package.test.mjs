@@ -223,6 +223,7 @@ test('floating panes share the tab tree and normalize the last empty drop target
   assert.equal(updateDock(view, { type: 'float', tab: 'a', bounds: { ...bounds, width: NaN } }), view);
   const invalid = { ...view, floating: [{ id: 'win', tabs: ['new'], active: 'new', bounds: { ...bounds, y: 70 } }] };
   assert.ok(!isDockState(invalid));
+  assert.ok(!isDockState({ ...start, root: { ...start.root, first: null } }));
 });
 
 test('a dock renders one associated panel for each tab and one separator per split', () => {

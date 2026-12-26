@@ -7,8 +7,15 @@ type Origin = { pane: string; tab?: string };
 type Drop = { target: string; index?: number; edge?: DockEdge; float?: DockBounds };
 type Drag = { source: Origin; x: number; y: number; drop?: Drop };
 
-function destination(canvas: HTMLElement, panes: readonly DockPane[], source: Origin,
-  x: number, y: number, stacked: boolean, detachable: boolean): Drop | undefined {
+function destination(
+  canvas: HTMLElement,
+  panes: readonly DockPane[],
+  source: Origin,
+  x: number,
+  y: number,
+  stacked: boolean,
+  detachable: boolean,
+): Drop | undefined {
   const clip = canvas.parentElement!.getBoundingClientRect();
   if (x < clip.left || x > clip.right || y < clip.top || y > clip.bottom) return;
   const zones = Array.from(canvas.children)
@@ -39,25 +46,36 @@ function destination(canvas: HTMLElement, panes: readonly DockPane[], source: Or
       if (same) continue; // The source window can dock onto the surface behind it.
       return { target };
     }
-    const dx = (x - r.left) / r.width, dy = (y - bar.bottom) / (r.bottom - bar.bottom);
-    const nearX = stacked ? 1 : Math.min(dx, 1 - dx), nearY = Math.min(dy, 1 - dy);
-    if (!solo && Math.min(nearX, nearY) < .25) {
-      const edge = nearX < nearY ? (dx < .5 ? 'left' : 'right') : (dy < .5 ? 'top' : 'bottom');
+    const dx = (x - r.left) / r.width,
+      dy = (y - bar.bottom) / (r.bottom - bar.bottom);
+    const nearX = stacked ? 1 : Math.min(dx, 1 - dx),
+      nearY = Math.min(dy, 1 - dy);
+    if (!solo && Math.min(nearX, nearY) < 0.25) {
+      const edge = nearX < nearY ? (dx < 0.5 ? 'left' : 'right') : dy < 0.5 ? 'top' : 'bottom';
       return { target, edge };
     }
     if (!same) return { target };
     if (!detachable) return;
     const area = canvas.getBoundingClientRect();
-    return { target, float: {
-      x: clamp(100 * (x - area.left) / area.width - 29, 0, 42),
-      y: clamp(100 * (y - area.top - bar.height / 2) / area.height, 0, 35),
-      width: 58, height: 65,
-    } };
+    return {
+      target,
+      float: {
+        x: clamp((100 * (x - area.left)) / area.width - 29, 0, 42),
+        y: clamp((100 * (y - area.top - bar.height / 2)) / area.height, 0, 35),
+        width: 58,
+        height: 65,
+      },
+    };
   }
 }
 
-export function dockDrag(canvas: () => HTMLElement, panes: () => readonly DockPane[],
-  stacked: () => boolean, detachable: () => boolean, dispatch: (action: DockAction) => void) {
+export function dockDrag(
+  canvas: () => HTMLElement,
+  panes: () => readonly DockPane[],
+  stacked: () => boolean,
+  detachable: () => boolean,
+  dispatch: (action: DockAction) => void,
+) {
   const [drag, set] = createSignal<Drag>();
   let release: (() => void) | undefined;
   onCleanup(() => release?.());
@@ -65,8 +83,15 @@ export function dockDrag(canvas: () => HTMLElement, panes: () => readonly DockPa
     if (e.button !== 0 || !e.isPrimary || release) return;
     const owner = canvas().ownerDocument;
     const origin = (e.target as Element).closest('button');
-    let moving = false;
+    let moving = false,
+      cancelled = false;
+    let frame: number | undefined;
+    function stopScrolling() {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      frame = undefined;
+    }
     function cleanup() {
+      stopScrolling();
       owner.removeEventListener('pointermove', track, true);
       owner.removeEventListener('pointerup', finish, true);
       owner.removeEventListener('pointercancel', cancel, true);
@@ -75,26 +100,55 @@ export function dockDrag(canvas: () => HTMLElement, panes: () => readonly DockPa
       if (origin?.hasPointerCapture(e.pointerId)) origin.releasePointerCapture(e.pointerId);
       release = undefined;
     }
-    function cancel() {
+    function cancel(event?: Event) {
+      if (event && 'pointerId' in event && event.pointerId !== e.pointerId) return;
       cleanup();
       set(undefined);
     }
     function escape(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        cancel();
-      }
+      if (event.key !== 'Escape' || !moving) return;
+      event.preventDefault();
+      event.stopPropagation();
+      // Retain capture until release. Otherwise pointerup can still click
+      // the old tab, or open its menu, despite the cancelled drag.
+      cancelled = true;
+      stopScrolling();
+      set(undefined);
+    }
+    function update(x: number, y: number) {
+      const area = canvas();
+      const viewport = area.parentElement!;
+      const clip = viewport.getBoundingClientRect();
+      const r = area.getBoundingClientRect();
+      set({
+        source,
+        x: x - r.left,
+        y: y - r.top,
+        drop: destination(area, panes(), source, x, y, stacked(), detachable()),
+      });
+      if (x < clip.left || x > clip.right || y < clip.top || y > clip.bottom) return;
+      // Reach a pane beyond the fold without ending the gesture.
+      const speed = (a: number, b: number) =>
+        a < 28 ? -Math.ceil((28 - a) / 2) : b < 28 ? Math.ceil((28 - b) / 2) : 0;
+      const dx = speed(x - clip.left, clip.right - x),
+        dy = speed(y - clip.top, clip.bottom - y);
+      if (!dx && !dy) return;
+      const left = viewport.scrollLeft,
+        top = viewport.scrollTop;
+      frame = requestAnimationFrame(() => {
+        viewport.scrollBy(dx, dy);
+        if (left !== viewport.scrollLeft || top !== viewport.scrollTop) update(x, y);
+      });
     }
     function track(event: PointerEvent) {
-      if (event.pointerId !== e.pointerId) return;
+      if (cancelled || event.pointerId !== e.pointerId) return;
       const { clientX: x, clientY: y } = event;
       if (!moving && Math.hypot(x - e.clientX, y - e.clientY) < 5) return;
       if (!moving && origin?.isConnected) origin.setPointerCapture(e.pointerId);
       moving = true;
       event.preventDefault();
-      const r = canvas().getBoundingClientRect();
-      set({ source, x: x - r.left, y: y - r.top,
-        drop: destination(canvas(), panes(), source, x, y, stacked(), detachable()) });
+      stopScrolling();
+      update(x, y);
     }
     function finish(event: PointerEvent) {
       if (event.pointerId !== e.pointerId) return;
@@ -108,14 +162,29 @@ export function dockDrag(canvas: () => HTMLElement, panes: () => readonly DockPa
       };
       owner.addEventListener('click', suppress, { once: true, capture: true });
       setTimeout(() => owner.removeEventListener('click', suppress, true), 0);
-      const drop = destination(canvas(), panes(), source, event.clientX, event.clientY, stacked(), detachable());
+      if (cancelled) return;
+      const drop = destination(
+        canvas(),
+        panes(),
+        source,
+        event.clientX,
+        event.clientY,
+        stacked(),
+        detachable(),
+      );
       if (!drop) return;
-      if (drop.float) dispatch(source.tab === undefined
-        ? { type: 'floatPane', pane: source.pane, bounds: drop.float }
-        : { type: 'float', tab: source.tab, bounds: drop.float });
-      else dispatch(source.tab === undefined
-        ? { type: 'movePane', pane: source.pane, ...drop }
-        : { type: 'move', tab: source.tab, ...drop });
+      if (drop.float)
+        dispatch(
+          source.tab === undefined
+            ? { type: 'floatPane', pane: source.pane, bounds: drop.float }
+            : { type: 'float', tab: source.tab, bounds: drop.float },
+        );
+      else
+        dispatch(
+          source.tab === undefined
+            ? { type: 'movePane', pane: source.pane, ...drop }
+            : { type: 'move', tab: source.tab, ...drop },
+        );
     }
     release = cleanup;
     owner.addEventListener('pointermove', track, true);

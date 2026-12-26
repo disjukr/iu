@@ -50,6 +50,50 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       await expect(page.getByRole('dialog')).toHaveCount(0);
     });
 
+    await t.test('narrow strips offer all open tabs and follow the selected pane', async () => {
+      const touch = await browser.newPage({ viewport: { width: 320, height: 620 }, hasTouch: true, reducedMotion: 'reduce' });
+      touch.setDefaultTimeout(4500);
+      touch.on('pageerror', (e) => errors.push([touch.url(), e.message]));
+      try {
+        await touch.goto(url + 'rieul.html#/files');
+        const pick = touch.getByRole('button', { name: 'Tabs in pane 1' });
+        await pick.tap();
+        await touch.getByRole('menuitem', { name: 'Studio Mac · zsh', exact: true }).tap();
+        const active = touch.getByRole('tab', { name: 'zsh', exact: true });
+        await expect(active).toHaveAttribute('aria-selected', 'true');
+        await expect(active).toBeInViewport({ ratio: .95 });
+        await touch.setViewportSize({ width: 1280, height: 820 });
+        await expect(pick).toHaveCount(0);
+        await touch.setViewportSize({ width: 320, height: 620 });
+        await expect(pick).toBeVisible();
+        await touch.goto(url + 'rieul.html#/studio');
+        await touch.getByRole('button', { name: 'Split below' }).first().tap();
+        await expect(touch.getByRole('tablist')).toHaveCount(4);
+        await expect(touch.locator('[data-pane][data-focused]')).toBeInViewport({ ratio: .98 });
+        if (engine === chromium) {
+          // Native touch input exercises pointer capture and browser panning.
+          await touch.goto(url + 'rieul.html#/files');
+          const strip = touch.getByRole('tablist');
+          const item = touch.getByRole('tab', { name: 'Field notes' });
+          await expect(item).toBeInViewport({ ratio: .95 });
+          const a = await item.boundingBox(), b = await touch.getByRole('tabpanel').boundingBox();
+          const cdp = await touch.context().newCDPSession(touch);
+          const send = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {
+            type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
+          });
+          const x = a.x + a.width / 2, y = a.y + a.height / 2;
+          await send('touchStart', x, y);
+          await send('touchMove', x, y + 35);
+          await send('touchMove', x, b.y + b.height * .91);
+          await send('touchEnd');
+          await expect(strip).toHaveCount(2);
+          await expect(touch.getByRole('separator')).toHaveAttribute('aria-orientation', 'horizontal');
+        }
+      } finally {
+        await touch.close();
+      }
+    });
+
     await t.test('register, pair, rename and remove a machine', async () => {
       await screen('empty');
       await button('Add machine').first().click();

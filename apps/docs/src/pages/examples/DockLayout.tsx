@@ -8,9 +8,12 @@ export default function Example() {
     { id: 'inside', label: 'Inside' },
     { id: 'notes', label: 'Notes' },
   ];
-  const initial = () => updateDock(createDockState(tabs.map((tab) => tab.id)), {
-    type: 'move', tab: 'notes', edge: 'right',
-  });
+  const initial = () =>
+    updateDock(createDockState(tabs.map((tab) => tab.id)), {
+      type: 'move',
+      tab: 'notes',
+      edge: 'right',
+    });
   const [layout, arrange] = createSignal(initial());
   return (
     <>
@@ -30,11 +33,17 @@ export default function Example() {
               <Textarea label="Print notes" rows={4} defaultValue="Check the crop on the cover." />
             </div>
           ) : (
-            <img src={scene.src} alt={scene.alt} style={{ display: 'block', width: '100%', height: '100%', 'object-fit': 'cover' }} />
+            <img
+              src={scene.src}
+              alt={scene.alt}
+              style={{ display: 'block', width: '100%', height: '100%', 'object-fit': 'cover' }}
+            />
           );
         }}
       </DockLayout>
-      <Button variant="ghost" padding="fit" onClick={() => arrange(initial())}>Reset layout</Button>
+      <Button variant="ghost" padding="fit" onClick={() => arrange(initial())}>
+        Reset layout
+      </Button>
     </>
   );
 }

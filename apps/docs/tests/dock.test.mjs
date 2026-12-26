@@ -19,7 +19,8 @@ test('DockLayout keeps live panels through docking, reordering, resizing and rem
     const tab = (name) => get('tab', name);
     const grip = (index) => get('button', 'Pane ' + index + ' actions');
     const drag = async (from, to, x, y, cancel = false) => {
-      const a = await from.boundingBox(), b = await to.boundingBox();
+      const a = await from.boundingBox(),
+        b = await to.boundingBox();
       await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
       await page.mouse.down();
       await page.mouse.move(b.x + b.width * x, b.y + b.height * y, { steps: 10 });
@@ -35,16 +36,22 @@ test('DockLayout keeps live panels through docking, reordering, resizing and rem
     };
     const notes = get('textbox', 'Print notes');
     await notes.fill('Keep my draft');
-    await notes.evaluate((el) => { el.dataset.mounted = 'original'; });
-    await drag(tab('Inside'), get('tabpanel', 'Notes'), .5, .84, true);
+    await notes.evaluate((el) => {
+      el.dataset.mounted = 'original';
+    });
+    await drag(tab('Inside'), tab('Inside'), 0.2, 0.5, true);
+    await expect(tab('Cover')).toHaveAttribute('aria-selected', 'true');
+    await drag(grip(1), grip(1), 0.15, 0.5, true);
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await drag(tab('Inside'), get('tabpanel', 'Notes'), 0.5, 0.84, true);
     await order('Cover Inside', 'Notes');
-    await drag(tab('Inside'), get('tabpanel', 'Notes'), .5, .84);
+    await drag(tab('Inside'), get('tabpanel', 'Notes'), 0.5, 0.84);
     await order('Cover', 'Notes', 'Inside');
-    await drag(grip(2), get('tabpanel', 'Cover'), .5, .5);
+    await drag(grip(2), get('tabpanel', 'Cover'), 0.5, 0.5);
     await order('Cover Notes', 'Inside');
     await expect(notes).toHaveValue('Keep my draft');
     await expect(notes).toHaveAttribute('data-mounted', 'original');
-    await drag(tab('Notes'), get('tabpanel', 'Notes'), .45, .46);
+    await drag(tab('Notes'), get('tabpanel', 'Notes'), 0.45, 0.46);
     await order('Cover', 'Inside', 'Notes');
     const floating = get('button', 'Move floating pane 3');
     await expect(floating).toBeVisible();
@@ -55,7 +62,7 @@ test('DockLayout keeps live panels through docking, reordering, resizing and rem
     const width = (await panel.boundingBox()).width;
     await get('button', 'Resize floating pane 3').press('Shift+ArrowLeft');
     await expect.poll(async () => (await panel.boundingBox()).width).toBeLessThan(width - 20);
-    await drag(grip(3), tab('Cover'), .9, .5);
+    await drag(grip(3), tab('Cover'), 0.9, 0.5);
     await order('Cover Notes', 'Inside');
     await expect(notes).toHaveAttribute('data-mounted', 'original');
     await tab('Notes').press('Shift+ArrowLeft');
@@ -72,10 +79,26 @@ test('DockLayout keeps live panels through docking, reordering, resizing and rem
     await expect(divider).toHaveAttribute('aria-valuenow', '60');
     await divider.dblclick();
     await expect(divider).toHaveAttribute('aria-valuenow', '50');
+    await expect(divider).toHaveCSS('position', 'absolute');
+    await drag(divider, dock, 0.39, 0.5);
+    await expect.poll(async () => Math.round(Number(await divider.getAttribute('aria-valuenow')))).toBe(39);
     await page.getByRole('button', { name: 'Reset layout' }).click();
-    await drag(grip(1), get('tabpanel', 'Notes'), .5, .5);
+    await drag(grip(1), get('tabpanel', 'Notes'), 0.5, 0.85);
+    await order('Notes', 'Cover Inside');
+    await expect(divider).toHaveAttribute('aria-orientation', 'horizontal');
+    await grip(2).click();
+    await page.getByRole('menuitem', { name: 'Float pane', exact: true }).click();
+    await order('Notes', 'Cover Inside');
+    await expect(get('button', 'Move floating pane 2')).toBeVisible();
+    await grip(2).click();
+    await page.getByRole('menuitem', { name: 'Dock pane', exact: true }).click();
     await order('Notes Cover Inside');
-    await drag(tab('Inside'), tab('Notes'), .1, .5);
+    await tab('Notes').click();
+    await expect(notes).toHaveAttribute('data-mounted', 'original');
+    await page.getByRole('button', { name: 'Reset layout' }).click();
+    await drag(grip(1), get('tabpanel', 'Notes'), 0.5, 0.5);
+    await order('Notes Cover Inside');
+    await drag(tab('Inside'), tab('Notes'), 0.1, 0.5);
     await order('Inside Notes Cover');
     await tab('Inside').press('End');
     await expect(tab('Cover')).toHaveAttribute('aria-selected', 'true');

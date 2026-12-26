@@ -43,7 +43,11 @@ export function createDockState(tabs: readonly string[], active?: string): DockS
   const id = 'pane-1';
   return {
     focused: id,
-    root: { id, tabs: [...new Set(tabs)], active: active != null && tabs.includes(active) ? active : tabs[0] ?? null },
+    root: {
+      id,
+      tabs: [...new Set(tabs)],
+      active: active != null && tabs.includes(active) ? active : (tabs[0] ?? null),
+    },
   };
 }
 
@@ -51,34 +55,52 @@ function tiledPanes(root: DockNode): DockPane[] {
   const panes: DockPane[] = [];
   function visit(node: DockNode) {
     if ('tabs' in node) panes.push(node);
-    else { visit(node.first); visit(node.second); }
+    else {
+      visit(node.first);
+      visit(node.second);
+    }
   }
   visit(root);
   return panes;
 }
 
 export function dockPanes(state: DockState): DockPane[] {
-  return [...tiledPanes(state.root), ...state.floating ?? []];
+  return [...tiledPanes(state.root), ...(state.floating ?? [])];
 }
 
 function isBounds(value: unknown): value is DockBounds {
   if (typeof value !== 'object' || !value) return false;
   const { x, y, width, height } = value as DockBounds;
-  return [x, y, width, height].every(Number.isFinite) && x >= 0 && y >= 0 && width > 0 && height > 0 &&
-    x + width <= 100.000001 && y + height <= 100.000001;
+  return (
+    [x, y, width, height].every(Number.isFinite) &&
+    x >= 0 &&
+    y >= 0 &&
+    width > 0 &&
+    height > 0 &&
+    x + width <= 100.000001 &&
+    y + height <= 100.000001
+  );
 }
 
 /** Validate saved geometry before passing it back to DockLayout. */
 export function isDockState(value: unknown): value is DockState {
   if (!value || typeof value !== 'object' || !('root' in value) || !('focused' in value)) return false;
   const { root, focused: active } = value;
-  const nodes = new Set<string>(), tabs = new Set<string>();
+  const nodes = new Set<string>(),
+    tabs = new Set<string>();
   let focused = false;
   function valid(node: unknown): boolean {
-    if (!node || typeof node !== 'object' || !('id' in node) || typeof node.id !== 'string' || nodes.has(node.id))
+    if (
+      !node ||
+      typeof node !== 'object' ||
+      !('id' in node) ||
+      typeof node.id !== 'string' ||
+      nodes.has(node.id)
+    )
       return false;
     nodes.add(node.id);
     if ('tabs' in node) {
+      if ('first' in node || 'second' in node || 'ratio' in node || 'direction' in node) return false;
       if (!Array.isArray(node.tabs) || !('active' in node)) return false;
       if (node.id === active) focused = true;
       for (const tab of node.tabs) {
@@ -87,9 +109,18 @@ export function isDockState(value: unknown): value is DockState {
       }
       return node.tabs.length ? node.tabs.includes(node.active) : node === root && node.active === null;
     }
-    return 'direction' in node && (node.direction === 'row' || node.direction === 'column') &&
-      'ratio' in node && typeof node.ratio === 'number' && node.ratio > 0 && node.ratio < 100 &&
-      'first' in node && 'second' in node && valid(node.first) && valid(node.second);
+    return (
+      'direction' in node &&
+      (node.direction === 'row' || node.direction === 'column') &&
+      'ratio' in node &&
+      typeof node.ratio === 'number' &&
+      node.ratio > 0 &&
+      node.ratio < 100 &&
+      'first' in node &&
+      'second' in node &&
+      valid(node.first) &&
+      valid(node.second)
+    );
   }
   if (!valid(root)) return false;
   if ('floating' in value && value.floating !== undefined) {
@@ -114,7 +145,10 @@ function unique(state: DockState, prefix: string) {
   const ids = new Set(state.floating?.map((pane) => pane.id));
   function visit(node: DockNode) {
     ids.add(node.id);
-    if ('first' in node) { visit(node.first); visit(node.second); }
+    if ('first' in node) {
+      visit(node.first);
+      visit(node.second);
+    }
   }
   visit(state.root);
   let i = 1;
@@ -125,7 +159,7 @@ function unique(state: DockState, prefix: string) {
 function remove(pane: DockPane, tab: string): DockPane {
   const index = pane.tabs.indexOf(tab);
   const tabs = pane.tabs.filter((id) => id !== tab);
-  const active = pane.active === tab ? tabs[index] ?? tabs[index - 1] ?? null : pane.active;
+  const active = pane.active === tab ? (tabs[index] ?? tabs[index - 1] ?? null) : pane.active;
   return { ...pane, tabs, active };
 }
 
@@ -146,7 +180,7 @@ function put(state: DockState, id: string, pane: DockNode | DockFloat | null): D
   if (existing && state.floating) {
     if (!pane) return { ...state, floating: state.floating.filter((item) => item.id !== id) };
     if (!('tabs' in pane)) return state;
-    const floating = state.floating.map((item) => item === existing ? { ...existing, ...pane } : item);
+    const floating = state.floating.map((item) => (item === existing ? { ...existing, ...pane } : item));
     return { ...state, floating };
   }
   const root = replace(state.root, id, () => pane);
@@ -161,8 +195,10 @@ function closeTab(state: DockState, pane: DockPane, tab: string): DockState {
   if (state.focused !== pane.id) return result;
   const before = tiledPanes(state.root);
   const index = before.indexOf(pane);
-  const neighbor = index >= 0 ? before[index + 1] ?? before[index - 1] :
-    result.floating?.at(-1) ?? tiledPanes(result.root)[0];
+  const neighbor =
+    index >= 0
+      ? (before[index + 1] ?? before[index - 1])
+      : (result.floating?.at(-1) ?? tiledPanes(result.root)[0]);
   return focus(result, neighbor.id);
 }
 
@@ -181,7 +217,7 @@ function detach(state: DockState, pane: DockPane, tab: string | undefined, box?:
     active: tab ?? pane.active,
     bounds: box ?? { x: offset, y: offset, width: 58, height: 65 },
   };
-  return { ...rest, focused: floating.id, floating: [...rest.floating ?? [], floating] };
+  return { ...rest, focused: floating.id, floating: [...(rest.floating ?? []), floating] };
 }
 
 /** The same immutable transitions drive drag, keyboard, menu and host actions. */
@@ -203,16 +239,21 @@ export function updateDock(state: DockState, action: DockAction): DockState {
     return focus(put(state, target.id, { ...target, bounds: action.bounds }), target.id);
   }
 
-  const source = action.type === 'movePane' || action.type === 'floatPane' ? panes.find((pane) => pane.id === action.pane)
-    : panes.find((pane) => pane.tabs.includes(action.tab));
+  const source =
+    action.type === 'movePane' || action.type === 'floatPane'
+      ? panes.find((pane) => pane.id === action.pane)
+      : panes.find((pane) => pane.tabs.includes(action.tab));
   if (action.type === 'select' || (action.type === 'open' && source)) {
     if (!source) return state;
-    const next = source.active === action.tab ? state : put(state, source.id, { ...source, active: action.tab });
+    const next =
+      source.active === action.tab ? state : put(state, source.id, { ...source, active: action.tab });
     return focus(next, source.id);
   }
   if (action.type === 'close') return source ? closeTab(state, source, action.tab) : state;
   if (action.type === 'floatPane' || action.type === 'float')
-    return source ? detach(state, source, action.type === 'float' ? action.tab : undefined, action.bounds) : state;
+    return source
+      ? detach(state, source, action.type === 'float' ? action.tab : undefined, action.bounds)
+      : state;
 
   const target = panes.find((pane) => pane.id === (action.target ?? state.focused));
   if (!target || (!source && action.type !== 'open')) return state;
