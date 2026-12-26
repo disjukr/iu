@@ -88,6 +88,31 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       await expect(page.getByRole('dialog')).toHaveCount(0);
     });
 
+    await t.test('the sidebar ends at the machine list and follows the system theme', async () => {
+      await screen('workbench');
+      const rail = page.locator('.r-rail');
+      const checkRail = async () => {
+        await expect(rail.locator('.r-machines:last-child')).toBeVisible();
+        await expect(rail.getByRole('button', { name: /examples|theme/i })).toHaveCount(0);
+      };
+      await checkRail();
+      await button('Collapse sidebar').click();
+      await expect(button('Expand sidebar')).toBeVisible();
+      await checkRail();
+      for (const colorScheme of ['dark', 'light']) {
+        await page.emulateMedia({ colorScheme });
+        await expect(rail).toHaveCSS('color-scheme', colorScheme);
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+      await button('Machines').click();
+      await checkRail();
+      await button('Back to workspace').click();
+      await button('Browse examples').click();
+      await expect(role('dialog', 'Examples')).toBeVisible();
+      await page.keyboard.press('Escape');
+      await page.setViewportSize({ width: 1280, height: 820 });
+    });
+
     await t.test('narrow strips offer all open tabs and follow the selected pane', async () => {
       const touch = await browser.newPage({
         viewport: { width: 320, height: 620 },
@@ -161,7 +186,7 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
         const compact = (await open.boundingBox()).height;
         assert.equal(compact, 28);
         await sameHeight(page, fileRows, compact);
-        await sameHeight(page, '.r-rail-top, .r-rail-title, .r-tool, .r-toggle, .r-rail footer', compact);
+        await sameHeight(page, '.r-rail-top, .r-rail-title, .r-tool, .r-toggle', compact);
         await sameHeight(page, '[role=tablist], [role=tab], .r-inspector .r-facts > div', compact);
         const first = page.locator('.r-dir-table tbody tr').first();
         const y = (await first.boundingBox()).y;

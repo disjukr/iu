@@ -15,8 +15,6 @@ export { default as open } from '@iconify-icons/material-symbols/open-in-new';
 export { default as info } from '@iconify-icons/material-symbols/info-outline';
 export { default as home } from '@iconify-icons/material-symbols/home-outline';
 export { default as root } from '@iconify-icons/material-symbols/hard-drive-outline';
-export { default as moon } from '@iconify-icons/material-symbols/dark-mode-outline';
-export { default as sun } from '@iconify-icons/material-symbols/light-mode-outline';
 export { default as palette } from '@iconify-icons/material-symbols/palette-outline';
 export { default as tools } from '@iconify-icons/material-symbols/settings-outline';
 export { default as list } from '@iconify-icons/material-symbols/view-list-outline';

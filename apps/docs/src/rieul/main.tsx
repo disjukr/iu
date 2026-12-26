@@ -170,7 +170,7 @@ function Workbench(p: { ws: Workspace; mobile: boolean }) {
   );
 }
 
-function Example(p: { screen: Screen; dark: boolean; toggle: () => void; restart: (id: Screen) => void }) {
+function Example(p: { screen: Screen; restart: (id: Screen) => void }) {
   const ws = workspace(p.screen);
   const [picker, show] = createSignal(false);
   const small = window.matchMedia('(max-width: 680px)');
@@ -209,7 +209,7 @@ function Example(p: { screen: Screen; dark: boolean; toggle: () => void; restart
       data-opening={opening() || undefined}
     >
       <div class="r-glass" aria-hidden="true" />
-      <Rail ws={ws} mobile={mobile()} dark={p.dark} toggle={p.toggle} examples={() => show(true)} />
+      <Rail ws={ws} mobile={mobile()} />
       <main class="r-stage">
         {mobile() && (
           <div class="r-mobile-top">
@@ -249,7 +249,11 @@ function ConnectionStatusMobile(p: { ws: Workspace }) {
 }
 
 function App() {
-  const [dark, theme] = createSignal(matchMedia('(prefers-color-scheme: dark)').matches);
+  const scheme = matchMedia('(prefers-color-scheme: dark)');
+  const [dark, setDark] = createSignal(scheme.matches);
+  const syncTheme = () => setDark(scheme.matches);
+  scheme.addEventListener('change', syncTheme);
+  onCleanup(() => scheme.removeEventListener('change', syncTheme));
   const initial = readScreen(location.hash);
   const title = (screen: Screen) =>
     (screens.find(([id]) => id === screen)?.[1] ?? 'Workspace') + ' · Rieul · iu';
@@ -266,9 +270,7 @@ function App() {
     <div class={[root, 'rieul']} data-theme={dark() ? 'dark' : 'light'} data-density="compact">
       <WorkbenchWallpaper />
       <Show when={route()} keyed>
-        {({ screen }) => (
-          <Example screen={screen} dark={dark()} toggle={() => theme(!dark())} restart={restart} />
-        )}
+        {({ screen }) => <Example screen={screen} restart={restart} />}
       </Show>
     </div>
   );

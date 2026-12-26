@@ -1,5 +1,5 @@
 import { For, Show } from 'solid-js';
-import { Button, KeyboardKey, MenuButton, type Action } from 'iu';
+import { Button, MenuButton, type Action } from 'iu';
 import { names, tools, type Machine } from './data';
 import { ConnectionStatus, Glyph, IconButton, MachineImage, More, action } from './ui';
 import type { Workspace } from './workspace';
@@ -124,17 +124,10 @@ function MachineGroup(p: { ws: Workspace; host: Machine }) {
   );
 }
 
-export type Chrome = {
-  ws: Workspace;
-  dark: boolean;
-  toggle: () => void;
-  examples: () => void;
-  mobile: boolean;
-};
 export function Logo() {
   return <span class="r-logo" aria-hidden="true" />;
 }
-export function Rail(p: Chrome) {
+export function Rail(p: { ws: Workspace; mobile: boolean }) {
   const ws = p.ws;
   const small = () => ws.compactRail.value;
   const empty = () => ws.machines.value.length === 0;
@@ -182,31 +175,6 @@ export function Rail(p: Chrome) {
           </Button>
         )}
       </div>
-      <footer>
-        <Button
-          variant="ghost"
-          padding="fit"
-          aria-label={small() ? 'Browse examples' : undefined}
-          aria-keyshortcuts="Meta+k Control+k"
-          title="Browse examples"
-          onClick={p.examples}
-        >
-          <Glyph name="examples" />
-          {!small() && (
-            <>
-              <span>Examples</span>
-              <span class="r-shortcut" aria-hidden="true">
-                <KeyboardKey>{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</KeyboardKey>
-              </span>
-            </>
-          )}
-        </Button>
-        <IconButton
-          label={p.dark ? 'Light theme' : 'Dark theme'}
-          icon={p.dark ? 'sun' : 'moon'}
-          onClick={p.toggle}
-        />
-      </footer>
     </aside>
   );
 }

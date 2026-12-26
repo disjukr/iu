@@ -54,7 +54,7 @@ body { background: #c2d6e2; }
 }
 .r-shell[data-mini] { --r-rail-width: 62px; }
 .r-logo { width: 26px; height: 26px; background: currentColor; mask: url('./rieul.svg') center / contain no-repeat; }
-.r-brand, .r-rail-top, .r-rail-title, .r-rail footer, .r-line, .r-mobile-top {
+.r-brand, .r-rail-top, .r-rail-title, .r-line, .r-mobile-top {
   display: flex; align-items: center; justify-content: space-between; gap: .5em;
 }
 .r-rail {
@@ -108,14 +108,10 @@ body { background: #c2d6e2; }
 }
 .r-tool[data-active] > button:first-child { font-weight: 610; }
 .r-tool > button:first-child span { overflow: hidden; text-overflow: ellipsis; }
-.r-rail footer { flex: none; min-height: var(--iu-row-height); margin-top: 8px; padding-inline: 2px; }
-.r-rail footer > button:first-child { flex: 1; gap: 8px; min-height: var(--iu-row-height); font-size: 13px; }
-.r-rail footer .r-shortcut { margin-inline-start: auto; color: inherit; }
 .r-mini-machine { position: relative; display: grid; justify-content: center; margin-block: 6px; }
 .r-mini-machine > button { width: var(--iu-row-height); height: var(--iu-row-height); }
 .r-mini-machine > span[role=img] { position: absolute; inset: 2px 2px auto auto; pointer-events: none; }
-.r-shell[data-mini] :is(.r-rail-top,.r-rail-title,.r-rail footer) { padding-inline: 0; justify-content: center; }
-.r-shell[data-mini] .r-rail footer { flex-direction: column; }
+.r-shell[data-mini] :is(.r-rail-top,.r-rail-title) { padding-inline: 0; justify-content: center; }
 .r-stage {
   display: flex; flex-direction: column; min-height: 0; overflow: hidden;
   /* Reserve the frame so floating windows stay put when the last tiled tab closes. */
