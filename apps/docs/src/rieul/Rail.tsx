@@ -101,7 +101,7 @@ export function Rail(p: Chrome) {
         )}
       </div>
       <footer>
-        <Button variant="ghost" padding="fit" aria-label="Browse examples" aria-keyshortcuts="Meta+k Control+k" title="Browse examples" onClick={p.examples}>
+        <Button variant="ghost" padding="fit" aria-label={small() ? 'Browse examples' : undefined} aria-keyshortcuts="Meta+k Control+k" title="Browse examples" onClick={p.examples}>
           <Glyph name="examples" />{!small() && <><span>Examples</span><span class="r-shortcut" aria-hidden="true"><KeyboardKey>{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</KeyboardKey></span></>}
         </Button>
         <IconButton label={p.dark ? 'Light theme' : 'Dark theme'} icon={p.dark ? 'sun' : 'moon'} onClick={p.toggle} />

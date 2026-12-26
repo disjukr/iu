@@ -90,6 +90,7 @@ export function Files(p: PanelProps) {
     host.files.value = entries().map((entry) => entry.id === selected() ? { ...entry, name: label } : entry);
     for (const other of ws.tabs.value)
       if (other.host === host && other.tool === 'files' && other.place.value.key === selected()) other.title.value = label;
+    if (!label.toLowerCase().includes(query().trim().toLowerCase())) filter('');
     edit(false);
     ws.notify('Renamed to ' + label);
   }
@@ -241,7 +242,7 @@ export function Files(p: PanelProps) {
     </>}>
       {rename() && <TextField label="File name" value={name()} onValueChange={write}
         ref={(node) => onSettled(() => { node.focus(); node.setSelectionRange(0, node.value.lastIndexOf('.') > 0 ? node.value.lastIndexOf('.') : node.value.length); })}
-        onKeyDown={(e) => { if (!e.isComposing && e.key === 'Enter') saveName(); }} />}
+        onKeyDown={(e) => { if (!e.isComposing && e.key === 'Enter') { e.preventDefault(); saveName(); } }} />}
       {duplicate() && <p role="alert" class="r-error">That name is in use.</p>}
     </Dialog>
     <AlertDialog title="Discard changes?" confirmLabel="Discard changes" open={!!pending()}
