@@ -15,6 +15,10 @@
 
 화면 전환은 왼쪽 아래 **Examples** 또는 `⌘ K`, `Ctrl K`를 쓴다. 작은 화면에서는 오른쪽 위 격자 버튼을 누른다. 각 예제를 열면 독립된 작업 공간이 새로 생긴다. 예제 안에서 저장한 값은 해당 작업 공간의 메모리에만 남는다.
 
+### 화면 모음 만들기
+
+`pnpm --filter @iu/docs exec playwright install chromium`으로 Chromium을 설치한 뒤 `pnpm review:screens`를 실행한다. [캡처 스크립트](build.mjs)가 오프라인 예제에서 1280×820과 390×844, 밝은 테마와 어두운 테마를 조합해 각 화면을 네 번 찍는다. 결과는 `dist/review/rieul-screens.html`에 모인다. 한글이나 영문으로 검색한 뒤 화면을 누르면 같은 폴더의 `rieul.html`에서 해당 예제가 새 탭으로 열린다.
+
 ### 화면 색인
 
 [화면 목록](../../apps/docs/src/rieul/screens.ts)의 40개 시작 상태다. 아래 이름을 `rieul.html#/` 뒤에 붙인다. 목록과 상세, 대화상자, 복구 상태도 각각 직접 열 수 있다.

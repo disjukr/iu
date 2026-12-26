@@ -14,6 +14,7 @@
     "test": "pnpm build && pnpm -r test",
     "test:package": "pnpm --filter iu build && pnpm --filter iu exec node --test tests/package.test.mjs",
     "review": "pnpm --filter iu build && pnpm --filter @iu/docs review",
+    "review:screens": "pnpm review && node research/rieul/build.mjs",
     "preview": "pnpm --filter @iu/docs preview"
   }
 }

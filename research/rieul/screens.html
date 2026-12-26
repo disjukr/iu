@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rieul 화면 모음 · iu</title>
+<style>
+* { box-sizing: border-box }
+:root {
+  color-scheme: light;
+  --ink: light-dark(#152235, #edf2fa);
+  --muted: light-dark(#506074, #bcc8da);
+  --paper: light-dark(#f3f5f8, #111722);
+  --line: light-dark(#23395922, #bdceec36);
+  --mist: light-dark(#f7faffc9, #18202ecd);
+  --control: light-dark(#213e630d, #c9dcff14);
+  --selected: light-dark(#fff, #40506a);
+  --accent: light-dark(#165592, #99ceff);
+  --shade: 0 2px 6px #15243818;
+  --width: 1460px;
+  --pad: clamp(16px, 3vw, 44px);
+}
+:root[data-theme=dark] { color-scheme: dark }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: radial-gradient(ellipse 76vw 55vh at 10% -5%, light-dark(#d9e8fc, #1e3450), transparent) fixed, var(--paper);
+  font: 15px/1.5 system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -.012em;
+  word-break: keep-all;
+}
+h1, h2, p { margin: 0 }
+header {
+  position: sticky; top: 0; z-index: 1; background: var(--mist);
+  -webkit-backdrop-filter: blur(18px) saturate(145%); backdrop-filter: blur(18px) saturate(145%);
+  border-bottom: 1px solid var(--line);
+}
+.controls, main, footer { width: min(100%,var(--width)); margin: auto; padding-inline: var(--pad) }
+.controls { display: flex; align-items: center; gap: 12px; padding-block: 13px; flex-wrap: wrap }
+h1 { font-size: 22px; letter-spacing: -.05em; margin-right: auto; display: flex; align-items: center; gap: 10px }
+output { font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0 }
+.switch { display: flex; padding: 3px; background: var(--control); border-radius: 10px }
+label { position: relative; flex: 1; text-align: center; cursor: pointer }
+label span { display: block; font-size: 13px; padding: 6px 13px; line-height: 20px; color: var(--muted); border-radius: 7px }
+label input { opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer }
+label input:checked + span { font-weight: 640; color: var(--ink); background: var(--selected); box-shadow: var(--shade) }
+:focus-visible, label input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px }
+input[type=search] {
+  background: var(--control); color: inherit; font: inherit; font-size: 14px; min-width: 0;
+  width: clamp(130px, 19vw, 270px); height: 38px; border: 1px solid var(--line); border-radius: 10px; padding-inline: 12px;
+}
+input::placeholder { color: var(--muted) }
+section { padding-block: 26px 34px; border-bottom: 1px solid var(--line) }
+h2 { margin-bottom: 16px; font-size: 18px; font-weight: 670; letter-spacing: -.025em }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr)); gap: 27px 20px }
+[data-mode=mobile] .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 225px), 1fr)) }
+a { display: block; min-width: 0; color: inherit; text-decoration: none; border-radius: 12px }
+img { display: block; width: 100%; height: auto; background: var(--control); border-radius: 12px; box-shadow: var(--shade), 0 0 0 1px var(--line) }
+.caption { display: flex; gap: 8px; align-items: baseline; margin-top: 10px }
+.caption::after { content: '↗'; margin-inline-start: auto; color: var(--muted) }
+small { color: var(--muted); font-size: 13px; letter-spacing: 0 }
+[data-mode=mobile] small { display: none }
+a:is(:hover,:focus-visible) { color: var(--accent) }
+a:is(:hover,:focus-visible) img { box-shadow: var(--shade), 0 0 0 2px var(--accent) }
+[hidden] { display: none }
+footer { padding-block: 28px 50px; font-size: 13px; color: var(--muted) }
+summary { cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+#empty { padding: 16vh 0; text-align: center; color: var(--muted) }
+@media (prefers-reduced-motion: no-preference) {
+  img, label span { transition: box-shadow .16s, background-color .16s }
+}
+@media (max-width: 780px) {
+  .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-block: 10px }
+  h1 { font-size: 19px; gap: 6px }
+  input[type=search] { width: 100% }
+  label span { padding-inline: 5px }
+  section { padding-block: 18px }
+  h2 { margin-bottom: 10px }
+  [data-mode=mobile] .grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px 12px }
+  [data-mode=mobile] .caption { font-size: 13px; margin-top: 6px }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="controls">
+    <h1>Rieul <output id="count"></output></h1>
+    <input type="search" id="query" aria-label="화면 검색" placeholder="화면 검색" autocomplete="off">
+    <div class="switch" role="group" aria-label="화면 크기">
+      <label><input type="radio" name="mode" value="desktop" checked><span>데스크톱</span></label>
+      <label><input type="radio" name="mode" value="mobile"><span>모바일</span></label>
+    </div>
+    <div class="switch" role="group" aria-label="미리보기 테마">
+      <label><input type="radio" name="theme" value="light" checked><span>라이트</span></label>
+      <label><input type="radio" name="theme" value="dark"><span>다크</span></label>
+    </div>
+  </div>
+</header>
+<main><p id="empty" hidden>일치하는 화면이 없습니다.</p></main>
+<footer>
+  <details><summary>Rieul 라이선스</summary><pre id="notice"></pre></details>
+</footer>
+<script id="dataset" type="application/json">/* SAMPLE_DATA */</script>
+<script>
+const {screens, images, notice} = JSON.parse(document.querySelector('#dataset').textContent)
+document.querySelector('#notice').textContent = notice
+const labels = {
+  studio:'3분할 작업창', floating:'플로팅 창', split:'두 기기 나란히 보기', files:'파일 탐색기',
+  empty:'첫 기기 등록', machine:'기기 설정', pair:'기기 페어링', native:'데몬 창', expired:'페어링 만료',
+  offline:'연결 복구', missing:'삭제된 기기', legacy:'지원 종료된 에이전트',
+  daemon:'데몬 정보', appearance:'이름과 아이콘', updates:'업데이트', 'old-version':'이전 버전',
+  cluster:'클러스터 구성', join:'클러스터 참여', clients:'승인된 클라이언트', client:'접근 권한', rpc:'RPC 지원 범위',
+  displays:'모니터 선택', screen:'화면 제어', quality:'화질과 전송 설정',
+  trash:'휴지통', rename:'파일 이름 변경', image:'이미지 보기', markdown:'마크다운 미리보기',
+  editor:'미저장 초안', pdf:'PDF 미리보기', hex:'16진수 보기', large:'큰 파일 열기',
+  apps:'앱 목록', 'add-app':'앱 등록', execute:'실행 미리보기', terminal:'터미널 세션',
+  processes:'프로세스 목록', process:'프로세스 상세', windows:'창 목록', window:'창 정보',
+}
+const groups = {Workspace:'작업창', Machines:'기기와 연결', Daemon:'데몬과 클러스터', Screen:'화면 공유',
+  Files:'파일과 뷰어', Applications:'앱과 실행', Sessions:'세션', Management:'시스템 관리'}
+const make = (parent,tag,copy='') => {
+  const el = document.createElement(tag)
+  el.textContent = copy
+  parent.append(el)
+  return el
+}
+const main = document.querySelector('main'), query = document.querySelector('#query')
+const sections = new Map(), cards = []
+const priority = {studio:3, floating:2, split:1, files:1}
+const groupOrder = Object.keys(groups)
+const terms = {
+  studio: '도킹 탭 분할 편집기 터미널 dock layout',
+  floating: '도킹 탭 창 이동 분리 합치기 dock layout',
+  split: '도킹 탭 분할 기기 dock layout',
+}
+const entries = screens.map(([id, title, group, detail]) =>
+  [id, title, id === 'files' ? 'Files' : group, detail])
+entries.sort(([a,,ga],[b,,gb]) =>
+  groupOrder.indexOf(ga) - groupOrder.indexOf(gb) || (priority[b] ?? 0) - (priority[a] ?? 0))
+for (const entry of entries) {
+  const [id,title,group] = entry
+  const name = labels[id] ?? title
+  if (!sections.has(group)) {
+    const section = make(main,'section')
+    make(section,'h2',groups[group] ?? group)
+    const grid = make(section,'div')
+    grid.className = 'grid'
+    sections.set(group,grid)
+  }
+  const link = make(sections.get(group),'a')
+  link.href = './rieul.html#/' + id
+  link.target = '_blank'
+  link.rel = 'noopener'
+  link.setAttribute('aria-label', name + ' ' + title + ' 예제 열기 (새 탭)')
+  const img = make(link,'img')
+  img.loading = 'lazy'
+  img.alt = ''
+  const caption = make(link,'span')
+  caption.className = 'caption'
+  make(caption,'strong',name)
+  make(caption,'small',title).lang = 'en'
+  const words = [name,groups[group],terms[id],...entry].join(' ').toLowerCase()
+  cards.push({link,id,img,words})
+}
+const data = document.documentElement.dataset
+function render() {
+  data.mode = document.querySelector('[name=mode]:checked').value
+  data.theme = document.querySelector('[name=theme]:checked').value
+  const key = data.mode + '-' + data.theme
+  let count = 0
+  for (const {link,id,img,words} of cards) {
+    link.hidden = !words.includes(query.value.trim().toLowerCase())
+    if (link.hidden) continue
+    ++count
+    if (img.dataset.key !== key) {
+      img.width = data.mode === 'desktop' ? 1280 : 390
+      img.height = data.mode === 'desktop' ? 820 : 844
+      img.src = 'data:image/jpeg;base64,' + images[id][key]
+      img.dataset.key = key
+    }
+  }
+  for (const grid of sections.values()) grid.parentElement.hidden = !grid.querySelector('a:not([hidden])')
+  document.querySelector('#count').textContent = count + '개 화면'
+  document.querySelector('#empty').hidden = count > 0
+}
+query.addEventListener('input',render)
+for (const input of document.querySelectorAll('input[type=radio]')) input.addEventListener('change',render)
+if (matchMedia('(prefers-color-scheme: dark)').matches) document.querySelector('[value=dark]').checked = true
+render()
+</script>
+</body>
+</html>

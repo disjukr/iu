@@ -44,9 +44,12 @@ Production builds use the packaged library.
 | `pnpm test:package` | Build and test the library without a browser |
 | `pnpm preview` | Preview the built documentation site |
 | `pnpm review` | Build offline HTML for the catalog and Rieul in `dist/review/` |
+| `pnpm review:screens` | Also capture a searchable local gallery using Chromium |
 
 Open `dist/review/rieul.html` directly to try the workspace offline.
 Keep it next to `iu.html` for the embedded example and screen links in the catalog.
+The optional `rieul-screens.html` contains 40 desktop and phone previews in
+both color schemes. Open a preview to launch the corresponding workspace.
 
 Install Chromium before running browser tests:
 
