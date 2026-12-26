@@ -7,6 +7,7 @@ export const ease = 'cubic-bezier(.2, 0, 0, 1)';
 export const quick = `140ms ${ease}`;
 export const standard = `200ms ${ease}`;
 export const feedback = `background-color ${quick}, border-color ${quick}, color ${quick}, box-shadow ${quick}`;
+export const spin = keyframes({ to: { transform: 'rotate(360deg)' } });
 
 export const fade = style({
   '@media': { [allowed]: { transition: `opacity ${quick}`, '@starting-style': { opacity: 0 } } },

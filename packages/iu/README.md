@@ -139,7 +139,7 @@ refs follow the anchor element. Without `href`, props and refs follow the button
 ```
 
 ```tsx
-<Button variant="primary" onClick={save}>Save</Button>
+<Button variant="primary" loading={saving()} onClick={save}>Save</Button>
 <Button padding="fit">Cancel</Button>
 <Button padding="custom" style={{ padding: '1em 2em' }}>Custom padding</Button>
 <Button variant="warning">Proceed with caution</Button>
@@ -157,6 +157,9 @@ refs follow the anchor element. Without `href`, props and refs follow the button
 - `custom` leaves minimum height and padding to your `class` or `style`.
 - Native button attributes, events, `ref`, `class`, and `style` are forwarded.
 - Defaults to `type="button"`. Set `type="submit"` for form submission.
+- On a native button, `loading` disables activation and sets `aria-busy`.
+  The label keeps its accessible name and dimensions under the spinner.
+  Give icon-only actions an accessible name such as `aria-label="Close"`.
 
 Use inside `root` and import `iu/styles.css` once.
 

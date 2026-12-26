@@ -39,6 +39,14 @@ test('Button renders on the server with native attributes and escaped children',
   assert.doesNotMatch(html, /\s(?:variant|padding|color)=/);
 });
 
+test('a loading Button keeps the label and exposes native busy and disabled states', () => {
+  const html = renderToString(() => createComponent(Button, { loading: true, children: 'Save changes' }));
+  assert.match(html, /<button[^>]* disabled/);
+  assert.match(html, /aria-busy="true"/);
+  assert.match(html, /Save changes/);
+  assert.doesNotMatch(html, / loading[ =>]/);
+});
+
 test('ButtonGroup renders labeled native groups without leaking layout props', () => {
   const html = renderToString(() => createComponent(ButtonGroup, {
     'aria-label': 'History', orientation: 'vertical', dir: 'rtl', class: { custom: true },

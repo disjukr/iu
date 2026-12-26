@@ -354,6 +354,30 @@ test('component motion', async (t) => {
       },
     );
 
+    await t.test(
+      'loading keeps button dimensions and name, and a live preference change stops the spinner',
+      async () => {
+        await page.goto(server.resolvedUrls.local[0] + '#/components/button');
+        const save = page.getByRole('button', { name: 'Save changes', exact: true });
+        const size = () => save.evaluate((el) => [el.offsetWidth, el.offsetHeight]);
+        const animation = () => save.evaluate((el) => getComputedStyle(el, '::after').animationName);
+        const before = await size();
+        await save.click();
+        await expect(save).toBeDisabled();
+        await expect(save).toHaveAttribute('aria-busy', 'true');
+        await expect(save).toHaveAccessibleName('Save changes');
+        assert.deepEqual(await size(), before);
+        assert.notEqual(await animation(), 'none');
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await expect.poll(animation).toBe('none');
+        await expect(save).toBeEnabled();
+        await expect(save).not.toHaveAttribute('aria-busy');
+        assert.deepEqual(await size(), before);
+        await page.getByRole('button', { name: 'Dismiss confirmation' }).click();
+        await expect(page.getByText('Saved', { exact: true })).toHaveCount(0);
+      },
+    );
+
     await t.test('reduced motion skips transitions and looping indicators', async () => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       for (const [slug, trigger] of [

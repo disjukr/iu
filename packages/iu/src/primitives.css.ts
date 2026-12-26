@@ -1,10 +1,10 @@
 import { rtlStyle } from './direction.js';
-import { createGlobalVar, style, globalStyle, keyframes } from '@vanilla-extract/css';
+import { createGlobalVar, style, globalStyle } from '@vanilla-extract/css';
 import { vars, focusRing } from './root.css.js';
 import { colors } from './tokens.js';
 import { alpha } from './color.js';
 import { input, paddings } from './input.css.js';
-import { allowed, fade, feedback, quick, standard } from './motion.css.js';
+import { allowed, fade, feedback, quick, spin, standard } from './motion.css.js';
 const { text, surface, focus } = vars.color;
 export const line = `1px solid color-mix(in srgb, ${text} 24%, transparent)`;
 export const tint = `color-mix(in srgb, ${focus} 12%, transparent)`;
@@ -379,7 +379,6 @@ export const bar = style({
     },
   },
 });
-const rotate = keyframes({ to: { transform: 'rotate(360deg)' } });
 export const spinner = style({
   display: 'inline-block',
   width: '1.2em',
@@ -387,8 +386,7 @@ export const spinner = style({
   border: `.15em solid ${tint}`,
   borderTopColor: focus,
   borderRadius: '50%',
-  animation: `${rotate} .8s linear infinite`,
-  '@media': { '(prefers-reduced-motion: reduce)': { animation: 'none' } },
+  '@media': { [allowed]: { animation: `${spin} .8s linear infinite` } },
 });
 export const cover = style({
   position: 'absolute',

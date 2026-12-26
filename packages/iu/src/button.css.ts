@@ -3,7 +3,7 @@ import { createVar, style, styleVariants } from '@vanilla-extract/css';
 import { focusRing, vars } from './root.css.js';
 import { colors } from './tokens.js';
 import { alpha } from './color.js';
-import { allowed, quick } from './motion.css.js';
+import { allowed, quick, spin } from './motion.css.js';
 
 export const buttonRules = {
   appearance: 'none',
@@ -33,6 +33,37 @@ export const buttonRules = {
 } satisfies StyleRule;
 
 export const button = style([focusRing, buttonRules]);
+
+export const loading = style({
+  position: 'relative',
+  selectors: {
+    '&:disabled': { opacity: 1, cursor: 'progress' },
+    '&::after': {
+      content: '""',
+      position: 'absolute',
+      inset: 0,
+      margin: 'auto',
+      inlineSize: '1em',
+      blockSize: '1em',
+      border: '.125em solid color-mix(in srgb, currentColor 24%, transparent)',
+      borderTopColor: 'currentColor',
+      borderRadius: '50%',
+    },
+  },
+  '@media': {
+    [allowed]: { selectors: { '&::after': { animation: `${spin} .8s linear infinite` } } },
+  },
+});
+
+// The original label determines the button's size and accessible name while busy.
+export const loadingLabel = style({
+  display: 'inline-flex',
+  alignItems: 'inherit',
+  justifyContent: 'inherit',
+  gap: 'inherit',
+  selectors: { [`${loading} > &`]: { opacity: 0 } },
+  '@media': { [allowed]: { transition: `opacity ${quick}` } },
+});
 
 export const secondaryRules = {
   color: vars.color.text,
