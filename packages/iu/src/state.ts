@@ -1,4 +1,4 @@
-import { createSignal, onSettled } from 'solid-js';
+import { createSignal, onSettled, untrack } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 /** Inherit the surrounding density when omitted. */
 export type Density = 'normal' | 'compact';
@@ -31,8 +31,9 @@ export type Action = {
   danger?: boolean;
 };
 export function state<T>(p: ValueProps<T>, initial: T) {
-  const start = p.defaultValue === undefined ? initial : p.defaultValue;
-  const [local, set] = createSignal<T>(() => start);
+  // Defaults seed uncontrolled state once, even when supplied by a reactive spread.
+  const start = untrack(() => p.defaultValue);
+  const [local, set] = createSignal<T>(() => start === undefined ? initial : start);
   const value = () => (p.value === undefined ? local() : p.value);
   function change(next: T) {
     if (p.disabled || Object.is(next, value())) return;
@@ -47,7 +48,9 @@ export function disclosure(p: OpenProps) {
       get value() {
         return p.open;
       },
-      defaultValue: p.defaultOpen,
+      get defaultValue() {
+        return p.defaultOpen;
+      },
       get disabled() {
         return p.disabled;
       },

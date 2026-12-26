@@ -139,15 +139,19 @@ export const session = (id: string, shell: string, owner = clients[0].name as st
   history: ['pwd', 'ls'],
 });
 export function machine(id: string, name: string, device: Device, os: string, status: Connection,
-  url = 'https://' + id + '.example.invalid:9012') {
+  options: { url?: string; version?: string; draft?: boolean } = {}) {
+  const url = options.url ?? 'https://' + id + '.example.invalid:9012';
   const shell = os.startsWith('Windows') ? 'PowerShell' : os.startsWith('macOS') ? 'zsh' : 'bash';
   const files = makeFiles();
   // Views of the same document share edits. A second machine has its own files.
   const drafts = new Map(files.filter((file) => file.text !== undefined)
-    .map((file) => [file.id, cell<string | undefined>(undefined)] as const));
+    .map((file) => {
+      const initial = options.draft && file.id === 'list' ? file.text + '\nLeave 12 mm on the long edge.\n' : undefined;
+      return [file.id, cell<string | undefined>(initial)] as const;
+    }));
   return {
     id, os, shell, profile: cell({ name, url, device, shared: name, photo: '' }),
-    status: cell(status), version: cell('0.6.20'), files: cell(files), drafts, apps: cell(makeApps()),
+    status: cell(status), version: cell(options.version ?? '0.6.20'), files: cell(files), drafts, apps: cell(makeApps()),
     clients: cell<readonly typeof clients[number][]>([...clients]),
     sessions: cell([session('s1', shell), session('s2', shell, clients[1].name)]),
     stopped: cell<number[]>([]),

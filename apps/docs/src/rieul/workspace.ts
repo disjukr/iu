@@ -46,15 +46,11 @@ function initial(screen: Screen): [Tool, Place] {
 
 export function workspace(screen: Screen) {
   const studio = machine('studio', 'Studio Mac', 'desktop', 'macOS 15.5',
-    ['pair', 'expired'].includes(screen) ? 'unpaired' : screen === 'missing' ? 'removed' : 'online');
+    ['pair', 'expired'].includes(screen) ? 'unpaired' : screen === 'missing' ? 'removed' : 'online',
+    { draft: screen === 'editor' || screen === 'studio', version: screen === 'old-version' ? '0.4.2' : undefined });
   const build = machine('build', 'Build PC', 'laptop', 'Windows 11', 'online');
   const nas = machine('archive', 'Archive', 'server', 'Linux 6.12', 'offline');
   const seed = screen === 'offline' ? nas : studio;
-  if (screen === 'editor' || screen === 'studio') {
-    const file = untrack(() => studio.files.value.find((f) => f.id === 'list')!);
-    studio.drafts.get(file.id)!.value = file.text + '\nLeave 12 mm on the long edge.\n';
-  }
-  if (screen === 'old-version') studio.version.value = '0.4.2';
   const machines = cell(screen === 'empty' ? [] : screen === 'missing' ? [build, nas] : [studio, build, nas]);
   const expanded = cell<string[]>([seed.id]);
   const cluster = cell<Cluster | null>(screen === 'join' || screen === 'empty' ? null : {
@@ -235,7 +231,7 @@ export function workspace(screen: Screen) {
     notify('Machine removed');
   }
   function add(name: string, url: string) {
-    const host = machine('local-' + (++counter), name, 'desktop', 'Linux 6.12', 'unpaired', url);
+    const host = machine('local-' + (++counter), name, 'desktop', 'Linux 6.12', 'unpaired', { url });
     machines.value = [...machines.value, host];
     open(host, 'daemon', { fresh: true });
     dialog.value = { type: 'pair', host };

@@ -35,8 +35,10 @@ export function Floating(p: FloatingProps) {
   const Surface = dynamic(() => (p.inline ? 'span' : 'div'));
   const present = presence(() => p.open, panel);
   createEffect(
-    () => ({ node: panel(), anchor: p.anchor, show: p.open, placement: p.placement, point: p.point }),
-    ({ node, anchor, show, placement, point }) => {
+    () => ({
+      node: panel(), anchor: p.anchor, show: p.open, placement: p.placement, point: p.point, focus: p.focus,
+    }),
+    ({ node, anchor, show, placement, point, focus }) => {
       if (!node || !anchor || !show) return;
       const doc = node.ownerDocument;
       let live = true;
@@ -95,15 +97,15 @@ export function Floating(p: FloatingProps) {
       doc.addEventListener('pointerdown', outside, true);
       doc.addEventListener('focusin', outside, true);
       doc.addEventListener('keydown', key, true);
-      if (p.focus) {
+      if (focus) {
         const initial =
-          typeof p.focus === 'function'
-            ? p.focus()
-            : p.focus === 'last'
+          typeof focus === 'function'
+            ? focus()
+            : focus === 'last'
               ? Array.from(node.querySelectorAll<HTMLElement>(focusable)).at(-1)
               : node.querySelector<HTMLElement>(focusable);
         (initial ?? node).focus({ preventScroll: true });
-        if (p.focus === 'last') initial?.scrollIntoView({ block: 'nearest' });
+        if (focus === 'last') initial?.scrollIntoView({ block: 'nearest' });
       }
       return () => {
         live = false;

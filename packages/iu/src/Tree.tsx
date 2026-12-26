@@ -50,7 +50,9 @@ export function TreeView(p: TreeViewProps) {
       get value() {
         return p.expanded;
       },
-      defaultValue: p.defaultExpanded,
+      get defaultValue() {
+        return p.defaultExpanded;
+      },
       onValueChange: (k) => p.onExpandedChange?.(k),
     },
     [],
@@ -226,7 +228,9 @@ export function TreeSelect(p: TreeSelectProps) {
       get value() {
         return p.expanded;
       },
-      defaultValue: p.defaultExpanded,
+      get defaultValue() {
+        return p.defaultExpanded;
+      },
       onValueChange: (keys) => p.onExpandedChange?.(keys),
     },
     [],
