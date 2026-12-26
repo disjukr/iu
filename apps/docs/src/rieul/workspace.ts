@@ -41,6 +41,7 @@ function initial(screen: Screen): [Tool, Place] {
     case 'files':
     case 'split':
     case 'floating':
+    case 'detached':
       return ['files', { key: 'prints' }];
     case 'displays':
     case 'screen':
@@ -167,14 +168,13 @@ export function workspace(screen: Screen) {
   }
   const [tool, place] = initial(screen);
   const first = sheet(seed, tool, place);
-  let docs = [first];
-  if (!['empty', 'missing', 'legacy', 'offline', 'expired', 'pair', 'native'].includes(screen)) {
+  const docs = screen === 'empty' || screen === 'workbench' ? [] : [first];
+  if (docs.length && !['missing', 'legacy', 'offline', 'expired', 'pair', 'native'].includes(screen)) {
     if (tool !== 'daemon') docs.unshift(sheet(seed, 'daemon'));
     if (tool !== 'files') docs.push(sheet(seed, 'files', { key: 'prints' }));
     if (tool !== 'terminal' && screen !== 'split' && screen !== 'studio')
       docs.push(sheet(seed, 'terminal', { key: 's1' }));
   }
-  if (screen === 'empty') docs = [];
   let layout = createDockState(
     docs.map((doc) => doc.id),
     first.id,
@@ -192,6 +192,13 @@ export function workspace(screen: Screen) {
       layout = updateDock(layout, { type: 'open', tab: bottom.id, edge: 'bottom' });
     }
     layout = updateDock(layout, { type: 'select', tab: first.id });
+  }
+  if (screen === 'detached') {
+    layout = updateDock(layout, {
+      type: 'floatPane',
+      pane: layout.focused,
+      bounds: { x: 18, y: 16, width: 64, height: 68 },
+    });
   }
   if (screen === 'floating') {
     const viewer = sheet(studio, 'files', { key: 'train', page: 'image' });
@@ -272,6 +279,7 @@ export function workspace(screen: Screen) {
   function focusWorkspace() {
     const next =
       document.querySelector<HTMLElement>('[data-pane][data-focused] [role=tab][aria-selected=true]') ??
+      document.querySelector<HTMLElement>('.r-shell:not([data-rail]) .r-mobile-top button') ??
       document.querySelector<HTMLElement>('.r-machines button:enabled') ??
       document.querySelector<HTMLElement>('.r-rail-title button:enabled');
     next?.focus({ preventScroll: true });
@@ -290,9 +298,7 @@ export function workspace(screen: Screen) {
       }
     }
     dock.value = sheets.reduce((v, t) => updateDock(v, { type: 'close', tab: t.id }), dock.value);
-    const remaining = tabs.value.filter((t) => !removed.has(t));
-    tabs.value = remaining;
-    if (!remaining.length) showRail.value = true;
+    tabs.value = tabs.value.filter((t) => !removed.has(t));
     closing.value = undefined;
     onSettled(() => {
       // The native dialog keeps everything outside it inert until close.
@@ -327,7 +333,9 @@ export function workspace(screen: Screen) {
   }
   function remove(host: Machine) {
     host.status.value = 'removed';
-    machines.value = machines.value.filter((m) => m !== host);
+    const remaining = machines.value.filter((m) => m !== host);
+    machines.value = remaining;
+    if (!remaining.length) showRail.value = true;
     close(tabs.value.filter((t) => t.host === host));
     const group = cluster.value;
     if (group?.members.includes(host.id)) {

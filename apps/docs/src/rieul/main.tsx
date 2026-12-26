@@ -12,6 +12,7 @@ import { IconButton, MachineImage, More, Row } from './ui';
 import { Rail, toolMenu } from './Rail';
 import { MachineDialogs } from './Machines';
 import { ToolPanel } from './ToolPanel';
+import { WorkbenchWallpaper } from './wallpaper';
 import notice from './rieul.LICENSE.txt?raw';
 
 function Picker(p: { close: () => void; choose: (screen: Screen) => void }) {
@@ -174,6 +175,10 @@ function Example(p: { screen: Screen; dark: boolean; toggle: () => void; restart
   const [picker, show] = createSignal(false);
   const small = window.matchMedia('(max-width: 680px)');
   const [mobile, adapt] = createSignal(small.matches);
+  const opening = createMemo(() => {
+    const { root } = ws.dock.value;
+    return 'tabs' in root && !root.tabs.length && !(mobile() && ws.showRail.value);
+  });
   const resize = () => {
     adapt(small.matches);
     if (small.matches) ws.compactRail.value = false;
@@ -201,7 +206,9 @@ function Example(p: { screen: Screen; dark: boolean; toggle: () => void; restart
       class="r-shell"
       data-mini={ws.compactRail.value || undefined}
       data-rail={ws.showRail.value || undefined}
+      data-opening={opening() || undefined}
     >
+      <div class="r-glass" aria-hidden="true" />
       <Rail ws={ws} mobile={mobile()} dark={p.dark} toggle={p.toggle} examples={() => show(true)} />
       <main class="r-stage">
         {mobile() && (
@@ -213,8 +220,8 @@ function Example(p: { screen: Screen; dark: boolean; toggle: () => void; restart
                 ws.showRail.value = true;
               }}
             />
-            <strong class="r-cut">{ws.current().profile.value.name}</strong>
-            <ConnectionStatusMobile ws={ws} />
+            <strong class="r-cut">{ws.active()?.host.profile.value.name ?? 'Rieul'}</strong>
+            {ws.active() && <ConnectionStatusMobile ws={ws} />}
             <div class="r-space" />
             <IconButton label="Browse examples" icon="examples" onClick={() => show(true)} />
           </div>
@@ -257,6 +264,7 @@ function App() {
   onCleanup(() => window.removeEventListener('hashchange', load));
   return (
     <div class={[root, 'rieul']} data-theme={dark() ? 'dark' : 'light'} data-density="compact">
+      <WorkbenchWallpaper />
       <Show when={route()} keyed>
         {({ screen }) => (
           <Example screen={screen} dark={dark()} toggle={() => theme(!dark())} restart={restart} />

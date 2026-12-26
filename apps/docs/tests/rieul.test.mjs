@@ -360,11 +360,59 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       },
     );
 
+    await t.test('the glass has a rounded opening over one fixed wallpaper', async () => {
+      await screen('workbench');
+      const glass = page.locator('.r-glass');
+      const scene = page.locator('.r-wallpaper');
+      const canvas = scene.locator('canvas');
+      // A WebGL-disabled browser uses the CSS wallpaper under the same glass.
+      if (await canvas.evaluate((node) => !!node.getContext('webgl'))) {
+        await expect(canvas).toHaveAttribute('data-rendered', 'true');
+      }
+      await expect(scene).toHaveCSS('pointer-events', 'none');
+      await expect(glass).toHaveCSS('pointer-events', 'none');
+      await expect(glass).toHaveCSS('backdrop-filter', /blur\(8px\)/);
+      await expect(glass).toHaveCSS('clip-path', /shape\(evenodd/);
+      await expect(dock.locator('[data-pane]')).toHaveCount(0);
+      const viewport = await scene.boundingBox();
+      const stage = page.locator('.r-stage');
+      await expect(stage).toHaveCSS('border-radius', '14px');
+      const frame = await stage.boundingBox();
+      assert.equal(frame.y, 6);
+      assert.equal(Math.round(viewport.width - frame.x - frame.width), 6);
+      assert.equal(viewport.height - frame.y - frame.height, 6);
+      // A transparent stage alone still exposes the sidebar material. Compare
+      // composited pixels with the same scene rendered without the glass.
+      const bare = async (dx, dy) => {
+        const bounds = await stage.boundingBox();
+        const clip = { x: Math.floor(bounds.x) + dx, y: bounds.y + dy, width: 2, height: 2 };
+        const normal = await page.screenshot({ clip });
+        const wallpaper = await page.screenshot({ clip, style: '.r-glass { visibility: hidden }' });
+        return normal.equals(wallpaper);
+      };
+      assert.equal(await bare(-5, 16), false, 'sidebar');
+      assert.equal(await bare(2, 2), false, 'rounded corner');
+      assert.equal(await bare(25, -4), false, 'frame');
+      assert.equal(await bare(25, 25), true, 'inside the opening');
+      await button('Collapse sidebar').click();
+      assert.equal(await bare(-5, 16), false, 'collapsed sidebar');
+      assert.equal(await bare(25, 25), true, 'expanded opening');
+      assert.deepEqual(await scene.boundingBox(), viewport);
+      await screen('detached');
+      await expect(button('Move floating pane 1')).toBeVisible();
+      assert.equal(await bare(25, 25), true, 'behind the floating group');
+      await button('Pane 1 actions').click();
+      await menu('Dock pane').click();
+      await expect(glass).toHaveCSS('clip-path', 'none');
+      await expect(tab('Field notes')).toBeFocused();
+    });
+
     await t.test('the wallpaper shows through empty and floating-only workspaces', async () => {
       const stage = page.locator('.r-stage');
       const windows = dock.locator('[data-pane][data-floating]');
       const wallpaper = async () => {
         await expect(dock.locator('[data-pane]:not([data-floating])')).toHaveCount(0);
+        await expect(page.locator('.r-glass')).toHaveCSS('clip-path', /shape\(evenodd/);
         await expect(stage).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
         await expect(stage).toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
         await expect(stage).toHaveCSS('box-shadow', 'none');
@@ -783,7 +831,15 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
         await button('Pane 1 actions').click();
         await menu('Close pane').click();
         await button('Detach').click();
+        await expect(button('Machines')).toBeFocused();
+        await expect(page.locator('.r-glass')).toHaveCSS('clip-path', /shape\(evenodd/);
+        await expect(dock).toBeVisible();
+        await button('Machines').click();
+        await expect(page.locator('.r-glass')).toHaveCSS('clip-path', 'none');
         await expect(button('Studio Mac')).toBeVisible();
+        await button('Back to workspace').click();
+        await expect(dock).toBeVisible();
+        await button('Machines').click();
         await button('Files').click();
         await expect(tab('Field notes')).toBeVisible();
         await page.setViewportSize({ width: 1280, height: 820 });

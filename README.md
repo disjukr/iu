@@ -12,7 +12,7 @@ includes examples and review scenarios for the 137 components in that study. The
 [review checklist](research/ui-references/changes.md) links each revised example
 to its source and describes what to try. These resources are in Korean.
 
-The [Rieul study](research/rieul/README.md) maps eight tools and 40 starting
+The [Rieul study](research/rieul/README.md) maps eight tools and 42 starting
 states to [an interactive example](apps/docs/src/rieul). Open **Rieul workspace**
 in the docs or visit `/rieul.html#/studio` on the docs server. Try moving a
 tab or a whole pane, floating it, and docking it again. The example uses local
@@ -48,7 +48,7 @@ Production builds use the packaged library.
 
 Open `dist/review/rieul.html` directly to try the workspace offline.
 Keep it next to `iu.html` for the embedded example and screen links in the catalog.
-The optional `rieul-screens.html` contains 40 desktop and phone previews in
+The optional `rieul-screens.html` contains 42 desktop and phone previews in
 both color schemes. Open a preview to launch the corresponding workspace.
 
 Install Chromium before running browser tests:

@@ -5,6 +5,8 @@ export const screens = [
   ['split', 'Two machines', 'Workspace', 'Files beside a live session on another machine'],
   ['studio', 'Print workspace', 'Workspace', 'Nested panes with a picture, a draft and a terminal'],
   ['floating', 'Floating window', 'Workspace', 'Detach, resize and dock a pane above the file browser'],
+  ['detached', 'Detached workspace', 'Workspace', 'One floating group of tabs over the wallpaper'],
+  ['workbench', 'Empty workbench', 'Workspace', 'No open tabs. Choose a tool in the sidebar'],
   ['empty', 'First machine', 'Machines', 'Register a name and address'],
   ['machine', 'Machine settings', 'Machines', 'Change the local label and address or remove a machine'],
   ['pair', 'Pair a machine', 'Machines', 'Match the two numbers, then enter the six digits'],

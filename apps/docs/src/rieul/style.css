@@ -1,6 +1,7 @@
 @import './files.css';
 @import './tools.css';
 @import './system.css';
+@import './backdrop.css';
 
 html, body, #app { height: 100%; margin: 0; overflow: hidden; }
 body { background: #c2d6e2; }
@@ -28,22 +29,6 @@ body { background: #c2d6e2; }
   background: light-dark(#bccfdf, #182031);
   -webkit-font-smoothing: antialiased;
 }
-.rieul::before, .rieul::after {
-  position: absolute; inset: 0; z-index: -1; content: ''; pointer-events: none;
-}
-.rieul::before {
-  background:
-    radial-gradient(ellipse 70% 72% at 9% 108%, #23659a 0, transparent 73%),
-    radial-gradient(ellipse 55% 68% at 4% 66%, #7fcbd2 0, transparent 68%),
-    radial-gradient(ellipse 40% 90% at 74% -12%, #f6dbb7 5%, transparent 78%),
-    linear-gradient(145deg, #8cb7ea 0%, #d8dff6 36%, #a9bdcd 60%, #c3b3e7);
-}
-.rieul::after {
-  background: linear-gradient(128deg, transparent 24%, #ffffff5c 32%, transparent 40%),
-    linear-gradient(11deg, #e0f2f670 0%, transparent 28%);
-}
-.rieul[data-theme=dark]::before { filter: brightness(.4) saturate(1.45); }
-.rieul[data-theme=dark]::after { opacity: .18; }
 :where(.rieul) :where(button, a, input, select, textarea):focus-visible {
   outline: 2px solid var(--accent); outline-offset: -2px;
 }
@@ -60,11 +45,14 @@ body { background: #c2d6e2; }
 .r-shell {
   height: 100%;
   display: grid;
-  grid-template-columns: clamp(202px, 18vw, 240px) minmax(0,1fr);
+  --r-rail-width: clamp(202px, 18vw, 240px);
+  --r-edge: 6px;
+  --r-radius: 14px;
+  grid-template-columns: var(--r-rail-width) minmax(0,1fr);
   grid-template-rows: minmax(0,1fr);
-  padding: 9px 9px 9px 0;
+  padding: var(--r-edge) var(--r-edge) var(--r-edge) 0;
 }
-.r-shell[data-mini] { grid-template-columns: 62px minmax(0,1fr); }
+.r-shell[data-mini] { --r-rail-width: 62px; }
 .r-logo { width: 26px; height: 26px; background: currentColor; mask: url('./rieul.svg') center / contain no-repeat; }
 .r-brand, .r-rail-top, .r-rail-title, .r-rail footer, .r-line, .r-mobile-top {
   display: flex; align-items: center; justify-content: space-between; gap: .5em;
@@ -131,9 +119,9 @@ body { background: #c2d6e2; }
 .r-stage {
   display: flex; flex-direction: column; min-height: 0; overflow: hidden;
   /* Reserve the frame so floating windows stay put when the last tiled tab closes. */
-  border: 1px solid transparent; border-radius: 15px;
+  border: 1px solid transparent; border-radius: var(--r-radius);
 }
-.r-stage:has(.r-dock [data-pane]:not([data-floating])) {
+.r-shell:not([data-opening]) .r-stage {
   background: light-dark(#f0f4faaf,#202633bd); border-color: var(--line);
   box-shadow: var(--soft), 0 14px 44px #12264026, 0 4px 12px #23344912;
   -webkit-backdrop-filter: blur(29px) saturate(142%);
@@ -244,7 +232,7 @@ body { background: #c2d6e2; }
   .r-toggle:hover, .r-tool:not([data-active]):hover, .r-row:enabled:hover { background: var(--hover); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .r-shell { transition: grid-template-columns .2s cubic-bezier(.2,0,0,1); }
+  .r-shell { transition: --r-rail-width .2s cubic-bezier(.2,0,0,1); }
   .r-stage { transition: background-color .18s, border-color .18s, box-shadow .18s, backdrop-filter .18s; }
   .r-machine, .r-toggle, .r-tool, .r-row { transition: background-color .15s, box-shadow .15s, border-color .15s; }
   .r-toggle > svg { transition: rotate .19s; }
@@ -254,11 +242,15 @@ body { background: #c2d6e2; }
 }
 @keyframes r-enter { from { opacity: 0; transform: translateY(3px); } }
 @media (max-width: 680px) {
-  .r-shell, .r-shell[data-mini] { grid-template-columns: 100%; padding: 0; }
+  .r-shell {
+    --r-edge: 10px;
+    --r-header: calc(var(--iu-normal-height) + env(safe-area-inset-top));
+    grid-template-columns: 100%; padding: 0;
+  }
   .r-stage { border-radius: 0; border: 0; }
   .r-shell:not([data-rail]) .r-rail, .r-shell[data-rail] .r-stage { display: none; }
   .r-mobile-top {
-    min-height: calc(var(--iu-normal-height) + env(safe-area-inset-top));
+    min-height: var(--r-header);
     padding: env(safe-area-inset-top) 10px 0; box-shadow: inset 0 -1px var(--rule);
   }
   .r-mobile-state { font-size: 12px; color: var(--muted); }

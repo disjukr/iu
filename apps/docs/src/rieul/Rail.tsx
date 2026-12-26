@@ -151,7 +151,7 @@ export function Rail(p: Chrome) {
           </div>
         )}
         {p.mobile ? (
-          ws.tabs.value.length > 0 && (
+          ws.machines.value.length > 0 && (
             <IconButton
               icon="close"
               label="Back to workspace"

@@ -14,6 +14,10 @@ picker in `rieul.html` read the same [screen list](src/rieul/screens.ts).
 Each entry builds an in-memory [workspace](src/rieul/workspace.ts). Use
 `rieul.html#/studio` for splits and `rieul.html#/floating` for window placement.
 
+In `rieul.html#/workbench` the glass opens over the wallpaper. In
+`rieul.html#/detached` only a floating group remains. Drop its six-dot handle
+on the wallpaper or select **Dock pane** to fill the workspace again.
+
 Run `pnpm review` at the workspace root to build both offline pages. Open
 `dist/review/iu.html#/rieul` with `rieul.html` in the same folder. The workspace
 page also works independently. It embeds fonts, scenes and the Rieul credit.

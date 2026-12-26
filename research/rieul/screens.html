@@ -108,6 +108,7 @@ const {screens, images, notice} = JSON.parse(document.querySelector('#dataset').
 document.querySelector('#notice').textContent = notice
 const labels = {
   studio:'3분할 작업창', floating:'플로팅 창', split:'두 기기 나란히 보기', files:'파일 탐색기',
+  detached:'분리한 탭 그룹', workbench:'빈 작업창',
   empty:'첫 기기 등록', machine:'기기 설정', pair:'기기 페어링', native:'데몬 창', expired:'페어링 만료',
   offline:'연결 복구', missing:'삭제된 기기', legacy:'지원 종료된 에이전트',
   daemon:'데몬 정보', appearance:'이름과 아이콘', updates:'업데이트', 'old-version':'이전 버전',
@@ -134,6 +135,8 @@ const terms = {
   studio: '도킹 탭 분할 편집기 터미널 dock layout',
   floating: '도킹 탭 창 이동 분리 합치기 dock layout',
   split: '도킹 탭 분할 기기 dock layout',
+  detached: '도킹 탭 분리 떠 있는 창 유리 만화경 배경 floating dock layout',
+  workbench: '워크벤치 배경 유리 배경화면 만화경 빈 탭 wallpaper',
 }
 const entries = screens.map(([id, title, group, detail]) =>
   [id, title, id === 'files' ? 'Files' : group, detail])

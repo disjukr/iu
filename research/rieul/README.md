@@ -11,6 +11,8 @@
 - `rieul.html#/studio`에서 그림, 편집기, 터미널을 나란히 시험한다.
 - `rieul.html#/split`에서는 서로 다른 기기의 탭을 한곳으로 합칠 수 있다.
 - `rieul.html#/floating`에서는 떠 있는 그림을 움직이고 크기를 바꾼 뒤 탭 사이에 다시 넣는다.
+- `rieul.html#/workbench`는 탭이 없는 작업창이다. 사이드바의 유리는 그대로 두고 작업창 안쪽으로 만화경이 선명하게 보인다.
+- `rieul.html#/detached`에서는 모든 탭이 창 하나에 떠 있다. 여섯 점 손잡이를 배경으로 끌거나 **Dock pane**을 고르면 다시 붙는다.
 - `rieul.html#/files`에서 주소 표시줄의 빈 곳을 누르면 현재 경로가 선택된다. 경로를 입력하고 Enter를 누르면 예제의 폴더나 파일이 열린다. Esc를 누르거나 다른 곳을 클릭하면 취소된다. `~/Projects/Field notes`, `../Contact sheets`, `rieul://trash` 등을 시험할 수 있다.
 - 파일 행의 어느 칸에서든 우클릭하면 그 파일의 메뉴가 열린다. 키보드에서는 파일명에 포커스를 두고 Shift+F10을 누른다. 터치 화면에서는 파일을 길게 누른다. 짧게 누르면 선택한 파일의 속성이 보인다. Esc로 닫으면 파일명에 포커스가 돌아온다. 목록 빈 곳에서는 홈·루트·휴지통을 고를 수 있다.
 - 이름 바꾸기나 변경 취소 확인창에서 흐린 배경을 누르면 파일명과 편집 내용은 그대로 남는다.
@@ -29,11 +31,11 @@
 
 ### 화면 색인
 
-[화면 목록](../../apps/docs/src/rieul/screens.ts)의 40개 시작 상태다. 아래 이름을 `rieul.html#/` 뒤에 붙인다. 목록과 상세, 대화상자, 복구 상태도 각각 직접 열 수 있다.
+[화면 목록](../../apps/docs/src/rieul/screens.ts)의 42개 시작 상태다. 아래 이름을 `rieul.html#/` 뒤에 붙인다. 목록과 상세, 대화상자, 복구 상태도 각각 직접 열 수 있다.
 
 | 영역 | 시작 상태 | 구현 |
 | --- | --- | --- |
-| 작업창 | `files`, `split`, `studio`, `floating` | [workspace.ts](../../apps/docs/src/rieul/workspace.ts), [main.tsx](../../apps/docs/src/rieul/main.tsx) |
+| 작업창 | `files`, `split`, `studio`, `floating`, `detached`, `workbench` | [workspace.ts](../../apps/docs/src/rieul/workspace.ts), [main.tsx](../../apps/docs/src/rieul/main.tsx) |
 | 기기·연결 | `empty`, `machine`, `pair`, `native`, `expired`, `offline`, `missing`, `legacy` | [Rail.tsx](../../apps/docs/src/rieul/Rail.tsx), [Machines.tsx](../../apps/docs/src/rieul/Machines.tsx), [ToolPanel.tsx](../../apps/docs/src/rieul/ToolPanel.tsx) |
 | 데몬·관리 | `daemon`, `appearance`, `updates`, `old-version`, `cluster`, `join`, `clients`, `client`, `rpc` | [Daemon.tsx](../../apps/docs/src/rieul/Daemon.tsx), [capabilities.ts](../../apps/docs/src/rieul/capabilities.ts) |
 | 화면 공유 | `displays`, `screen`, `quality` | [Screen.tsx](../../apps/docs/src/rieul/Screen.tsx) |
@@ -57,6 +59,7 @@
 | 페어링 | `machine-panel/machine-modal.tsx`의 두 자리 확인, 여섯 자리 입력, 만료·재시도·건너뛰기 | PinInput, Dialog, Button |
 | 데몬 쪽 창 | `daemon/gui/src/view.rs`와 `controller.rs`의 정보, 요청한 클라이언트 확인, 코드 선택, URL과 QR, 남은 시간 | QRCode, CopyButton, DataList |
 | 작업창 | `view/workbench/pane-layout`의 기기별 탭, 복제·닫기·이동, 가로·세로 분할, 경계 조절, 터미널 분리와 종료 구분 | DockLayout, MenuButton |
+| 배경 | `view/workbench/wallpaper.tsx`의 만화경과 `backdrop.css`의 유리판. 고정 탭이 없으면 떠 있는 창 뒤까지 배경이 드러난다. | [배경 렌더러](../../apps/docs/src/rieul/wallpaper.tsx), [유리 레이어](../../apps/docs/src/rieul/backdrop.css) |
 | 작은 화면 | `view/index.tsx`, `workbench/index.tsx`의 기기 목록과 작업창 왕복, 좁아져도 접근할 수 있는 분할 메뉴 | Button, DockLayout, Dialog |
 | Daemon | `tool/daemon/index.tsx`의 연결 상태, 버전, OS, 인스턴스와 시간, 관리 도구 진입 | Facts, Timer, StatusDot, CopyButton |
 | 외형 | `appearance-editor.tsx`의 공유 이름, 아이콘, 사진, 적용과 취소 | Dialog, TextField, FileUpload |
