@@ -15,6 +15,7 @@ import {
 } from './state.js';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
+import { choiceMotion } from './choiceMotion.js';
 export type Section = Option & { content: JSX.Element };
 export type CollapsibleProps = OpenProps & Box & { label: JSX.Element };
 export function Collapsible(p: CollapsibleProps) {
@@ -110,6 +111,7 @@ export function Tabs(p: TabsProps) {
   return (
     <div class={p.orientation === 'vertical' ? s.row : s.stack}>
       <div
+        ref={choiceMotion(selected)}
         role="tablist"
         aria-label={p.label}
         aria-orientation={p.orientation ?? 'horizontal'}

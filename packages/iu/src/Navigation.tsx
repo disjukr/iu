@@ -1,4 +1,4 @@
-import { For, createSignal, createEffect, createUniqueId } from 'solid-js';
+import { For, createSignal, createEffect, createUniqueId, createMemo } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { Link } from './Content.js';
 import { Button } from './Button.js';
@@ -6,6 +6,7 @@ import { Collapsible } from './Disclosure.js';
 import { state, aria, clamp, disclosure, type Box, type OpenProps, type ValueProps } from './state.js';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
+import { choiceMotion } from './choiceMotion.js';
 export type Destination = {
   label: string;
   href: string;
@@ -138,7 +139,7 @@ export function Pagination(p: PaginationProps) {
   const visible = () =>
     Array.from(new Set([1, page() - 1, page(), page() + 1, total()])).filter((x) => x >= 1 && x <= total());
   return (
-    <nav class={[s.row, s.choices]} aria-label={p.label ?? 'Pagination'}>
+    <nav ref={choiceMotion(page)} class={[s.row, s.choices]} aria-label={p.label ?? 'Pagination'}>
       <Button disabled={p.disabled || page() === 1} onClick={() => set(page() - 1)}>
         Previous
       </Button>
@@ -173,7 +174,12 @@ export type StepperProps = ValueProps<number> & {
 export function Stepper(p: StepperProps) {
   const [v, set] = state(p, 0);
   return (
-    <ol class={[s.row, s.choices]} aria-label={p.label ?? 'Steps'} style={{ 'list-style': 'none' }}>
+    <ol
+      ref={choiceMotion(v)}
+      class={[s.row, s.choices]}
+      aria-label={p.label ?? 'Steps'}
+      style={{ 'list-style': 'none' }}
+    >
       <For each={p.steps}>
         {(label, i) => (
           <li>
@@ -199,8 +205,12 @@ export type CarouselProps = ValueProps<number> & {
 };
 export function Carousel(p: CarouselProps) {
   const [v, set] = state(p, 0),
-    last = () => p.slides.length - 1,
-    index = () => clamp(v(), 0, last());
+    last = () => p.slides.length - 1;
+  const position = createMemo<{ active: number; previous?: number }>((previous) => {
+    const active = clamp(v(), 0, last());
+    return previous?.active === active ? previous : { active, previous: previous?.active };
+  });
+  const index = () => position().active;
   const [backward, setBackward] = createSignal(false);
   function go(step: number) {
     setBackward(step < 0);
@@ -208,7 +218,10 @@ export function Carousel(p: CarouselProps) {
   }
   return (
     <section class={s.stack} aria-label={p.label} aria-roledescription="carousel">
-      <div class={motion.deck} data-backward={aria(backward())}>
+      <div
+        class={motion.deck}
+        data-backward={aria(p.loop ? backward() : index() < (position().previous ?? 0))}
+      >
         <For each={p.slides}>
           {(slide, i) => (
             <div
@@ -216,6 +229,7 @@ export function Carousel(p: CarouselProps) {
               aria-roledescription="slide"
               aria-label={`${i() + 1} of ${p.slides.length}`}
               class={motion.slide}
+              data-leaving={i() === position().previous ? '' : undefined}
               hidden={i() !== index()}
               inert={i() !== index()}
             >

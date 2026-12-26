@@ -17,6 +17,7 @@ import {
 } from './state.js';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
+import { choiceMotion } from './choiceMotion.js';
 
 export type ToggleButtonProps = Omit<NativeButtonProps, 'onClick' | 'aria-pressed'> & {
   pressed?: boolean;
@@ -57,6 +58,7 @@ export function ToggleGroup(p: ToggleGroupProps) {
     <div
       role="group"
       aria-label={p.label}
+      ref={choiceMotion(v)}
       class={[s.row, !p.multiple && s.choices]}
       onKeyDown={(e) => move(e, e.currentTarget, 'button')}
     >
@@ -86,6 +88,7 @@ export function SegmentedControl(p: SegmentedControlProps) {
   const [v, set] = state(p, p.options.find((o) => !o.disabled)?.value ?? '');
   return (
     <div
+      ref={choiceMotion(v)}
       class={[s.row, s.choices]}
       role="radiogroup"
       aria-label={p.label}

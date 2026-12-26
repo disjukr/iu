@@ -33,8 +33,18 @@ Keep introductions framework-neutral. Describe currently required framework
 setup in Getting started. Font loading remains the application's responsibility.
 
 ```sh
-pnpm --filter @iu/docs build
+pnpm --filter @iu/docs... build
 pnpm --filter @iu/docs test
+```
+
+The motion suite runs against the production CSS. Chromium is the default.
+To check focus, dragging, RTL transitions and reduced motion in other engines,
+install their Playwright builds and run the same suite for each one.
+
+```sh
+pnpm --filter @iu/docs exec playwright install webkit firefox
+IU_BROWSER=webkit pnpm --filter @iu/docs exec node --test tests/motion.test.mjs
+IU_BROWSER=firefox pnpm --filter @iu/docs exec node --test tests/motion.test.mjs
 ```
 
 ## Vercel deployment

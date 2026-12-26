@@ -98,6 +98,7 @@ export const choices = style({
           content: '""',
           position: 'absolute',
           positionAnchor: '--iu-choice',
+          transformOrigin: 'top left',
           pointerEvents: 'none',
           zIndex: -1,
           left: 'anchor(left)',

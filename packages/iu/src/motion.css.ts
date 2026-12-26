@@ -78,15 +78,27 @@ export const deck = style({
 });
 rtlStyle(`${deck}[data-backward=false]`, { vars: { [travel]: '-1.5em' } });
 rtlStyle(`${deck}[data-backward=true]`, { vars: { [travel]: '1.5em' } });
+const arrive = keyframes({
+  from: { opacity: 0, translate: `${travel} 0` },
+  to: { opacity: 1, translate: '0 0' },
+});
+// Share one grid cell so different slide heights never move the controls.
+// Inactive slides are inert and invisible, including during rapid reversals.
 export const slide = style({
+  display: 'block',
   gridArea: '1 / 1',
+  selectors: {
+    '&[hidden]': { opacity: 0, pointerEvents: 'none', visibility: 'hidden' },
+  },
   '@media': {
     [allowed]: {
-      transition: `opacity ${quick}, translate ${standard}, display ${standard} allow-discrete`,
       selectors: {
-        '&[hidden]': { opacity: 0, translate: `calc(-1 * ${travel}) 0`, pointerEvents: 'none' },
+        '&:not([hidden])': { animation: `${arrive} ${standard}` },
+        '&[hidden][data-leaving]': {
+          translate: `calc(-1 * ${travel}) 0`,
+          transition: `opacity ${quick}, translate ${standard}, visibility 200ms`,
+        },
       },
-      '@starting-style': { opacity: 0, translate: `${travel} 0` },
     },
   },
 });

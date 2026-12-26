@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { chromium, expect } from '@playwright/test';
+import { chromium, expect, firefox, webkit } from '@playwright/test';
 import { preview } from 'vite';
 
 // Use actual transition events from the production CSS, including short effects
@@ -9,7 +9,8 @@ test('component motion', async (t) => {
   const server = await preview({ preview: { host: '127.0.0.1', port: 0 } });
   let browser;
   try {
-    browser = await chromium.launch();
+    const engine = { chromium, firefox, webkit }[process.env.IU_BROWSER ?? 'chromium'];
+    browser = await engine.launch();
     const page = await browser.newPage({
       viewport: { width: 390, height: 816 },
       reducedMotion: 'no-preference',
@@ -49,6 +50,21 @@ test('component motion', async (t) => {
           .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity);
         await Promise.allSettled(finite.map((a) => a.finished));
       });
+    const movedMarker = async (track, property) => {
+      // Firefox uses a transform on the marker when CSS anchor positions snap.
+      const transformed = await track.evaluate(
+        (el, axis) =>
+          el.getAnimations({ subtree: true }).some(({ effect }) => {
+            if (effect.target !== el || effect.pseudoElement !== '::after') return false;
+            const frame = effect.getKeyframes()[0];
+            if (!frame.transform) return false;
+            const matrix = new DOMMatrix(frame.transform);
+            return Math.abs(axis === 'left' ? matrix.e : matrix.f) > 1;
+          }),
+        property,
+      );
+      if (!transformed) await moved(track, property);
+    };
     await t.test('overlays restore focus and tolerate interrupted exits', async () => {
       for (const [slug, trigger] of [
         ['dialog', 'Open dialog'],
@@ -110,8 +126,8 @@ test('component motion', async (t) => {
         const track = demo.getByRole(group);
         const controls = track.getByRole(role);
         await controls.first().press('ArrowRight');
+        await movedMarker(track, 'left');
         await expect(controls.nth(1)).toBeFocused();
-        await moved(track, 'left');
         if (slug === 'tabs') await moved(demo.getByRole('tabpanel'), 'translate');
         await track.evaluate((el) => {
           el.dir = 'rtl';
@@ -119,8 +135,8 @@ test('component motion', async (t) => {
         });
         await settle(track);
         await controls.nth(1).press('ArrowRight');
+        await movedMarker(track, 'top');
         await expect(controls.first()).toBeFocused();
-        await moved(track, 'top');
         await settle(track);
         const difference = await track.evaluate((el) => {
           const marker = getComputedStyle(el, '::after');
@@ -147,6 +163,10 @@ test('component motion', async (t) => {
           }, dir);
           await settle(demo);
           const slides = demo.locator('[aria-roledescription=slide]');
+          await slides.nth(1).evaluate((el) => {
+            el.style.height = '135px';
+          });
+          const controlsY = (await button('Next').boundingBox()).y;
           for (const [label, from, to] of [
             ['Next', 0, 1],
             ['Previous', 1, 0],
@@ -155,9 +175,10 @@ test('component motion', async (t) => {
             await expect(demo.getByRole('group')).toHaveCount(1);
             await expect(demo.getByRole('group')).toHaveAccessibleName(to + 1 + ' of 3');
             await expect(slides.nth(from)).toHaveAttribute('inert', '');
-            await moved(slides.nth(to), 'translate');
-            await moved(slides.nth(from), 'display');
+            await moved(slides.nth(to), 'animation', to === 0 ? 2 : 1);
+            await moved(slides.nth(from), 'translate');
             await settle(demo);
+            assert.equal((await button('Next').boundingBox()).y, controlsY);
             const end = await slides.nth(from).evaluate((el) => parseFloat(getComputedStyle(el).translate));
             assert.equal(Math.sign(end), Math.sign(from - to) * (dir === 'ltr' ? 1 : -1));
             await expect(slides.nth(from)).toBeHidden();
