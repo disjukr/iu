@@ -169,7 +169,7 @@ export const examples: DocPage[] = [
     'list',
     'Typography',
     'Render an ordered or unordered list.',
-    'items accepts content for each row. ordered defaults to false.',
+    'Set ordered for a sequence or navigation for full-width links. items accepts content for each row.',
     'Supply li children directly for custom list markup.',
   ),
   example(
@@ -680,9 +680,9 @@ export const examples: DocPage[] = [
     'Virtualizer',
     'virtualizer',
     'Collections',
-    'Window a large collection of equal-height rows.',
-    'count is the total. height, rowHeight and overscan default to 320, 44 and 3.',
-    'The list exposes full item counts and positions. Keep each item within its row height.',
+    'Render a window into a large collection.',
+    'Set a fixed rowHeight or supply getRowHeight for mixed heights. height defaults to 320 and overscan to 3.',
+    'Decrease firstIndex when adding earlier entries. Item renderers receive the absolute index and the list keeps your scroll position.',
   ),
   example(
     'Dialog',
@@ -761,7 +761,7 @@ export const examples: DocPage[] = [
     'chart',
     'Data display',
     'Compare numeric values using labeled bars.',
-    'data pairs labels with numbers. render connects a custom visualization without a chart dependency.',
+    'Each data point has a label and value. formatValue sets display units. render accepts a custom visualization.',
     'A definition list preserves numeric values for screen readers.',
   ),
   example(
@@ -777,8 +777,8 @@ export const examples: DocPage[] = [
     'data-table',
     'Data display',
     'Sort, filter and select rows.',
-    'rowKey supplies stable IDs. selectable enables selectionActions. filterable defaults to true.',
-    'Activate a column heading to sort. Click a row or press Space on its checkbox to select it. Select all affects filtered rows.',
+    'rowKey supplies stable IDs. selectable enables selectionActions. Add pageSize for paging and numeric to align amounts.',
+    'Activate a column heading to sort. Click a row or press Space on its checkbox to select it. Select all affects only the visible page.',
   ),
   example(
     'DataGrid',
@@ -801,7 +801,7 @@ export const examples: DocPage[] = [
     'table',
     'Data display',
     'Present data in a semantic table.',
-    'caption describes the table and native table attributes pass through.',
+    'Use caption to describe the table and data-numeric on headers and cells to align amounts.',
     'Use scoped headers to associate data with each column.',
   ),
   example(
@@ -809,7 +809,7 @@ export const examples: DocPage[] = [
     'timeline',
     'Data display',
     'Present events in order.',
-    'items combine time text with content.',
+    'Supply time and content for each event. dateTime adds a machine-readable timestamp. current marks the active step.',
     'The native ordered list preserves chronology.',
   ),
   example(

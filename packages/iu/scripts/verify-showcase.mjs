@@ -193,10 +193,10 @@ export async function verifyShowcase(page, url) {
   await expect(combo).toHaveCount(2);
   await visit('DataTable');
   const table = demo.getByRole('table', { name: 'Projects' });
-  const project = demo.getByRole('checkbox', { name: 'Select Project 1' });
+  const project = demo.getByRole('checkbox', { name: 'Select Field notes' });
   const tablePosition = () => table.evaluate((el) => el.getBoundingClientRect().top);
   const top = await tablePosition();
-  await table.getByText('Project 1', { exact: true }).click();
+  await table.getByText('Field notes', { exact: true }).click();
   await expect(project).toBeChecked();
   await expect(project).toBeFocused();
   expect(await tablePosition()).toEqual(top);

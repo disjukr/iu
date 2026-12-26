@@ -677,6 +677,76 @@ test('component design in real layouts', async (t) => {
       }
     });
 
+    await t.test(
+      'numeric columns, filtered selections and page changes keep their alignment and scope',
+      async () => {
+        await open('table');
+        const amount = sample.locator('[data-numeric]').last();
+        await expect(amount).toHaveCSS('text-align', 'end');
+        await expect(amount).toHaveCSS('font-variant-numeric', 'tabular-nums');
+        await open('data-table');
+        const table = sample.getByRole('table', { name: 'Projects' });
+        const checkbox = sample.getByRole('checkbox', { name: 'Select all visible rows' });
+        const top = async () => (await table.boundingBox()).y;
+        const start = await top();
+        await checkbox.check();
+        await expect(sample.getByText('5 selected')).toBeVisible();
+        assert.equal(await top(), start);
+        await sample.getByRole('button', { name: 'Next' }).click();
+        await expect(sample.getByRole('status')).toContainText('5 hidden');
+        await expect(checkbox).not.toBeChecked();
+        await sample.getByRole('searchbox').fill('mina');
+        await expect(sample.getByRole('status')).toContainText('3 hidden');
+        await expect(checkbox).toBeChecked();
+        await checkbox.uncheck();
+        await expect(sample.getByRole('status')).toContainText('3 selected');
+        await sample.getByRole('button', { name: 'Archive' }).click();
+        await sample.getByRole('searchbox').fill('');
+        await expect(table.getByRole('row')).toHaveCount(6);
+        await expect(table.getByText('Field notes')).toHaveCount(0);
+      },
+    );
+
+    await t.test('the grid retains an edit off screen and discards it on Escape', async () => {
+      await open('data-grid');
+      const grid = sample.getByRole('grid');
+      const first = grid.locator('[data-cell="0-0"]');
+      await first.press('F2');
+      const field = grid.getByRole('textbox');
+      await field.fill('New recording');
+      await grid.evaluate((el) => {
+        el.scrollTop = 10000;
+      });
+      await expect(grid.locator('[aria-rowindex="230"]')).toHaveCount(1);
+      await expect(field).toBeFocused();
+      await expect(field).toHaveValue('New recording');
+      await page.keyboard.press('Escape');
+      await expect(first).toBeFocused();
+      await expect(first).toHaveText('Market 0001');
+      await first.press('PageDown');
+      await expect(grid.locator('[data-cell="5-0"]')).toBeFocused();
+      const width = grid.getByRole('separator', { name: 'Resize Recording' });
+      await width.press('ArrowRight');
+      await expect(width).toHaveAttribute('aria-valuenow', '198');
+    });
+
+    await t.test('prepending variable-height history preserves the visible anchor', async () => {
+      await open('virtualizer');
+      const list = sample.getByRole('list', { name: 'Activity' });
+      await list.evaluate((node) => (node.scrollTop = 3456));
+      const row = list.getByRole('listitem').filter({ hasText: '#165' });
+      await expect(row).toBeInViewport();
+      const position = () =>
+        row.evaluate(
+          (el) => el.getBoundingClientRect().top - el.closest('[role=list]').getBoundingClientRect().top,
+        );
+      const top = await position();
+      await sample.getByRole('button', { name: 'Load earlier' }).click();
+      await expect(row).toHaveAttribute('aria-posinset', '85');
+      await expect.poll(position).toBe(top);
+      assert.ok((await list.getByRole('listitem').count()) < 20);
+    });
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

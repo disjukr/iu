@@ -3,6 +3,7 @@ import type { JSX } from '@solidjs/web';
 import { encode } from 'uqr';
 import { colors } from './tokens.js';
 import { Icon } from './Icon.js';
+import * as dataStyle from './data.css.js';
 import * as a from './attachment.css.js';
 import { Toolbar } from './Choices.js';
 import { Button } from './Button.js';
@@ -48,6 +49,7 @@ export type ChartPoint = { label: string; value: number };
 export type ChartProps = {
   label: string;
   data: readonly ChartPoint[];
+  formatValue?: (value: number) => string;
   render?: (data: readonly ChartPoint[]) => JSX.Element;
 };
 export function Chart(p: ChartProps) {
@@ -64,11 +66,13 @@ export function Chart(p: ChartProps) {
   return (
     <figure class={s.stack}>
       <figcaption>
-        <bdi>{p.label}</bdi>
+        <strong>
+          <bdi>{p.label}</bdi>
+        </strong>
       </figcaption>
       {p.render ? <div aria-hidden="true">{p.render(p.data)}</div> : null}
       <dl
-        class={p.render ? s.hidden : s.chart}
+        class={p.render ? s.hidden : dataStyle.chart}
         style={p.render ? undefined : { '--iu-chart-zero': (-scale().min / scale().range) * 100 + '%' }}
       >
         <For each={p.data} keyed={false}>
@@ -80,13 +84,16 @@ export function Chart(p: ChartProps) {
                   <span aria-hidden="true">
                     {Number.isFinite(d().value) && (
                       <span
-                        class={s.bar}
+                        class={dataStyle.bar}
+                        data-negative={d().value < 0 ? '' : undefined}
                         style={{ '--iu-chart-value': (d().value / scale().range) * 100 + '%' }}
                       />
                     )}
                   </span>
                 )}
-                <bdi dir="ltr">{Number.isFinite(d().value) ? d().value : '—'}</bdi>
+                <bdi dir="ltr">
+                  {Number.isFinite(d().value) ? (p.formatValue?.(d().value) ?? d().value) : '—'}
+                </bdi>
               </dd>
             </div>
           )}

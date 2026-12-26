@@ -1,6 +1,7 @@
 import { createEffect, createSignal } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import type { Box } from './state.js';
+import * as d from './data.css.js';
 import * as s from './primitives.css.js';
 function duration(ms: number) {
   const seconds = Math.max(0, Math.floor(ms / 1000));
@@ -65,15 +66,15 @@ export type StatisticProps = Box & {
 export function Statistic(p: StatisticProps) {
   const clock = now(() => (p.countdownTo == null ? 0 : 1000));
   return (
-    <div id={p.id} dir={p.dir} class={[s.stack, p.class]}>
+    <div id={p.id} dir={p.dir} class={[d.statistic, p.class]}>
       <div class={s.muted}>{p.label}</div>
-      <div class={s.row}>
-        <strong style={{ 'font-size': '1.6em', 'font-variant-numeric': 'tabular-nums' }}>
+      <div class={d.figure}>
+        <strong dir="auto">
           {p.countdownTo != null && clock() != null ? duration(p.countdownTo - clock()!) : (p.value ?? '—')}
         </strong>
-        {p.unit}
-        {p.trend && <span class={s.muted}>{p.trend}</span>}
+        {p.unit && <span class={d.unit}>{p.unit}</span>}
       </div>
+      {p.trend && <span class={s.muted}>{p.trend}</span>}
     </div>
   );
 }

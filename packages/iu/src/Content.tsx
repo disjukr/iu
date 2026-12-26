@@ -1,6 +1,7 @@
 import { createSignal, omit, For, onSettled } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import type { Box } from './state.js';
+import * as d from './data.css.js';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
 type Native<T extends keyof JSX.IntrinsicElements> = Omit<JSX.IntrinsicElements[T], 'class'> & {
@@ -110,27 +111,17 @@ export function Result(p: ResultProps) {
     </section>
   );
 }
-export type ListProps = Box & { ordered?: boolean; items?: readonly JSX.Element[] };
+export type ListProps = Box & { ordered?: boolean; navigation?: boolean; items?: readonly JSX.Element[] };
 export function List(p: ListProps) {
   const content = () => (p.items ? p.items.map((x) => <li>{x}</li>) : p.children);
   return (
     <>
       {p.ordered ? (
-        <ol
-          id={p.id}
-          dir={p.dir}
-          class={p.class}
-          style={{ 'padding-inline-start': '1.5em', 'list-style': 'decimal' }}
-        >
+        <ol id={p.id} dir={p.dir} class={[d.list, p.class]} data-navigation={p.navigation ? '' : undefined}>
           {content()}
         </ol>
       ) : (
-        <ul
-          id={p.id}
-          dir={p.dir}
-          class={p.class}
-          style={{ 'padding-inline-start': '1.5em', 'list-style': 'disc' }}
-        >
+        <ul id={p.id} dir={p.dir} class={[d.list, p.class]} data-navigation={p.navigation ? '' : undefined}>
           {content()}
         </ul>
       )}
@@ -140,37 +131,35 @@ export function List(p: ListProps) {
 export type DataListProps = Box & { items: readonly { label: string; value: JSX.Element }[] };
 export function DataList(p: DataListProps) {
   return (
-    <dl
-      id={p.id}
-      dir={p.dir}
-      class={[s.grid, p.class]}
-      style={{ 'grid-template-columns': 'minmax(0,1fr) minmax(0,2fr)', 'overflow-wrap': 'anywhere' }}
-    >
+    <dl id={p.id} dir={p.dir} class={[d.details, p.class]}>
       <For each={p.items}>
         {(item) => (
-          <>
-            <dt class={s.muted}>{item.label}</dt>
-            <dd>{item.value}</dd>
-          </>
+          <div>
+            <dt>{item.label}</dt>
+            <dd>{item.value ?? '—'}</dd>
+          </div>
         )}
       </For>
     </dl>
   );
 }
-export type TimelineProps = Box & { items: readonly { time: string; content: JSX.Element }[] };
+export type TimelineProps = Box & {
+  items: readonly { time: string; dateTime?: string; current?: boolean; content: JSX.Element }[];
+};
 export function Timeline(p: TimelineProps) {
   return (
-    <ol
-      id={p.id}
-      dir={p.dir}
-      class={[s.stack, p.class]}
-      style={{ 'padding-inline-start': '1.25em', 'border-inline-start': s.line, 'list-style': 'disc' }}
-    >
+    <ol id={p.id} dir={p.dir} class={[d.timeline, p.class]}>
       <For each={p.items}>
         {(item) => (
-          <li>
-            <div class={s.muted}>{item.time}</div>
-            {item.content}
+          <li aria-current={item.current ? 'step' : undefined}>
+            <div>{item.content}</div>
+            {item.dateTime ? (
+              <time datetime={item.dateTime} class={d.stamp}>
+                {item.time}
+              </time>
+            ) : (
+              <span class={d.stamp}>{item.time}</span>
+            )}
           </li>
         )}
       </For>

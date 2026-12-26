@@ -1,12 +1,15 @@
 import { Checkbox } from './Checkbox.js';
-import { onSettled, For, createMemo, createSignal, createUniqueId, omit } from 'solid-js';
+import { createEffect, onSettled, For, createMemo, createSignal, createUniqueId, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import arrowUpward from '@iconify-icons/material-symbols/arrow-upward';
 import unfoldMore from '@iconify-icons/material-symbols/unfold-more';
 import { Button } from './Button.js';
 import { Icon } from './Icon.js';
 import { Input } from './Input.js';
-import { focusRing } from './root.css.js';
+import * as d from './data.css.js';
+import { Pagination } from './Navigation.js';
+import { SearchField } from './Fields.js';
+import clear from '@iconify-icons/material-symbols/close';
 import { state, clamp, rtl, aria, toggle, focusAfter, type ValueProps } from './state.js';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
@@ -14,7 +17,7 @@ export type TableProps = JSX.IntrinsicElements['table'] & { caption?: JSX.Elemen
 export function Table(p: TableProps) {
   return (
     <div class={s.scroller}>
-      <table {...omit(p, 'class', 'children', 'caption')} class={[s.table, p.class]}>
+      <table {...omit(p, 'class', 'children', 'caption')} class={[d.table, p.class]}>
         {p.caption && <caption>{p.caption}</caption>}
         {p.children}
       </table>
@@ -29,6 +32,7 @@ export type Column<T> = {
   sortable?: boolean;
   width?: number;
   editable?: boolean;
+  numeric?: boolean;
 };
 export type DataTableProps<T> = ValueProps<readonly string[]> & {
   label: string;
@@ -38,20 +42,23 @@ export type DataTableProps<T> = ValueProps<readonly string[]> & {
   selectable?: boolean;
   selectionActions?: (selected: readonly string[]) => JSX.Element;
   filterable?: boolean;
+  /** When supplied, the header checkbox acts on the current page. */
+  pageSize?: number;
 };
 export function DataTable<T>(p: DataTableProps<T>) {
   const title = 'iu-table-' + createUniqueId();
   const [selected, set] = state(p, []),
     [filter, search] = createSignal(''),
     [sort, order] = createSignal<{ col: Column<T>; desc: boolean }>();
-  const rows = createMemo(() => {
+  const [page, jump] = createSignal(1);
+  const matches = createMemo(() => {
     const result = p.rows.filter(
       (row) =>
-        !filter() ||
+        !filter().trim() ||
         p.columns.some((c) =>
           String(row[c.key] ?? '')
             .toLowerCase()
-            .includes(filter().toLowerCase()),
+            .includes(filter().trim().toLowerCase()),
         ),
     );
     const by = sort();
@@ -60,12 +67,22 @@ export function DataTable<T>(p: DataTableProps<T>) {
         const { key, compare } = by.col;
         const diff = compare
           ? compare(a, b)
-          : String(a[key] ?? '').localeCompare(String(b[key] ?? ''), 'en', { numeric: true });
+          : typeof a[key] === 'number' && typeof b[key] === 'number'
+            ? Number(a[key]) - Number(b[key])
+            : String(a[key] ?? '').localeCompare(String(b[key] ?? ''), 'en', { numeric: true });
         return by.desc ? -diff : diff;
       });
     return result;
   });
-  const all = () => rows().length > 0 && rows().every((r) => selected().includes(p.rowKey(r)));
+  const limit = () => (p.pageSize && p.pageSize > 0 ? Math.max(1, Math.floor(p.pageSize)) : 0);
+  const pages = () => (limit() ? Math.max(1, Math.ceil(matches().length / limit())) : 1);
+  const current = () => Math.min(page(), pages());
+  const rows = createMemo(() =>
+    limit() ? matches().slice((current() - 1) * limit(), current() * limit()) : matches(),
+  );
+  const checked = createMemo(() => new Set(selected()));
+  const offPage = () => selected().length - rows().filter((r) => checked().has(p.rowKey(r))).length;
+  const all = () => rows().length > 0 && rows().every((r) => checked().has(p.rowKey(r)));
   function selectRow(event: MouseEvent & { currentTarget: HTMLTableRowElement; target: Element }, item: T) {
     const row = event.currentTarget;
     if (!p.selectable || p.disabled || event.defaultPrevented) return;
@@ -82,30 +99,40 @@ export function DataTable<T>(p: DataTableProps<T>) {
   }
   return (
     <div class={s.stack}>
-      <div
-        class={s.row}
-        style={{ 'justify-content': 'space-between', 'min-block-size': p.selectable ? '2em' : undefined }}
-      >
-        <strong id={title}>{p.label}</strong>
+      <div class={d.toolbar} data-selectable={p.selectable ? '' : undefined}>
+        <strong id={title} class={p.selectable && selected().length > 0 && s.hidden}>
+          {p.label}
+        </strong>
         {p.selectable && selected().length > 0 && (
-          <div class={[s.row, motion.enter]} role="group" aria-label="Selection actions">
-            <span role="status" class={s.muted} dir="auto">
-              {selected().length} selected
+          <div class={[d.batch, motion.enter]} role="group" aria-label="Selection actions">
+            <span role="status" class={d.count}>
+              <span>{selected().length} selected</span>
+              {offPage() > 0 && <span class={s.muted}> · {offPage()} hidden</span>}
             </span>
             {p.selectionActions?.(selected())}
-            <Button padding="fit" aria-label="Clear selection" disabled={p.disabled} onClick={() => set([])}>
-              Clear
+            <Button
+              variant="ghost"
+              padding="fit"
+              aria-label="Clear selection"
+              title="Clear selection"
+              disabled={p.disabled}
+              onClick={() => set([])}
+            >
+              <Icon icon={clear} size="1.125em" />
             </Button>
           </div>
         )}
       </div>
       {p.filterable !== false && (
-        <Input
-          label="Filter"
-          type="search"
+        <SearchField
+          aria-label={'Filter ' + p.label}
+          placeholder={'Filter ' + p.label.toLowerCase()}
           disabled={p.disabled}
           value={filter()}
-          onInput={(e) => search(e.currentTarget.value)}
+          onValueChange={(v) => {
+            search(v);
+            jump(1);
+          }}
         />
       )}
       <Table aria-labelledby={title}>
@@ -118,14 +145,13 @@ export function DataTable<T>(p: DataTableProps<T>) {
                   aria-label="Select all visible rows"
                   disabled={p.disabled || !rows().length}
                   checked={all()}
-                  indeterminate={!all() && rows().some((r) => selected().includes(p.rowKey(r)))}
+                  indeterminate={!all() && rows().some((r) => checked().has(p.rowKey(r)))}
                   onChange={(e) => {
                     const input = e.currentTarget;
                     if (p.value !== undefined)
                       onSettled(() => {
                         input.checked = all();
-                        input.indeterminate =
-                          !all() && rows().some((row) => selected().includes(p.rowKey(row)));
+                        input.indeterminate = !all() && rows().some((row) => checked().has(p.rowKey(row)));
                       });
                     const keys = rows().map(p.rowKey);
                     set(
@@ -141,7 +167,11 @@ export function DataTable<T>(p: DataTableProps<T>) {
               {(col) => (
                 <th
                   scope="col"
-                  style={{ padding: col.sortable === false ? undefined : 0 }}
+                  data-numeric={col.numeric ? '' : undefined}
+                  style={{
+                    padding: col.sortable === false ? undefined : 0,
+                    width: col.width ? col.width + 'px' : undefined,
+                  }}
                   aria-sort={
                     sort()?.col.key === col.key ? (sort()?.desc ? 'descending' : 'ascending') : undefined
                   }
@@ -151,7 +181,7 @@ export function DataTable<T>(p: DataTableProps<T>) {
                   ) : (
                     <button
                       type="button"
-                      class={s.sortButton}
+                      class={d.sortButton}
                       disabled={p.disabled}
                       onClick={() => order({ col, desc: sort()?.col.key === col.key && !sort()?.desc })}
                     >
@@ -174,74 +204,161 @@ export function DataTable<T>(p: DataTableProps<T>) {
             }
           >
             {(row) => (
-              <tr class={p.selectable && !p.disabled && s.selectableRow} onClick={(e) => selectRow(e, row)}>
+              <tr class={p.selectable && !p.disabled && d.selectableRow} onClick={(e) => selectRow(e, row)}>
                 {p.selectable && (
                   <td>
                     <Checkbox
                       padding="fit"
                       disabled={p.disabled}
                       aria-label={'Select ' + p.rowKey(row)}
-                      checked={selected().includes(p.rowKey(row))}
+                      checked={checked().has(p.rowKey(row))}
                       onChange={(e) => {
                         const input = e.currentTarget;
                         set(toggle(selected(), p.rowKey(row)));
                         if (p.value !== undefined)
                           onSettled(() => {
-                            input.checked = selected().includes(p.rowKey(row));
+                            input.checked = checked().has(p.rowKey(row));
                           });
                       }}
                     />
                   </td>
                 )}
                 <For each={p.columns}>
-                  {(col) => <td>{col.render ? col.render(row) : String(row[col.key] ?? '')}</td>}
+                  {(col) => (
+                    <td data-numeric={col.numeric ? '' : undefined}>
+                      {col.render ? col.render(row) : String(row[col.key] ?? '—')}
+                    </td>
+                  )}
                 </For>
               </tr>
             )}
           </For>
         </tbody>
       </Table>
+      {pages() > 1 && (
+        <Pagination
+          pages={pages()}
+          label={p.label + ' pages'}
+          disabled={p.disabled}
+          value={current()}
+          onValueChange={jump}
+        />
+      )}
     </div>
   );
 }
 type WindowProps = { height?: number; rowHeight?: number; overscan?: number; label: string };
-export type VirtualizerProps = WindowProps & { count: number; children: (index: number) => JSX.Element };
-function windowed(p: WindowProps, count: () => number) {
-  const [top, scroll] = createSignal(0);
+export type VirtualizerProps = WindowProps & {
+  count: number;
+  /** Stable index of the first item. Decrease it when prepending earlier records. */
+  firstIndex?: number;
+  /** Supply known heights for mixed single and multi-line rows. */
+  getRowHeight?: (index: number) => number;
+  children: (index: number) => JSX.Element;
+};
+function windowed(
+  p: WindowProps & Pick<VirtualizerProps, 'firstIndex' | 'getRowHeight'>,
+  count: () => number,
+  keep?: () => number | undefined,
+) {
   const height = () => Math.max(1, p.height ?? 320),
     size = () => Math.max(1, p.rowHeight ?? 44);
-  const indices = createMemo(() => {
-    const extra = Math.max(0, p.overscan ?? 3),
-      pos = Math.min(top(), Math.max(0, count() * size() - height()));
-    const first = Math.max(0, Math.floor(pos / size()) - extra),
-      last = Math.min(count(), Math.ceil((pos + height()) / size()) + extra);
-    return Array.from({ length: last - first }, (_, i) => i + first);
+  // Only the variable-height path needs a prefix sum. The common path is
+  // constant-space even for a million rows.
+  const layout = createMemo(() => {
+    const first = Math.trunc(p.firstIndex ?? 0);
+    const length = Math.max(0, Math.floor(count()));
+    const step = size();
+    const measure = p.getRowHeight;
+    const starts = measure ? new Float64Array(length + 1) : undefined;
+    if (starts && measure)
+      for (let i = 0; i < length; i++) {
+        const h = measure(first + i);
+        starts[i + 1] = starts[i] + (Number.isFinite(h) && h > 0 ? h : step);
+      }
+    const offset = (index: number) => {
+      const i = clamp(index - first, 0, length);
+      return starts ? starts[i] : i * step;
+    };
+    function indexAt(y: number) {
+      if (!starts) return first + Math.floor(y / step);
+      let lo = 0,
+        hi = length;
+      while (lo < hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (starts[mid + 1] <= y) lo = mid + 1;
+        else hi = mid;
+      }
+      return first + lo;
+    }
+    return { first, end: first + length, offset, indexAt, total: offset(first + length) };
   });
-  return { height, size, indices, scroll };
+  // Remember the item and the pixel within it, so inserting history above
+  // the viewport preserves both the scroll anchor and the focused DOM node.
+  const [anchor, setAnchor] = createSignal<{ index: number; inset: number }>();
+  function scroll(y: number) {
+    const l = layout(),
+      index = l.indexAt(Math.max(0, y));
+    setAnchor({ index, inset: Math.max(0, y) - l.offset(index) });
+  }
+  const position = () => {
+    const l = layout(),
+      a = anchor();
+    const y = a ? l.offset(a.index) + a.inset : 0;
+    return clamp(y, 0, Math.max(0, l.total - height()));
+  };
+  const indices = createMemo(() => {
+    const l = layout(),
+      pos = position();
+    const extra = Math.max(0, Math.floor(p.overscan ?? 3));
+    const first = Math.max(l.first, l.indexAt(pos) - extra);
+    const bottom = pos + height(),
+      end = l.indexAt(bottom);
+    const last = Math.min(l.end, end + (l.offset(end) < bottom ? 1 : 0) + extra);
+    const result = Array.from({ length: last - first }, (_, i) => first + i);
+    const pinned = keep?.();
+    if (pinned != null && pinned >= l.first && pinned < l.end) {
+      if (pinned < first) result.unshift(pinned);
+      else if (pinned >= last) result.push(pinned);
+    }
+    return result;
+  });
+  return { height, size, indices, scroll, layout, position };
 }
 export function Virtualizer(p: VirtualizerProps) {
-  const w = windowed(p, () => p.count);
+  const [focused, pin] = createSignal<number>();
+  const w = windowed(p, () => p.count, focused);
+  let root: HTMLDivElement;
+  createEffect(w.layout, (_, previous) => {
+    if (previous) root.scrollTop = w.position();
+    w.scroll(root.scrollTop);
+  });
   return (
     <div
+      ref={(el) => {
+        root = el;
+      }}
       tabindex={0}
       role="list"
       aria-label={p.label}
-      class={s.scroller}
+      class={d.viewport}
       style={{ height: w.height() + 'px' }}
       onScroll={(e) => w.scroll(e.currentTarget.scrollTop)}
     >
-      <div style={{ height: p.count * w.size() + 'px', position: 'relative' }}>
+      <div style={{ height: w.layout().total + 'px', position: 'relative' }}>
         <For each={w.indices()}>
           {(i) => (
             <div
               role="listitem"
               aria-setsize={p.count}
-              aria-posinset={i + 1}
+              aria-posinset={i - w.layout().first + 1}
+              onFocusIn={() => pin(i)}
+              onFocusOut={() => pin(undefined)}
               style={{
                 position: 'absolute',
-                top: i * w.size() + 'px',
+                top: w.layout().offset(i) + 'px',
                 width: '100%',
-                height: w.size() + 'px',
+                height: w.layout().offset(i + 1) - w.layout().offset(i) + 'px',
               }}
             >
               {p.children(i)}
@@ -260,19 +377,31 @@ export type DataGridProps<T> = WindowProps & {
   disabled?: boolean;
 };
 export function DataGrid<T>(p: DataGridProps<T>) {
-  const w = windowed(p, () => p.rows.length);
   const [active, select] = createSignal([0, 0]),
     [editing, edit] = createSignal(false),
     [widths, resize] = createSignal<Record<string, number>>({});
+  const [pinned, pin] = createSignal<number>();
+  const w = windowed(
+    p,
+    () => p.rows.length,
+    () => (editing() ? active()[0] : pinned()),
+  );
   let root: HTMLDivElement;
   const width = (c: Column<T>) => widths()[c.key] ?? c.width ?? 150;
-  const layout = () => p.columns.map((c) => width(c) + 'px').join(' ');
+  // Let the first untouched track fill the remainder. A resized track stays
+  // at the user's explicit width even as the viewport changes.
+  const layout = createMemo(() => {
+    const flexible = p.columns.find((c) => widths()[c.key] === undefined);
+    return p.columns.map((c) => (c === flexible ? `minmax(${width(c)}px, 1fr)` : width(c) + 'px')).join(' ');
+  });
+  const contentWidth = createMemo(() => p.columns.reduce((sum, col) => sum + width(col), 0) + 'px');
   function adjust(c: Column<T>, n: number) {
     n = clamp(n, 72, 1200);
     resize((v) => ({ ...v, [c.key]: n }));
     p.onResize?.(c.key, n);
   }
   function go(i: number, j: number) {
+    if (!p.rows.length || !p.columns.length) return;
     i = clamp(i, 0, p.rows.length - 1);
     j = clamp(j, 0, p.columns.length - 1);
     select([i, j]);
@@ -298,6 +427,12 @@ export function DataGrid<T>(p: DataGridProps<T>) {
       case 'ArrowRight':
         go(i, j + (rtl(root) ? -1 : 1));
         break;
+      case 'PageDown':
+        go(i + Math.max(1, Math.floor(root.clientHeight / w.size()) - 1), j);
+        break;
+      case 'PageUp':
+        go(i - Math.max(1, Math.floor(root.clientHeight / w.size()) - 1), j);
+        break;
       case 'Home':
         go(e.ctrlKey ? 0 : i, 0);
         break;
@@ -322,8 +457,8 @@ export function DataGrid<T>(p: DataGridProps<T>) {
       ref={(el) => {
         root = el;
       }}
-      class={s.scroller}
-      style={{ height: w.height() + 'px' }}
+      class={d.viewport}
+      style={{ height: w.height() + 'px', 'scroll-padding-block-start': w.size() + 'px' }}
       onScroll={(e) => w.scroll(e.currentTarget.scrollTop)}
     >
       <div
@@ -336,7 +471,8 @@ export function DataGrid<T>(p: DataGridProps<T>) {
           top: 0,
           'z-index': 1,
           height: w.size() + 'px',
-          width: 'max-content',
+          width: '100%',
+          'min-width': contentWidth(),
         }}
       >
         <For each={p.columns}>
@@ -344,18 +480,8 @@ export function DataGrid<T>(p: DataGridProps<T>) {
             let x = 0,
               start = 0;
             return (
-              <div
-                role="columnheader"
-                class={s.panel}
-                style={{
-                  display: 'flex',
-                  padding: '.4em',
-                  'justify-content': 'space-between',
-                  'backdrop-filter': 'blur(12px)',
-                  'border-radius': 0,
-                }}
-              >
-                {c.label}
+              <div role="columnheader" class={d.header} data-numeric={c.numeric ? '' : undefined}>
+                <span>{c.label}</span>
                 <span
                   role="separator"
                   tabindex={p.disabled ? -1 : 0}
@@ -365,12 +491,12 @@ export function DataGrid<T>(p: DataGridProps<T>) {
                   aria-valuemax={1200}
                   aria-valuenow={width(c)}
                   aria-disabled={aria(p.disabled)}
-                  class={s.resizeHandle}
-                  style={{ cursor: 'col-resize', width: '.75em', 'touch-action': 'none' }}
+                  class={d.resize}
                   onPointerDown={(e) => {
                     if (!p.disabled) {
+                      e.preventDefault();
                       x = e.clientX;
-                      start = width(c);
+                      start = e.currentTarget.parentElement?.offsetWidth ?? width(c);
                       e.currentTarget.setPointerCapture(e.pointerId);
                     }
                   }}
@@ -381,7 +507,11 @@ export function DataGrid<T>(p: DataGridProps<T>) {
                   onKeyDown={(e) => {
                     if (!p.disabled && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
                       e.preventDefault();
-                      adjust(c, width(c) + (e.key === 'ArrowRight' ? 10 : -10) * (rtl(root) ? -1 : 1));
+                      adjust(
+                        c,
+                        (e.currentTarget.parentElement?.offsetWidth ?? width(c)) +
+                          (e.key === 'ArrowRight' ? 10 : -10) * (rtl(root) ? -1 : 1),
+                      );
                     }
                   }}
                 />
@@ -396,10 +526,14 @@ export function DataGrid<T>(p: DataGridProps<T>) {
             <div
               role="row"
               aria-rowindex={i + 2}
+              onFocusIn={() => pin(i)}
+              onFocusOut={() => pin(undefined)}
               style={{
                 display: 'grid',
                 'grid-template-columns': layout(),
                 position: 'absolute',
+                width: '100%',
+                'min-width': contentWidth(),
                 top: i * w.size() + 'px',
                 height: w.size() + 'px',
               }}
@@ -413,20 +547,13 @@ export function DataGrid<T>(p: DataGridProps<T>) {
                       role="gridcell"
                       aria-readonly={aria(!p.onEdit || c.editable === false || p.disabled)}
                       data-cell={i + '-' + j()}
-                      class={focusRing}
+                      data-numeric={c.numeric ? '' : undefined}
+                      class={d.cell}
                       tabindex={
                         here() || (!w.indices().includes(active()[0]) && w.indices()[0] === i && j() === 0)
                           ? 0
                           : -1
                       }
-                      style={{
-                        padding: '.4em',
-                        overflow: 'hidden',
-                        'white-space': 'nowrap',
-                        'text-overflow': 'ellipsis',
-                        'border-block-end': s.line,
-                        background: here() ? s.tint : undefined,
-                      }}
                       onFocus={() => select([i, j()])}
                       onKeyDown={(e) => key(e, i, j())}
                       onDblClick={() => {
@@ -455,7 +582,7 @@ export function DataGrid<T>(p: DataGridProps<T>) {
                       ) : c.render ? (
                         c.render(p.rows[i])
                       ) : (
-                        text()
+                        <span>{text()}</span>
                       )}
                     </div>
                   );

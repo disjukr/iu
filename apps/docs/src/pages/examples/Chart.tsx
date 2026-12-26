@@ -5,14 +5,15 @@ export default function Example() {
   return (
     <Stack>
       <Chart
-        label="Monthly change"
+        label="Change in paid listeners"
         data={[
           { label: 'Apr', value: forecast() ? 8 : 12 },
           { label: 'May', value: forecast() ? -2 : -4 },
           { label: 'Jun', value: forecast() ? 14 : 8 },
+          { label: 'Jul', value: forecast() ? 0 : 6 },
         ]}
       />
-      <ToggleButton pressed={forecast()} onPressedChange={showForecast}>
+      <ToggleButton style={{ 'align-self': 'start' }} pressed={forecast()} onPressedChange={showForecast}>
         Forecast
       </ToggleButton>
     </Stack>

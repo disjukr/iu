@@ -1,6 +1,6 @@
 import { danger, frost, hover, ink, lift, pressed, quiet, rule, selection } from './material.js';
 import { rtlStyle } from './direction.js';
-import { createGlobalVar, style, globalStyle } from '@vanilla-extract/css';
+import { style, globalStyle } from '@vanilla-extract/css';
 import { vars, focusRing } from './root.css.js';
 import { colors } from './tokens.js';
 import { alpha } from './color.js';
@@ -316,35 +316,6 @@ export const divider = style({
     '&[aria-orientation=vertical]': { borderBlockStart: 0, borderInlineStart: line, minHeight: '1em' },
   },
 });
-export const table = style({
-  width: '100%',
-  borderCollapse: 'collapse',
-  color: text,
-  font: 'inherit',
-  textAlign: 'start',
-});
-globalStyle(`${table} > :is(thead,tbody,tfoot) > tr > :is(th,td)`, {
-  padding: '.55em .75em',
-  borderBlockEnd: line,
-  textAlign: 'start',
-  verticalAlign: 'middle',
-});
-globalStyle(`${table} th`, { fontWeight: 600, backgroundColor: tint });
-export const sortButton = style([
-  item,
-  {
-    inlineSize: '100%',
-    borderRadius: 0,
-    minBlockSize: '2.75em',
-    paddingInline: 'calc(.75em - 1px)',
-    selectors: { '&:focus-visible': { outlineOffset: -2 } },
-  },
-]);
-globalStyle(`${sortButton} > svg`, {
-  '@media': { [allowed]: { transition: `transform ${standard}, color ${quick}` } },
-});
-globalStyle(`[aria-sort] > ${sortButton} > svg`, { color: focus });
-globalStyle(`[aria-sort=descending] > ${sortButton} > svg`, { transform: 'rotate(180deg)' });
 export const resizeHandle = style([
   focusRing,
   {
@@ -367,52 +338,6 @@ export const colorHandle = style({
       selectors: {
         '[role=slider]:is(:active, :focus-visible):not([aria-disabled=true]) > &': { scale: '1.25' },
       },
-    },
-  },
-});
-export const selectableRow = style({
-  cursor: 'pointer',
-  '@media': { [allowed]: { transition: `background-color ${quick}` } },
-  selectors: {
-    '&:is(:hover, :focus-within, :has(> td:first-child input:checked))': { backgroundColor: tint },
-  },
-});
-// Interpolate one shared zero and a signed distance per bar. Logical layout
-// can then mirror instantly and values can pass smoothly through zero.
-const zero = createGlobalVar('iu-chart-zero', { syntax: '<percentage>', inherits: true, initialValue: '0%' });
-const delta = createGlobalVar('iu-chart-delta', {
-  syntax: '<percentage>',
-  inherits: false,
-  initialValue: '0%',
-});
-export const chart = style({
-  '@media': { [allowed]: { transition: `--iu-chart-zero ${standard}` } },
-  display: 'grid',
-  gridTemplateColumns: 'fit-content(32%) minmax(0, 1fr) fit-content(30%)',
-  gap: '.5em .75em',
-  fontVariantNumeric: 'tabular-nums',
-  overflowWrap: 'anywhere',
-});
-// Share label and value widths across rows so the bars use the same zero point.
-globalStyle(`${chart} > div, ${chart} > div > dd`, {
-  display: 'grid',
-  gridTemplateColumns: 'subgrid',
-  gridColumn: '1 / -1',
-  alignItems: 'center',
-});
-globalStyle(`${chart} > div > dd`, { gridColumnStart: 2, textAlign: 'end' });
-export const bar = style({
-  display: 'block',
-  blockSize: '1em',
-  backgroundColor: focus,
-  vars: { [delta]: 'var(--iu-chart-value)' },
-  marginInlineStart: `calc(${zero} + min(0%, ${delta}))`,
-  inlineSize: `max(${delta}, -1 * ${delta})`,
-  '@media': {
-    '(forced-colors: active)': { backgroundColor: 'CanvasText', forcedColorAdjust: 'none' },
-    [allowed]: {
-      transition: `--iu-chart-delta ${standard}`,
-      '@starting-style': { vars: { [delta]: '0%' } },
     },
   },
 });
