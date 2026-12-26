@@ -1,6 +1,7 @@
 import { examples } from './pages/Examples';
 import { lazy } from 'solid-js';
 import type { JSX } from 'iu';
+const RieulPage = lazy(() => import('./pages/RieulPage'), { export: 'RieulPage' });
 const Introduction = lazy(() => import('./pages/Introduction'), { export: 'Introduction' });
 const GettingStarted = lazy(() => import('./pages/GettingStarted'), { export: 'GettingStarted' });
 const Colors = lazy(() => import('./pages/Colors'), { export: 'Colors' });
@@ -35,6 +36,7 @@ export type DocPage = {
 export const pages: DocPage[] = [
   { path: '/introduction', title: 'Overview', description: 'Meet iu and start building.', group: 'Start', kind: 'guide', render: Introduction },
   { path: '/getting-started', title: 'Getting started', description: 'Install iu and apply its styles.', group: 'Start', kind: 'guide', render: GettingStarted },
+  { path: '/rieul', title: 'Rieul workspace', description: 'Explore a multi-pane app with sample machines, files and sessions.', group: 'Start', kind: 'guide', keywords: 'examples dock layout tabs terminal', render: RieulPage },
   { path: '/colors', title: 'Colors', description: 'Open Color palette and shades.', group: 'Foundations', kind: 'guide', render: Colors },
   { path: '/typography', title: 'Typography', description: 'Fonts, sizes, and line height.', group: 'Foundations', kind: 'guide', render: Typography },
   { path: '/api', title: 'API reference', description: 'Shared exports, tokens, and styling utilities.', group: 'Foundations', kind: 'guide', render: Api },

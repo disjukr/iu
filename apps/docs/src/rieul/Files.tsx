@@ -1,0 +1,253 @@
+import { For, Show, createMemo, createSignal, onSettled, untrack } from 'solid-js';
+import { AlertDialog, Button, CopyButton, Dialog, Drawer, SearchField, Splitter, Table, TextField } from 'iu';
+import { scenes } from '../pages/examples/scenes';
+import { pathParts, type Entry } from './data';
+import { startPlace, type PanelProps } from './workspace';
+import { Blank, Facts, Glyph, IconButton, More, action, useWidth, type SymbolName } from './ui';
+import { Viewer } from './Viewer';
+
+const kinds: Record<Entry['kind'], SymbolName> = {
+  Folder: 'folder', Application: 'apps', Image: 'photo', PDF: 'pdf', Text: 'text', Markdown: 'markdown', Data: 'binary',
+};
+const headers = [['name', 'Name'], ['kind', 'Kind'], ['size', 'Size'], ['modified', 'Modified']] as const;
+type Column = typeof headers[number][0];
+
+export function Files(p: PanelProps) {
+  const { tab, ws } = p, host = tab.host;
+  const initial = startPlace(tab);
+  const { ref, width } = useWidth();
+  const entries = () => host.files.value;
+  const get = (id?: string) => entries().find((entry) => entry.id === id);
+  const id = () => tab.place.value.key ?? 'prints';
+  const item = () => get(id());
+  const viewing = () => item() && item()?.kind !== 'Folder' ? id() : undefined;
+  const trash = () => id() === 'trash' || item()?.parent === 'trash';
+  const parent = () => item()?.parent;
+  const crumbs = () => pathParts(host, id());
+  const [history, remember] = createSignal<string[]>([]);
+  const [selected, select] = createSignal<string | undefined>(untrack(() => {
+    const key = initial.key ?? 'prints';
+    return key === 'prints' ? 'cover' : entries().find((file) => file.parent === key)?.id;
+  }));
+  const choice = () => get(selected());
+  const [inspect, show] = createSignal(true), [detail, details] = createSignal(false);
+  const [menu, openMenu] = createSignal(false);
+  const [rename, edit] = createSignal(initial.page === 'rename');
+  const [name, write] = createSignal(untrack(() => choice()?.name ?? ''));
+  const [search, find] = createSignal(false), [query, filter] = createSignal('');
+  const [sort, order] = createSignal<Column>(), [ascending, direction] = createSignal(true);
+  const [pending, confirm] = createSignal<{ key: string; back: boolean }>();
+  const narrow = () => width() < 690;
+  const path = (entry: Entry) => '/' + pathParts(host, entry.id).slice(1).map((node) => node.name).join('/');
+  const listing = createMemo(() => {
+    const rows = entries().filter((file) => file.parent === id() && file.name.toLowerCase().includes(query().trim().toLowerCase()));
+    const col = sort();
+    if (col) {
+      const value = (entry: Entry) => {
+        if (col === 'modified') {
+          const date = entry.modified.replace('Today', 'Dec 26, 2026').replace('Yesterday', 'Dec 25, 2026');
+          return Date.parse(date);
+        }
+        if (col === 'size') {
+          const [amount, unit] = entry.size.split(' ');
+          return (+amount || 0) * 1024 ** Math.max(0, ['B', 'KB', 'MB', 'GB'].indexOf(unit));
+        }
+        return entry[col];
+      };
+      rows.sort((a, b) => {
+        const x = value(a), y = value(b);
+        const result = typeof x === 'number' ? x - Number(y) : x.localeCompare(String(y));
+        return ascending() ? result : -result;
+      });
+    }
+    return rows;
+  });
+  function navigate(key: string, back = false, discard = false) {
+    if (tab.dirty.value && !discard) { confirm({ key, back }); return; }
+    if (key === id()) return;
+    const before = id(), file = get(key);
+    remember(back ? history().slice(0, -1) : [...history(), before]);
+    tab.dirty.value = false;
+    tab.place.value = { key };
+    const opened = get(before);
+    select(opened?.parent === key ? before : entries().find((entry) => entry.parent === key)?.id);
+    tab.title.value = file?.name ?? (key === 'trash' ? 'Trash' : 'Root');
+    details(false); filter(''); find(false); confirm(undefined); openMenu(false);
+  }
+  function open(entry: Entry, fresh = false) {
+    if (fresh) { ws.open(host, 'files', { key: entry.id, fresh: true }); openMenu(false); details(false); }
+    else navigate(entry.id);
+  }
+  function startRename(entry: Entry) {
+    openMenu(false); details(false); select(entry.id); write(entry.name); edit(true);
+  }
+  const duplicate = () => entries().some((entry) => entry.parent === id() && entry.id !== selected() &&
+    entry.name.toLowerCase() === name().trim().toLowerCase());
+  const valid = () => name().trim() && !['.', '..'].includes(name().trim()) && !name().includes('/') && !duplicate();
+  function saveName() {
+    if (!choice() || !valid()) return;
+    const label = name().trim();
+    host.files.value = entries().map((entry) => entry.id === selected() ? { ...entry, name: label } : entry);
+    for (const other of ws.tabs.value)
+      if (other.host === host && other.tool === 'files' && other.place.value.key === selected()) other.title.value = label;
+    edit(false);
+    ws.notify('Renamed to ' + label);
+  }
+  function more(entry: Entry) {
+    return [
+      action('Open', 'right', () => open(entry)),
+      action('Open in new tab', 'add', () => open(entry, true)),
+      ...(!trash() ? [action('Rename', 'edit', () => startRename(entry))] : []),
+      action('Properties', 'info', () => { openMenu(false); details(true); }),
+    ];
+  }
+  function pick(entry: Entry) {
+    select(entry.id);
+    if (narrow()) details(true);
+  }
+  function key(e: KeyboardEvent, file: Entry) {
+    if (e.isComposing) return;
+    const rows = listing(), index = rows.indexOf(file);
+    const target = e.key === 'ArrowUp' ? index - 1 : e.key === 'ArrowDown' ? index + 1 :
+      e.key === 'Home' ? 0 : e.key === 'End' ? rows.length - 1 : undefined;
+    if (target !== undefined && rows[target]) {
+      e.preventDefault(); select(rows[target].id);
+      (e.currentTarget as HTMLElement).closest('table')?.querySelectorAll<HTMLButtonElement>('tbody button.r-filename')[target]?.focus();
+    } else if (e.key === 'F2' && !trash()) { e.preventDefault(); startRename(file); }
+    else if (e.key === 'Enter') { e.preventDefault(); open(file); }
+    else if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { e.preventDefault(); select(file.id); openMenu(true); }
+  }
+  function inspector() {
+    return <div class="r-inspector">
+      <Show when={choice()?.id} keyed fallback={<Blank icon="files" title="No selection" />}>
+        {(key) => {
+          const file = () => get(key)!;
+          const image = () => scenes[file().scene ?? 0];
+          return <div class="r-stack r-enter">
+            <button type="button" class="r-preview" aria-label={'Preview ' + file().name} onClick={() => open(file())}>
+              {file().scene != null ? <img src={image().src} alt={image().alt} width="960" height="600" />
+                : file().text ? <pre>{file().text}</pre> : <Glyph name={kinds[file().kind]} size="4em" />}
+            </button>
+            <div class="r-line"><div><h3>{file().name}</h3><small>{file().kind}{file().scene != null ? ' · 960 × 600' : ''}</small></div>
+              {!trash() && <IconButton label="Rename" icon="edit" onClick={() => startRename(file())} />}
+            </div>
+            <div class="r-file-buttons">
+              <Button onClick={() => open(file())}>Open</Button>
+              <Button onClick={() => open(file(), true)}><Glyph name="open" />New tab</Button>
+            </div>
+            <Facts rows={[
+              ['Size', file().kind === 'Folder' ? entries().filter((f) => f.parent === key).length + ' items' : file().size],
+              [trash() ? 'Deleted' : 'Modified', file().modified],
+              ['Location', file().original ?? (path(file()).split('/').slice(0, -1).join('/').replace('/Users/jongchan', '~') || '/')],
+              ['Machine', host.profile.value.name],
+            ]} />
+            <div class="r-path-line">
+              <code>{path(file())}</code><CopyButton variant="ghost" text={path(file())} aria-label="Copy path" />
+            </div>
+          </div>;
+        }}
+      </Show>
+    </div>;
+  }
+  function table() {
+    return <div class="r-dir-table">
+      <Table aria-label={trash() ? 'Trash' : 'Files'} class="r-table">
+        <thead><tr>
+          <For each={headers}>
+            {([col, title]) => <th scope="col" data-column={col}
+              aria-sort={sort() !== col ? undefined : ascending() ? 'ascending' : 'descending'}>
+              <button type="button" onClick={() => { direction(sort() !== col || !ascending()); order(col); }}>
+                {trash() && col === 'kind' ? 'Original location' : trash() && col === 'modified' ? 'Deleted' : title}
+                {sort() === col && <Glyph name={ascending() ? 'up' : 'down'} size="1em" />}
+              </button>
+            </th>}
+          </For>
+        </tr></thead>
+        <tbody>
+          <For each={listing()} keyed={(entry) => entry.id}>
+            {(file) => <tr data-selected={selected() === file().id || undefined}
+              onClick={() => pick(file())} onDblClick={() => !narrow() && open(file())}
+              onContextMenu={(e) => { e.preventDefault(); select(file().id); openMenu(true); }}>
+              <td data-column="name">
+                <button type="button" class="r-filename" aria-pressed={file().id === selected() ? 'true' : 'false'}
+                  title={file().name} onKeyDown={(e) => key(e, file())}>
+                  {file().scene != null ? <img src={scenes[file().scene!].src} width="20" height="16" alt="" /> :
+                    <span data-kind={file().kind}><Glyph name={kinds[file().kind]} size="1.36em" /></span>}
+                  <span class="r-cut">{file().name}</span>
+                </button>
+              </td>
+              <td data-column="kind"><span class="r-cut">{file().original ?? file().kind}</span></td>
+              <td data-column="size">{file().size}</td>
+              <td data-column="modified">{file().modified}</td>
+            </tr>}
+          </For>
+        </tbody>
+      </Table>
+      {listing().length === 0 && <Blank title={query() ? 'No matching files' : 'This folder is empty'} icon="files" />}
+    </div>;
+  }
+  return <>
+    <div class="r-file-nav r-bar">
+      <IconButton label="Go back" icon="back" disabled={!history().length && !parent()}
+        onClick={() => navigate(history().at(-1) ?? parent()!, history().length > 0)} />
+      <IconButton label="Parent folder" icon="up" disabled={!parent()} onClick={() => navigate(parent()!)} />
+      <nav aria-label="File path" class="r-file-path">
+        <For each={crumbs()} keyed={(part) => part.id}>
+          {(part, i) => <>
+            {i() > 0 && <span class="r-crumb-mark"><Glyph name="right" size="1em" /></span>}
+            <button type="button" disabled={i() === crumbs().length - 1}
+              aria-current={i() === crumbs().length - 1 ? 'page' : undefined}
+              onClick={() => navigate(part().id)}>{part().name}</button>
+          </>}
+        </For>
+      </nav>
+      <div class="r-space" />
+      {!viewing() && <>
+        <IconButton label="Find files" icon="search" pressed={search()} onClick={() => { find(!search()); filter(''); }} />
+        <IconButton label="Selection details" icon={inspect() ? 'hide' : 'inspect'} pressed={!narrow() && inspect()}
+          onClick={() => narrow() ? details(true) : show(!inspect())} />
+        <More label="File actions" actions={[...(choice() ? more(choice()!) : []),
+          action('Home', 'home', () => navigate('home')), action('Root', 'root', () => navigate('root')),
+          action('Trash', 'trash', () => navigate('trash'))]} />
+      </>}
+    </div>
+    <Show when={viewing()} keyed fallback={
+      <>
+        {search() && <div class="r-find"><SearchField ref={(node) => onSettled(() => node.focus())}
+          aria-label="Find files" placeholder="Find files" value={query()} onValueChange={filter} /></div>}
+        <div ref={ref} class="r-directory">
+          {narrow() || !inspect() ? table() :
+            <Splitter label="Inspector width" height="100%" flush min={45} max={76} defaultValue={68}
+              first={table()} second={inspector()} />}
+        </div>
+        <footer class="r-status">
+          <span class="r-cut">{trash() ? 'Read only' : choice()?.name ?? 'No selection'}</span>
+          <span>{listing().length} {listing().length === 1 ? 'item' : 'items'}</span>
+        </footer>
+      </>
+    }>
+      {(file) => <Viewer tab={tab} ws={ws} file={() => get(file)!} readonly={trash()} />}
+    </Show>
+    <Drawer title="Properties" open={detail()} onOpenChange={details} edge="auto">
+      {detail() && inspector()}
+    </Drawer>
+    <Dialog title={choice()?.name ?? 'File actions'} open={menu()} onOpenChange={openMenu}>
+      {menu() && choice() && <For each={more(choice()!)}>{(item) =>
+        <button type="button" class="r-row" onClick={item.onSelect}>{item.icon}{item.label}</button>}</For>}
+    </Dialog>
+    <Dialog title="Rename" open={rename()} onOpenChange={edit} actions={() => <>
+      <Button variant="ghost" onClick={() => edit(false)}>Cancel</Button>
+      <Button variant="primary" disabled={!valid()} onClick={saveName}>Rename</Button>
+    </>}>
+      {rename() && <TextField label="File name" value={name()} onValueChange={write}
+        ref={(node) => onSettled(() => { node.focus(); node.setSelectionRange(0, node.value.lastIndexOf('.') > 0 ? node.value.lastIndexOf('.') : node.value.length); })}
+        onKeyDown={(e) => { if (!e.isComposing && e.key === 'Enter') saveName(); }} />}
+      {duplicate() && <p role="alert" class="r-error">That name is in use.</p>}
+    </Dialog>
+    <AlertDialog title="Discard changes?" confirmLabel="Discard changes" open={!!pending()}
+      onOpenChange={() => confirm(undefined)}
+      onConfirm={() => { const to = pending(); if (to) navigate(to.key, to.back, true); }}>
+      Unsaved edits to {item()?.name} will be lost.
+    </AlertDialog>
+  </>;
+}

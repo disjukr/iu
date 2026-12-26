@@ -6,7 +6,15 @@ import { iuReload } from '../../scripts/iu-reload.mjs';
 import { exampleBuild } from '../../scripts/example-build.mjs';
 
 export default defineConfig(({ command }) => ({
-  build: exampleBuild,
+  build: {
+    ...exampleBuild,
+    rolldownOptions: {
+      input: {
+        index: fileURLToPath(new URL('./index.html', import.meta.url)),
+        rieul: fileURLToPath(new URL('./rieul.html', import.meta.url)),
+      },
+    },
+  },
   plugins: [solid(), command === 'serve' && vanillaExtractPlugin(), iuReload()],
   resolve: {
     alias: command === 'serve' ? [

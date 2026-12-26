@@ -1,0 +1,77 @@
+.r-monitor-map, .r-display-bg {
+  flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden;
+  container-type: size; container-name: display; background: #111825;
+}
+.r-monitor-map { background: radial-gradient(ellipse at 50% 48%, #323b4d, #121925 75%); }
+.r-monitor-set { display: grid; grid-template-columns: 9fr 17fr; gap: 10px; align-items: center; width: min(90cqw, 112cqh); }
+.r-display-tile { position: relative; text-align: center; border-radius: 6px; color: #f6f8ff; }
+.r-display-tile img { display: block; width: 100%; height: auto; object-fit: cover; border-radius: 5px; }
+.r-display-tile span {
+  display: flex; flex-direction: column; gap: 3px; position: absolute; top: calc(100% + 10px);
+  inset-inline: 0; line-height: 1.25;
+}
+.r-display-tile small { font-size: 11px; color: #bdc7da; }
+.r-display-tile:hover, .r-display-tile:focus-visible { outline: 2px solid #a2d3ff; outline-offset: 3px; }
+.r-screen-image {
+  display: grid; position: relative; width: min(100cqw, 177.777cqh); aspect-ratio: 16 / 9;
+  background: #192334; cursor: default; overflow: hidden; user-select: none;
+}
+.r-screen-image[data-portrait] { width: min(100cqw, 56.25cqh); aspect-ratio: 9 / 16; }
+.r-screen-image[data-control] { cursor: none; touch-action: none; }
+.r-screen-image:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.r-screen-image img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.r-screen-top {
+  position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between;
+  background: #10172b6b; padding: 6px 12px; font-size: clamp(10px,1.3cqi,13px); color: white;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.r-screen-loading {
+  display: grid; place-items: center; position: absolute; inset: 0;
+  background: #192334a1; color: #ffffff; font-size: 2em;
+}
+.r-cursor { position: absolute; color: white; filter: drop-shadow(0 2px 3px #000); pointer-events: none; }
+.r-quality-label { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted); }
+@container tool (max-width: 505px) { .r-quality-label { display: none; } }
+@container tool (max-width: 345px) {
+  .r-screen-bar > [aria-label="Reconnect display"] { display: none; }
+  .r-screen-bar > button:nth-child(2) { padding-inline: 6px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .r-display-tile { transition: scale .2s, outline-offset .2s; }
+  .r-display-tile:hover { scale: 1.012; }
+  .r-screen-image { animation: r-enter .2s both; }
+}
+
+.r-system { padding: 0 8px 12px; }
+.r-system [role=tree] { margin: 12px 4px; }
+.r-system [data-sys=pid] { width: min(15%, 110px); }
+.r-system [data-sys=cpu] { width: min(19%, 125px); }
+.r-system [data-sys=memory], .r-system [data-sys=user] { width: min(19%, 132px); }
+.r-system [data-sys=owner] { width: 22%; }
+.r-system [data-sys=size] { width: 16%; }
+.r-system [data-sys=state] { width: 115px; }
+.r-process-heading { display: flex; align-items: center; gap: 13px; margin-bottom: 21px; flex-wrap: wrap; }
+.r-process-heading h1 { font-size: 19px; overflow-wrap: anywhere; }
+.r-process-heading .r-space { flex-basis: 115px; }
+.r-placement {
+  position: relative; width: min(100%,480px); aspect-ratio: 16/10; margin: 0 auto 15px; border-radius: 8px;
+  background: linear-gradient(135deg,#546f9e, #a9d3da 64%, #c9a8b3);
+  border: 1px solid var(--rule); box-shadow: inset 0 0 0 4px #182636;
+}
+.r-placement > div {
+  position: absolute; display: grid; place-items: center; border-radius: 6px; overflow: hidden;
+  background-color: var(--sheet); border: 1px solid var(--line); box-shadow: 0 6px 18px #18263640;
+}
+.r-placement img { height: 100%; width: 100%; object-fit: cover; }
+@container tool (max-width: 680px) {
+  .r-system :is([data-sys=user],[data-sys=size]) { display: none; }
+  .r-system [data-sys=memory] { width: 96px; }
+  .r-system [data-sys=pid] { width: 65px; }
+}
+@container tool (max-width: 500px) {
+  .r-system :is([data-sys=memory],[data-sys=owner]) { display: none; }
+  .r-system [data-sys=cpu] { width: 80px; }
+}
+@container tool (max-width: 355px) {
+  .r-system [data-sys=pid] { display: none; }
+}
