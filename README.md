@@ -8,7 +8,9 @@ UI component library and documentation site.
 
 The [UI reference study](research/ui-references/README.md) compares component
 usage in public applications and design systems. Its [component guide](research/ui-references/guide.md)
-includes examples and review scenarios for each public component. Both are in Korean.
+includes examples and review scenarios for each public component. The
+[review checklist](research/ui-references/changes.md) links each revised example
+to its source and describes what to try. These resources are in Korean.
 
 ## Development
 

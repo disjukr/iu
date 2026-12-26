@@ -8,16 +8,26 @@ The component index keeps its filter in the hash, for example
 
 ## Adding component documentation
 
-1. Create a page module under `src/pages`, with one `h1` naming the component.
-2. Follow the shared order: introduction, Examples (live demos), Usage (imports
-   and copyable code), Props (defaults and options), Accessibility and behavior.
-   Add controlled/uncontrolled state, RTL, errors, or composition when relevant.
-3. Add a lazy import and an entry to `src/catalog.ts`: a stable
-   `/components/kebab-case` path, title, description, semantic group, search
-   keywords, and render function. Add semantic groups as needed (for example
-   Forms, Navigation, Overlays, or Data display); implementation complexity
-   tiers belong in planning, not user navigation.
-4. Add behavior checks to `tests/site.test.mjs` as appropriate.
+For a standalone example, default-export the component from
+`src/pages/examples/Name.tsx` and register it in `src/pages/Examples.tsx`.
+Keep imports and state in that file so the displayed source is reusable.
+The page loads the demo and its source together. Examples using the gallery
+images also provide a download of `scenes.ts`.
+
+For a page with multiple examples, create a module under `src/pages` and
+register it in `src/catalog.ts`. Use `Preview` for the first example. It
+provides the page heading, description, theme and direction controls and
+a glass surface. Keep those controls outside the example. Name any extra
+sections with a heading that follows the document outline.
+
+Give each component its own `/components/kebab-case` path, title, semantic
+group, and search keywords. Show the primary interaction first, followed
+by copyable usage, props, and accessibility and behavior notes. Document
+controlled state, composition, keyboard navigation and errors when relevant.
+
+Use `tests/design.test.mjs` for interactions and layout, `tests/motion.test.mjs`
+for transitions and reduced motion, and `tests/site.test.mjs` for navigation
+and coverage across the catalog.
 
 Use `CodeBlock` from `iu` for code examples. Pass
 `code` as a string; the default language is `tsx`, with `shellscript` available
@@ -37,14 +47,14 @@ pnpm --filter @iu/docs... build
 pnpm --filter @iu/docs test
 ```
 
-The motion suite runs against the production CSS. Chromium is the default.
-To check focus, dragging, RTL transitions and reduced motion in other engines,
-install their Playwright builds and run the same suite for each one.
+The design and motion suites run against the production CSS in Chromium by
+default. To check keyboard focus, contrast over glass, dragging, RTL layouts
+and reduced motion in other engines, run both suites for each one.
 
 ```sh
 pnpm --filter @iu/docs exec playwright install webkit firefox
-IU_BROWSER=webkit pnpm --filter @iu/docs exec node --test tests/motion.test.mjs
-IU_BROWSER=firefox pnpm --filter @iu/docs exec node --test tests/motion.test.mjs
+IU_BROWSER=webkit pnpm --filter @iu/docs exec node --test tests/design.test.mjs tests/motion.test.mjs
+IU_BROWSER=firefox pnpm --filter @iu/docs exec node --test tests/design.test.mjs tests/motion.test.mjs
 ```
 
 ## Vercel deployment
@@ -53,9 +63,3 @@ Use `apps/docs` as the Vercel project root. Its `vercel.json` builds the docs
 and their workspace dependencies in dependency order with
 `pnpm --filter @iu/docs... build`, then serves `dist`. This builds iu's JavaScript,
 declarations, and CSS before Vite resolves the package exports on a fresh checkout.
-
-For a standalone example, add a default-exported component in
-`src/pages/examples/Name.tsx` and register it in `src/pages/Examples.tsx`.
-The example and its source load together when the page opens. Keep the example
-self-contained so the Usage block is directly reusable. The shared page wraps
-it with theme and direction controls, prop notes and keyboard guidance.
