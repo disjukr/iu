@@ -13,6 +13,7 @@
     "check": "pnpm --filter iu build && pnpm -r check",
     "test": "pnpm build && pnpm -r test",
     "test:package": "pnpm --filter iu build && pnpm --filter iu exec node --test tests/package.test.mjs",
+    "review": "pnpm --filter iu build && pnpm --filter @iu/docs review",
     "preview": "pnpm --filter @iu/docs preview"
   }
 }
