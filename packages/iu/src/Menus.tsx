@@ -1,21 +1,27 @@
 import { For, createSignal, createUniqueId } from 'solid-js';
 import type { JSX } from '@solidjs/web';
+import add from '@iconify-icons/material-symbols/add';
 import { Button } from './Button.js';
 import { Floating } from './Floating.js';
+import { Icon } from './Icon.js';
 import { Dialog } from './Overlays.js';
 import { TextField } from './Fields.js';
-import { aria, disclosure, move, focusAfter, type Action, type OpenProps } from './state.js';
+import { aria, disclosure, move, type Action, type OpenProps } from './state.js';
 import * as s from './primitives.css.js';
+import * as motion from './motion.css.js';
 export type MenuButtonProps = OpenProps & { label: string; actions: readonly Action[] };
 export type ContextMenuProps = MenuButtonProps & { children: JSX.Element };
-function Actions(p: MenuButtonProps & { context?: boolean; children?: JSX.Element; bar?: boolean }) {
+function Actions(
+  p: MenuButtonProps & { context?: boolean; children?: JSX.Element; bar?: boolean; dial?: boolean },
+) {
   const [open, set] = disclosure(p),
     [anchor, ref] = createSignal<HTMLElement>(),
+    [fromEnd, setFromEnd] = createSignal(false),
     [point, place] = createSignal<{ x: number; y: number }>();
   const id = 'iu-menu-' + createUniqueId();
   const trigger = {
     get 'aria-expanded'() {
-      return aria(open());
+      return aria(open() && !p.disabled);
     },
     'aria-controls': id,
     'aria-haspopup': 'menu' as const,
@@ -26,11 +32,8 @@ function Actions(p: MenuButtonProps & { context?: boolean; children?: JSX.Elemen
       ) {
         e.preventDefault();
         place(undefined);
+        setFromEnd(e.key === 'ArrowUp');
         set(true);
-        if (e.key === 'ArrowUp')
-          focusAfter(() =>
-            Array.from(document.querySelectorAll<HTMLElement>(`[id="${id}"] button:not(:disabled)`)).at(-1),
-          );
       }
     },
   };
@@ -80,24 +83,31 @@ function Actions(p: MenuButtonProps & { context?: boolean; children?: JSX.Elemen
         <Button
           ref={ref}
           {...trigger}
+          class={p.dial && s.dial}
+          variant={p.dial ? 'primary' : 'secondary'}
           role={p.bar ? 'menuitem' : undefined}
           disabled={p.disabled}
-          onClick={() => set(!open())}
+          onClick={() => {
+            setFromEnd(false);
+            set(!open());
+          }}
         >
+          {p.dial && <Icon icon={add} />}
           {p.label}
         </Button>
       )}
       <Floating
         anchor={anchor()}
         point={point()}
+        placement={p.dial ? 'top-end' : undefined}
         role="menu"
         id={id}
         label={p.label}
         open={open() && !p.disabled}
         close={() => set(false)}
-        focus
+        focus={fromEnd() ? 'last' : true}
       >
-        <div class={s.popupList} onKeyDown={key}>
+        <div class={[s.popupList, p.dial && motion.shortcuts]} onKeyDown={key}>
           <For each={p.actions}>
             {(action) => (
               <button
@@ -145,7 +155,7 @@ export type SpeedDialProps = MenuButtonProps;
 export function SpeedDial(p: SpeedDialProps) {
   return (
     <div style={{ position: 'fixed', 'inset-inline-end': '1em', 'inset-block-end': '1em', 'z-index': 5 }}>
-      <MenuButton {...p} />
+      <Actions {...p} dial />
     </div>
   );
 }

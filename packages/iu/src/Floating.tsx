@@ -17,7 +17,7 @@ type FloatingProps = {
   role: JSX.HTMLAttributes<HTMLDivElement>['role'];
   label: string;
   placement?: Placement;
-  focus?: boolean;
+  focus?: boolean | 'last';
   point?: { x: number; y: number };
   onEnter?: () => void;
   onLeave?: () => void;
@@ -73,7 +73,12 @@ export function Floating(p: FloatingProps) {
       doc.addEventListener('pointerdown', outside, true);
       doc.addEventListener('focusin', outside, true);
       doc.addEventListener('keydown', key, true);
-      if (p.focus) (node.querySelector<HTMLElement>(focusable) ?? node).focus({ preventScroll: true });
+      if (p.focus) {
+        const items = node.querySelectorAll<HTMLElement>(focusable);
+        const initial = items[p.focus === 'last' ? items.length - 1 : 0];
+        (initial ?? node).focus({ preventScroll: true });
+        if (p.focus === 'last') initial?.scrollIntoView({ block: 'nearest' });
+      }
       return () => {
         live = false;
         stop();

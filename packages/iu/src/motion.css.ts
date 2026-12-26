@@ -128,6 +128,22 @@ globalStyle(`${popover}[data-side=bottom]`, { vars: { [offset]: '0 -.25em' } });
 globalStyle(`${popover}[data-side=top]`, { vars: { [offset]: '0 .25em' } });
 globalStyle(`${popover}[data-side=left]`, { vars: { [offset]: '.25em 0' } });
 globalStyle(`${popover}[data-side=right]`, { vars: { [offset]: '-.25em 0' } });
+
+// Start with the shortcuts nearest the trigger. Cap the stagger even for long lists.
+const reveal = keyframes({ from: { translate: offset, opacity: 0.5 }, to: { translate: '0 0', opacity: 1 } });
+export const shortcuts = style({});
+globalStyle(`${shortcuts} > button`, {
+  '@media': { [allowed]: { animation: `${reveal} ${quick} 40ms backwards` } },
+});
+for (const [side, edge] of [
+  ['top', 'nth-last-child'],
+  ['bottom', 'nth-child'],
+]) {
+  const items = `${popover}[data-side=${side}] ${shortcuts} > button`;
+  globalStyle(`${items}:${edge}(1)`, { animationDelay: '0ms' });
+  globalStyle(`${items}:${edge}(2)`, { animationDelay: '20ms' });
+}
+
 export const dialog = layer('&:not([open])', standard);
 globalStyle(`${dialog}:not([data-edge])`, { vars: { [offset]: '0 .5em', [zoom]: '.98' } });
 globalStyle(`${dialog}[data-edge=top]`, { vars: { [offset]: '0 -100%' } });

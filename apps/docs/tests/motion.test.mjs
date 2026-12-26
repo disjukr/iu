@@ -97,6 +97,35 @@ test('component motion', async (t) => {
       await expect(popup.locator('a')).toHaveCount(0);
     });
 
+    await t.test('speed dial opens from the trigger and stays usable during motion', async () => {
+      await visit('speed-dial');
+      const trigger = button('Actions');
+      const icon = trigger.locator('svg');
+      const menu = demo.locator('[role=menu]');
+      const items = menu.getByRole('menuitem');
+      await trigger.press('ArrowUp');
+      await expect(items.last()).toBeFocused();
+      await moved(icon, 'transform');
+      await moved(items.first(), 'animation');
+      await expect(menu).toHaveAttribute('data-side', 'top');
+      const delays = await items.evaluateAll((rows) =>
+        rows.map((row) => parseFloat(getComputedStyle(row).animationDelay)),
+      );
+      assert.ok(delays[0] > delays[1] && delays[1] > delays[2]);
+      await settle(menu);
+      await page.keyboard.press('Escape');
+      await expect(trigger).toBeFocused();
+      await expect(menu).toHaveAttribute('inert', '');
+      await moved(icon, 'transform', 2);
+      await trigger.press('Enter');
+      await expect(items.first()).toBeFocused();
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
+      await expect(demo.locator('output')).toHaveText('Rename');
+      await expect(trigger).toBeFocused();
+      await expect(menu).toBeHidden();
+    });
+
     await t.test('disclosures and notices retain content only during transitions', async () => {
       await visit('collapsible');
       const panel = demo.locator('[id^="iu-section-"]');
@@ -384,6 +413,7 @@ test('component motion', async (t) => {
         ['drawer', 'Show filters'],
         ['collapsible', 'Details'],
         ['popover', 'Shortcuts'],
+        ['speed-dial', 'Actions'],
         ['loading-overlay', 'Loading'],
         ['skeleton'],
         ['spinner'],

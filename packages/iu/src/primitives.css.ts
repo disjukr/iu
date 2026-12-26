@@ -441,6 +441,8 @@ export const avatar = style({
   fontWeight: 600,
   verticalAlign: 'middle',
 });
+const panelBase = `light-dark(${colors.white}, ${colors.gray[9]})`;
+const panelBlur = `blur(${vars.glass.blur}) saturate(120%)`;
 export const surfacePanel = style([
   panel,
   {
@@ -450,7 +452,14 @@ export const surfacePanel = style([
     maxWidth: 'min(32em,calc(100vw - 1em))',
     maxHeight: 'calc(100dvh - 1em)',
     overflow: 'auto',
-    backgroundColor: `light-dark(${colors.white}, ${colors.gray[9]})`,
+    backgroundColor: panelBase,
+    '@supports': {
+      '(backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))': {
+        backgroundColor: `color-mix(in srgb, ${surface} 60%, ${panelBase})`,
+        WebkitBackdropFilter: panelBlur,
+        backdropFilter: panelBlur,
+      },
+    },
     boxShadow: vars.glass.shadow,
     font: 'inherit',
     zIndex: 100,
@@ -466,6 +475,15 @@ export const modal = style([
   },
 ]);
 export const popupList = style([stack, { gap: '.125em', maxBlockSize: '18em', overflow: 'auto' }]);
+globalStyle(`${popupList} > button:focus-visible`, { outlineOffset: '-2px' });
+export const dial = style({
+  selectors: { '&[aria-haspopup]': { borderRadius: '2em', minBlockSize: '2.75em' } },
+});
+globalStyle(`${dial} > svg`, {
+  fontSize: '1.25em',
+  '@media': { [allowed]: { transition: `transform ${standard}` } },
+});
+globalStyle(`${dial}[aria-expanded=true] > svg`, { transform: 'rotate(45deg)' });
 export const range = style([
   focusRing,
   { inlineSize: '100%', accentColor: focus, minBlockSize: '1.5em', cursor: 'pointer', appearance: 'auto' },
