@@ -51,8 +51,10 @@ function Picker(p: PickerProps) {
   const cols = () => (grid ? Math.max(1, Math.min(capacity(), Math.floor(p.columns ?? 3))) : 1);
   if (grid)
     observeWidth(anchor, (em) => {
-      column = undefined;
-      size(Math.max(1, Math.floor((em + 0.5) / 6.5)));
+      const next = Math.max(1, Math.floor((em + 0.5) / 6.5));
+      // A width change inside the same breakpoint preserves the desired column.
+      if (Math.min(next, Math.floor(p.columns ?? 3)) !== cols()) column = undefined;
+      size(next);
     });
   let composing = false;
   const [boundary, attach] = createSignal<HTMLDivElement>();

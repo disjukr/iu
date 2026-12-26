@@ -263,7 +263,7 @@ export async function verifyShowcase(page, url) {
     members.getByRole('listitem').evaluateAll((rows) => rows.map((row) => [row.offsetTop, row.offsetHeight]));
   await expect(members).toHaveAttribute('aria-busy', 'true');
   const loadingRows = await positions();
-  expect(loadingRows).toHaveLength(3);
+  expect(loadingRows).toHaveLength(5);
   await get('Loading').click();
   await expect(members).toHaveAttribute('aria-busy', 'false');
   await expect(members).toContainText('Mina Park');

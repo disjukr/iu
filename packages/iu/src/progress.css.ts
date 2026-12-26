@@ -1,8 +1,18 @@
 import { createVar, globalStyle, keyframes, style } from '@vanilla-extract/css';
 import { rtlStyle } from './direction.js';
 import { allowed, standard } from './motion.css.js';
-import { tint } from './primitives.css.js';
+import { ink } from './material.js';
+import { colors } from './tokens.js';
 import { vars } from './root.css.js';
+const tint = ink(12);
+export const circular = style({
+  display: 'inline-grid',
+  placeItems: 'center',
+  inlineSize: '2em',
+  blockSize: '2em',
+  flexShrink: 0,
+  verticalAlign: 'middle',
+});
 
 export const ring = style({
   '@media': {
@@ -23,6 +33,9 @@ const custom = '(forced-colors: none)';
 export const fill = createVar();
 export const line = style({
   maxInlineSize: '100%',
+  inlineSize: '100%',
+  verticalAlign: 'middle',
+  flex: '0 1 auto',
   accentColor: vars.color.focus,
   '@media': {
     [custom]: {
@@ -56,14 +69,41 @@ for (const part of ['-webkit-progress-bar', '-webkit-progress-value', '-moz-prog
   globalStyle(`${line}::${part}`, { '@media': { [custom]: { background: 'transparent' } } });
 }
 
-export const meter = style({ maxInlineSize: '100%', appearance: 'auto' });
-for (const part of [
-  '-webkit-meter-optimum-value',
-  '-webkit-meter-suboptimum-value',
-  '-webkit-meter-even-less-good-value',
-  '-moz-meter-bar',
+export const meter = style({
+  maxInlineSize: '100%',
+  inlineSize: '100%',
+  verticalAlign: 'middle',
+  '@media': {
+    [custom]: {
+      appearance: 'none',
+      blockSize: '.625em',
+      border: 0,
+      borderRadius: '1em',
+      background: tint,
+      overflow: 'hidden',
+    },
+  },
+});
+globalStyle(`${meter}::-webkit-meter-bar`, {
+  '@media': { [custom]: { background: 'transparent', border: 'none', blockSize: '.625em' } },
+});
+for (const [part, tone] of [
+  ['-webkit-meter-optimum-value', vars.color.focus],
+  ['-webkit-meter-suboptimum-value', `light-dark(${colors.orange[8]}, ${colors.orange[4]})`],
+  ['-webkit-meter-even-less-good-value', `light-dark(${colors.red[8]}, ${colors.red[4]})`],
+  ['-moz-meter-bar', 'var(--iu-meter-ink)'],
 ]) {
   globalStyle(`${meter}::${part}`, {
-    '@media': { [allowed]: { transition: `width ${standard}, background-color ${standard}` } },
+    '@media': {
+      [custom]: { background: tone, borderRadius: '1em' },
+      [allowed]: { transition: `width ${standard},background-color ${standard}` },
+    },
   });
+}
+for (const [state, color] of [
+  ['optimum', vars.color.focus],
+  ['sub-optimum', colors.orange[7]],
+  ['sub-sub-optimum', colors.red[7]],
+]) {
+  globalStyle(`${meter}:-moz-meter-${state}`, { vars: { '--iu-meter-ink': color } });
 }

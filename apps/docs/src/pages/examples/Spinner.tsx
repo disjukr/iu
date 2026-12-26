@@ -1,4 +1,9 @@
-import { Spinner } from 'iu';
+import { Spinner, Stack } from 'iu';
 export default function Example() {
-  return <Spinner label="Fetching changes" />;
+  return (
+    <Stack direction="row" align="center">
+      <Spinner label="Fetching changes" delay={180} />
+      <span aria-hidden="true">Fetching changes…</span>
+    </Stack>
+  );
 }

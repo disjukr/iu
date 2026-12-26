@@ -5,7 +5,7 @@ import { vars, focusRing } from './root.css.js';
 import { colors } from './tokens.js';
 import { alpha } from './color.js';
 import { input, paddings } from './input.css.js';
-import { allowed, fade, feedback, quick, spin, standard } from './motion.css.js';
+import { allowed, fade, feedback, quick, standard } from './motion.css.js';
 const { text, surface, focus } = vars.color;
 export const line = rule;
 export const tint = selection;
@@ -252,31 +252,6 @@ export const hidden = style({
   border: 0,
 });
 export const description = style([hidden, { insetInlineStart: 0, pointerEvents: 'none' }]);
-export const chip = style({
-  display: 'inline-flex',
-  gap: '.35em',
-  alignItems: 'center',
-  padding: '.15em .6em',
-  background: tint,
-  borderRadius: '1em',
-  fontWeight: 550,
-  fontSize: '.875em',
-  overflowWrap: 'anywhere',
-});
-export const dot = style({
-  display: 'inline-block',
-  width: '.65em',
-  height: '.65em',
-  borderRadius: '50%',
-  backgroundColor: focus,
-  boxShadow: `0 0 0 2px ${surface}`,
-  '@media': {
-    [allowed]: {
-      transition: `background-color ${quick}, opacity ${quick}, scale ${standard}`,
-      '@starting-style': { opacity: 0, scale: '.7' },
-    },
-  },
-});
 export const scroller = style([
   focusRing,
   {
@@ -340,24 +315,6 @@ export const colorHandle = style({
       },
     },
   },
-});
-export const spinner = style({
-  display: 'inline-block',
-  width: '1.2em',
-  height: '1.2em',
-  border: `.15em solid ${tint}`,
-  borderTopColor: focus,
-  borderRadius: '50%',
-  '@media': { [allowed]: { animation: `${spin} .8s linear infinite` } },
-});
-export const cover = style({
-  position: 'absolute',
-  inset: 0,
-  display: 'grid',
-  placeItems: 'center',
-  backgroundColor: surface,
-  backdropFilter: 'blur(3px)',
-  zIndex: 1,
 });
 export const imageFrame = style({
   display: 'inline-grid',

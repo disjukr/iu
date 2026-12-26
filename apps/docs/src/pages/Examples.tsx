@@ -193,7 +193,7 @@ export const examples: DocPage[] = [
     'badge',
     'Feedback',
     'Label a status or count.',
-    'Supply short children and optional span attributes.',
+    'Set tone to neutral, success, danger or warning. Keep the text short.',
     'Describe counts in context, including the item being counted.',
   ),
   example(
@@ -209,7 +209,7 @@ export const examples: DocPage[] = [
     'indicator',
     'Feedback',
     'Attach a labeled status dot.',
-    'label is required. color overrides the focus token.',
+    'label is required. Use color for presence and position to choose top or bottom.',
     'Provide the status in words for screen readers.',
   ),
   example(
@@ -217,7 +217,7 @@ export const examples: DocPage[] = [
     'loading-overlay',
     'Feedback',
     'Temporarily block a busy region.',
-    'loading controls the overlay and label names the spinner.',
+    'loading covers the region. Use label to name the task and showLabel to display it.',
     'The covered content becomes inert while loading.',
   ),
   example(
@@ -257,7 +257,7 @@ export const examples: DocPage[] = [
     'spinner',
     'Feedback',
     'Signal that an operation is running.',
-    'label defaults to Loading.',
+    'label defaults to Loading. Use delay in milliseconds to avoid flashing on fast requests. size accepts a CSS font size.',
     'Motion stops when reduced motion is requested.',
   ),
   example(
@@ -265,8 +265,8 @@ export const examples: DocPage[] = [
     'toast',
     'Feedback',
     'Announce a temporary notification.',
-    'duration defaults to 5000 milliseconds. Use 0 for manual dismissal.',
-    'Hover or focus pauses dismissal. Escape closes a focused toast.',
+    'duration defaults to 5000 milliseconds. Set 0 to require dismissal. Change noticeKey to restart a notice.',
+    'Hover, keyboard focus and background tabs pause the timer. Escape closes a focused toast.',
   ),
   example(
     'BottomNavigation',

@@ -714,6 +714,10 @@ test('component design in real layouts', async (t) => {
       await first.press('F2');
       const field = grid.getByRole('textbox');
       await field.fill('New recording');
+      // Let Firefox finish revealing the native caret before simulating a separate scroll.
+      await field.evaluate(
+        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+      );
       await grid.evaluate((el) => {
         el.scrollTop = 10000;
       });
@@ -746,6 +750,59 @@ test('component design in real layouts', async (t) => {
       await expect.poll(position).toBe(top);
       assert.ok((await list.getByRole('listitem').count()) < 20);
     });
+
+    await t.test('only failed imports are retried and clearing search returns focus', async () => {
+      await open('result');
+      await expect(sample.getByRole('alert')).toContainText('22 of 24');
+      await sample.getByRole('button', { name: 'Retry 2 files' }).click();
+      await expect(sample.getByRole('status')).toContainText('24 files imported');
+      await expect(sample.getByRole('button')).toHaveCount(0);
+      await open('empty-state');
+      await sample.getByRole('button', { name: 'Show all recordings' }).click();
+      await expect(sample.getByRole('searchbox')).toBeFocused();
+      await expect(sample.getByText('Night train.wav')).toBeVisible();
+      await open('indicator');
+      await sample.getByRole('switch').click();
+      await expect(sample.getByRole('img', { name: 'Away' })).toBeVisible();
+    });
+    await t.test('busy content is inert and resumes in place without stealing focus', async () => {
+      await open('loading-overlay');
+      const save = sample.getByRole('button', { name: 'Save changes' });
+      const toggle = sample.getByRole('button', { name: 'Loading', exact: true });
+      await save.press('Enter');
+      await expect(sample.locator('[aria-busy=true]')).toHaveAttribute('inert', '');
+      await expect(sample.getByRole('status')).toHaveAccessibleName('Saving profile');
+      await expect(sample.locator('[aria-busy=true]')).toHaveCount(0);
+      await expect(save).toBeFocused();
+      await toggle.press('Space');
+      await expect(sample.locator('[aria-busy=true]')).toHaveAttribute('inert', '');
+      await toggle.press('Space');
+      await expect(toggle).toBeFocused();
+      await expect(save).toBeEnabled();
+    });
+    await t.test('repeated archives share a single notification and can be undone together', async () => {
+      await open('toast');
+      const archive = sample.getByRole('button', { name: 'Archive next' });
+      await archive.click();
+      await archive.click();
+      await expect(sample.locator('[popover]:popover-open')).toHaveCount(1);
+      await expect(sample.getByRole('status')).toContainText('2 recordings archived');
+      await sample.getByRole('button', { name: 'Undo' }).press('Enter');
+      await expect(sample.getByText('12 recordings')).toBeVisible();
+      await expect(sample.locator('[popover]')).toHaveCount(0);
+    });
+
+    await t.test(
+      'a progress line in a column keeps its thickness and the meter reports its limit',
+      async () => {
+        await open('progress');
+        await expect(sample.getByRole('progressbar', { name: 'Upload' })).toHaveCSS('height', '8px');
+        await open('meter');
+        await sample.getByRole('slider').press('End');
+        await expect(sample.getByText('100 of 100 GB')).toBeVisible();
+        await expect(sample.getByText('Remove files to free up space.')).toBeVisible();
+      },
+    );
 
     assert.deepEqual(errors, []);
   } finally {

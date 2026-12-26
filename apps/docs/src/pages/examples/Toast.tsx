@@ -1,13 +1,35 @@
 import { createSignal } from 'solid-js';
-import { Button, Toast } from 'iu';
+import { Button, Stack, Toast } from 'iu';
 export default function Example() {
-  const [on, setOn] = createSignal(false);
+  const [open, show] = createSignal(false);
+  const [archived, count] = createSignal(0);
   return (
-    <div style={{ contain: 'layout', 'min-block-size': '10em' }}>
-      <Button onClick={() => setOn(true)}>Notify</Button>
-      <Toast open={on()} onOpenChange={setOn}>
-        Changes saved
+    <>
+      <Stack direction="row" align="center" justify="space-between" wrap>
+        <span>{12 - archived()} recordings</span>
+        <Button
+          disabled={archived() === 12}
+          onClick={() => {
+            count(archived() + 1);
+            show(true);
+          }}
+        >
+          Archive next
+        </Button>
+      </Stack>
+      <Toast open={open()} onOpenChange={show} noticeKey={archived()}>
+        <span>{archived() === 1 ? 'Recording archived' : archived() + ' recordings archived'}</span>
+        <Button
+          variant="ghost"
+          padding="fit"
+          onClick={() => {
+            count(0);
+            show(false);
+          }}
+        >
+          Undo
+        </Button>
       </Toast>
-    </div>
+    </>
   );
 }

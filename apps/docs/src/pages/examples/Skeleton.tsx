@@ -4,17 +4,20 @@ import { Avatar, Skeleton, Stack, Text, ToggleButton } from 'iu';
 export default function Example() {
   const [loading, setLoading] = createSignal(true);
   const members = [
-    { name: 'Mina Park', role: 'Owner' },
-    { name: 'Rae Lee', role: 'Editor' },
-    { name: 'Alex Kim', role: 'Viewer' },
+    { name: 'Mina Park', role: '09:42' },
+    { name: 'Rae Lee', role: '09:15' },
+    { name: 'Alex Kim', role: '08:38' },
+    { name: 'Jun Seo', role: '08:10' },
+    { name: 'Noah Chen', role: '07:52' },
   ];
   return (
     <Stack>
-      <div>
+      <Stack direction="row" justify="space-between" align="center" wrap>
+        <strong>Recent activity</strong>
         <ToggleButton pressed={loading()} onPressedChange={setLoading}>
           Loading
         </ToggleButton>
-      </div>
+      </Stack>
       <Stack role="list" aria-label="Members" aria-busy={loading() ? 'true' : 'false'}>
         {members.map(({ name, role }) => (
           <Stack role="listitem" direction="row" align="center">
@@ -22,9 +25,13 @@ export default function Example() {
               {loading() ? <Skeleton width="2.5em" height="2.5em" radius="50%" /> : <Avatar name={name} />}
             </span>
             <span style={{ flex: 1 }}>
-              {loading() ? <Skeleton width={name.length + 'ch'} /> : <strong>{name}</strong>}
+              {loading() ? (
+                <Skeleton width={name.length * 1.08 + 'ch'} height=".875em" />
+              ) : (
+                <strong>{name}</strong>
+              )}
             </span>
-            {loading() ? <Skeleton width={role.length + 'ch'} /> : <Text size="sm">{role}</Text>}
+            {loading() ? <Skeleton width="4.75ch" height=".75em" /> : <Text size="sm">{role}</Text>}
           </Stack>
         ))}
       </Stack>

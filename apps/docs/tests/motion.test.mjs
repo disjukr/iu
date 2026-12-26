@@ -162,12 +162,12 @@ test('component motion', async (t) => {
       await moved(panel, 'grid-template-rows', 2);
       await expect(panel).toBeHidden();
       await visit('toast');
-      await button('Notify').click();
+      await button('Archive next').click();
       const toast = demo.locator('[role=status] > div');
       await moved(toast, 'translate');
       await button('Dismiss').press('Escape');
       await expect(toast).toHaveCount(0);
-      await button('Notify').click();
+      await button('Archive next').click();
       await expect(button('Dismiss')).toBeVisible();
     });
 

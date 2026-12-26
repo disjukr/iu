@@ -1,4 +1,11 @@
-import { createSignal, omit, For, onSettled } from 'solid-js';
+import { Button } from './Button.js';
+import { Icon } from './Icon.js';
+import check from '@iconify-icons/material-symbols/check-circle-outline';
+import warning from '@iconify-icons/material-symbols/error-outline';
+import info from '@iconify-icons/material-symbols/info-outline';
+import close from '@iconify-icons/material-symbols/close';
+import * as f from './feedback.css.js';
+import { Show, createSignal, omit, For, onSettled } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import type { Box } from './state.js';
 import * as d from './data.css.js';
@@ -23,9 +30,9 @@ export type KeyboardKeyProps = Native<'kbd'>;
 export function KeyboardKey(p: KeyboardKeyProps) {
   return <kbd {...omit(p, 'class')} class={[s.key, p.class]} />;
 }
-export type BadgeProps = Native<'span'>;
+export type BadgeProps = Native<'span'> & { tone?: 'neutral' | 'success' | 'warning' | 'danger' };
 export function Badge(p: BadgeProps) {
-  return <span {...omit(p, 'class')} class={[s.chip, p.class]} />;
+  return <span {...omit(p, 'class', 'tone')} data-tone={p.tone} class={[f.badge, p.class]} />;
 }
 export type LinkProps = Omit<Native<'a'>, 'onClick'> & {
   onClick?: JSX.EventHandler<HTMLAnchorElement, MouseEvent>;
@@ -45,69 +52,87 @@ export function Link(p: LinkProps) {
     />
   );
 }
-export type IndicatorProps = Box & { label: string; color?: string };
+export type IndicatorProps = Box & { label: string; color?: string; position?: 'top' | 'bottom' };
 export function Indicator(p: IndicatorProps) {
   return (
-    <span id={p.id} dir={p.dir} class={p.class} style={{ position: 'relative', display: 'inline-flex' }}>
+    <span id={p.id} dir={p.dir} class={[f.indicator, p.class]}>
       {p.children}
-      <span
-        role="img"
-        aria-label={p.label}
-        class={s.dot}
-        style={{
-          position: p.children != null ? 'absolute' : 'static',
-          'inset-inline-end': '-.15em',
-          top: '-.15em',
-          'background-color': p.color,
-        }}
-      />
+      <Show when={p.label} keyed>
+        {(label) => (
+          <span
+            role="img"
+            aria-label={label}
+            class={f.dot}
+            data-position={p.children != null ? (p.position ?? 'top') : undefined}
+            style={{ 'background-color': p.color }}
+          />
+        )}
+      </Show>
     </span>
   );
 }
-export type AlertProps = Box & { title?: string; urgent?: boolean; onDismiss?: () => void };
+export type AlertProps = Box & {
+  title?: string;
+  urgent?: boolean;
+  onDismiss?: () => void;
+  icon?: JSX.Element;
+};
 export function Alert(p: AlertProps) {
   return (
-    <div
-      id={p.id}
-      dir={p.dir}
-      class={[s.panel, s.row, motion.enter, p.urgent && s.error, p.class]}
-      role={p.urgent ? 'alert' : 'status'}
-    >
-      {p.title && <strong>{p.title}</strong>}
-      <div style={{ flex: '1' }}>{p.children}</div>
+    <div id={p.id} dir={p.dir} class={[f.alert, motion.enter, p.class]} role={p.urgent ? 'alert' : 'status'}>
+      <span class={f.sign} aria-hidden="true">
+        {p.icon ?? <Icon icon={p.urgent ? warning : info} size="1.25em" />}
+      </span>
+      <div class={f.detail}>
+        {p.title && <strong>{p.title}</strong>}
+        {p.children != null && <div class={p.title ? f.copy : undefined}>{p.children}</div>}
+      </div>
       {p.onDismiss && (
-        <button type="button" class={s.item} onClick={() => p.onDismiss?.()}>
-          Dismiss
-        </button>
+        <Button
+          variant="ghost"
+          padding="fit"
+          class={f.dismiss}
+          aria-label="Dismiss"
+          onClick={() => p.onDismiss?.()}
+        >
+          <Icon icon={close} size="1.125em" />
+        </Button>
       )}
     </div>
   );
 }
-export type EmptyStateProps = Box & { title: string; actions?: JSX.Element };
+export type EmptyStateProps = Box & { title: string; actions?: JSX.Element; icon?: JSX.Element };
 export function EmptyState(p: EmptyStateProps) {
   return (
-    <section id={p.id} dir={p.dir} class={[s.stack, s.panel, motion.fade, p.class]}>
-      <strong>{p.title}</strong>
-      {p.children}
-      {p.actions}
+    <section id={p.id} dir={p.dir} class={[f.status, motion.fade, p.class]}>
+      {p.icon && (
+        <span class={f.symbol} aria-hidden="true">
+          {p.icon}
+        </span>
+      )}
+      <h2>{p.title}</h2>
+      {p.children != null && <div class={f.copy}>{p.children}</div>}
+      {p.actions && <div class={f.actions}>{p.actions}</div>}
     </section>
   );
 }
 export type ResultProps = EmptyStateProps & { status: 'success' | 'error' | 'info' };
 export function Result(p: ResultProps) {
   return (
-    <section
-      id={p.id}
-      dir={p.dir}
-      class={[s.stack, s.panel, motion.fade, p.class]}
-      style={{ 'align-items': 'center', 'text-align': 'center' }}
-    >
-      <div role={p.status === 'error' ? 'alert' : 'status'} class={p.status === 'error' && s.error}>
+    <section id={p.id} dir={p.dir} class={[f.status, motion.fade, p.class]}>
+      <Show when={p.status} keyed>
+        {(status) => (
+          <span class={[f.symbol, motion.confirmedIcon]} data-status={status} aria-hidden="true">
+            {p.icon ?? <Icon icon={{ success: check, error: warning, info }[status]} size="2em" />}
+          </span>
+        )}
+      </Show>
+      <div role={p.status === 'error' ? 'alert' : 'status'}>
         <span class={s.hidden}>{p.status}</span>
-        <h2 style={{ 'font-size': '1.25em', 'font-weight': 600 }}>{p.title}</h2>
+        <h2>{p.title}</h2>
       </div>
-      {p.children}
-      {p.actions}
+      {p.children != null && <div class={f.copy}>{p.children}</div>}
+      {p.actions && <div class={f.actions}>{p.actions}</div>}
     </section>
   );
 }
