@@ -16,27 +16,44 @@ import notice from './rieul.LICENSE.txt?raw';
 
 function Picker(p: { close: () => void; choose: (screen: Screen) => void }) {
   const [query, search] = createSignal('');
-  const results = createMemo(() => screens.filter((entry) => entry.join(' ').toLowerCase().includes(query().trim().toLowerCase())));
+  const results = createMemo(() =>
+    screens.filter((entry) => entry.join(' ').toLowerCase().includes(query().trim().toLowerCase())),
+  );
   return (
     <Dialog title="Examples" class="r-picker" open onOpenChange={p.close}>
-      <SearchField aria-label="Find an example" placeholder="Search screens" value={query()} onValueChange={search}
-        onSearch={() => { const first = results()[0]; if (first) p.choose(first[0]); }} />
+      <SearchField
+        aria-label="Find an example"
+        placeholder="Search screens"
+        value={query()}
+        onValueChange={search}
+        onSearch={() => {
+          const first = results()[0];
+          if (first) p.choose(first[0]);
+        }}
+      />
       <p class="r-note">Each example opens a fresh workspace with sample data.</p>
       <For each={groups}>
         {(group) => {
           const items = () => results().filter((entry) => entry[2] === group);
-          return <Show when={items().length > 0}>
-            <section>
-              <h3>{group}</h3>
-              <For each={items()}>
-                {([id, title, , detail]) => <Row title={title} detail={detail} onClick={() => p.choose(id)} />}
-              </For>
-            </section>
-          </Show>;
+          return (
+            <Show when={items().length > 0}>
+              <section>
+                <h3>{group}</h3>
+                <For each={items()}>
+                  {([id, title, , detail]) => (
+                    <Row title={title} detail={detail} onClick={() => p.choose(id)} />
+                  )}
+                </For>
+              </section>
+            </Show>
+          );
         }}
       </For>
       {!results().length && <p class="r-note">No matching examples</p>}
-      <details class="r-note"><summary>Rieul credits</summary><pre>{notice}</pre></details>
+      <details class="r-note">
+        <summary>Rieul credits</summary>
+        <pre>{notice}</pre>
+      </details>
     </Dialog>
   );
 }
@@ -44,22 +61,49 @@ function Picker(p: { close: () => void; choose: (screen: Screen) => void }) {
 function CloseTabs(p: { ws: Workspace }) {
   const ws = p.ws;
   const list = () => ws.closing.value ?? [];
-  const session = () => list().some((tab) => tab.tool === 'terminal' &&
-    tab.host.sessions.value.some((s) => s.id === tab.place.value.key && !s.ended));
+  const session = () =>
+    list().some(
+      (tab) =>
+        tab.tool === 'terminal' &&
+        tab.host.sessions.value.some((s) => s.id === tab.place.value.key && !s.ended),
+    );
   const dirty = () => ws.atRisk(list());
-  const cancel = () => { ws.closing.value = undefined; };
+  const cancel = () => {
+    ws.closing.value = undefined;
+  };
   return (
-    <Dialog title={list().length > 1 ? 'Close pane?' : dirty().length ? 'Discard changes?' : 'Close terminal?'}
-      open={!!ws.closing.value} onOpenChange={cancel}
-      actions={() => <>
-        <Button variant="ghost" onClick={cancel}>Cancel</Button>
-        {session() && <Button onClick={() => ws.close(list())}>{dirty().length ? 'Discard and detach' : 'Detach'}</Button>}
-        <Button variant="danger" onClick={() => ws.close(list(), true)}>
-          {dirty().length ? session() ? 'Discard and end' : 'Discard changes' : 'End session'}
-        </Button>
-      </>}>
-      {dirty().length > 0 && <p>Unsaved edits to {dirty().map((tab) => tab.title.value).join(', ')} will be lost.</p>}
-      {session() && <p>Detach to leave the session running. Ending it clears the session from this machine.</p>}
+    <Dialog
+      title={list().length > 1 ? 'Close pane?' : dirty().length ? 'Discard changes?' : 'Close terminal?'}
+      open={!!ws.closing.value}
+      onOpenChange={cancel}
+      actions={() => (
+        <>
+          <Button variant="ghost" onClick={cancel}>
+            Cancel
+          </Button>
+          {session() && (
+            <Button onClick={() => ws.close(list())}>
+              {dirty().length ? 'Discard and detach' : 'Detach'}
+            </Button>
+          )}
+          <Button variant="danger" onClick={() => ws.close(list(), true)}>
+            {dirty().length ? (session() ? 'Discard and end' : 'Discard changes') : 'End session'}
+          </Button>
+        </>
+      )}
+    >
+      {dirty().length > 0 && (
+        <p>
+          Unsaved edits to{' '}
+          {dirty()
+            .map((tab) => tab.title.value)
+            .join(', ')}{' '}
+          will be lost.
+        </p>
+      )}
+      {session() && (
+        <p>Detach to leave the session running. Ending it clears the session from this machine.</p>
+      )}
     </Dialog>
   );
 }
@@ -71,9 +115,16 @@ function Workbench(p: { ws: Workspace; mobile: boolean }) {
     const host = () => doc()?.host ?? ws.current();
     return (
       <div class="r-tab-actions">
-        {ws.machines.value.length > 0 && <More label="New tab" icon="add" actions={toolMenu(ws, host(), pane().id)} />}
-        {doc() && <IconButton label={p.mobile ? 'Split below' : 'Split right'} icon={p.mobile ? 'hSplit' : 'split'}
-          onClick={() => ws.duplicate(doc()!, p.mobile ? 'bottom' : 'right')} />}
+        {ws.machines.value.length > 0 && (
+          <More label="New tab" icon="add" actions={toolMenu(ws, host(), pane().id)} />
+        )}
+        {doc() && (
+          <IconButton
+            label={p.mobile ? 'Split below' : 'Split right'}
+            icon={p.mobile ? 'hSplit' : 'split'}
+            onClick={() => ws.duplicate(doc()!, p.mobile ? 'bottom' : 'right')}
+          />
+        )}
       </div>
     );
   }
@@ -87,26 +138,51 @@ function Workbench(p: { ws: Workspace; mobile: boolean }) {
     ];
   }
   return (
-    <DockLayout label="Workspace" height="100%" class="r-dock"
-      minPaneWidth={p.mobile ? 264 : 276} minPaneHeight={p.mobile ? 290 : 225} stacked={p.mobile}
+    <DockLayout
+      label="Workspace"
+      height="100%"
+      class="r-dock"
+      minPaneWidth={p.mobile ? 264 : 276}
+      minPaneHeight={p.mobile ? 290 : 225}
+      stacked={p.mobile}
       tabs={ws.tabs.value.map((tab) => ({
-        id: tab.id, label: tab.title.value, title: tab.host.profile.value.name + ' · ' + tab.title.value,
-        dirty: tab.dirty(), icon: <MachineImage host={tab.host} />,
+        id: tab.id,
+        label: tab.title.value,
+        title: tab.host.profile.value.name + ' · ' + tab.title.value,
+        dirty: tab.dirty(),
+        icon: <MachineImage host={tab.host} />,
       }))}
-      value={ws.dock.value} onValueChange={(value) => { ws.dock.value = value; }}
-      onCloseRequest={(id) => ws.requestClose([id])} controls={controls} actions={actions}
-      empty={ws.machines.value.length ? (
-        <Blank title="Open a tool" icon="apps">
-          <More icon="add" label="Choose a tool" actions={toolMenu(ws, ws.current())} />
-        </Blank>
-      ) : (
-        <Blank title="No machines" icon="desktop">
-          <Button variant="primary" onClick={() => { ws.dialog.value = { type: 'add', host: ws.current() }; }}>
-            <Glyph name="add" /> Add machine
-          </Button>
-        </Blank>
-      )}>
-      {(id) => <Show when={ws.byId(id)} keyed>{(tab) => <ToolPanel ws={ws} tab={tab} />}</Show>}
+      value={ws.dock.value}
+      onValueChange={(value) => {
+        ws.dock.value = value;
+      }}
+      onCloseRequest={(id) => ws.requestClose([id])}
+      controls={controls}
+      actions={actions}
+      empty={
+        ws.machines.value.length ? (
+          <Blank title="Open a tool" icon="apps">
+            <More icon="add" label="Choose a tool" actions={toolMenu(ws, ws.current())} />
+          </Blank>
+        ) : (
+          <Blank title="No machines" icon="desktop">
+            <Button
+              variant="primary"
+              onClick={() => {
+                ws.dialog.value = { type: 'add', host: ws.current() };
+              }}
+            >
+              <Glyph name="add" /> Add machine
+            </Button>
+          </Blank>
+        )
+      }
+    >
+      {(id) => (
+        <Show when={ws.byId(id)} keyed>
+          {(tab) => <ToolPanel ws={ws} tab={tab} />}
+        </Show>
+      )}
     </DockLayout>
   );
 }
@@ -116,7 +192,10 @@ function Example(p: { screen: Screen; dark: boolean; toggle: () => void; restart
   const [picker, show] = createSignal(false);
   const small = window.matchMedia('(max-width: 680px)');
   const [mobile, adapt] = createSignal(small.matches);
-  const resize = () => { adapt(small.matches); if (small.matches) ws.compactRail.value = false; };
+  const resize = () => {
+    adapt(small.matches);
+    if (small.matches) ws.compactRail.value = false;
+  };
   function choose(id: Screen) {
     show(false);
     if (location.hash === '#/' + id) p.restart(id);
@@ -136,36 +215,55 @@ function Example(p: { screen: Screen; dark: boolean; toggle: () => void; restart
     window.removeEventListener('keydown', key);
   });
   return (
-    <div class="r-shell" data-mini={ws.compactRail.value || undefined} data-rail={ws.showRail.value || undefined}>
+    <div
+      class="r-shell"
+      data-mini={ws.compactRail.value || undefined}
+      data-rail={ws.showRail.value || undefined}
+    >
       <Rail ws={ws} mobile={mobile()} dark={p.dark} toggle={p.toggle} examples={() => show(true)} />
       <main class="r-stage">
         {mobile() && (
           <div class="r-mobile-top">
-            <IconButton icon="menu" label="Machines" onClick={() => { ws.showRail.value = true; }} />
+            <IconButton
+              icon="menu"
+              label="Machines"
+              onClick={() => {
+                ws.showRail.value = true;
+              }}
+            />
             <strong class="r-cut">{ws.current().profile.value.name}</strong>
             <ConnectionStatusMobile ws={ws} />
             <div class="r-space" />
             <IconButton label="Browse examples" icon="examples" onClick={() => show(true)} />
           </div>
         )}
-        <div class="r-workspace"><Workbench ws={ws} mobile={mobile()} /></div>
+        <div class="r-workspace">
+          <Workbench ws={ws} mobile={mobile()} />
+        </div>
       </main>
       <MachineDialogs ws={ws} />
       <CloseTabs ws={ws} />
       {picker() && <Picker close={() => show(false)} choose={choose} />}
-      <div class="r-toast" role="status">{ws.message.value}</div>
+      <div class="r-toast" role="status">
+        {ws.message.value}
+      </div>
     </div>
   );
 }
 
 function ConnectionStatusMobile(p: { ws: Workspace }) {
-  return <span class="r-mobile-state">{p.ws.current().status.value !== 'online' ? p.ws.current().status.value : ''}</span>;
+  return (
+    <span class="r-mobile-state">
+      {p.ws.current().status.value !== 'online' ? p.ws.current().status.value : ''}
+    </span>
+  );
 }
 
 function App() {
   const [dark, theme] = createSignal(matchMedia('(prefers-color-scheme: dark)').matches);
   const initial = readScreen(location.hash);
-  const title = (screen: Screen) => (screens.find(([id]) => id === screen)?.[1] ?? 'Workspace') + ' · Rieul · iu';
+  const title = (screen: Screen) =>
+    (screens.find(([id]) => id === screen)?.[1] ?? 'Workspace') + ' · Rieul · iu';
   document.title = title(initial);
   const [route, setRoute] = createSignal({ screen: initial });
   const restart = (screen: Screen) => {
@@ -178,7 +276,9 @@ function App() {
   return (
     <div class={[root, 'rieul']} data-theme={dark() ? 'dark' : 'light'} data-density="compact">
       <Show when={route()} keyed>
-        {({ screen }) => <Example screen={screen} dark={dark()} toggle={() => theme(!dark())} restart={restart} />}
+        {({ screen }) => (
+          <Example screen={screen} dark={dark()} toggle={() => theme(!dark())} restart={restart} />
+        )}
       </Show>
     </div>
   );

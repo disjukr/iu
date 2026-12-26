@@ -8,12 +8,23 @@ export function Glyph(p: { name: SymbolName; size?: string }) {
   return <Icon icon={icons[p.name]} size={p.size ?? '1.2em'} />;
 }
 export function IconButton(p: {
-  label: string; icon: SymbolName; onClick: () => void; pressed?: boolean; disabled?: boolean;
+  label: string;
+  icon: SymbolName;
+  onClick: () => void;
+  pressed?: boolean;
+  disabled?: boolean;
 }) {
   return (
-    <Button variant="ghost" class="r-icon-button" padding="fit" title={p.label} aria-label={p.label}
+    <Button
+      variant="ghost"
+      class="r-icon-button"
+      padding="fit"
+      title={p.label}
+      aria-label={p.label}
       aria-pressed={p.pressed === undefined ? undefined : p.pressed ? 'true' : 'false'}
-      disabled={p.disabled} onClick={p.onClick}>
+      disabled={p.disabled}
+      onClick={p.onClick}
+    >
       <Glyph name={p.icon} />
     </Button>
   );
@@ -33,17 +44,32 @@ export function MachineImage(p: { host: Machine; large?: boolean }) {
   );
 }
 const statuses = {
-  online: ['Connected', 'success'], offline: ['Offline', 'neutral'], unpaired: ['Pairing required', 'warning'],
-  connecting: ['Connecting', 'info'], removed: ['Removed', 'danger'],
+  online: ['Connected', 'success'],
+  offline: ['Offline', 'neutral'],
+  unpaired: ['Pairing required', 'warning'],
+  connecting: ['Connecting', 'info'],
+  removed: ['Removed', 'danger'],
 } as const;
 export function ConnectionStatus(p: { status: Connection; text?: boolean }) {
-  return <StatusDot showLabel={p.text} label={statuses[p.status][0]} tone={statuses[p.status][1]} pulse={p.status === 'connecting'} />;
+  return (
+    <StatusDot
+      showLabel={p.text}
+      label={statuses[p.status][0]}
+      tone={statuses[p.status][1]}
+      pulse={p.status === 'connecting'}
+    />
+  );
 }
 export function Bar(p: { title: string; back?: () => void; parent?: string; children?: JSX.Element }) {
   return (
     <div class="r-bar">
       {p.back && <IconButton label={'Back to ' + (p.parent ?? 'overview')} icon="back" onClick={p.back} />}
-      {p.parent && <span class="r-trail"><span>{p.parent}</span><Glyph name="right" size="1.1em" /></span>}
+      {p.parent && (
+        <span class="r-trail">
+          <span>{p.parent}</span>
+          <Glyph name="right" size="1.1em" />
+        </span>
+      )}
       <h2 class="r-cut">{p.title}</h2>
       <div class="r-space" />
       {p.children}
@@ -51,13 +77,26 @@ export function Bar(p: { title: string; back?: () => void; parent?: string; chil
   );
 }
 export function Row(p: {
-  icon?: SymbolName; title: string; detail?: string; end?: JSX.Element; onClick?: () => void; danger?: boolean;
+  icon?: SymbolName;
+  title: string;
+  detail?: string;
+  end?: JSX.Element;
+  onClick?: () => void;
+  danger?: boolean;
 }) {
   return (
-    <button type="button" class="r-row" data-danger={p.danger || undefined}
-      onClick={p.onClick} disabled={!p.onClick}>
+    <button
+      type="button"
+      class="r-row"
+      data-danger={p.danger || undefined}
+      onClick={p.onClick}
+      disabled={!p.onClick}
+    >
       {p.icon && <Glyph name={p.icon} size="1.35em" />}
-      <span class="r-row-copy"><strong class="r-cut">{p.title}</strong>{p.detail && <small class="r-cut">{p.detail}</small>}</span>
+      <span class="r-row-copy">
+        <strong class="r-cut">{p.title}</strong>
+        {p.detail && <small class="r-cut">{p.detail}</small>}
+      </span>
       {p.end}
       {p.onClick && <Glyph name="right" />}
     </button>
@@ -65,18 +104,30 @@ export function Row(p: {
 }
 
 export function Section(p: { title: string; children: JSX.Element; actions?: JSX.Element }) {
-  return <section class="r-section">
-    <div class="r-line"><h3>{p.title}</h3>{p.actions}</div>
-    {p.children}
-  </section>;
+  return (
+    <section class="r-section">
+      <div class="r-line">
+        <h3>{p.title}</h3>
+        {p.actions}
+      </div>
+      {p.children}
+    </section>
+  );
 }
 
 export function Facts(p: { rows: readonly (readonly [string, JSX.Element])[] }) {
-  return <dl class="r-facts">
-    <For each={p.rows} keyed={(row) => row[0]}>
-      {(row) => <div><dt>{row()[0]}</dt><dd>{row()[1]}</dd></div>}
-    </For>
-  </dl>;
+  return (
+    <dl class="r-facts">
+      <For each={p.rows} keyed={(row) => row[0]}>
+        {(row) => (
+          <div>
+            <dt>{row()[0]}</dt>
+            <dd>{row()[1]}</dd>
+          </div>
+        )}
+      </For>
+    </dl>
+  );
 }
 export function Blank(p: { icon: SymbolName; title: string; detail?: string; children?: JSX.Element }) {
   return (
@@ -93,7 +144,9 @@ export function useWidth() {
   const [width, set] = createSignal(0);
   createEffect(el, (node) => {
     if (!node) return;
-    const observer = new ResizeObserver(() => { if (node.clientWidth) set(node.clientWidth); });
+    const observer = new ResizeObserver(() => {
+      if (node.clientWidth) set(node.clientWidth);
+    });
     observer.observe(node);
     set(node.clientWidth);
     return () => observer.disconnect();

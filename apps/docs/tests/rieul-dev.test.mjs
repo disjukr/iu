@@ -29,7 +29,9 @@ test('Rieul opens every example from source without Solid diagnostics', { timeou
       await page.goto(url + '#/' + id);
       await expect(page).toHaveTitle(name + ' · Rieul · iu');
       await expect(page.locator('.r-dock')).toBeAttached();
-      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      await page.evaluate(
+        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+      );
     }
     await page.goto(url + '#/files');
     await page.getByRole('button', { name: 'Pane 1 actions' }).click();

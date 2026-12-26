@@ -12,7 +12,10 @@ const folder = resolve(root, '../../dist/review');
 await mkdir(folder, { recursive: true });
 const brandLicense = await readFile(resolve(root, 'src/rieul/rieul.LICENSE.txt'), 'utf8');
 
-for (const [input, name] of [['rieul.html', 'rieul'], ['index.html', 'iu']]) {
+for (const [input, name] of [
+  ['rieul.html', 'rieul'],
+  ['index.html', 'iu'],
+]) {
   const bundle = await build({
     configFile: false,
     root,
@@ -28,9 +31,9 @@ for (const [input, name] of [['rieul.html', 'rieul'], ['index.html', 'iu']]) {
       rolldownOptions: { input: resolve(root, input), output: { codeSplitting: false } },
     },
   });
-  const files = new Map(bundle.output.map((file) => [
-    file.fileName, file.type === 'chunk' ? file.code : file.source,
-  ]));
+  const files = new Map(
+    bundle.output.map((file) => [file.fileName, file.type === 'chunk' ? file.code : file.source]),
+  );
   function get(path) {
     const file = files.get(path.replace(/^\.\//, ''));
     if (file === undefined) throw new Error('Missing asset ' + path);
@@ -42,8 +45,10 @@ for (const [input, name] of [['rieul.html', 'rieul'], ['index.html', 'iu']]) {
       if (/<\/script\b/i.test(source)) throw new Error('Unexpected script end in ' + path);
       return '<script type="module">' + source + '</script>';
     })
-    .replace(/<link rel="stylesheet"[^>]+href="([^"]+)"[^>]*>/g, (_, path) =>
-      '<style>' + get(path).replaceAll('</style', '<\\/style') + '</style>');
+    .replace(
+      /<link rel="stylesheet"[^>]+href="([^"]+)"[^>]*>/g,
+      (_, path) => '<style>' + get(path).replaceAll('</style', '<\\/style') + '</style>',
+    );
   for (const [path, value] of files) {
     if (path.endsWith('.svg')) {
       const svg = 'data:image/svg+xml;base64,' + Buffer.from(value).toString('base64');
@@ -54,7 +59,9 @@ for (const [input, name] of [['rieul.html', 'rieul'], ['index.html', 'iu']]) {
   if (html.includes('./assets/') || !html.includes('<script type="module">') || !html.includes('<style>'))
     throw new Error('Unexpected HTML output in ' + name);
   await writeFile(resolve(folder, name + '.html'), html);
-  await writeFile(resolve(folder, name + '-licenses.md'), get('licenses.md') +
-    (name === 'rieul' ? '\n\n# Rieul mark and capability names\n\n' + brandLicense : ''));
+  await writeFile(
+    resolve(folder, name + '-licenses.md'),
+    get('licenses.md') + (name === 'rieul' ? '\n\n# Rieul mark and capability names\n\n' + brandLicense : ''),
+  );
   console.log('dist/review/' + name + '.html', Math.round(Buffer.byteLength(html) / 1024) + ' KiB');
 }

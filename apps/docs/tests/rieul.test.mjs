@@ -17,7 +17,8 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
     page.setDefaultTimeout(4500);
     page.on('pageerror', (e) => errors.push([page.url(), e.message]));
     page.on('request', (request) => {
-      if (/^https?:/.test(request.url()) && !request.url().startsWith(url)) errors.push(['remote request', request.url()]);
+      if (/^https?:/.test(request.url()) && !request.url().startsWith(url))
+        errors.push(['remote request', request.url()]);
     });
     const role = (role, name) => page.getByRole(role, { name, exact: true });
     const button = (name) => role('button', name);
@@ -35,7 +36,9 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
     await t.test('the guide and keyboard picker reach every named screen', async () => {
       await page.goto(url + '#/rieul');
       await expect(page.locator('#rieul-example .component-card')).toHaveCount(screens.length);
-      const hrefs = await page.locator('#rieul-example .component-card').evaluateAll((links) => links.map((a) => a.hash));
+      const hrefs = await page
+        .locator('#rieul-example .component-card')
+        .evaluateAll((links) => links.map((a) => a.hash));
       assert.deepEqual(hrefs.sort(), screens.map(([id]) => '#/' + id).sort());
       await page.locator('#screen-search').fill('Print workspace');
       await expect(page.locator('#rieul-example .component-card')).toHaveCount(1);
@@ -52,7 +55,11 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
     });
 
     await t.test('narrow strips offer all open tabs and follow the selected pane', async () => {
-      const touch = await browser.newPage({ viewport: { width: 320, height: 620 }, hasTouch: true, reducedMotion: 'reduce' });
+      const touch = await browser.newPage({
+        viewport: { width: 320, height: 620 },
+        hasTouch: true,
+        reducedMotion: 'reduce',
+      });
       touch.setDefaultTimeout(4500);
       touch.on('pageerror', (e) => errors.push([touch.url(), e.message]));
       try {
@@ -62,7 +69,7 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
         await touch.getByRole('menuitem', { name: 'Studio Mac · zsh', exact: true }).tap();
         const active = touch.getByRole('tab', { name: 'zsh', exact: true });
         await expect(active).toHaveAttribute('aria-selected', 'true');
-        await expect(active).toBeInViewport({ ratio: .95 });
+        await expect(active).toBeInViewport({ ratio: 0.95 });
         await touch.setViewportSize({ width: 1280, height: 820 });
         await expect(pick).toHaveCount(0);
         await touch.setViewportSize({ width: 320, height: 620 });
@@ -70,22 +77,26 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
         await touch.goto(url + 'rieul.html#/studio');
         await touch.getByRole('button', { name: 'Split below' }).first().tap();
         await expect(touch.getByRole('tablist')).toHaveCount(4);
-        await expect(touch.locator('[data-pane][data-focused]')).toBeInViewport({ ratio: .98 });
+        await expect(touch.locator('[data-pane][data-focused]')).toBeInViewport({ ratio: 0.98 });
         if (engine === chromium) {
           // Native touch input exercises pointer capture and browser panning.
           await touch.goto(url + 'rieul.html#/files');
           const strip = touch.getByRole('tablist');
           const item = touch.getByRole('tab', { name: 'Field notes' });
-          await expect(item).toBeInViewport({ ratio: .95 });
-          const a = await item.boundingBox(), b = await touch.getByRole('tabpanel').boundingBox();
+          await expect(item).toBeInViewport({ ratio: 0.95 });
+          const a = await item.boundingBox(),
+            b = await touch.getByRole('tabpanel').boundingBox();
           const cdp = await touch.context().newCDPSession(touch);
-          const send = (type, x, y) => cdp.send('Input.dispatchTouchEvent', {
-            type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
-          });
-          const x = a.x + a.width / 2, y = a.y + a.height / 2;
+          const send = (type, x, y) =>
+            cdp.send('Input.dispatchTouchEvent', {
+              type,
+              touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
+            });
+          const x = a.x + a.width / 2,
+            y = a.y + a.height / 2;
           await send('touchStart', x, y);
           await send('touchMove', x, y + 35);
-          await send('touchMove', x, b.y + b.height * .91);
+          await send('touchMove', x, b.y + b.height * 0.91);
           await send('touchEnd');
           await expect(strip).toHaveCount(2);
           await expect(touch.getByRole('separator')).toHaveAttribute('aria-orientation', 'horizontal');
@@ -138,7 +149,10 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       await button('Modified').click();
       await expect(firstFile).toHaveText('Crossing.svg');
       await button('Name').click();
-      await expect(page.getByRole('columnheader', { name: 'Name' })).toHaveAttribute('aria-sort', 'ascending');
+      await expect(page.getByRole('columnheader', { name: 'Name' })).toHaveAttribute(
+        'aria-sort',
+        'ascending',
+      );
       await button('Find files').click();
       await page.getByRole('searchbox').fill('not-a-file');
       await expect(status('No matching files')).toBeVisible();
@@ -355,43 +369,49 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       await expect(button('Crossing.svg')).toHaveCount(0);
     });
 
-    await t.test('floating panes dock as a group and mobile inspection uses a dismissible drawer', async () => {
-      await screen('floating');
-      const adjust = async (name, dx, dy) => {
-        const handle = button(name);
-        await expect(handle).toBeVisible();
-        const initial = await handle.boundingBox();
-        const x = initial.x + initial.width / 2, y = initial.y + initial.height / 2;
-        await page.mouse.move(x, y);
-        await page.mouse.down();
-        await page.mouse.move(x + dx, y + dy, { steps: 8 });
-        await page.mouse.up();
-        await expect.poll(async () => {
-          const next = await handle.boundingBox();
-          return Math.max(Math.abs(next.x - initial.x - dx), Math.abs(next.y - initial.y - dy));
-        }).toBeLessThan(2);
-      };
-      await adjust('Move floating pane 2', -115, -30);
-      await adjust('Resize floating pane 2', -110, 54);
-      await button('Pane 2 actions').click();
-      await menu('Dock pane').click();
-      await expect(tab('Last train.svg')).toHaveAttribute('aria-selected', 'true');
-      await expect(button('Move floating pane 2')).toHaveCount(0);
-      await page.setViewportSize({ width: 390, height: 844 });
-      await screen('files');
-      await button('Production.txt').click();
-      const drawer = role('dialog', 'Properties');
-      await expect(drawer).toBeVisible();
-      await page.mouse.click(8, 30);
-      await expect(drawer).toHaveCount(0);
-      await button('Machines').click();
-      await button('Build PC').click();
-      await page.getByRole('button', { name: 'Apps', exact: true }).last().click();
-      await expect(tab('Apps')).toHaveAttribute('aria-selected', 'true');
-      await button('Split below').click();
-      await expect(dock.getByRole('separator')).toHaveAttribute('aria-orientation', 'horizontal');
-      await page.setViewportSize({ width: 1280, height: 820 });
-    });
+    await t.test(
+      'floating panes dock as a group and mobile inspection uses a dismissible drawer',
+      async () => {
+        await screen('floating');
+        const adjust = async (name, dx, dy) => {
+          const handle = button(name);
+          await expect(handle).toBeVisible();
+          const initial = await handle.boundingBox();
+          const x = initial.x + initial.width / 2,
+            y = initial.y + initial.height / 2;
+          await page.mouse.move(x, y);
+          await page.mouse.down();
+          await page.mouse.move(x + dx, y + dy, { steps: 8 });
+          await page.mouse.up();
+          await expect
+            .poll(async () => {
+              const next = await handle.boundingBox();
+              return Math.max(Math.abs(next.x - initial.x - dx), Math.abs(next.y - initial.y - dy));
+            })
+            .toBeLessThan(2);
+        };
+        await adjust('Move floating pane 2', -115, -30);
+        await adjust('Resize floating pane 2', -110, 54);
+        await button('Pane 2 actions').click();
+        await menu('Dock pane').click();
+        await expect(tab('Last train.svg')).toHaveAttribute('aria-selected', 'true');
+        await expect(button('Move floating pane 2')).toHaveCount(0);
+        await page.setViewportSize({ width: 390, height: 844 });
+        await screen('files');
+        await button('Production.txt').click();
+        const drawer = role('dialog', 'Properties');
+        await expect(drawer).toBeVisible();
+        await page.mouse.click(8, 30);
+        await expect(drawer).toHaveCount(0);
+        await button('Machines').click();
+        await button('Build PC').click();
+        await page.getByRole('button', { name: 'Apps', exact: true }).last().click();
+        await expect(tab('Apps')).toHaveAttribute('aria-selected', 'true');
+        await button('Split below').click();
+        await expect(dock.getByRole('separator')).toHaveAttribute('aria-orientation', 'horizontal');
+        await page.setViewportSize({ width: 1280, height: 820 });
+      },
+    );
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();
