@@ -278,7 +278,7 @@ export function workspace(screen: Screen, navigate: (rail: boolean) => void) {
   function focusWorkspace() {
     const next =
       document.querySelector<HTMLElement>('[data-pane][data-focused] [role=tab][aria-selected=true]') ??
-      document.querySelector<HTMLElement>('.r-shell:not([data-rail]) .r-mobile-top button') ??
+      document.querySelector<HTMLElement>('.r-shell:not([data-rail]) .r-machines-back button') ??
       document.querySelector<HTMLElement>('.r-machines button:enabled') ??
       document.querySelector<HTMLElement>('.r-rail-title button:enabled');
     next?.focus({ preventScroll: true });

@@ -1,5 +1,4 @@
-// Each entry is a fresh workspace. The documentation and the in-app picker
-// share these links so even exceptional states are directly reviewable.
+// Each documentation link opens a fresh workspace.
 export const screens = [
   ['files', 'File browser', 'Workspace', 'Folder navigation, sorting and the selection inspector'],
   ['split', 'Two machines', 'Workspace', 'Files beside a live session on another machine'],

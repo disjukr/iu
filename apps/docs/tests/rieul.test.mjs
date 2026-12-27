@@ -67,7 +67,7 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       '.r-status',
     ].join(', ');
     const clickRow = (title) => page.locator('.r-row').filter({ hasText: title }).first().click();
-    await t.test('the guide and keyboard picker reach every named screen', async () => {
+    await t.test('the guide links every screen and the workspace has no example picker', async () => {
       await page.goto(url + '#/rieul');
       await expect(page.locator('#rieul-example .component-card')).toHaveCount(screens.length);
       const hrefs = await page
@@ -79,12 +79,6 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       await page.locator('#rieul-example .component-card').click();
       await expect(dock.getByRole('tablist')).toHaveCount(3);
       await page.keyboard.press('Control+k');
-      const picker = role('dialog', 'Examples');
-      await expect(picker).toBeVisible();
-      await picker.getByRole('searchbox').fill('Machine settings');
-      await picker.getByRole('searchbox').press('Enter');
-      await expect(role('dialog', 'Machine settings')).toBeVisible();
-      await page.keyboard.press('Escape');
       await expect(page.getByRole('dialog')).toHaveCount(0);
     });
 
@@ -107,9 +101,7 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       await button('Machines').click();
       await checkRail();
       await button('Back to workspace').click();
-      await button('Browse examples').click();
-      await expect(role('dialog', 'Examples')).toBeVisible();
-      await page.keyboard.press('Escape');
+      await expect(button('Browse examples')).toHaveCount(0);
       await page.setViewportSize({ width: 1280, height: 820 });
       await expect(button('Expand sidebar')).toBeVisible();
     });
@@ -163,6 +155,10 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
         await expect(phone.getByRole('separator')).toHaveCount(0);
         await rail.getByRole('button', { name: 'Files', exact: true }).tap();
         await expect(stage).toBeInViewport({ ratio: 1 });
+        const tabs = phone.getByRole('tablist');
+        await expect(stage.locator('.r-mobile-top')).toHaveCount(0);
+        await expect.poll(async () => (await tabs.boundingBox()).y).toBe(0);
+        await expect(stage.getByRole('button', { name: 'Machines', exact: true })).toBeInViewport();
         const panel = await phone.getByRole('tabpanel').elementHandle();
         const send = engine === chromium && await touchInput(phone);
         const swipe = async (from, to) => {

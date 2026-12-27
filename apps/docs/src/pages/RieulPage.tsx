@@ -33,8 +33,8 @@ export function RieulPage() {
       />
       <Paragraph>
         Drag a tab or the six-dot handle to an edge to split, or into another pane to merge. Drop in the
-        center of its own pane to float. The handle also opens a menu. Press Ctrl+K or ⌘K in the workspace
-        to change screens. On a phone, tap the grid in the upper right.
+        center of its own pane to float. The handle also opens a menu. On a phone, swipe horizontally
+        between the machine list and the workspace.
       </Paragraph>
       <Heading as="h2">Screens</Heading>
       <div class="filter-label">

@@ -68,7 +68,7 @@ body { background: #c2d6e2; }
 .r-rail-resizer:is(:hover,:focus-visible,:active)::before { opacity: 1; }
 .r-rail-resizer:is(:hover,:focus-visible,:active)::after { opacity: .55; }
 .r-logo { width: 26px; height: 26px; background: currentColor; mask: url('./rieul.svg') center / contain no-repeat; }
-.r-brand, .r-rail-top, .r-rail-title, .r-line, .r-mobile-top {
+.r-brand, .r-rail-top, .r-rail-title, .r-line {
   display: flex; align-items: center; justify-content: space-between; gap: .5em;
 }
 .r-rail {
@@ -224,12 +224,6 @@ body { background: #c2d6e2; }
 .r-blank > svg { color: var(--muted); }
 .r-blank h2 { font-size: 1.23em; }
 .r-blank p { max-width: 36ch; color: var(--muted); }
-.r-picker section { margin-top: 16px; }
-.r-picker h3 { display: flex; align-items: center; min-height: var(--iu-normal-height); color: var(--muted); font-size: 12px; padding-inline: 8px; }
-.r-picker .r-note { margin: 8px; }
-.r-picker .r-row { font-size: 13px; }
-.r-picker pre { white-space: pre-wrap; }
-.r-picker summary { cursor: pointer; }
 .rieul dialog { font-size: 14px; }
 .rieul dialog .r-note { font-size: 13px; }
 .r-stack { display: flex; flex-direction: column; gap: 13px; }
@@ -272,7 +266,6 @@ body { background: #c2d6e2; }
 @media (max-width: 680px) {
   .r-shell {
     --r-edge: 10px;
-    --r-header: calc(var(--iu-normal-height) + env(safe-area-inset-top));
     grid-template-columns: 100% 100%; padding: 0;
     overflow: auto hidden; overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory; scrollbar-width: none;
@@ -286,16 +279,12 @@ body { background: #c2d6e2; }
   .r-stage .r-dock, .r-stage .r-dock :where(.r-scroll, .r-dir-table > div, [role=tablist]) {
     overscroll-behavior-x: auto;
   }
-  .r-mobile-top > .r-machine-icon { font-size: 16px; }
-  .r-mobile-top > button:first-child {
-    width: var(--iu-normal-height); height: var(--iu-normal-height); font-size: 17px;
+  .r-stage { border-radius: 0; border: 0; padding-top: env(safe-area-inset-top); }
+  .r-machines-back { display: inline-flex; flex: none; }
+  .r-machines-back .r-icon-button { font-size: 16px; }
+  .r-shell[data-opening] .r-dock > div > .r-machines-back {
+    background: var(--sheet); border-radius: 9px;
   }
-  .r-stage { border-radius: 0; border: 0; }
-  .r-mobile-top {
-    min-height: var(--r-header);
-    padding: env(safe-area-inset-top) 10px 0; box-shadow: inset 0 -1px var(--rule);
-  }
-  .r-mobile-state { font-size: 12px; color: var(--muted); }
   .r-rail { padding: max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom)); }
   .r-workspace { padding-bottom: env(safe-area-inset-bottom); }
   .r-rail-title { margin-top: 8px; }

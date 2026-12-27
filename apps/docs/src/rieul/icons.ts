@@ -22,7 +22,6 @@ export { default as rail } from '@iconify-icons/lucide/panel-left-close';
 export { default as reveal } from '@iconify-icons/lucide/panel-left-open';
 export { default as inspect } from '@iconify-icons/material-symbols/right-panel-open-outline';
 export { default as hide } from '@iconify-icons/material-symbols/right-panel-close-outline';
-export { default as examples } from '@iconify-icons/material-symbols/grid-view-outline';
 export { default as split } from '@iconify-icons/lucide/columns-2';
 export { default as hSplit } from '@iconify-icons/lucide/rows-2';
 export { default as archive } from '@iconify-icons/material-symbols/inventory-2-outline';
