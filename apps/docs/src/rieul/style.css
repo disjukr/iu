@@ -169,7 +169,7 @@ body { background: #c2d6e2; }
   box-shadow: 0 8px 20px #0f172a28; padding: 9px 16px; font-size: 13px;
   text-align: center; width: max-content; max-width: calc(100% - 32px); pointer-events: none;
 }
-.r-toast:empty { opacity: 0; transform: translateY(6px); }
+.r-toast:not([data-open]) { opacity: 0; transform: translateY(6px); }
 .r-section { margin-block-end: 22px; }
 .r-section > .r-line { min-height: var(--iu-normal-height); }
 .r-section h3 { font-weight: 640; font-size: 14px; }

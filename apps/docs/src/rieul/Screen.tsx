@@ -1,5 +1,15 @@
 import { For, createSignal, untrack } from 'solid-js';
-import { Button, Checkbox, Dialog, NumberField, Select, Spinner, StatusDot } from 'iu';
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  Presence,
+  type PresenceBindings,
+  NumberField,
+  Select,
+  Spinner,
+  StatusDot,
+} from 'iu';
 import { scenes } from '../pages/examples/scenes';
 import { startPlace, type PanelProps } from './workspace';
 import { Bar, Glyph, IconButton, More, action } from './ui';
@@ -10,7 +20,12 @@ const displays = [
 ];
 type Settings = { automatic: boolean; scale: string; fps: number; bitrate: number };
 
-function Quality(p: { value: Settings; close: () => void; apply: (value: Settings) => void }) {
+function Quality(p: {
+  value: Settings;
+  bindings: PresenceBindings;
+  close: () => void;
+  apply: (value: Settings) => void;
+}) {
   const start = untrack(() => p.value);
   const [auto, toggle] = createSignal(start.automatic),
     [resolution, choose] = createSignal(start.scale);
@@ -27,7 +42,7 @@ function Quality(p: { value: Settings; close: () => void; apply: (value: Setting
   return (
     <Dialog
       title="Stream settings"
-      open
+      {...p.bindings}
       onOpenChange={p.close}
       actions={() => (
         <>
@@ -248,17 +263,20 @@ export function Screen(p: PanelProps) {
           </footer>
         </>
       )}
-      {quality() && (
-        <Quality
-          value={settings()}
-          close={() => tune(false)}
-          apply={(value) => {
-            update(value);
-            tune(false);
-            ws.notify('Stream settings applied');
-          }}
-        />
-      )}
+      <Presence when={quality()}>
+        {(_, bindings) => (
+          <Quality
+            bindings={bindings}
+            value={settings()}
+            close={() => tune(false)}
+            apply={(value) => {
+              update(value);
+              tune(false);
+              ws.notify('Stream settings applied');
+            }}
+          />
+        )}
+      </Presence>
     </>
   );
 }

@@ -4,6 +4,7 @@ import {
   Button,
   Checkbox,
   Input,
+  Presence,
   Progress,
   SearchField,
   Select,
@@ -204,15 +205,19 @@ export function Apps(p: PanelProps) {
           )}
         </div>
       </div>
-      <AlertDialog
-        title={'Remove ' + (removing()?.name ?? 'app') + '?'}
-        open={!!removing()}
-        onConfirm={remove}
-        onOpenChange={() => select(undefined)}
-        confirmLabel="Remove app"
-      >
-        This removes the entry from the custom app list.
-      </AlertDialog>
+      <Presence when={removing()}>
+        {(app, bindings) => (
+          <AlertDialog
+            {...bindings}
+            title={'Remove ' + app.name + '?'}
+            onConfirm={remove}
+            onOpenChange={() => select(undefined)}
+            confirmLabel="Remove app"
+          >
+            This removes the entry from the custom app list.
+          </AlertDialog>
+        )}
+      </Presence>
     </>
   );
 }

@@ -118,6 +118,63 @@ test('component motion', async (t) => {
       await expect(popup.locator('a')).toHaveCount(0);
     });
 
+    await t.test('Presence preserves the same draft through an interrupted exit', async () => {
+      await visit('presence');
+      const trigger = button('Rename folder');
+      await trigger.click();
+      const dialog = demo.locator('dialog');
+      const input = dialog.locator('input');
+      await input.fill('Uncommitted');
+      await settle(dialog);
+      // Keep the exit pending independently of browser support for discrete display transitions.
+      await dialog.evaluate((node) => {
+        const animation = new Animation(new KeyframeEffect(node, [], 350), document.timeline);
+        animation.pause();
+        node.getAnimations = () => [animation];
+        window.draft = node.querySelector('input');
+      });
+      await page.keyboard.press('Escape');
+      await expect(trigger).toBeFocused();
+      await expect(dialog).toHaveAttribute('inert', '');
+      await expect(input).toHaveValue('Uncommitted');
+      await trigger.click();
+      await expect(dialog).toHaveAttribute('open', '');
+      await expect(input).toHaveValue('Uncommitted');
+      assert.ok(await input.evaluate((el) => el === window.draft));
+      // Let the previous deadline expire. A stale timeout must not remove this form.
+      await page.waitForTimeout(500);
+      await expect(input).toHaveValue('Uncommitted');
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0, { timeout: 2000 });
+      await trigger.click();
+      await expect(input).toHaveValue('Field notes');
+      await button('Cancel').click();
+      await expect(dialog).toHaveCount(0);
+    });
+
+    await t.test('Rieul forms retain inputs and geometry until the native dialog exits', async () => {
+      for (const route of ['rename', 'machine', 'quality', 'appearance']) {
+        await page.goto(server.resolvedUrls.local[0] + 'rieul.html#/' + route);
+        const dialog = page.locator('dialog[open]');
+        await expect(dialog.locator('input').first()).toBeAttached();
+        await settle(dialog);
+        const result = await dialog.evaluate(async (node) => {
+          const inputs = [...node.querySelectorAll('input')];
+          const height = node.offsetHeight;
+          node.dispatchEvent(new Event('cancel', { cancelable: true }));
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+          const visible = node.offsetHeight > 0 && node.getAnimations().length > 0;
+          return {
+            closed: !node.open && node.inert,
+            retained:
+              !visible || (inputs.every((input) => input.isConnected) && node.offsetHeight === height),
+          };
+        });
+        assert.deepEqual(result, { closed: true, retained: true }, route);
+        await expect(page.locator('dialog input')).toHaveCount(0);
+      }
+    });
+
     await t.test('tour steps reveal new instructions and keep Enter on the forward action', async () => {
       await visit('tour');
       const start = button('Start tour');

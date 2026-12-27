@@ -1,11 +1,22 @@
-import { For, Show, createSignal, onCleanup, untrack } from 'solid-js';
-import { AlertDialog, Button, CopyButton, DataList, Dialog, PinInput, QRCode, TextField } from 'iu';
+import { For, createEffect, createSignal, untrack } from 'solid-js';
+import {
+  AlertDialog,
+  Button,
+  CopyButton,
+  DataList,
+  Dialog,
+  PinInput,
+  Presence,
+  type PresenceBindings,
+  QRCode,
+  TextField,
+} from 'iu';
 import { ConnectionStatus, Glyph, MachineImage } from './ui';
 import { Logo } from './Rail';
 import type { MachineAction, Workspace } from './workspace';
 import type { Machine } from './data';
 
-type Props = { ws: Workspace; host: Machine; close: () => void };
+type Props = { bindings: PresenceBindings; ws: Workspace; host: Machine; close: () => void };
 
 function Settings(p: Props & { add: boolean }) {
   const { ws, host } = p;
@@ -33,7 +44,7 @@ function Settings(p: Props & { add: boolean }) {
   return (
     <Dialog
       title={p.add ? 'Add machine' : 'Machine settings'}
-      open
+      {...p.bindings}
       onOpenChange={p.close}
       actions={() => (
         <>
@@ -105,10 +116,14 @@ function Pairing(p: Props & { native: boolean; expired: boolean }) {
   const sample = () => (attempt() % 2 ? '283147' : '406219');
   const choice = () => (attempt() % 2 ? ['39', '68', '83'] : ['52', '74', '28']);
   const profile = () => host.profile.value;
-  const tick = setInterval(() => {
-    if (phase() !== 'info' && phase() !== 'done') setSeconds((value) => Math.max(0, value - 1));
-  }, 1000);
-  onCleanup(() => clearInterval(tick));
+  createEffect(
+    () => p.bindings.open && phase() !== 'info' && phase() !== 'done',
+    (counting) => {
+      if (!counting) return;
+      const tick = setInterval(() => setSeconds((value) => Math.max(0, value - 1)), 1000);
+      return () => clearInterval(tick);
+    },
+  );
   function restart() {
     next(attempt() + 1);
     input('');
@@ -130,7 +145,7 @@ function Pairing(p: Props & { native: boolean; expired: boolean }) {
     <Dialog
       title={p.native ? 'Rieul daemon' : 'Pair machine'}
       class={p.native ? 'r-native' : 'r-pair'}
-      open
+      {...p.bindings}
       onOpenChange={p.close}
       actions={() => (
         <>
@@ -278,20 +293,20 @@ function Pairing(p: Props & { native: boolean; expired: boolean }) {
   );
 }
 
-function MachineDialog(p: { ws: Workspace; request: MachineAction }) {
+function MachineDialog(p: { ws: Workspace; request: MachineAction; bindings: PresenceBindings }) {
   const { ws, request } = p;
   const { host, type } = request;
   const close = () => {
     ws.dialog.value = undefined;
   };
   if (type === 'add' || type === 'edit')
-    return <Settings ws={ws} host={host} add={type === 'add'} close={close} />;
+    return <Settings bindings={p.bindings} ws={ws} host={host} add={type === 'add'} close={close} />;
   if (type === 'remove') {
     const count = () => ws.tabs.value.filter((t) => t.host === host).length;
     return (
       <AlertDialog
         title={'Remove ' + host.profile.value.name + '?'}
-        open
+        {...p.bindings}
         onOpenChange={close}
         onConfirm={() => ws.remove(host)}
         confirmLabel="Remove machine"
@@ -308,6 +323,7 @@ function MachineDialog(p: { ws: Workspace; request: MachineAction }) {
   }
   return (
     <Pairing
+      bindings={p.bindings}
       ws={ws}
       host={host}
       close={close}
@@ -319,8 +335,8 @@ function MachineDialog(p: { ws: Workspace; request: MachineAction }) {
 
 export function MachineDialogs(p: { ws: Workspace }) {
   return (
-    <Show when={p.ws.dialog.value} keyed>
-      {(request) => <MachineDialog ws={p.ws} request={request} />}
-    </Show>
+    <Presence when={p.ws.dialog.value}>
+      {(request, bindings) => <MachineDialog ws={p.ws} request={request} bindings={bindings} />}
+    </Presence>
   );
 }

@@ -8,6 +8,8 @@ import {
   CopyButton,
   Dialog,
   FileUpload,
+  Presence,
+  type PresenceBindings,
   Progress,
   SearchField,
   SegmentedControl,
@@ -185,7 +187,7 @@ function Overview(p: PanelProps & Navigate & { edit: () => void }) {
   );
 }
 
-function Appearance(p: PanelProps & { close: () => void }) {
+function Appearance(p: PanelProps & { bindings: PresenceBindings; close: () => void }) {
   const host = p.tab.host;
   const current = untrack(() => host.profile.value);
   const [name, change] = createSignal(current.shared),
@@ -206,7 +208,7 @@ function Appearance(p: PanelProps & { close: () => void }) {
   return (
     <Dialog
       title="Edit appearance"
-      open
+      {...p.bindings}
       onOpenChange={p.close}
       actions={() => (
         <>
@@ -361,7 +363,7 @@ function Cluster(p: PanelProps) {
   const others = () =>
     ws.machines.value.filter((machine) => machine !== host && machine.status.value === 'online');
   const [target, point] = createSignal(untrack(() => others()[0]?.id ?? ''));
-  const [confirm, prompt] = createSignal<'leave' | 'transfer'>();
+  const [confirm, prompt] = createSignal<{ transfer: boolean; message: string }>();
   const group = () => ws.cluster.value;
   const active = () => !!group()?.members.includes(host.id);
   const primary = () => group()?.primary === host.id;
@@ -387,7 +389,7 @@ function Cluster(p: PanelProps) {
   function apply() {
     const current = group();
     if (!current) return;
-    if (confirm() === 'transfer') {
+    if (confirm()?.transfer) {
       const next = candidate();
       ws.cluster.value = { ...current, primary: next };
       ws.notify('Primary transferred to ' + label(next));
@@ -443,7 +445,16 @@ function Cluster(p: PanelProps) {
           </Section>
           <div class="r-buttons">
             {primary() && replicas().length > 0 && (
-              <Button onClick={() => prompt('transfer')}>Transfer primary</Button>
+              <Button
+                onClick={() =>
+                  prompt({
+                    transfer: true,
+                    message: label(candidate()) + ' will become the primary machine.',
+                  })
+                }
+              >
+                Transfer primary
+              </Button>
             )}
             {primary() && others().some((m) => !group()!.members.includes(m.id)) && (
               <Button
@@ -456,21 +467,18 @@ function Cluster(p: PanelProps) {
                 Add replica
               </Button>
             )}
-            <Button variant="ghost" onClick={() => prompt('leave')}>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                prompt({
+                  transfer: false,
+                  message: host.profile.value.name + ' will leave ' + group()!.name + '.',
+                })
+              }
+            >
               Leave cluster
             </Button>
           </div>
-          <AlertDialog
-            title={confirm() === 'transfer' ? 'Transfer primary?' : 'Leave cluster?'}
-            confirmLabel={confirm() === 'transfer' ? 'Transfer' : 'Leave cluster'}
-            open={!!confirm()}
-            onOpenChange={() => prompt(undefined)}
-            onConfirm={apply}
-          >
-            {confirm() === 'transfer'
-              ? label(candidate()) + ' will become the primary machine.'
-              : host.profile.value.name + ' will leave ' + group()!.name + '.'}
-          </AlertDialog>
         </>
       ) : (
         <>
@@ -505,6 +513,19 @@ function Cluster(p: PanelProps) {
           </div>
         </>
       )}
+      <Presence when={confirm()}>
+        {(operation, bindings) => (
+          <AlertDialog
+            {...bindings}
+            title={operation.transfer ? 'Transfer primary?' : 'Leave cluster?'}
+            confirmLabel={operation.transfer ? 'Transfer' : 'Leave cluster'}
+            onOpenChange={() => prompt(undefined)}
+            onConfirm={apply}
+          >
+            {operation.message}
+          </AlertDialog>
+        )}
+      </Presence>
     </div>
   );
 }
@@ -589,17 +610,21 @@ function Clients(p: PanelProps & Navigate & { detail: boolean }) {
             <Button variant="danger" onClick={() => confirm('revoke')}>
               Revoke access
             </Button>
-            <AlertDialog
-              open={!!request()}
-              onOpenChange={() => confirm(undefined)}
-              title={request() === 'revoke' ? 'Revoke client access?' : 'End terminal session?'}
-              confirmLabel={request() === 'revoke' ? 'Revoke access' : 'End session'}
-              onConfirm={apply}
-            >
-              {request() === 'revoke'
-                ? client.name + ' will lose access to this machine and its sessions.'
-                : 'Session ' + request() + ' will end on ' + host.profile.value.name + '.'}
-            </AlertDialog>
+            <Presence when={request()}>
+              {(operation, bindings) => (
+                <AlertDialog
+                  {...bindings}
+                  onOpenChange={() => confirm(undefined)}
+                  title={operation === 'revoke' ? 'Revoke client access?' : 'End terminal session?'}
+                  confirmLabel={operation === 'revoke' ? 'Revoke access' : 'End session'}
+                  onConfirm={apply}
+                >
+                  {operation === 'revoke'
+                    ? client.name + ' will lose access to this machine and its sessions.'
+                    : 'Session ' + operation + ' will end on ' + host.profile.value.name + '.'}
+                </AlertDialog>
+              )}
+            </Presence>
           </>
         )}
       </Show>
@@ -714,16 +739,19 @@ export function Daemon(p: PanelProps) {
           </div>
         )}
       </Show>
-      {edit() && (
-        <Appearance
-          ws={ws}
-          tab={tab}
-          close={() => {
-            show(false);
-            go('overview');
-          }}
-        />
-      )}
+      <Presence when={edit()}>
+        {(_, bindings) => (
+          <Appearance
+            bindings={bindings}
+            ws={ws}
+            tab={tab}
+            close={() => {
+              show(false);
+              go('overview');
+            }}
+          />
+        )}
+      </Presence>
     </>
   );
 }

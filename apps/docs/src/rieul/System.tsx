@@ -3,6 +3,7 @@ import {
   AlertDialog,
   Button,
   CopyButton,
+  Presence,
   SearchField,
   StatusDot,
   Table,
@@ -43,20 +44,16 @@ const icon = (pid: number) =>
             ? 'photo'
             : 'box';
 
-function ProcessDetails(p: PanelProps & { process: Process; open: (pid?: number) => void }) {
+function ProcessDetails(
+  p: PanelProps & { process: Process; stop: (entry: Process) => void; open: (pid?: number) => void },
+) {
   const { ws, tab } = p,
     host = tab.host,
     entry = p.process;
-  const [stop, confirm] = createSignal(false);
   const children = () => tree(live(host), entry.pid);
   const files = () => host.files.value.filter((file) => ['cover', 'list', 'guide'].includes(file.id));
   const related = windows.filter((w) => w.pid === entry.pid);
   const parent = () => live(host).find((item) => item.pid === entry.parent);
-  function terminate() {
-    host.stopped.value = [...host.stopped.value, entry.pid];
-    p.open();
-    ws.notify(entry.name + ' stopped');
-  }
   return (
     <div class="r-scroll r-pad r-enter">
       <div class="r-narrow-page">
@@ -68,7 +65,7 @@ function ProcessDetails(p: PanelProps & { process: Process; open: (pid?: number)
             <h1>{entry.name}</h1>
             <span class="r-note">PID {entry.pid}</span>
           </div>
-          <Button variant="danger" disabled={entry.user === 'System'} onClick={() => confirm(true)}>
+          <Button variant="danger" disabled={entry.user === 'System'} onClick={() => p.stop(entry)}>
             Stop process
           </Button>
         </div>
@@ -180,15 +177,6 @@ function ProcessDetails(p: PanelProps & { process: Process; open: (pid?: number)
             },
           ]}
         />
-        <AlertDialog
-          title={'Stop ' + entry.name + '?'}
-          open={stop()}
-          onOpenChange={confirm}
-          onConfirm={terminate}
-          confirmLabel="Stop process"
-        >
-          Its windows will close in this example.
-        </AlertDialog>
       </div>
     </div>
   );
@@ -197,6 +185,7 @@ function ProcessDetails(p: PanelProps & { process: Process; open: (pid?: number)
 export function Processes(p: PanelProps) {
   const { tab, ws } = p,
     host = tab.host;
+  const [stopping, confirm] = createSignal<Process>();
   const [query, filter] = createSignal(''),
     [nested, toggle] = createSignal(false);
   const columns = [
@@ -325,8 +314,25 @@ export function Processes(p: PanelProps) {
           </>
         }
       >
-        {(proc) => <ProcessDetails ws={ws} tab={tab} process={proc} open={open} />}
+        {(proc) => <ProcessDetails ws={ws} tab={tab} process={proc} open={open} stop={confirm} />}
       </Show>
+      <Presence when={stopping()}>
+        {(entry, bindings) => (
+          <AlertDialog
+            {...bindings}
+            title={'Stop ' + entry.name + '?'}
+            onOpenChange={() => confirm(undefined)}
+            onConfirm={() => {
+              host.stopped.value = [...host.stopped.value, entry.pid];
+              open();
+              ws.notify(entry.name + ' stopped');
+            }}
+            confirmLabel="Stop process"
+          >
+            Its windows will close in this example.
+          </AlertDialog>
+        )}
+      </Presence>
     </>
   );
 }

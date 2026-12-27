@@ -5,6 +5,7 @@ import {
   ContextMenu,
   CopyButton,
   Dialog,
+  Presence,
   Drawer,
   Input,
   type MenuAnchor,
@@ -69,7 +70,7 @@ export function Files(p: PanelProps) {
     [query, filter] = createSignal('');
   const [sort, order] = createSignal<Column>(),
     [ascending, direction] = createSignal(true);
-  const [pending, confirm] = createSignal<{ key: string; back: boolean }>();
+  const [pending, confirm] = createSignal<{ key: string; back: boolean; name: string }>();
   const narrow = () => width() < 690;
   const listing = createMemo(() => {
     const rows = entries().filter(
@@ -103,7 +104,7 @@ export function Files(p: PanelProps) {
     if (key === id()) return;
     if (ws.atRisk([tab]).length) {
       if (!discard) {
-        confirm({ key, back });
+        confirm({ key, back, name: item()?.name ?? tab.title.value });
         return;
       }
       tab.buffer()!.value = undefined;
@@ -556,7 +557,7 @@ export function Files(p: PanelProps) {
         {(file) => <Viewer tab={tab} ws={ws} file={() => get(file)!} readonly={trash()} />}
       </Show>
       <Drawer title="Properties" open={detail()} onOpenChange={details} edge="auto">
-        {detail() && inspector()}
+        {inspector()}
       </Drawer>
       <ContextMenu
         label={menuFile()?.name ?? 'Folder actions'}
@@ -579,46 +580,45 @@ export function Files(p: PanelProps) {
           </>
         )}
       >
-        {rename() && (
-          <TextField
-            label="File name"
-            value={name()}
-            onValueChange={write}
-            ref={(node) =>
-              onSettled(() => {
-                node.focus();
-                node.setSelectionRange(
-                  0,
-                  node.value.lastIndexOf('.') > 0 ? node.value.lastIndexOf('.') : node.value.length,
-                );
-              })
+        <TextField
+          label="File name"
+          value={name()}
+          onValueChange={write}
+          ref={(node) =>
+            onSettled(() => {
+              node.focus();
+              node.setSelectionRange(
+                0,
+                node.value.lastIndexOf('.') > 0 ? node.value.lastIndexOf('.') : node.value.length,
+              );
+            })
+          }
+          onKeyDown={(e) => {
+            if (!e.isComposing && e.key === 'Enter') {
+              e.preventDefault();
+              saveName();
             }
-            onKeyDown={(e) => {
-              if (!e.isComposing && e.key === 'Enter') {
-                e.preventDefault();
-                saveName();
-              }
-            }}
-          />
-        )}
+          }}
+        />
         {duplicate() && (
           <p role="alert" class="r-error">
             That name is in use.
           </p>
         )}
       </Dialog>
-      <AlertDialog
-        title="Discard changes?"
-        confirmLabel="Discard changes"
-        open={!!pending()}
-        onOpenChange={() => confirm(undefined)}
-        onConfirm={() => {
-          const to = pending();
-          if (to) navigate(to.key, to.back, true);
-        }}
-      >
-        Unsaved edits to {item()?.name} will be lost.
-      </AlertDialog>
+      <Presence when={pending()}>
+        {(to, bindings) => (
+          <AlertDialog
+            {...bindings}
+            title="Discard changes?"
+            confirmLabel="Discard changes"
+            onOpenChange={() => confirm(undefined)}
+            onConfirm={() => navigate(to.key, to.back, true)}
+          >
+            Unsaved edits to {to.name} will be lost.
+          </AlertDialog>
+        )}
+      </Presence>
     </>
   );
 }

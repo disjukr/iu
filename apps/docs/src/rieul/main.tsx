@@ -1,13 +1,23 @@
-import { For, Show, createMemo, createSignal, onCleanup } from 'solid-js';
+import { For, Show, createMemo, createSignal, onCleanup, untrack } from 'solid-js';
 import { render } from '@solidjs/web';
-import { Button, Dialog, DockLayout, SearchField, root, type DockPane } from 'iu';
+import {
+  Button,
+  createPresence,
+  Dialog,
+  DockLayout,
+  Presence,
+  type PresenceBindings,
+  SearchField,
+  root,
+  type DockPane,
+} from 'iu';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/noto-sans-kr';
 import '@fontsource-variable/noto-sans';
 import 'iu/styles.css';
 import './style.css';
 import { groups, readScreen, screens, type Screen } from './screens';
-import { workspace, type Workspace } from './workspace';
+import { workspace, type Sheet, type Workspace } from './workspace';
 import { IconButton, MachineImage, More, Row } from './ui';
 import { Rail, toolMenu } from './Rail';
 import { MachineDialogs } from './Machines';
@@ -15,13 +25,13 @@ import { ToolPanel } from './ToolPanel';
 import { WorkbenchWallpaper } from './wallpaper';
 import notice from './rieul.LICENSE.txt?raw';
 
-function Picker(p: { close: () => void; choose: (screen: Screen) => void }) {
+function Picker(p: { bindings: PresenceBindings; close: () => void; choose: (screen: Screen) => void }) {
   const [query, search] = createSignal('');
   const results = createMemo(() =>
     screens.filter((entry) => entry.join(' ').toLowerCase().includes(query().trim().toLowerCase())),
   );
   return (
-    <Dialog title="Examples" class="r-picker" open onOpenChange={p.close}>
+    <Dialog title="Examples" class="r-picker" {...p.bindings} onOpenChange={p.close}>
       <SearchField
         aria-label="Find an example"
         placeholder="Search screens"
@@ -59,52 +69,43 @@ function Picker(p: { close: () => void; choose: (screen: Screen) => void }) {
   );
 }
 
-function CloseTabs(p: { ws: Workspace }) {
+function CloseTabs(p: { ws: Workspace; bindings: PresenceBindings; list: Sheet[] }) {
   const ws = p.ws;
-  const list = () => ws.closing.value ?? [];
-  const session = () =>
-    list().some(
+  const list = p.list;
+  const session = untrack(() =>
+    list.some(
       (tab) =>
         tab.tool === 'terminal' &&
         tab.host.sessions.value.some((s) => s.id === tab.place.value.key && !s.ended),
-    );
-  const dirty = () => ws.atRisk(list());
+    ),
+  );
+  const dirty = untrack(() => ws.atRisk(list));
   const cancel = () => {
     ws.closing.value = undefined;
   };
   return (
     <Dialog
-      title={list().length > 1 ? 'Close pane?' : dirty().length ? 'Discard changes?' : 'Close terminal?'}
-      open={!!ws.closing.value}
+      title={list.length > 1 ? 'Close pane?' : dirty.length ? 'Discard changes?' : 'Close terminal?'}
+      {...p.bindings}
       onOpenChange={cancel}
       actions={() => (
         <>
           <Button variant="ghost" onClick={cancel}>
             Cancel
           </Button>
-          {session() && (
-            <Button onClick={() => ws.close(list())}>
-              {dirty().length ? 'Discard and detach' : 'Detach'}
-            </Button>
+          {session && (
+            <Button onClick={() => ws.close(list)}>{dirty.length ? 'Discard and detach' : 'Detach'}</Button>
           )}
-          <Button variant="danger" onClick={() => ws.close(list(), true)}>
-            {dirty().length ? (session() ? 'Discard and end' : 'Discard changes') : 'End session'}
+          <Button variant="danger" onClick={() => ws.close(list, true)}>
+            {dirty.length ? (session ? 'Discard and end' : 'Discard changes') : 'End session'}
           </Button>
         </>
       )}
     >
-      {dirty().length > 0 && (
-        <p>
-          Unsaved edits to{' '}
-          {dirty()
-            .map((tab) => tab.title.value)
-            .join(', ')}{' '}
-          will be lost.
-        </p>
+      {dirty.length > 0 && (
+        <p>Unsaved edits to {dirty.map((tab) => tab.title.value).join(', ')} will be lost.</p>
       )}
-      {session() && (
-        <p>Detach to leave the session running. Ending it clears the session from this machine.</p>
-      )}
+      {session && <p>Detach to leave the session running. Ending it clears the session from this machine.</p>}
     </Dialog>
   );
 }
@@ -172,6 +173,7 @@ function Workbench(p: { ws: Workspace; mobile: boolean }) {
 
 function Example(p: { screen: Screen; restart: (id: Screen) => void }) {
   const ws = workspace(p.screen);
+  const message = createPresence(() => ws.message.value);
   const [picker, show] = createSignal(false);
   const small = window.matchMedia('(max-width: 680px)');
   const [mobile, adapt] = createSignal(small.matches);
@@ -231,10 +233,14 @@ function Example(p: { screen: Screen; restart: (id: Screen) => void }) {
         </div>
       </main>
       <MachineDialogs ws={ws} />
-      <CloseTabs ws={ws} />
-      {picker() && <Picker close={() => show(false)} choose={choose} />}
-      <div class="r-toast" role="status">
-        {ws.message.value}
+      <Presence when={ws.closing.value}>
+        {(list, bindings) => <CloseTabs ws={ws} bindings={bindings} list={list} />}
+      </Presence>
+      <Presence when={picker()}>
+        {(_, bindings) => <Picker bindings={bindings} close={() => show(false)} choose={choose} />}
+      </Presence>
+      <div class="r-toast" role="status" ref={message.ref} data-open={message.open() || undefined}>
+        {message.value()}
       </div>
     </div>
   );
