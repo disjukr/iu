@@ -46,6 +46,8 @@ export type DockLayoutProps = Omit<Box, 'children'> &
     detachable?: boolean;
     /** Shown only when all tiled and floating tabs are closed. */
     empty?: JSX.Element;
+    /** Extra controls before the scrollable tabs in each strip. */
+    leadingControls?: (pane: () => DockPane) => JSX.Element;
     /** Extra controls at the end of each strip. */
     controls?: (pane: () => DockPane) => JSX.Element;
     actions?: (pane: DockPane) => readonly Action[];
@@ -327,6 +329,7 @@ export function DockLayout(p: DockLayoutProps) {
             onChange={(bounds) => dispatch({ type: 'bounds', pane: pane().id, bounds })}
           />
         )}
+        {p.leadingControls?.(pane)}
         <div class={s.tabs}>
           <div
             ref={listRef}
