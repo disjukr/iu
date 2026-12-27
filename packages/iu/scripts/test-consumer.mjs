@@ -171,6 +171,11 @@ try {
     assert.equal(rtl[1].right - rtl[0].x, 1);
     await expect(page.locator('#single-group button')).toHaveCSS('border-radius', '8px');
     const customButton = page.locator('#custom-color');
+    // Layout changes can move a button under the pointer and start a hover transition.
+    await page.locator('#set-color').hover();
+    await expect.poll(() => page.locator('#custom-buttons').evaluate(el =>
+      el.getAnimations({ subtree: true }).filter(a => a instanceof CSSTransition).length
+    )).toBe(0);
     const originalBackground = await customButton.evaluate(el => getComputedStyle(el).backgroundImage);
     const originalSecondary = await page.locator('#custom-object').evaluate(el => getComputedStyle(el).backgroundColor);
     await page.locator('#set-color').click();
