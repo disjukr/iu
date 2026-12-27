@@ -253,7 +253,7 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
         const compact = (await button('Find files').boundingBox()).height;
         assert.equal(compact, 28);
         await sameHeight(page, fileRows, compact);
-        await sameHeight(page, '.r-rail-top, .r-rail-title, .r-tool, .r-toggle', compact);
+        await sameHeight(page, '[data-sidebar-top], [data-sidebar-heading], [data-sidebar-item], .r-toggle', compact);
         await sameHeight(page, '[role=tablist], [role=tab]', compact);
         const first = page.locator('.r-dir-table tbody tr').first();
         const y = (await first.boundingBox()).y;

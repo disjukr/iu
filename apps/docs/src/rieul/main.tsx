@@ -1,6 +1,7 @@
 import { Show, createMemo, createSignal, onCleanup, onSettled, untrack } from 'solid-js';
 import { render } from '@solidjs/web';
 import {
+  AppShell,
   Button,
   createPresence,
   Dialog,
@@ -78,7 +79,7 @@ function Workbench(p: { ws: Workspace; mobile: boolean }) {
     const doc = () => ws.byId(pane().active ?? '');
     const host = () => doc()?.host ?? ws.current();
     return (
-      <div class="r-tab-actions">
+      <div class="r-tab-actions" data-dock-actions="">
         {ws.machines.value.length > 0 && (
           <More label="New tab" icon="add" actions={toolMenu(ws, host(), pane().id)} />
         )}
@@ -157,8 +158,8 @@ function Example(p: { screen: Screen }) {
     if (!small.matches) return;
     if (!initial && (rail || shell.scrollLeft < shell.clientWidth)) {
       const target = rail
-        ? shell.querySelector<HTMLElement>(`[data-machine="${CSS.escape(ws.current().id)}"]`) ??
-          shell.querySelector<HTMLElement>('.r-rail-title button')
+        ? (shell.querySelector<HTMLElement>(`[data-machine="${CSS.escape(ws.current().id)}"]`) ??
+          shell.querySelector<HTMLElement>('[data-sidebar-heading] button'))
         : shell.querySelector<HTMLElement>('.r-machines-back button');
       target?.focus({ preventScroll: true });
     }
@@ -179,23 +180,24 @@ function Example(p: { screen: Screen }) {
   small.addEventListener('change', resize);
   onCleanup(() => small.removeEventListener('change', resize));
   return (
-    <div
-      ref={shell}
-      class="r-shell"
-      onScroll={syncScroll}
-      style={{ '--r-preferred': size.width() + 'px' }}
-      data-mini={(!mobile() && ws.compactRail.value) || undefined}
-      data-rail={onRail() || undefined}
-      data-opening={opening() || undefined}
-    >
-      <div class="r-glass" aria-hidden="true" />
-      <Rail ws={ws} mobile={mobile()} />
-      {!mobile() && !ws.compactRail.value && <RailSeparator size={size} />}
-      <main class="r-stage">
+    <>
+      <AppShell
+        ref={shell}
+        class="r-shell"
+        onScroll={syncScroll}
+        sidebarWidth={size.width()}
+        collapsed={!mobile() && ws.compactRail.value}
+        data-rail={onRail() || undefined}
+        opening={opening()}
+        backdrop={<div class="r-glass" aria-hidden="true" />}
+        sidebar={<Rail ws={ws} mobile={mobile()} />}
+        resizeHandle={!mobile() && !ws.compactRail.value && <RailSeparator size={size} />}
+        contentClass="r-stage"
+      >
         <div class="r-workspace">
           <Workbench ws={ws} mobile={mobile()} />
         </div>
-      </main>
+      </AppShell>
       <MachineDialogs ws={ws} />
       <Presence when={ws.closing.value}>
         {(list, bindings) => <CloseTabs ws={ws} bindings={bindings} list={list} />}
@@ -203,7 +205,7 @@ function Example(p: { screen: Screen }) {
       <div class="r-toast" role="status" ref={message.ref} data-open={message.open() || undefined}>
         {message.value()}
       </div>
-    </div>
+    </>
   );
 }
 

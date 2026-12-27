@@ -1,5 +1,5 @@
 import { For, Show, createSignal, onCleanup } from 'solid-js';
-import { Button, MenuButton, type Action } from 'iu';
+import { Sidebar, Button, MenuButton, type Action } from 'iu';
 import { names, tools, type Machine } from './data';
 import { ConnectionStatus, Glyph, IconButton, MachineImage, More, action } from './ui';
 import type { Workspace } from './workspace';
@@ -74,7 +74,7 @@ function MachineGroup(p: { ws: Workspace; host: Machine; small: boolean }) {
     <Show
       when={!p.small}
       fallback={
-        <div class="r-mini-machine">
+        <div data-sidebar-mini="">
           <MenuButton
             label={name()}
             icon={<MachineImage host={host} />}
@@ -84,8 +84,8 @@ function MachineGroup(p: { ws: Workspace; host: Machine; small: boolean }) {
         </div>
       }
     >
-      <section class="r-machine" data-expanded={expanded() || undefined}>
-        <div class="r-line">
+      <section data-sidebar-group="" data-expanded={expanded() || undefined}>
+        <div data-sidebar-trigger="">
           <button
             class="r-toggle"
             data-machine={host.id}
@@ -101,12 +101,12 @@ function MachineGroup(p: { ws: Workspace; host: Machine; small: boolean }) {
           </button>
           <More label={name() + ' actions'} actions={actions()} />
         </div>
-        <div class="r-collapse" inert={!expanded()} aria-hidden={expanded() ? undefined : 'true'}>
+        <div data-sidebar-collapse="" inert={!expanded()} aria-hidden={expanded() ? undefined : 'true'}>
           <div>
             <For each={tools}>
               {(tool) => (
                 <div
-                  class="r-tool"
+                  data-sidebar-item=""
                   data-active={(ws.active()?.host === host && ws.active()?.tool === tool) || undefined}
                 >
                   <button type="button" onClick={() => ws.open(host, tool)}>
@@ -136,13 +136,19 @@ export function Rail(p: { ws: Workspace; mobile: boolean }) {
     ws.dialog.value = { type: 'add', host: ws.current() };
   };
   return (
-    <aside class="r-rail" aria-label="Machines">
-      <div class="r-rail-top">
+    <Sidebar
+      class="r-rail"
+      label={empty() ? 'No machines' : 'Machines'}
+      listClass="r-machines"
+      collapsed={small()}
+      brand={
         <div class="r-brand" aria-label="Rieul">
           <Logo />
           {!small() && <span>Rieul</span>}
         </div>
-        {p.mobile ? (
+      }
+      navigation={
+        p.mobile ? (
           ws.machines.value.length > 0 && (
             <IconButton
               icon="right"
@@ -161,21 +167,17 @@ export function Rail(p: { ws: Workspace; mobile: boolean }) {
               ws.compactRail.value = !small();
             }}
           />
-        )}
-      </div>
-      <div class="r-rail-title">
-        {!small() && <h2>{empty() ? 'No machines' : 'Machines'}</h2>}
-        {(!empty() || small()) && <IconButton icon="add" label="Add machine" onClick={add} />}
-      </div>
-      <div class="r-machines">
-        <For each={ws.machines.value}>{(host) => <MachineGroup ws={ws} host={host} small={small()} />}</For>
-        {empty() && !small() && (
-          <Button variant="primary" onClick={add}>
-            <Glyph name="add" /> Add machine
-          </Button>
-        )}
-      </div>
-    </aside>
+        )
+      }
+      action={(!empty() || small()) && <IconButton icon="add" label="Add machine" onClick={add} />}
+    >
+      <For each={ws.machines.value}>{(host) => <MachineGroup ws={ws} host={host} small={small()} />}</For>
+      {empty() && !small() && (
+        <Button variant="primary" onClick={add}>
+          <Glyph name="add" /> Add machine
+        </Button>
+      )}
+    </Sidebar>
   );
 }
 
