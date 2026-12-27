@@ -19,7 +19,7 @@ import './style.css';
 import { groups, readScreen, screens, type Screen } from './screens';
 import { workspace, type Sheet, type Workspace } from './workspace';
 import { IconButton, MachineImage, More, Row } from './ui';
-import { Rail, toolMenu } from './Rail';
+import { Rail, RailSeparator, createRailSize, toolMenu } from './Rail';
 import { MachineDialogs } from './Machines';
 import { ToolPanel } from './ToolPanel';
 import { WorkbenchWallpaper } from './wallpaper';
@@ -173,6 +173,7 @@ function Workbench(p: { ws: Workspace; mobile: boolean }) {
 
 function Example(p: { screen: Screen; restart: (id: Screen) => void }) {
   const ws = workspace(p.screen);
+  const size = createRailSize();
   const message = createPresence(() => ws.message.value);
   const [picker, show] = createSignal(false);
   const small = window.matchMedia('(max-width: 680px)');
@@ -206,12 +207,14 @@ function Example(p: { screen: Screen; restart: (id: Screen) => void }) {
   return (
     <div
       class="r-shell"
+      style={{ '--r-preferred': size.width() + 'px' }}
       data-mini={ws.compactRail.value || undefined}
       data-rail={ws.showRail.value || undefined}
       data-opening={opening() || undefined}
     >
       <div class="r-glass" aria-hidden="true" />
       <Rail ws={ws} mobile={mobile()} />
+      {!mobile() && !ws.compactRail.value && <RailSeparator size={size} />}
       <main class="r-stage">
         {mobile() && (
           <div class="r-mobile-top">

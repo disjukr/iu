@@ -1,4 +1,4 @@
-import { For, Show } from 'solid-js';
+import { For, Show, createSignal, onCleanup } from 'solid-js';
 import { Button, MenuButton, type Action } from 'iu';
 import { names, tools, type Machine } from './data';
 import { ConnectionStatus, Glyph, IconButton, MachineImage, More, action } from './ui';
@@ -93,7 +93,7 @@ function MachineGroup(p: { ws: Workspace; host: Machine }) {
             aria-label={name()}
             onClick={toggle}
           >
-            <Glyph name="right" />
+            <Glyph name="right" size="12px" />
             <MachineImage host={host} />
             <span class="r-cut">{name()}</span>
             <ConnectionStatus status={host.status.value} />
@@ -109,7 +109,7 @@ function MachineGroup(p: { ws: Workspace; host: Machine }) {
                   data-active={(ws.active()?.host === host && ws.active()?.tool === tool) || undefined}
                 >
                   <button type="button" onClick={() => ws.open(host, tool)}>
-                    <Glyph name={tool} />
+                    <Glyph name={tool} size="14px" />
                     <span>{names[tool]}</span>
                   </button>
                   {tool === 'files' && <More label={name() + ' locations'} actions={locations()} />}
@@ -137,16 +137,14 @@ export function Rail(p: { ws: Workspace; mobile: boolean }) {
   return (
     <aside class="r-rail" aria-label="Machines">
       <div class="r-rail-top">
-        {!small() && (
-          <div class="r-brand">
-            <Logo />
-            Rieul
-          </div>
-        )}
+        <div class="r-brand" aria-label="Rieul">
+          <Logo />
+          {!small() && <span>Rieul</span>}
+        </div>
         {p.mobile ? (
           ws.machines.value.length > 0 && (
             <IconButton
-              icon="close"
+              icon="right"
               label="Back to workspace"
               onClick={() => {
                 ws.showRail.value = false;
@@ -155,6 +153,7 @@ export function Rail(p: { ws: Workspace; mobile: boolean }) {
           )
         ) : (
           <IconButton
+            pressed={small()}
             icon={small() ? 'reveal' : 'rail'}
             label={small() ? 'Expand sidebar' : 'Collapse sidebar'}
             onClick={() => {
@@ -176,5 +175,72 @@ export function Rail(p: { ws: Workspace; mobile: boolean }) {
         )}
       </div>
     </aside>
+  );
+}
+
+const widthKey = 'iu.rieul.rail-width';
+const minWidth = 176;
+const maxWidth = () => Math.min(320, window.innerWidth - 408);
+function savedWidth() {
+  try {
+    return Number(localStorage.getItem(widthKey)) || 204;
+  } catch {
+    return 204;
+  }
+}
+
+export function createRailSize() {
+  const [preferred, setPreferred] = createSignal(savedWidth());
+  const [max, setMax] = createSignal(maxWidth());
+  const resize = () => setMax(maxWidth());
+  window.addEventListener('resize', resize);
+  onCleanup(() => window.removeEventListener('resize', resize));
+  const clamp = (width: number) => Math.max(minWidth, Math.min(max(), Math.round(width)));
+  const width = () => clamp(preferred());
+  function save(value: number) {
+    const next = clamp(value);
+    setPreferred(next);
+    try {
+      localStorage.setItem(widthKey, String(next));
+    } catch {
+      // Storage can be disabled in the standalone preview.
+    }
+  }
+  return { width, max, save };
+}
+
+export function RailSeparator(p: { size: ReturnType<typeof createRailSize> }) {
+  const { width, max, save } = p.size;
+  let start = 0;
+  return (
+    <div
+      class="r-rail-resizer"
+      role="separator"
+      tabindex={0}
+      aria-label="Resize app rail"
+      aria-orientation="vertical"
+      aria-valuemin={minWidth}
+      aria-valuemax={max()}
+      aria-valuenow={width()}
+      aria-valuetext={width() + 'px'}
+      onPointerDown={(event) => {
+        if (!event.isPrimary || event.button !== 0) return;
+        event.preventDefault();
+        start = width() - event.clientX;
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }}
+      onPointerMove={(event) => {
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) save(start + event.clientX);
+      }}
+      onKeyDown={(event) => {
+        const step = event.shiftKey ? 40 : 16;
+        if (event.key === 'ArrowLeft') save(width() - step);
+        else if (event.key === 'ArrowRight') save(width() + step);
+        else if (event.key === 'Home') save(minWidth);
+        else if (event.key === 'End') save(max());
+        else return;
+        event.preventDefault();
+      }}
+    />
   );
 }
