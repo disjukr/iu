@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createSignal, onCleanup, untrack } from 'solid-js';
+import { For, Show, createMemo, createSignal, onCleanup, onSettled, untrack } from 'solid-js';
 import { render } from '@solidjs/web';
 import {
   Button,
@@ -172,19 +172,46 @@ function Workbench(p: { ws: Workspace; mobile: boolean }) {
 }
 
 function Example(p: { screen: Screen; restart: (id: Screen) => void }) {
-  const ws = workspace(p.screen);
+  const ws = workspace(p.screen, navigate);
   const size = createRailSize();
   const message = createPresence(() => ws.message.value);
   const [picker, show] = createSignal(false);
   const small = window.matchMedia('(max-width: 680px)');
   const [mobile, adapt] = createSignal(small.matches);
+  let shell!: HTMLDivElement;
+  const [onRail, setRail] = createSignal(false);
   const opening = createMemo(() => {
     const { root } = ws.dock.value;
-    return 'tabs' in root && !root.tabs.length && !(mobile() && ws.showRail.value);
+    return 'tabs' in root && !root.tabs.length;
   });
+  // Keep the wallpaper fixed and slide only the opening in the glass with the workspace.
+  function syncScroll() {
+    const offset = small.matches ? Math.max(0, shell.clientWidth - shell.scrollLeft) : 0;
+    shell.style.setProperty('--r-offset', offset + 'px');
+    setRail(small.matches && offset >= shell.clientWidth - 1);
+  }
+  function navigate(rail: boolean, initial = false) {
+    if (!small.matches) return;
+    if (!initial && (rail || shell.scrollLeft < shell.clientWidth)) {
+      const target = rail
+        ? shell.querySelector<HTMLElement>(`[data-machine="${CSS.escape(ws.current().id)}"]`) ??
+          shell.querySelector<HTMLElement>('.r-rail-title button')
+        : shell.querySelector<HTMLElement>('.r-mobile-top button');
+      target?.focus({ preventScroll: true });
+    }
+    const smooth = !initial && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    shell.scrollTo({ left: rail ? 0 : shell.clientWidth, behavior: smooth ? 'smooth' : 'instant' });
+    if (!smooth) syncScroll();
+  }
+  onSettled(() => navigate(p.screen === 'empty' || p.screen === 'workbench', true));
   const resize = () => {
     adapt(small.matches);
-    if (small.matches) ws.compactRail.value = false;
+    if (small.matches) {
+      navigate(!ws.tabs.value.length || !!shell.querySelector('.r-rail:focus-within'), true);
+    } else {
+      shell.scrollLeft = 0;
+      syncScroll();
+    }
   };
   function choose(id: Screen) {
     show(false);
@@ -206,10 +233,12 @@ function Example(p: { screen: Screen; restart: (id: Screen) => void }) {
   });
   return (
     <div
+      ref={shell}
       class="r-shell"
+      onScroll={syncScroll}
       style={{ '--r-preferred': size.width() + 'px' }}
-      data-mini={ws.compactRail.value || undefined}
-      data-rail={ws.showRail.value || undefined}
+      data-mini={(!mobile() && ws.compactRail.value) || undefined}
+      data-rail={onRail() || undefined}
       data-opening={opening() || undefined}
     >
       <div class="r-glass" aria-hidden="true" />
@@ -219,12 +248,13 @@ function Example(p: { screen: Screen; restart: (id: Screen) => void }) {
         {mobile() && (
           <div class="r-mobile-top">
             <IconButton
-              icon="menu"
+              icon="left"
               label="Machines"
               onClick={() => {
-                ws.showRail.value = true;
+                navigate(true);
               }}
             />
+            {ws.active() && <MachineImage host={ws.current()} />}
             <strong class="r-cut">{ws.active()?.host.profile.value.name ?? 'Rieul'}</strong>
             {ws.active() && <ConnectionStatusMobile ws={ws} />}
             <div class="r-space" />

@@ -76,7 +76,7 @@ function initial(screen: Screen): [Tool, Place] {
   }
 }
 
-export function workspace(screen: Screen) {
+export function workspace(screen: Screen, navigate: (rail: boolean) => void) {
   const studio = machine(
     'studio',
     'Studio Mac',
@@ -112,7 +112,6 @@ export function workspace(screen: Screen) {
           : undefined,
   );
   const closing = cell<Sheet[] | undefined>(undefined);
-  const showRail = cell(screen === 'empty');
   const compactRail = cell(false);
   const message = cell('');
   let counter = 0,
@@ -224,7 +223,7 @@ export function workspace(screen: Screen) {
   };
   function open(host: Machine, tool: Tool, options: Options = {}) {
     const { fresh, target, edge, page, key } = options;
-    showRail.value = false;
+    navigate(false);
     if (!expanded.value.includes(host.id)) expanded.value = [...expanded.value, host.id];
     if (!fresh && !edge && !page) {
       const pane = dockPanes(dock.value).find((item) => item.id === (target ?? dock.value.focused));
@@ -335,7 +334,7 @@ export function workspace(screen: Screen) {
     host.status.value = 'removed';
     const remaining = machines.value.filter((m) => m !== host);
     machines.value = remaining;
-    if (!remaining.length) showRail.value = true;
+    if (!remaining.length) navigate(true);
     close(tabs.value.filter((t) => t.host === host));
     const group = cluster.value;
     if (group?.members.includes(host.id)) {
@@ -363,7 +362,7 @@ export function workspace(screen: Screen) {
     machines,
     expanded,
     compactRail,
-    showRail,
+    navigate,
     cluster,
     closing,
     dialog,

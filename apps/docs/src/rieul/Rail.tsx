@@ -7,7 +7,7 @@ import type { Workspace } from './workspace';
 export function toolMenu(ws: Workspace, host: Machine, target?: string): Action[] {
   return tools.map((tool) => action(names[tool], tool, () => ws.open(host, tool, { target, fresh: true })));
 }
-function MachineGroup(p: { ws: Workspace; host: Machine }) {
+function MachineGroup(p: { ws: Workspace; host: Machine; small: boolean }) {
   const { ws, host } = p;
   const name = () => host.profile.value.name;
   const expanded = () => ws.expanded.value.includes(host.id);
@@ -72,7 +72,7 @@ function MachineGroup(p: { ws: Workspace; host: Machine }) {
   ];
   return (
     <Show
-      when={!ws.compactRail.value}
+      when={!p.small}
       fallback={
         <div class="r-mini-machine">
           <MenuButton
@@ -88,6 +88,7 @@ function MachineGroup(p: { ws: Workspace; host: Machine }) {
         <div class="r-line">
           <button
             class="r-toggle"
+            data-machine={host.id}
             type="button"
             aria-expanded={expanded() ? 'true' : 'false'}
             aria-label={name()}
@@ -129,7 +130,7 @@ export function Logo() {
 }
 export function Rail(p: { ws: Workspace; mobile: boolean }) {
   const ws = p.ws;
-  const small = () => ws.compactRail.value;
+  const small = () => !p.mobile && ws.compactRail.value;
   const empty = () => ws.machines.value.length === 0;
   const add = () => {
     ws.dialog.value = { type: 'add', host: ws.current() };
@@ -147,7 +148,7 @@ export function Rail(p: { ws: Workspace; mobile: boolean }) {
               icon="right"
               label="Back to workspace"
               onClick={() => {
-                ws.showRail.value = false;
+                ws.navigate(false);
               }}
             />
           )
@@ -167,7 +168,7 @@ export function Rail(p: { ws: Workspace; mobile: boolean }) {
         {(!empty() || small()) && <IconButton icon="add" label="Add machine" onClick={add} />}
       </div>
       <div class="r-machines">
-        <For each={ws.machines.value}>{(host) => <MachineGroup ws={ws} host={host} />}</For>
+        <For each={ws.machines.value}>{(host) => <MachineGroup ws={ws} host={host} small={small()} />}</For>
         {empty() && !small() && (
           <Button variant="primary" onClick={add}>
             <Glyph name="add" /> Add machine
@@ -180,7 +181,8 @@ export function Rail(p: { ws: Workspace; mobile: boolean }) {
 
 const widthKey = 'iu.rieul.rail-width';
 const minWidth = 176;
-const maxWidth = () => Math.min(320, window.innerWidth - 408);
+// Rieul reserves 360px for the workspace and 48px for the machine rail.
+const maxWidth = () => Math.max(minWidth, Math.min(320, window.innerWidth - 360 - 48));
 function savedWidth() {
   try {
     return Number(localStorage.getItem(widthKey)) || 204;

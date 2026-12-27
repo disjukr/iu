@@ -179,6 +179,7 @@ test('component motion', async (t) => {
       for (const route of ['workbench', 'files']) {
         await page.goto(server.resolvedUrls.local[0] + 'rieul.html#/' + route);
         await page.getByRole('button', { name: 'Machines', exact: true }).click();
+        await expect(page.locator('.r-rail')).toBeInViewport({ ratio: 1 });
         const opener = page.getByRole('button', { name: 'Daemon', exact: true });
         const frames = await opener.evaluate(async (button) => {
           await document.fonts.ready;
@@ -189,12 +190,14 @@ test('component motion', async (t) => {
           do {
             await new Promise((resolve) => requestAnimationFrame(resolve));
             const body = document.querySelector('[role=tabpanel]:not([hidden]) [data-tool=daemon] .r-scroll');
+            // The entire mobile workspace slides horizontally during navigation.
+            const stageX = body.closest('.r-stage').getBoundingClientRect().x;
             const points = [body, body.querySelector('h1'), body.querySelector('.r-version')];
             positions.add(
               points
                 .map((el) => {
                   const { x, y } = el.getBoundingClientRect();
-                  return x + ',' + y;
+                  return x - stageX + ',' + y;
                 })
                 .join(' '),
             );

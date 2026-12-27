@@ -111,6 +111,77 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       await expect(role('dialog', 'Examples')).toBeVisible();
       await page.keyboard.press('Escape');
       await page.setViewportSize({ width: 1280, height: 820 });
+      await expect(button('Expand sidebar')).toBeVisible();
+    });
+
+    await t.test('the desktop rail resizes and keeps the mark centered when collapsed', async () => {
+      await screen('workbench');
+      const handle = role('separator', 'Resize app rail');
+      const stage = page.locator('.r-stage');
+      const width = async (value) => {
+        await expect(handle).toHaveAttribute('aria-valuenow', String(value));
+        await expect.poll(async () => (await stage.boundingBox()).x).toBe(value + 12);
+      };
+      await width(204);
+      const box = await handle.boundingBox();
+      await page.mouse.move(box.x + 6, 160);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 56, 160);
+      await page.mouse.up();
+      await width(254);
+      await handle.press('ArrowLeft');
+      await width(238);
+      await handle.press('Shift+ArrowRight');
+      await width(278);
+      await handle.press('Home');
+      await width(176);
+      await handle.press('End');
+      await width(320);
+      await button('Collapse sidebar').click();
+      await expect(handle).toHaveCount(0);
+      const logo = page.locator('.r-rail .r-logo');
+      await expect(logo).toBeInViewport();
+      await expect(logo).not.toHaveCSS('mask-image', 'none');
+      const mark = await logo.boundingBox();
+      assert.equal(mark.x + mark.width / 2, (await stage.boundingBox()).x / 2);
+      await button('Expand sidebar').click();
+      await width(320);
+      await screen('files');
+      await width(320);
+      await page.evaluate(() => localStorage.removeItem('iu.rieul.rail-width'));
+    });
+
+    await t.test('swiping between machines and the workspace preserves the file pane', async () => {
+      const phone = await browser.newPage({
+        viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce',
+      });
+      try {
+        await phone.goto(url + 'rieul.html#/workbench');
+        const rail = phone.locator('.r-rail');
+        const stage = phone.locator('.r-stage');
+        await expect(rail).toBeInViewport({ ratio: 1 });
+        await expect(phone.getByRole('separator')).toHaveCount(0);
+        await rail.getByRole('button', { name: 'Files', exact: true }).tap();
+        await expect(stage).toBeInViewport({ ratio: 1 });
+        const panel = await phone.getByRole('tabpanel').elementHandle();
+        const send = engine === chromium && await touchInput(phone);
+        const swipe = async (from, to) => {
+          if (send) {
+            await send('touchStart', from, 460);
+            for (let i = 1; i <= 8; i++) await send('touchMove', from + (to - from) * i / 8, 460);
+            await send('touchEnd');
+          } else {
+            await phone.locator('.r-shell').evaluate((el, delta) => el.scrollBy(delta, 0), from - to);
+          }
+        };
+        await swipe(50, 340);
+        await expect(rail).toBeInViewport({ ratio: 1 });
+        await swipe(340, 50);
+        await expect(stage).toBeInViewport({ ratio: 1 });
+        assert.ok(await panel.evaluate((el) => el.isConnected));
+      } finally {
+        await phone.close();
+      }
     });
 
     await t.test('narrow strips offer all open tabs and follow the selected pane', async () => {

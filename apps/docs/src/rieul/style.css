@@ -273,10 +273,24 @@ body { background: #c2d6e2; }
   .r-shell {
     --r-edge: 10px;
     --r-header: calc(var(--iu-normal-height) + env(safe-area-inset-top));
-    grid-template-columns: 100%; padding: 0;
+    grid-template-columns: 100% 100%; padding: 0;
+    overflow: auto hidden; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
+  .r-shell::-webkit-scrollbar { display: none; }
+  .r-shell:has(.r-dock > [data-dragging]) { scroll-snap-type: none; overflow-x: hidden; }
+  .r-rail, .r-stage { scroll-snap-align: start; scroll-snap-stop: always; }
+  .r-brand .r-logo { width: 23px; height: 23px; }
+  .r-rail-top { padding-left: 2px; }
+  /* Let horizontal gestures at the edge of nested scrollers reach the two pages. */
+  .r-stage .r-dock, .r-stage .r-dock :where(.r-scroll, .r-dir-table > div, [role=tablist]) {
+    overscroll-behavior-x: auto;
+  }
+  .r-mobile-top > .r-machine-icon { font-size: 16px; }
+  .r-mobile-top > button:first-child {
+    width: var(--iu-normal-height); height: var(--iu-normal-height); font-size: 17px;
   }
   .r-stage { border-radius: 0; border: 0; }
-  .r-shell:not([data-rail]) .r-rail, .r-shell[data-rail] .r-stage { display: none; }
   .r-mobile-top {
     min-height: var(--r-header);
     padding: env(safe-area-inset-top) 10px 0; box-shadow: inset 0 -1px var(--rule);

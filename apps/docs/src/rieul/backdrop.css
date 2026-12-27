@@ -60,10 +60,12 @@
 }
 @media (max-width: 680px) {
   .r-shell[data-opening] > .r-glass {
-    --left: var(--r-edge);
+    --left: calc(var(--r-edge) + var(--r-offset, 0px));
+    --right: calc(100% - var(--r-edge) + var(--r-offset, 0px));
     --top: calc(var(--r-header) + var(--r-edge));
     --bottom: calc(100% - var(--r-edge) - env(safe-area-inset-bottom));
   }
+  .r-shell[data-opening][data-rail] > .r-glass { clip-path: none; }
   .r-shell[data-opening] .r-workspace {
     margin: var(--r-edge); margin-bottom: calc(var(--r-edge) + env(safe-area-inset-bottom));
     padding-bottom: 0;
