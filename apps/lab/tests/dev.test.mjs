@@ -42,7 +42,7 @@ test('iu source changes and syntax errors recover without restarting the lab', {
     await page.goto(server.resolvedUrls.local[0]);
     const button = page.getByRole('button', { name: 'Primary', exact: true });
     await expect(button).toBeVisible();
-    await expect(button).toHaveCSS('border-radius', '8px');
+    await expect(button).toHaveCSS('border-radius', '5.25px');
 
     const componentPath = join(scratch, 'iu/src/Button.tsx');
     const component = readFileSync(componentPath, 'utf8');
@@ -50,12 +50,12 @@ test('iu source changes and syntax errors recover without restarting the lab', {
     writeFileSync(componentPath, changedComponent);
     await expect(button).toHaveAttribute('data-dev-revision', 'updated');
 
-    const stylePath = join(scratch, 'iu/src/button.css.ts');
-    writeFileSync(stylePath, readFileSync(stylePath, 'utf8').replace("borderRadius: '0.5em'", "borderRadius: '1em'"));
-    await expect(button).toHaveCSS('border-radius', '16px');
+    const stylePath = join(scratch, 'iu/src/density.ts');
+    writeFileSync(stylePath, readFileSync(stylePath, 'utf8').replace("borderRadius: '.375em'", "borderRadius: '1em'"));
+    await expect(button).toHaveCSS('border-radius', '14px');
 
     const tokenPath = join(scratch, 'iu/src/tokens.ts');
-    writeFileSync(tokenPath, readFileSync(tokenPath, 'utf8').replace("fontSize: '16px'", "fontSize: '20px'"));
+    writeFileSync(tokenPath, readFileSync(tokenPath, 'utf8').replace("fontSize: '14px'", "fontSize: '20px'"));
     await expect(button).toHaveCSS('font-size', '20px');
     await expect(button).toHaveCSS('border-radius', '20px');
     assert.deepEqual(errors, []);

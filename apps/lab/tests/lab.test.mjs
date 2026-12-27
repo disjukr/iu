@@ -16,6 +16,11 @@ test('lab runs iu experiments with state, theme, and keyboard focus', async () =
       page.getByRole('button', { name, exact: true }).evaluate(el => el.getBoundingClientRect().height),
     ));
     assert.ok(sizeHeights[0] < sizeHeights[1] && sizeHeights[1] < sizeHeights[2]);
+    // The demo starts with a failed tool call, so the glass boosts error contrast.
+    const failedCall = page.locator('.experiment [data-state="error"]');
+    await expect(failedCall).toContainText('Read file');
+    await expect(page.locator('.experiment')).toHaveCSS('background-color', 'color(srgb 0.972549 0.976471 0.980392 / 0.862902)');
+    await failedCall.getByRole('button', { name: /retry/i }).click();
     await expect(page.locator('.experiment')).toHaveCSS('background-color', 'rgba(248, 249, 250, 0.7)');
     await expect(page.locator('.experiment')).toHaveCSS('backdrop-filter', 'blur(20px) saturate(1.45)');
     const primary = page.getByRole('button', { name: 'Primary', exact: true });
