@@ -57,7 +57,7 @@ export function ImageViewer(p: ImageViewerProps) {
     move({ x: 0, y: 0 });
   }
   createEffect(
-    () => [current()?.src, p.open],
+    () => current()?.src,
     () => {
       reset();
       oneToOne(1);
@@ -79,9 +79,11 @@ export function ImageViewer(p: ImageViewerProps) {
     <Dialog
       {...p}
       class={[m.viewer, p.class]}
-      onOpenChange={(open) => {
-        if (!open && p.open === undefined) reset();
-        p.onOpenChange?.(open);
+      onExitComplete={() => {
+        attach(undefined);
+        ref(undefined);
+        reset();
+        p.onExitComplete?.();
       }}
     >
       <div class={m.viewerContent}>

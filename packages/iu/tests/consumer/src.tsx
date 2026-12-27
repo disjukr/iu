@@ -7,6 +7,7 @@ import './reset.css';
 import { CopyButtonExamples } from './CopyButtonExamples';
 import { TooltipExamples } from './TooltipExamples';
 import { CodeBlockExamples } from './CodeBlockExamples';
+import { PresenceExample } from './PresenceExample';
 import { ButtonExamples } from './ButtonExamples';
 const content: JSX.Element = <><section class={root}>
   <p id="text">Inter / Noto Sans KR / Noto Sans fallback</p>
@@ -25,5 +26,5 @@ const content: JSX.Element = <><section class={root}>
     </div>
   </div>
 </section>
-<h2 id="outside">Outside iu</h2><ButtonExamples /><CodeBlockExamples /><TooltipExamples /><CopyButtonExamples /></>;
+<h2 id="outside">Outside iu</h2><ButtonExamples /><CodeBlockExamples /><TooltipExamples /><CopyButtonExamples /><PresenceExample /></>;
 render(() => content, document.getElementById('app')!);

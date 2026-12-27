@@ -3,7 +3,7 @@ import { dynamic, type JSX } from '@solidjs/web';
 import { autoUpdate, computePosition, flip, offset, shift, type Placement } from '@floating-ui/dom';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
-import { presence } from './presence.js';
+import { createPresence } from './presence.js';
 
 export const focusable =
   'button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]';
@@ -35,7 +35,7 @@ const layers: HTMLElement[] = [];
 export function Floating(p: FloatingProps) {
   const [panel, ref] = createSignal<HTMLElement>();
   const Surface = dynamic(() => (p.inline ? 'span' : 'div'));
-  const present = presence(() => p.open, panel);
+  const present = createPresence(() => p.open);
   createEffect(
     () => ({
       node: panel(), anchor: p.anchor, show: p.open, placement: p.placement, point: p.point, focus: p.focus,
@@ -123,7 +123,10 @@ export function Floating(p: FloatingProps) {
   return (
     <Surface
       id={p.id}
-      ref={ref}
+      ref={(el: HTMLElement) => {
+        ref(el);
+        present.ref(el);
+      }}
       role={p.role}
       aria-multiselectable={p.multiple ? 'true' : undefined}
       aria-label={p.label}
@@ -134,7 +137,7 @@ export function Floating(p: FloatingProps) {
       onPointerEnter={() => p.onEnter?.()}
       onPointerLeave={() => p.onLeave?.()}
     >
-      {present() && p.children}
+      {present.mounted() && p.children}
     </Surface>
   );
 }

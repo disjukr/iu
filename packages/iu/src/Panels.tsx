@@ -7,6 +7,7 @@ import { Icon } from './Icon.js';
 import * as l from './layout.css.js';
 import * as o from './overlay.css.js';
 import { Button } from './Button.js';
+import { Presence, type PresenceBindings } from './presence.js';
 import { Floating } from './Floating.js';
 import { vars } from './root.css.js';
 import { SplitHandle } from './SplitHandle.js';
@@ -66,11 +67,18 @@ export function Splitter(p: SplitterProps) {
   );
 }
 export type PanelBounds = { x: number; y: number; width: number; height: number };
-export type FloatingPanelProps = ValueProps<PanelBounds> & Box & { title: string; onClose?: () => void };
+export type FloatingPanelProps = ValueProps<PanelBounds> & Box & { title: string; open?: boolean; onClose?: () => void };
 export function FloatingPanel(p: FloatingPanelProps) {
+  return (
+    <Presence when={p.open !== false}>
+      {(_, bindings) => <PanelSurface {...p} bindings={bindings} />}
+    </Presence>
+  );
+}
+function PanelSurface(p: FloatingPanelProps & { bindings: PresenceBindings }) {
   const [v, set] = state(p, { x: 32, y: 32, width: 320, height: 240 });
   const [panel, ref] = createSignal<HTMLElement>();
-  createEffect(panel, (node) => {
+  createEffect(() => p.bindings.open && panel(), (node) => {
     if (!node) return;
     node.showPopover();
     const resize = () => {
@@ -149,8 +157,12 @@ export function FloatingPanel(p: FloatingPanelProps) {
       id={p.id}
       dir={p.dir}
       popover="manual"
-      ref={ref}
-      class={[o.compactPanel, motion.enter, p.class]}
+      ref={(node) => {
+        ref(node);
+        p.bindings.ref(node);
+      }}
+      inert={!p.bindings.open}
+      class={[o.compactPanel, motion.panel, p.class]}
       onKeyDown={(e) => {
         if (e.key === 'Escape' && !e.defaultPrevented && !e.isComposing) p.onClose?.();
       }}

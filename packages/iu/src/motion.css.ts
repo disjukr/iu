@@ -122,6 +122,8 @@ function layer(closed: string, duration: string) {
   });
 }
 
+export const panel = layer('&:not(:popover-open)', standard);
+globalStyle(panel, { vars: { [offset]: '0 .25em' } });
 export const tooltip = layer('&:not(:popover-open)', quick);
 export const popover = layer('&:not(:popover-open)', quick);
 globalStyle(`${popover}[data-side=bottom]`, { vars: { [offset]: '0 -.25em' } });

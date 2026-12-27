@@ -1,4 +1,5 @@
-import { createSignal, createUniqueId, createEffect, onSettled, onCleanup } from 'solid-js';
+import { createPresence, type PresenceOptions } from './presence.js';
+import { createSignal, createUniqueId, createEffect, onSettled, onCleanup, untrack } from 'solid-js';
 import { Portal as WebPortal, type JSX } from '@solidjs/web';
 import { type Box, type OpenProps, disclosure, aria } from './state.js';
 import { Floating, focusable } from './Floating.js';
@@ -123,8 +124,9 @@ export function FocusTrap(p: FocusTrapProps) {
     </div>
   );
 }
-export type DialogProps = OpenProps &
+export type DialogProps = OpenProps & PresenceOptions &
   Box & {
+    ref?: (node: HTMLDialogElement) => void;
     title: string;
     trigger?: JSX.Element;
     modal?: boolean;
@@ -140,6 +142,7 @@ function Surface(p: SurfaceProps) {
   const id = 'iu-dialog-' + createUniqueId(),
     [open, set] = disclosure(p),
     [node, ref] = createSignal<HTMLDialogElement>();
+  const present = createPresence(() => open() && !p.disabled, p);
   let pressedOutside = false;
   createEffect(
     () => ({ el: node(), show: open() && !p.disabled, modal: p.modal !== false }),
@@ -195,7 +198,11 @@ function Surface(p: SurfaceProps) {
         </Button>
       )}
       <dialog
-        ref={ref}
+        ref={(el) => {
+          ref(el);
+          present.ref(el);
+          untrack(() => p.ref?.(el));
+        }}
         id={p.id ?? id}
         dir={p.dir}
         class={[o.modal, motion.dialog, p.class]}
@@ -226,26 +233,28 @@ function Surface(p: SurfaceProps) {
           if (e.key === 'Escape' && p.modal === false) set(false);
         }}
       >
-        <div class={o.frame}>
-          <h2 class={o.title} id={id + '-title'}>
-            {p.title}
-          </h2>
-          <div class={o.body} id={id + '-body'}>
-            {p.children}
+        {present.mounted() && (
+          <div class={o.frame}>
+            <h2 class={o.title} id={id + '-title'}>
+              {p.title}
+            </h2>
+            <div class={o.body} id={id + '-body'}>
+              {p.children}
+            </div>
+            {p.actions && <div class={o.actions}>{p.actions(close)}</div>}
+            {!p.alert && (
+              <Button
+                class={o.close}
+                variant="ghost"
+                padding="fit"
+                aria-label={p.closeLabel ?? 'Close'}
+                onClick={close}
+              >
+                <Icon icon={closeIcon} size="1.25em" />
+              </Button>
+            )}
           </div>
-          {p.actions && <div class={o.actions}>{p.actions(close)}</div>}
-          {!p.alert && (
-            <Button
-              class={o.close}
-              variant="ghost"
-              padding="fit"
-              aria-label={p.closeLabel ?? 'Close'}
-              onClick={close}
-            >
-              <Icon icon={closeIcon} size="1.25em" />
-            </Button>
-          )}
-        </div>
+        )}
       </dialog>
     </>
   );
@@ -291,7 +300,7 @@ export function AlertDialog(p: AlertDialogProps) {
       {...p}
       alert={{ cancel }}
       onOpenChange={(open) => {
-        fail(false);
+        if (open) fail(false);
         p.onOpenChange?.(open);
       }}
       actions={(close) => (

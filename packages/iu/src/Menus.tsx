@@ -287,7 +287,7 @@ export function CommandPalette(p: CommandPaletteProps) {
   let composing = false;
   function change(value: boolean) {
     set(value);
-    if (!value) {
+    if (value) {
       search('');
       point(undefined);
       composing = false;

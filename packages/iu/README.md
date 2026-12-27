@@ -118,6 +118,53 @@ Navigation controls, `AppShell`, `Menubar`, `Toolbar`, `TreeView`, `TreeSelect`,
 or `density="normal"` directly. Omit the prop to inherit the surrounding
 density. In the docs, toggle **Compact spacing** in the preview.
 
+### Presence and exit transitions
+
+`Dialog`, `AlertDialog`, `Drawer` and `FloatingPanel` accept `open`. Keep the
+component in the tree and put the form directly inside. Closing disables
+interaction immediately. The body is released after the exit, so store any
+draft that should survive a full close in the parent.
+
+Use `Presence` when closing also clears the data that the form needs.
+The child receives the last truthy value and bindings for the animated
+element. This example keeps the previous name visible while the dialog fades.
+
+```tsx
+import { createSignal } from 'solid-js';
+import { Button, Dialog, Presence, TextField } from 'iu';
+
+function EditFolder() {
+  const [editing, edit] = createSignal<string>();
+  return <>
+    <Button onClick={() => edit('Field notes')}>Edit</Button>
+    <Presence when={editing()}>
+      {(name, bindings) => (
+        <Dialog {...bindings} title={'Edit ' + name} onOpenChange={() => edit(undefined)}>
+          <TextField label="Folder name" defaultValue={name} />
+        </Dialog>
+      )}
+    </Presence>
+  </>;
+}
+```
+
+The value is a key. Reopening with the same key during exit reuses the
+mounted instance. A different key starts a new instance. Read from the
+child argument during exit because the original signal may already be empty.
+See the [rename example](../../apps/docs/src/pages/examples/Presence.tsx).
+
+For a custom surface, call `createPresence(when, options)`, render while
+`mounted()` is true, bind `ref` to the animated element and use `open()` to
+drive its styles and interaction. `value()` retains the key. `state()` returns
+`present`, `exiting` or `unmounted`. The primitive adds no DOM or styles.
+
+The boundary waits for finite animations on the element itself. Child
+animations and looping effects cannot delay removal. With reduced motion
+or no exit animation it skips the wait. A fallback timer uses the remaining
+animation time plus 80 ms, capped at five seconds. Set `exitDuration` in
+milliseconds to override the estimate or pass zero to skip the wait.
+`onExitComplete` runs after removal. Reopening cancels pending cleanup.
+
 ### Dialogs and context menus
 
 Clicking a modal backdrop closes a `Dialog` or `Drawer` and restores focus.

@@ -90,6 +90,20 @@ test('CodeBlock renders escaped highlighted code and native pre attributes on th
   }
 });
 
+test('Presence renders only the current value on the server without a wrapper', () => {
+  const render = when => renderToString(() => createComponent(iu.Presence, {
+    when,
+    children: (value, bindings) => {
+      assert.equal(bindings.open, true);
+      return createComponent(Button, { children: value.label });
+    },
+  }));
+  assert.doesNotMatch(render(undefined), /button/);
+  const html = render({ label: 'Edit name' });
+  assert.match(html, /Edit name/);
+  assert.doesNotMatch(html, /<div/);
+});
+
 test('Tooltip has an SSR-stable description relationship and escaped content', () => {
   const html = renderToString(() => createComponent(Tooltip, {
     content: '<Save changes>', describedBy: 'existing', color: 'var(--brand)', style: 'letter-spacing:0px',

@@ -2,6 +2,7 @@ import { createEffect, createSignal, createUniqueId, onCleanup } from 'solid-js'
 import type { JSX } from '@solidjs/web';
 import { arrow, autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 import type { Placement } from '@floating-ui/dom';
+import { createPresence } from './presence.js';
 import * as styles from './tooltip.css.js';
 import * as motion from './motion.css.js';
 
@@ -50,6 +51,7 @@ export function Tooltip(props: TooltipProps) {
   const [surface, setSurface] = createSignal<HTMLDivElement>();
   const [arrowElement, setArrowElement] = createSignal<HTMLSpanElement>();
   const isOpen = () => !props.disabled && !!props.content && (props.open ?? localOpen());
+  const description = createPresence(() => isOpen() && props.content);
   let hovered = false;
   let focused = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -170,7 +172,10 @@ export function Tooltip(props: TooltipProps) {
     <>
       {props.children(trigger)}
       <div
-        ref={setSurface}
+        ref={(node) => {
+          setSurface(node);
+          description.ref(node);
+        }}
         id={id()}
         role="tooltip"
         popover="manual"
@@ -185,7 +190,7 @@ export function Tooltip(props: TooltipProps) {
           closeLater();
         }}
       >
-        {props.content}
+        {description.value() ?? props.content}
         <span ref={setArrowElement} class={styles.arrow} aria-hidden="true" />
       </div>
     </>

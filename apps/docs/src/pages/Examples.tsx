@@ -847,6 +847,14 @@ export const examples: DocPage[] = [
     'Theme and direction are inherited from the source. Manage focus in interactive content.',
   ),
   example(
+    'Presence',
+    'presence',
+    'Overlays',
+    'Keep a form and its data mounted through the exit animation.',
+    'Pass a stable key or object to when. The child receives the last truthy value and the open and ref bindings for the animated surface.',
+    'Cancel a rename and reopen it. The draft stays visible during exit and resets after unmount. Reduced motion skips the wait.',
+  ),
+  example(
     'Tour',
     'tour',
     'Overlays',

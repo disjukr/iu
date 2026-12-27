@@ -13,28 +13,27 @@ export default function Example() {
       >
         Open inspector
       </Button>
-      {on() && (
-        <FloatingPanel
-          title="Inspector"
-          defaultValue={{ x: 48, y: 80, width: 292, height: 176 }}
-          onClose={() => {
-            setOn(false);
-            onSettled(() => trigger.focus());
-          }}
-        >
-          <Stack>
-            <strong>Evening market.wav</strong>
-            <Stack direction="row" justify="space-between">
-              <Text size="sm">Duration</Text>
-              <span>03:42</span>
-            </Stack>
-            <Stack direction="row" justify="space-between">
-              <Text size="sm">Sample rate</Text>
-              <span>48 kHz</span>
-            </Stack>
+      <FloatingPanel
+        open={on()}
+        title="Inspector"
+        defaultValue={{ x: 48, y: 80, width: 292, height: 176 }}
+        onClose={() => {
+          setOn(false);
+          onSettled(() => trigger.focus());
+        }}
+      >
+        <Stack>
+          <strong>Evening market.wav</strong>
+          <Stack direction="row" justify="space-between">
+            <Text size="sm">Duration</Text>
+            <span>03:42</span>
           </Stack>
-        </FloatingPanel>
-      )}
+          <Stack direction="row" justify="space-between">
+            <Text size="sm">Sample rate</Text>
+            <span>48 kHz</span>
+          </Stack>
+        </Stack>
+      </FloatingPanel>
     </Stack>
   );
 }

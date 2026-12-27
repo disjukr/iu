@@ -9,7 +9,7 @@ import * as f from './feedback.css.js';
 import { ink } from './material.js';
 import * as motion from './motion.css.js';
 import * as progress from './progress.css.js';
-import { presence } from './presence.js';
+import { createPresence } from './presence.js';
 export type StatusDotProps = Omit<Box, 'children'> & {
   label: string;
   tone?: 'neutral' | 'success' | 'warning' | 'danger' | 'info';
@@ -76,7 +76,6 @@ export function Skeleton(p: SkeletonProps) {
 }
 export type LoadingOverlayProps = SpinnerProps & { loading: boolean; showLabel?: boolean };
 export function LoadingOverlay(p: LoadingOverlayProps) {
-  let cover: HTMLDivElement | undefined;
   let restore: HTMLElement | undefined;
   createEffect(
     () => p.loading,
@@ -94,10 +93,7 @@ export function LoadingOverlay(p: LoadingOverlayProps) {
       });
     },
   );
-  const present = presence(
-    () => p.loading,
-    () => cover,
-  );
+  const present = createPresence(() => p.loading);
   return (
     <div id={p.id} dir={p.dir} class={[f.busyArea, p.class]}>
       <div
@@ -112,13 +108,11 @@ export function LoadingOverlay(p: LoadingOverlayProps) {
       >
         {p.children}
       </div>
-      {present() && (
+      {present.mounted() && (
         <div
           class={[f.cover, motion.overlay]}
           inert={!p.loading}
-          ref={(el) => {
-            cover = el;
-          }}
+          ref={present.ref}
         >
           <span class={f.task}>
             <Spinner label={p.label} delay={p.delay} size={p.size} />
@@ -240,9 +234,8 @@ export function Toast(p: ToastProps) {
   const [hover, setHover] = createSignal(false),
     [focus, setFocus] = createSignal(false),
     [hidden, hide] = createSignal(false);
-  let toast: HTMLDivElement | undefined;
   let restore: HTMLElement | undefined;
-  const present = presence(open, () => toast);
+  const present = createPresence(open);
   createEffect(open, (show) => {
     if (!show) {
       setHover(false);
@@ -282,11 +275,11 @@ export function Toast(p: ToastProps) {
   }
   return (
     <div role={p.urgent ? 'alert' : 'status'} id={p.id} dir={p.dir} aria-atomic="true">
-      {present() && (
+      {present.mounted() && (
         <div
           popover="manual"
           ref={(el) => {
-            toast = el;
+            present.ref(el);
             mountNotice(el);
           }}
           inert={!open()}
