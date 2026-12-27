@@ -829,6 +829,32 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       await expect(dock.getByRole('tablist')).toHaveCount(3);
     });
 
+    await t.test('daemon breadcrumbs follow pane width and preserve the back action', async () => {
+      await screen('updates');
+      const panel = page.locator('.r-panel:visible').first();
+      const bar = panel.getByRole('toolbar', { name: 'Software update' });
+      const path = bar.getByRole('navigation', { name: 'Software update location' });
+      const parent = path.getByText('Daemon', { exact: true });
+      const current = path.getByRole('heading', { name: 'Software update' });
+      const back = path.getByRole('button', { name: 'Back to Daemon' });
+      for (const width of [421, 420, 220, 650]) {
+        await panel.evaluate((el, px) => { el.style.width = px + 'px'; }, width);
+        await expect(parent).toBeVisible({ visible: width > 420 });
+        await expect(current).toHaveAttribute('aria-current', 'page');
+        await expect(current).toHaveAttribute('title', 'Software update');
+        await expect(current).toHaveCSS('text-overflow', 'ellipsis');
+        await expect(back).toBeVisible();
+        await expect(bar.getByText('Connected')).toBeVisible();
+        await expect.poll(() => bar.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+      }
+      await panel.evaluate((el) => { el.style.removeProperty('width'); });
+      await back.press('Enter');
+      await expect(role('toolbar', 'Overview').getByRole('heading')).toHaveText('Overview');
+      await screen('client');
+      await button('Back to Clients').click();
+      await expect(role('toolbar', 'Clients')).toBeVisible();
+    });
+
     await t.test('daemon identity, versions, capabilities and cluster members', async () => {
       await screen('daemon');
       await button('Edit').click();

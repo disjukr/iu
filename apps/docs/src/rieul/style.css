@@ -76,9 +76,7 @@ body { background: #c2d6e2; }
 }
 .r-status > * { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
 .r-status > :last-child { flex: none; max-width: 65%; }
-.r-trail { display: flex; gap: 5px; align-items: center; color: var(--muted); }
-.r-trail span, .r-cut { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.r-bar h2 { min-width: 3em; font-size: 14px; }
+.r-cut { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .r-space { flex: 1; }
 .r-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .r-pad { padding: clamp(14px, 3cqi, 32px); }
@@ -138,7 +136,6 @@ body { background: #c2d6e2; }
   .r-shell .r-dock [data-pane][data-floating] .r-tab-actions > .r-icon-button { display: none; }
 }
 @container tool (max-width: 420px) {
-  .r-trail { display: none; }
   .r-facts > div { gap: 6px; }
 }
 @media (hover: hover) {

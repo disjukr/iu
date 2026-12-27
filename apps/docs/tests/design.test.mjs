@@ -514,11 +514,16 @@ test('component design in real layouts', async (t) => {
       await page.keyboard.press('Escape');
       await expect(guides).toBeFocused();
       await open('breadcrumbs');
+      const location = sample.getByRole('navigation', { name: 'Daemon location' });
+      await expect(location.getByRole('heading')).toHaveText('Software update');
+      await location.getByRole('button', { name: 'Back to Daemon' }).press('Space');
+      await expect(location.locator('[aria-current=page]')).toHaveText('Overview');
+      await sample.getByRole('button', { name: 'Updates' }).click();
       const more = sample.getByRole('button', { name: 'Show parent pages' });
       await more.click();
       await expect(sample.getByRole('link', { name: 'Components' })).toBeVisible();
       await page.keyboard.press('Escape');
-      await expect(sample.locator('[aria-current=page]')).toHaveText('Masked field');
+      await expect(sample.getByRole('link', { name: 'Masked field' })).toHaveAttribute('aria-current', 'page');
       await expect(more).toBeFocused();
       await open('bottom-navigation');
       await sample.getByRole('link', { name: '저장' }).click();

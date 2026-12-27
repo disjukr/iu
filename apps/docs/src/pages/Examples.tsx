@@ -371,8 +371,8 @@ export const examples: DocPage[] = [
     'breadcrumbs',
     'Navigation',
     'Trace a path through a hierarchy.',
-    'items run from root to current page. maxItems defaults to 4. Open the ellipsis to reach hidden parents.',
-    'The final item is marked as the current page.',
+    'Use href for links, onClick for local actions and a label alone for plain text. The ellipsis reveals parents beyond maxItems (default 4).',
+    'The final item marks the current page. Static parents hide at 420px and below. onBack keeps the back button available.',
   ),
   example(
     'NavigationMenu',

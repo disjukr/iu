@@ -489,3 +489,22 @@ test('AppShell keeps the sidebar and content mounted when collapsed or open to t
   const standalone = renderToString(() => createComponent(iu.Sidebar, { label: 'Library', defaultOpen: false }));
   assert.match(standalone, /aria-expanded="false"/);
 });
+
+test('breadcrumbs distinguish browser destinations, tab actions and the current title', () => {
+  const html = renderToString(() => createComponent(iu.Breadcrumbs, {
+    label: 'Daemon location',
+    items: [
+      { label: 'Home', href: '/home' },
+      { label: 'Clients', onClick() {} },
+      { label: 'Client access', title: 'Chrome on Windows' },
+    ],
+    onBack() {},
+  }));
+  assert.match(html, /<nav[^>]*aria-label="Daemon location"/);
+  assert.match(html, /<button[^>]*aria-label="Back to Clients"/);
+  assert.match(html, /<a [^>]*href="\/home"/);
+  assert.match(html, /<button[^>]*title="Clients"/);
+  assert.match(html, /<h2[^>]*title="Chrome on Windows"[^>]*aria-current="page"/);
+  assert.equal((html.match(/aria-current=/g) ?? []).length, 1);
+  assert.doesNotMatch(html, /href="#"/);
+});

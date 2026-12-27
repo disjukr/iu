@@ -1,5 +1,5 @@
 import { For } from 'solid-js';
-import { Button, Toolbar, Icon, MenuButton, StatusDot, type Action, type JSX } from 'iu';
+import { Breadcrumbs, Button, Toolbar, Icon, MenuButton, StatusDot, type Action, type JSX } from 'iu';
 import type { Connection, Machine } from './data';
 import * as icons from './icons';
 
@@ -62,15 +62,11 @@ export function ConnectionStatus(p: { status: Connection; text?: boolean }) {
 export function Bar(p: { title: string; back?: () => void; parent?: string; children?: JSX.Element }) {
   return (
     <Toolbar label={p.title} class="r-bar">
-      {p.back && <IconButton label={'Back to ' + (p.parent ?? 'overview')} icon="back" onClick={p.back} />}
-      {p.parent && (
-        <span class="r-trail">
-          <span>{p.parent}</span>
-          <Glyph name="right" size="1.1em" />
-        </span>
-      )}
-      <h2 class="r-cut">{p.title}</h2>
-      <div class="r-space" />
+      <Breadcrumbs
+        label={p.title + ' location'}
+        items={p.parent ? [{ label: p.parent }, { label: p.title }] : [{ label: p.title }]}
+        onBack={p.back}
+      />
       {p.children}
     </Toolbar>
   );
