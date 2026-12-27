@@ -111,36 +111,75 @@ for (const parent of [section, toc, menu, `${shell} > aside`]) {
   globalStyle(`${parent} a:focus-visible`, { outlineOffset: -2 });
 }
 
-export const trail = style([
-  row,
+export const breadcrumbs = style({
+  display: 'flex',
+  flex: '1 1 auto',
+  alignItems: 'center',
+  minInlineSize: 0,
+  gap: '.5em',
+  // In a toolbar, measure the pane, not the space left after its actions.
+  containerType: 'inline-size',
+  selectors: { '[role="toolbar"] > &': { gap: 'inherit', containerType: 'normal' } },
+});
+globalStyle(`${breadcrumbs} > button`, { flex: 'none' });
+export const trail = style({
+  display: 'flex',
+  alignItems: 'center',
+  minInlineSize: 0,
+  gap: 'inherit',
+  listStyle: 'none',
+});
+export const trailAction = style([
+  focusRing,
   {
-    gap: '.25em',
-    listStyle: 'none',
-    fontSize: '.9375em',
+    background: 'transparent',
+    cursor: 'pointer',
+    selectors: { '&:disabled': { cursor: 'not-allowed', opacity: .55 } },
   },
 ]);
+globalStyle(`${section} > ${trailAction}`, link);
+compactStyle(`${section} > ${trailAction}`, compactRow);
+globalStyle(`${section} > ${trailAction}:enabled:hover`, { backgroundColor: hover });
 globalStyle(`${trail} > li`, {
   display: 'flex',
   alignItems: 'center',
-  gap: '.25em',
-  maxInlineSize: '100%',
+  gap: 5,
+  color: quiet,
   minInlineSize: 0,
 });
-globalStyle(`${trail} > li > svg`, { color: ink(46) });
-rtlStyle(`${trail} > li > svg`, { transform: 'scaleX(-1)' });
-globalStyle(`${trail} > li > a`, {
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: '.375em',
-  minBlockSize: rowHeight,
-  paddingInline: '.25em',
-  color: quiet,
-  textDecoration: 'none',
-  borderRadius: '.25em',
-  overflowWrap: 'anywhere',
+globalStyle(`${trail} > li:has(> button[aria-expanded])`, { flex: 'none' });
+globalStyle(`${trail} > li:last-child`, { minInlineSize: 'min(3em, 100%)' });
+globalStyle(`${trail} > [data-context]`, {
+  '@container': { '(max-width: 420px)': { display: 'none' } },
+  '@media': { '(max-width: 420px)': { display: 'none' } },
 });
-globalStyle(`${trail} > li > a:hover`, { color: text, textDecoration: 'underline' });
-globalStyle(`${trail} > li > a[aria-current]`, { color: text, fontWeight: 600 });
+globalStyle(`${trail} > li > svg`, { flex: 'none' });
+rtlStyle(`${trail} > li > svg`, { transform: 'scaleX(-1)' });
+rtlStyle(`${breadcrumbs} > button > svg`, { transform: 'scaleX(-1)' });
+globalStyle(`${trail} > li > :is(a, span, h2, ${trailAction})`, {
+  display: 'block',
+  minInlineSize: 0,
+  whiteSpace: 'nowrap',
+  textOverflow: 'ellipsis',
+  overflow: 'hidden',
+  color: 'inherit',
+  textDecoration: 'none',
+});
+globalStyle(`${trail} > li > :is(a, ${trailAction})`, {
+  minBlockSize: rowHeight,
+  lineHeight: rowHeight,
+  paddingInline: '.25em',
+  borderRadius: '.25em',
+});
+globalStyle(`${trail} > li > :is(a[href], ${trailAction}:enabled):hover`, { color: text, textDecoration: 'underline' });
+globalStyle(`${trail} > li > [aria-current=page]`, {
+  color: text,
+  fontSize: vars.font.fontSize,
+  fontWeight: 625,
+  letterSpacing: '-.014em',
+});
+globalStyle(`${trail} > li > h2`, { lineHeight: 1.4 });
+
 export const more = style([item, { justifyContent: 'center', minInlineSize: '2.25em', padding: '.25em' }]);
 
 export const bottom = style({
@@ -341,7 +380,7 @@ compactStyle([section, toc], { gap: 0 });
 compactStyle(menuTrigger, { ...compactRow, gap: '.375em' });
 compactStyle(menu, { gap: '.125em' });
 compactStyle(panel, { padding: '.1875em', borderRadius: '.625em' });
-compactStyle(`${trail} > li > a`, { paddingBlock: '.125em' });
+
 compactStyle(overflow, { gap: '.375em' });
 compactStyle(more, { ...compactRow, minInlineSize: '1.75em', paddingInline: '.25em' });
 compactStyle(`${bottom} > a`, { minBlockSize: 'max(44px, 3.5em)', paddingBlock: '.25em', gap: '.125em' });

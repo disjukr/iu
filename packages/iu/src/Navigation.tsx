@@ -7,6 +7,7 @@ import pause from '@iconify-icons/material-symbols/pause';
 import play from '@iconify-icons/material-symbols/play-arrow';
 import * as media from './media.css.js';
 import check from '@iconify-icons/material-symbols/check';
+import arrowBack from '@iconify-icons/material-symbols/arrow-back';
 import chevronLeft from '@iconify-icons/material-symbols/chevron-left';
 import chevronRight from '@iconify-icons/material-symbols/chevron-right';
 import more from '@iconify-icons/material-symbols/more-horiz';
@@ -38,9 +39,22 @@ export type Destination = {
   onClick?: JSX.EventHandler<HTMLAnchorElement, MouseEvent>;
   disabled?: boolean;
 };
-export type BreadcrumbsProps = { label?: string; items: readonly Destination[]; maxItems?: number; density?: Density };
-type Submenu = { label: string; links: readonly Destination[]; content?: JSX.Element };
-function NavGroup(p: Submenu & { compact?: boolean }) {
+/** An href navigates the browser. Omit it for a local action or a static label. */
+export type BreadcrumbItem = { title?: string } & (
+  | Destination
+  | (Omit<Destination, 'href' | 'onClick'> & { href?: never; onClick?: () => void })
+);
+export type BreadcrumbsProps = {
+  label?: string;
+  items: readonly BreadcrumbItem[];
+  maxItems?: number;
+  density?: Density;
+  /** Show an arrow before the path, including when static parents are collapsed. */
+  onBack?: () => void;
+  backLabel?: string;
+};
+type Submenu<T = Destination> = { label: string; links: readonly T[]; content?: JSX.Element };
+function NavGroup(p: Submenu<BreadcrumbItem> & { compact?: boolean }) {
   const [open, show] = createSignal(false);
   const [anchor, ref] = createSignal<HTMLButtonElement>();
   const id = 'iu-nav-' + createUniqueId();
@@ -80,28 +94,59 @@ function NavGroup(p: Submenu & { compact?: boolean }) {
         class={n.panel}
         close={() => show(false)}
       >
-        <div class={n.section} onKeyDown={(e) => move(e, e.currentTarget, 'a[href]', 'y')}>
+        <div class={n.section} onKeyDown={(e) => move(e, e.currentTarget, 'a[href],button', 'y')}>
           {p.content && <div class={n.extra}>{p.content}</div>}
           <For each={p.links}>
-            {(d) => (
-              <Link
-                href={d.href}
-                disabled={d.disabled}
-                aria-current={d.current ? 'page' : undefined}
-                onClick={(e) => {
-                  d.onClick?.(e);
-                  show(false);
-                }}
-              >
-                {d.icon}
-                {d.label}
-              </Link>
-            )}
+            {(d) => <TrailItem item={d} current={d.current} close={() => show(false)} />}
           </For>
         </div>
       </Floating>
     </>
   );
+}
+
+function TrailItem(p: { item: BreadcrumbItem; current?: boolean; close?: () => void }) {
+  const d = p.item;
+  const attrs = () => ({
+    title: d.title ?? (p.close ? undefined : d.label),
+    'aria-current': p.current ? 'page' as const : undefined,
+  });
+  if (d.href !== undefined) {
+    return (
+      <Link
+        {...attrs()}
+        href={d.href}
+        disabled={d.disabled}
+        onClick={(event) => {
+          d.onClick?.(event);
+          p.close?.();
+        }}
+      >
+        {d.icon}
+        {d.label}
+      </Link>
+    );
+  }
+  if (d.onClick) {
+    return (
+      <button
+        {...attrs()}
+        class={n.trailAction}
+        type="button"
+        disabled={d.disabled}
+        onClick={() => {
+          d.onClick?.();
+          p.close?.();
+        }}
+      >
+        {d.icon}
+        {d.label}
+      </button>
+    );
+  }
+  return p.current
+    ? <h2 {...attrs()}>{d.icon}{d.label}</h2>
+    : <span {...attrs()}>{d.icon}{d.label}</span>;
 }
 
 export function Breadcrumbs(p: BreadcrumbsProps) {
@@ -110,34 +155,36 @@ export function Breadcrumbs(p: BreadcrumbsProps) {
     if (p.items.length <= limit()) return p.items;
     return [p.items[0], null, ...p.items.slice(2 - limit())];
   });
+  const backLabel = () =>
+    p.backLabel ?? (p.items.length > 1 ? 'Back to ' + p.items[p.items.length - 2].label : 'Back');
   return (
-    <nav aria-label={p.label ?? 'Breadcrumbs'} data-density={p.density}>
+    <nav class={n.breadcrumbs} aria-label={p.label ?? 'Breadcrumbs'} data-density={p.density}>
+      {p.onBack && (
+        <Button variant="ghost" aria-label={backLabel()} title={backLabel()} onClick={() => p.onBack?.()}>
+          <Icon icon={arrowBack} size="1.2em" />
+        </Button>
+      )}
       <ol class={n.trail}>
         <For each={visible()}>
-          {(d, i) => (
-            <li>
-              {i() > 0 && <Icon icon={chevronRight} size="1.0625em" />}
-              {d ? (
-                <Link
-                  href={d.href}
-                  disabled={d.disabled}
-                  onClick={d.onClick}
-                  aria-current={i() === visible().length - 1 ? 'page' : undefined}
-                >
-                  {d.icon}
-                  {d.label}
-                </Link>
-              ) : (
-                <NavGroup compact label="Show parent pages" links={p.items.slice(1, 2 - limit())} />
-              )}
-            </li>
-          )}
+          {(d, i) => {
+            const current = () => i() === visible().length - 1;
+            return (
+              <li data-context={d && !current() && d.href === undefined && !d.onClick ? '' : undefined}>
+                {d ? (
+                  <TrailItem item={d} current={current()} />
+                ) : (
+                  <NavGroup compact label="Show parent pages" links={p.items.slice(1, 2 - limit())} />
+                )}
+                {!current() && <Icon icon={chevronRight} size="1.1em" />}
+              </li>
+            );
+          }}
         </For>
       </ol>
     </nav>
   );
 }
-export type BottomNavigationProps = Omit<BreadcrumbsProps, 'maxItems'>;
+export type BottomNavigationProps = { label?: string; items: readonly Destination[]; density?: Density };
 export function BottomNavigation(p: BottomNavigationProps) {
   return (
     <nav
