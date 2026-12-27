@@ -57,10 +57,10 @@ Install Chromium before running browser tests:
 pnpm --filter iu exec playwright install chromium
 ```
 
-Use **Compact spacing** above a component example to try denser layouts. The
-setting persists as you browse examples. After a build, run the design and
-motion tests with compact spacing using
-`IU_DENSITY=compact pnpm --filter @iu/docs test`.
+Examples open with **Compact spacing** enabled. Toggle it off for normal
+spacing. Your choice persists as you browse examples. After a build, run the design and
+motion tests with normal spacing using
+`IU_DENSITY=normal pnpm --filter @iu/docs test`.
 
 Consumer tests require network access to install dependencies.
 

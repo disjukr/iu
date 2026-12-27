@@ -1,6 +1,6 @@
 import { compactStyle, compactControl, compactRow, rowHeight } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
-import { focusRing, vars } from './root.css.js';
+import { focusRing, glass, vars } from './root.css.js';
 import {
   ink,
   quiet,
@@ -12,6 +12,7 @@ import {
   rule,
   hover,
   danger,
+  errorGlass,
 } from './material.js';
 import { allowed, fade, feedback, quick, spin, standard } from './motion.css.js';
 export const composer = style({
@@ -285,6 +286,7 @@ export const state = style({
   '@container': { '(max-width: 23em)': { gridColumn: '2 / 4', gridRow: 2 } },
 });
 globalStyle(`${call}[data-state=error] :is(${state}, ${heading} > :first-child)`, { color: danger });
+globalStyle(`${glass}:where(:has(${meta} [data-error], ${event}[role=alert], ${call}[data-state=error]))`, errorGlass);
 export const running = style({
   display: 'block',
   height: '1em',

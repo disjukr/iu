@@ -1,7 +1,6 @@
 import { compactStyle } from './density.js';
 import { style, styleVariants } from '@vanilla-extract/css';
 import { quiet } from './material.js';
-import { typography } from './tokens.js';
 
 export const typographyElement = style({
   margin: 0,
@@ -36,7 +35,8 @@ export const headingPresets = {
   xl: { fontSize: '2.5rem', lineHeight: 1.2, letterSpacing: '-0.03em', fontWeight: 650 },
 };
 
-const textMetrics = { lineHeight: typography.lineHeight, letterSpacing: 'normal' };
+// Body text accommodates a fit input or button on the same baseline.
+const textMetrics = { lineHeight: 1.5, letterSpacing: 'normal' };
 export const textPresets = {
   xs: { ...textMetrics, fontSize: '0.75rem' },
   sm: { ...textMetrics, fontSize: '0.875rem' },

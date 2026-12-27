@@ -13,13 +13,13 @@ test('component design in real layouts', async (t) => {
     page.setDefaultTimeout(4000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    const compact = process.env.IU_DENSITY === 'compact';
+    const compact = process.env.IU_DENSITY !== 'normal';
     const rowHeight = compact ? 28 : 40;
     const sample = page.locator('.example');
     const open = async (name) => {
       await page.goto(server.resolvedUrls.local[0] + '#/components/' + name);
       await page.locator('main #' + name + ' .example').waitFor();
-      if (compact) await page.locator('.preview .demo').evaluate((el) => (el.dataset.density = 'compact'));
+      if (!compact) await page.locator('.preview .demo').evaluate((el) => (el.dataset.density = 'normal'));
       await page.evaluate(() => document.fonts.ready);
     };
 
@@ -92,9 +92,11 @@ test('component design in real layouts', async (t) => {
         const text = el.querySelector('span').getBoundingClientRect();
         return [input.width, input.height, text.left - input.right, input.top - text.top, text.height];
       });
-      assert.deepEqual(bounds.slice(0, 4), [20, 20, 8, 2]);
-      assert.ok(bounds[4] >= 48);
-      await label.click({ position: { x: 48, y: 42 } });
+      const line = await label.evaluate(el => parseFloat(getComputedStyle(el).lineHeight));
+      assert.deepEqual(bounds.slice(0, 3), [15.75, 15.75, 5.25]);
+      assert.ok(Math.abs(bounds[3] + bounds[1] / 2 - line / 2) < 0.1);
+      assert.ok(bounds[4] >= 2 * line - 0.1);
+      await label.click({ position: { x: 48, y: line * 1.5 } });
       await expect(box).toBeChecked();
       const all = sample.getByRole('checkbox', { name: 'All available channels' });
       await expect(all).toHaveJSProperty('indeterminate', true);
@@ -106,7 +108,7 @@ test('component design in real layouts', async (t) => {
       await sample.getByText('Next business day', { exact: false }).click();
       const radio = sample.getByRole('radio').last();
       await expect(radio).toBeChecked();
-      await expect(radio).toHaveCSS('width', compact ? '18px' : '20px');
+      await expect(radio).toHaveCSS('width', compact ? '15.75px' : '17.5px');
       await radio.press('ArrowUp');
       await expect(sample.getByRole('radio').first()).toBeChecked();
 
@@ -846,6 +848,11 @@ test('component design in real layouts', async (t) => {
         const amount = sample.locator('[data-numeric]').last();
         await expect(amount).toHaveCSS('text-align', 'end');
         await expect(amount).toHaveCSS('font-variant-numeric', 'tabular-nums');
+        const files = sample.getByRole('table', { name: 'Field notes' });
+        await files.getByText('5 KB', { exact: true }).click();
+        await files.getByRole('button', { name: 'Name' }).click();
+        await expect(files.locator('tbody tr').first()).toContainText('Swatches.bin');
+        await expect(files.getByRole('button', { name: 'Production.txt' })).toHaveAttribute('aria-pressed', 'true');
         await open('data-table');
         const table = sample.getByRole('table', { name: 'Projects' });
         const checkbox = sample.getByRole('checkbox', { name: 'Select all visible rows' });
@@ -972,7 +979,7 @@ test('component design in real layouts', async (t) => {
       'a progress line in a column keeps its thickness and the meter reports its limit',
       async () => {
         await open('progress');
-        await expect(sample.getByRole('progressbar', { name: 'Upload' })).toHaveCSS('height', '8px');
+        await expect(sample.getByRole('progressbar', { name: 'Upload' })).toHaveCSS('height', '7px');
         await open('meter');
         await sample.getByRole('slider').press('End');
         await expect(sample.getByText('100 of 100 GB')).toBeVisible();
@@ -1494,7 +1501,7 @@ test('component design in real layouts', async (t) => {
         await target.press('Enter');
         await expect(sample.locator('code')).toHaveText('close');
         assert.equal((await target.boundingBox()).height, rowHeight);
-        await expect(target.locator('svg')).toHaveCSS('height', '20px');
+        await expect(target.locator('svg')).toHaveCSS('height', '17.5px');
         await expect(target.locator('svg')).toHaveAttribute('aria-hidden', 'true');
         await open('radio-group');
         const daily = sample.getByRole('radio', { name: 'Every weekday' });
@@ -1551,6 +1558,7 @@ test('component design in real layouts', async (t) => {
       for (const [slug, labels] of [
         ['badge', ['Delayed']],
         ['chat-message-metadata', ['Upload failed']],
+        ['chat-tool-calls', ['Failed']],
         ['text', ['Field notes · 04']],
         ['field', ['Already taken. Try jongchan27.']],
         ['power-search', ['is']],

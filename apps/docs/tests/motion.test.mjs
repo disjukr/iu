@@ -32,8 +32,8 @@ test('component motion', async (t) => {
     const visit = async (slug) => {
       await page.goto(server.resolvedUrls.local[0] + '#/components/' + slug);
       await page.locator('main section#' + slug + ' .example').waitFor();
-      if (process.env.IU_DENSITY === 'compact')
-        await page.locator('.preview .demo').evaluate((el) => (el.dataset.density = 'compact'));
+      if (process.env.IU_DENSITY === 'normal')
+        await page.locator('.preview .demo').evaluate((el) => (el.dataset.density = 'normal'));
     };
     const moved = async (locator, property, times = 1) => {
       await expect
@@ -300,7 +300,7 @@ test('component motion', async (t) => {
         await track.evaluate((el) => {
           el.dir = 'rtl';
           // Force the first two controls onto different rows at both densities.
-          el.style.width = '112px';
+          el.style.width = '92px';
         });
         await settle(track);
         const [first, second] = await controls.evaluateAll((els) => els.map((el) => el.offsetTop));

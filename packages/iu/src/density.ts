@@ -6,7 +6,7 @@ export { rowHeight };
 
 // Follow DOM ancestry even for top-layer menus. A new iu root or an explicit
 // normal region starts fresh. @scope keeps the component's selector specificity.
-const compactScope = `([data-density="compact"]) to (.${root}, .${unroot}, [data-density="normal"])`;
+const compactScope = `(.${root}:not([data-density="normal"]), [data-density="compact"]) to (.${root}, .${unroot}, [data-density="normal"])`;
 
 export function compactStyle(selector: string | string[], rule: GlobalStyleRule) {
   // An unqualified selector in @scope matches descendants only. Include the

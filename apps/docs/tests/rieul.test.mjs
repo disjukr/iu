@@ -252,12 +252,16 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
         await screen('files');
         const compact = (await button('Find files').boundingBox()).height;
         assert.equal(compact, 28);
+        await expect(role('toolbar', 'File navigation')).toBeVisible();
+        await expect(page.locator('.r-dir-table table')).toHaveCSS('table-layout', 'fixed');
         await sameHeight(page, fileRows, compact);
         await sameHeight(page, '[data-sidebar-top], [data-sidebar-heading], [data-sidebar-item], .r-toggle', compact);
         await sameHeight(page, '[role=tablist], [role=tab]', compact);
         const first = page.locator('.r-dir-table tbody tr').first();
         const y = (await first.boundingBox()).y;
         await button('Edit path').click();
+        await expect(field('Path')).toBeFocused();
+        await field('Path').press('ArrowLeft');
         await expect(field('Path')).toBeFocused();
         await sameHeight(page, fileRows, compact);
         assert.equal((await first.boundingBox()).y, y);

@@ -186,7 +186,7 @@ function PanelSurface(p: FloatingPanelProps & { bindings: PresenceBindings }) {
             aria-label="Close"
             onClick={() => p.onClose?.()}
           >
-            <Icon icon={closeIcon} size="1.5em" />
+            <Icon icon={closeIcon} size="max(24px, 1.5em)" />
           </Button>
         )}
       </div>

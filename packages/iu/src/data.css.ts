@@ -131,9 +131,9 @@ export const table = style({
   borderSpacing: 0,
   color: vars.color.text,
   textAlign: 'start',
-  lineHeight: 1.45,
+  lineHeight: 1.3,
   fontVariantNumeric: 'tabular-nums',
-  fontSize: '.925em',
+  fontSize: 13,
 });
 globalStyle(`${table} caption`, {
   textAlign: 'start',
@@ -148,15 +148,38 @@ globalStyle(`${table} > :is(thead,tbody,tfoot) > tr > :is(th,td)`, {
   verticalAlign: 'middle',
   overflowWrap: 'break-word',
 });
-globalStyle(`${table} > thead th`, {
-  fontWeight: 550,
-  color: quiet,
-  fontSize: '.9125em',
-  backgroundColor: ink(3),
+globalStyle(`${table} > thead > tr > th`, {
+  fontSize: 11.5, fontWeight: 575, color: quiet, boxShadow: `inset 0 -1px ${ink(12)}`,
 });
-globalStyle(`${table} > thead th:first-child`, { borderStartStartRadius: '.5em' });
-globalStyle(`${table} > thead th:last-child`, { borderStartEndRadius: '.5em' });
-globalStyle(`${table} > :is(tbody,tfoot) > tr > :is(th,td)`, { boxShadow: `inset 0 1px ${ink(12)}` });
+globalStyle(`${table} > tfoot > tr > :is(th,td)`, { boxShadow: `inset 0 1px ${ink(12)}` });
+// Whole-row actions keep a stable hit target even with long cell values.
+export const interactive = style({ tableLayout: 'fixed' });
+const rows = `${table}${interactive}`;
+globalStyle(`${rows} > :is(thead,tbody) > tr > :is(th,td)`, {
+  whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden',
+});
+globalStyle(`${rows} > thead th > button`, {
+  display: 'flex', alignItems: 'center', gap: 4, height: rowHeight, width: '100%',
+  textAlign: 'start', font: 'inherit', color: 'inherit', background: 'transparent', cursor: 'pointer',
+});
+globalStyle(`${rows} > thead th > button:hover`, { color: vars.color.text });
+globalStyle(`${rows} > tbody > tr`, { cursor: 'pointer' });
+const rowAction = `${rows} > tbody > tr > td:first-child > button:only-child`;
+globalStyle(rowAction, {
+  width: '100%', height: '100%', display: 'flex', alignItems: 'center', gap: 8,
+  textAlign: 'start', background: 'transparent', cursor: 'pointer',
+});
+globalStyle(`${rowAction} > span:last-child`, {
+  overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+});
+globalStyle(`${table} > tbody > tr > td`, {
+  color: quiet, fontSize: 12, '@media': { [allowed]: { transition: 'background-color .14s' } },
+});
+globalStyle(`${table} > tbody > tr > td:first-child`, { color: vars.color.text, fontSize: 13, fontWeight: 490 });
+globalStyle(`${table} > tbody > tr[data-selected] > :is(th,td)`, { backgroundColor: selection });
+globalStyle(`${rows} > tbody > tr:not([data-selected]):hover > td`, {
+  '@media': { '(hover: hover)': { backgroundColor: hover } },
+});
 globalStyle(`${table} > tbody th`, { fontWeight: 500 });
 globalStyle(`${table} > tfoot`, { fontWeight: 625 });
 globalStyle(`${table} > :is(thead,tbody,tfoot) > tr > [data-numeric]`, {
@@ -168,7 +191,6 @@ globalStyle(`${table} :is(th,td) > input[type=checkbox]`, { display: 'block', fo
 export const selectionTarget = style({
   display: 'grid',
   placeItems: 'center',
-  fontSize: '1rem',
   inlineSize: rowHeight,
   blockSize: rowHeight,
   marginInline: '-.625rem',
@@ -374,9 +396,6 @@ globalStyle(`${list}:lang(ko)`, { wordBreak: 'keep-all' });
 compactStyle(`${list}:not([data-navigation]) > li + li`, { marginBlockStart: '.125em' });
 compactStyle(`${list}[data-navigation] > li > a`, { ...compactRow, gap: '.5em' });
 compactStyle(`${timeline} > li:not(:last-child)`, { paddingBlockEnd: '.625em' });
-compactStyle(`${table} > :is(thead,tbody,tfoot) > tr > :is(th,td)`, { paddingInline: '.5rem' });
-compactStyle(sortButton, { paddingInline: 'calc(.5rem - 1px)' });
-compactStyle(selectionTarget, { marginInline: '-.5rem' });
 compactStyle(header, { paddingInline: '.5rem 1rem' });
 compactStyle([cell, `${viewport} [role=listitem]`], { paddingInline: '.5rem' });
 compactStyle(chart, { rowGap: '.375em' });

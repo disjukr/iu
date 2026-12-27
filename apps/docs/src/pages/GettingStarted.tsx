@@ -22,7 +22,7 @@ export function GettingStarted() {
           <CodeBlock code={setup} />
           <Paragraph><Code>root</Code> sets tokens, typography, and a subtree reset. <Code>unroot</Code> clears those defaults; a nested <Code>root</Code> resumes them. Requires CSS <Code>@scope</Code> support.</Paragraph>
           <Heading as="h2">Compact spacing</Heading>
-          <Paragraph>Set <Code>data-density="compact"</Code> on the root or any region inside it. Use <Code>data-density="normal"</Code> to restore the default in part of the layout.</Paragraph>
+          <Paragraph>Compact spacing is the default. Set <Code>data-density="normal"</Code> on the root or a region for larger controls. Use <Code>data-density="compact"</Code> to switch back inside it.</Paragraph>
           <Paragraph>Buttons, inputs, bars and single-line rows share one height. Normal is 40px and compact is 28px. On touch screens they grow to 44px and 40px. Use <Code>min-block-size: var(--iu-row-height)</Code> to match them in your own layout.</Paragraph>
           <Paragraph>Try the Compact spacing control above the <a href="#/components/menubar">menu bar</a>, <a href="#/components/tree-view">tree view</a> or <a href="#/components/data-grid">data grid</a>. The setting follows you between examples.</Paragraph>
         </section>;

@@ -137,11 +137,11 @@ export const tree = style({
   display: 'grid',
   gridTemplateColumns: 'minmax(0,1fr)',
   gap: '.125em',
-  maxBlockSize: '22em',
   overflow: 'auto',
   padding: '.25em',
   overscrollBehavior: 'contain',
 });
+export const bounded = style({ maxBlockSize: '22em' });
 export const treeRow = style({
   gap: '.375em',
   paddingBlock: '.25em',
@@ -188,7 +188,8 @@ rtlStyle(`${path} > svg`, { transform: 'scaleX(-1)' });
 
 compactStyle(tree, { gap: 0, padding: '.125em' });
 compactStyle(treeRow, {
-  fontSize: '.875em',
+  // A compact parent may already use the target type size.
+  fontSize: 'max(.875em, min(1em, 14px))',
   paddingBlock: 0,
   paddingInlineEnd: '.375em',
   borderRadius: '.3125em',

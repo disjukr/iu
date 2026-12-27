@@ -315,7 +315,8 @@ test('compact virtual lists render the initial window with application row sizes
   const list = (props) => renderComponent('Virtualizer', {
     label: 'Files', count: 10000, height: 160, overscan: 0, children: (i) => 'File ' + i, ...props,
   }).match(/role="listitem"/g).length;
-  assert.equal(list({}), 4);
+  assert.equal(list({}), 6);
+  assert.equal(list({ density: 'normal' }), 4);
   assert.equal(list({ density: 'compact' }), 6);
   assert.equal(list({ density: 'compact', rowHeight: 40 }), 4);
   const twice = (_index, height) => 2 * height;

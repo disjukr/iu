@@ -1,5 +1,5 @@
 import { For } from 'solid-js';
-import { Button, Icon, MenuButton, StatusDot, type Action, type JSX } from 'iu';
+import { Button, Toolbar, Icon, MenuButton, StatusDot, type Action, type JSX } from 'iu';
 import type { Connection, Machine } from './data';
 import * as icons from './icons';
 
@@ -18,7 +18,6 @@ export function IconButton(p: {
     <Button
       variant="ghost"
       class="r-icon-button"
-      padding="fit"
       title={p.label}
       aria-label={p.label}
       aria-pressed={p.pressed === undefined ? undefined : p.pressed ? 'true' : 'false'}
@@ -62,7 +61,7 @@ export function ConnectionStatus(p: { status: Connection; text?: boolean }) {
 }
 export function Bar(p: { title: string; back?: () => void; parent?: string; children?: JSX.Element }) {
   return (
-    <div class="r-bar">
+    <Toolbar label={p.title} class="r-bar">
       {p.back && <IconButton label={'Back to ' + (p.parent ?? 'overview')} icon="back" onClick={p.back} />}
       {p.parent && (
         <span class="r-trail">
@@ -73,7 +72,7 @@ export function Bar(p: { title: string; back?: () => void; parent?: string; chil
       <h2 class="r-cut">{p.title}</h2>
       <div class="r-space" />
       {p.children}
-    </div>
+    </Toolbar>
   );
 }
 export function Row(p: {

@@ -282,8 +282,31 @@ globalStyle(`${tags} > input[type=text]`, {
 });
 
 compactStyle(toolbar, { gap: '.125em', paddingInline: '.125em', borderRadius: '.5625em' });
+const horizontal = `${toolbar}[aria-orientation=horizontal]`;
+globalStyle(`${horizontal}`, {
+  inlineSize: '100%',
+  flex: 'none',
+  flexWrap: 'nowrap',
+  blockSize: rowHeight,
+  paddingInline: 'var(--iu-toolbar-inset, 11px)',
+  gap: 'var(--iu-toolbar-gap, 7px)',
+  '@container': {
+    '(max-width: 420px)': {
+      paddingInline: 'var(--iu-toolbar-inset, 7px)',
+      gap: 'var(--iu-toolbar-gap, 4px)',
+    },
+  },
+  backgroundColor: `light-dark(${alpha(colors.white, .38)}, ${alpha(colors.blue[1], .06)})`,
+  boxShadow: `inset 0 -1px ${ink(12)}`, borderRadius: 0, WebkitBackdropFilter: 'none', backdropFilter: 'none',
+});
+globalStyle(`${horizontal} > :is(button,a[href]):not(:where(${buttonPaddings.fit}, ${buttonPaddings.custom}))`, {
+  flex: 'none', minBlockSize: rowHeight, whiteSpace: 'nowrap',
+});
+globalStyle(`${horizontal} > button[aria-haspopup=menu]:has(> svg:only-child)`, {
+  inlineSize: rowHeight, blockSize: rowHeight, flex: 'none', paddingInline: 0,
+});
 // Keep the padding chosen by callers, including icon-only actions.
-const toolbarAction = `${toolbar} > :is(button, a[href]):not(:where(${buttonPaddings.fit}, ${buttonPaddings.custom}))`;
+const toolbarAction = `${toolbar}[aria-orientation=vertical] > :is(button, a[href]):not(:where(${buttonPaddings.fit}, ${buttonPaddings.custom}))`;
 compactStyle(toolbarAction, {
   minBlockSize: rowHeight,
   padding: '0 .5em',

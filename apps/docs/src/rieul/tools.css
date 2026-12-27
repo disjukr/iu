@@ -1,4 +1,5 @@
 .rieul .r-error { font-size: 13px; color: var(--danger); }
+/* Fit the pairing QR code and its instructions side by side. */
 .rieul .r-native { width: min(38rem, calc(100vw - 2em)); }
 .r-host-info { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 24px; align-items: center; }
 .r-host-url { overflow-wrap: anywhere; }
@@ -9,8 +10,7 @@
 }
 .r-code-area > strong { font-size: 3em; letter-spacing: .035em; font-weight: 670; line-height: 1.25; }
 .r-code-area > p { font-size: 13px; color: var(--muted); }
-.r-digits { display: flex; gap: 10px; }
-.r-digits button { font-size: 1.5em; }
+.r-digits { display: flex; gap: 10px; font-size: 1.5em; }
 @media (max-width: 560px) {
   .r-host-info { grid-template-columns: 1fr; }
   .r-host-info > :last-child { justify-self: center; }
@@ -39,6 +39,7 @@
 .r-donut > * { grid-area: 1/1; }
 .r-donut b { color: var(--ink); font-size: 10px; font-variant-numeric: tabular-nums; }
 .r-session { display: flex; gap: 8px; min-height: var(--iu-normal-height); align-items: center; flex-wrap: wrap; }
+/* Long RPC identifiers wrap, but the support status stays on one line. */
 .r-rpc :is(th,td) { font-size: 12px; overflow-wrap: anywhere; }
 .rieul .r-rpc > tbody > tr > td:last-child { text-align: right; white-space: nowrap; color: var(--muted); }
 @media (hover:hover) { .r-coverage:hover { background: var(--hover); } }
@@ -80,6 +81,7 @@
 .r-terminal p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .r-terminal [data-prompt], .r-prompt > span { color: var(--green); }
 .r-prompt { display: flex; align-items: center; gap: .6em; }
+/* The command line shares the terminal background and text metrics. */
 .rieul .r-prompt input {
   flex: 1; background: transparent; border: none; border-radius: 0; box-shadow: none;
   padding: 0; font: inherit; color: inherit; min-height: 1.7em; caret-color: var(--green);

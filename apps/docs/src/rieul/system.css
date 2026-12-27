@@ -34,7 +34,6 @@
 @container tool (max-width: 505px) { .r-quality-label { display: none; } }
 @container tool (max-width: 345px) {
   .r-screen-bar > [aria-label="Reconnect display"] { display: none; }
-  .r-screen-bar > button:nth-child(2) { padding-inline: 6px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .r-display-tile { transition: scale .2s, outline-offset .2s; }
@@ -43,7 +42,6 @@
 }
 
 .r-system { padding: 0 8px 12px; }
-.r-system [role=tree] { max-block-size: none; margin-inline: 4px; padding-block: 0; }
 .r-system [data-sys=pid] { width: min(15%, 110px); }
 .r-system [data-sys=cpu] { width: min(19%, 125px); }
 .r-system [data-sys=memory], .r-system [data-sys=user] { width: min(19%, 132px); }

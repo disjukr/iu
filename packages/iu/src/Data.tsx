@@ -15,11 +15,19 @@ import { observeRowHeight } from './measure.js';
 import { rowHeights } from './rowHeight.js';
 import * as s from './primitives.css.js';
 import * as motion from './motion.css.js';
-export type TableProps = JSX.IntrinsicElements['table'] & { caption?: JSX.Element; density?: Density };
+export type TableProps = JSX.IntrinsicElements['table'] & {
+  caption?: JSX.Element;
+  density?: Density;
+  /** Single-line rows with a primary first column. Mark selected rows with data-selected. */
+  interactive?: boolean;
+};
 export function Table(p: TableProps) {
   return (
     <div class={d.tableScroller} data-density={p.density}>
-      <table {...omit(p, 'class', 'children', 'caption', 'density')} class={[d.table, p.class]}>
+      <table
+        {...omit(p, 'class', 'children', 'caption', 'density', 'interactive')}
+        class={[d.table, p.interactive && d.interactive, p.class]}
+      >
         {p.caption && <caption>{p.caption}</caption>}
         {p.children}
       </table>
@@ -272,7 +280,7 @@ function windowed(
   const [ruler, measureRow] = createSignal<HTMLSpanElement>();
   const measured = observeRowHeight(ruler);
   const height = () => Math.max(1, p.height ?? 320);
-  const size = () => Math.max(1, p.rowHeight ?? measured() ?? rowHeights[p.density ?? 'normal']);
+  const size = () => Math.max(1, p.rowHeight ?? measured() ?? rowHeights[p.density ?? 'compact']);
   const probe = () => p.rowHeight == null && <span ref={measureRow} aria-hidden="true" class={d.ruler} />;
   // Only the variable-height path needs a prefix sum. The common path is
   // constant-space even for a million rows.

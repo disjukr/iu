@@ -1,10 +1,10 @@
-.r-file-nav.r-bar { gap: 2px; padding-inline: 8px; }
+/* Reserve the empty path hit target between navigation and file actions. */
+.r-file-nav { --iu-toolbar-gap: 2px; --iu-toolbar-inset: 8px; }
 .r-file-path {
   position: relative; isolation: isolate; flex: 1; min-width: 0;
   display: flex; align-self: stretch; align-items: center;
 }
-.r-file-path > input { width: 100%; min-width: 0; padding-inline: 6px; }
-.r-file-path > input[aria-invalid=true]:focus-visible { outline-color: var(--danger); }
+.r-file-path > input { flex: 1; min-width: 0; }
 .r-edit-path { flex: 1; min-width: var(--iu-row-height); align-self: stretch; cursor: text; border-radius: 6px; }
 /* Let clicks in the gaps between folder buttons edit the path, too. */
 .r-edit-path::before { content: ''; position: absolute; inset: 0; border-radius: 6px; }
@@ -27,32 +27,9 @@
   height: 100%; overflow: auto; padding: 0 8px; container: rows / inline-size;
   background-color: light-dark(#ffffff4d,#ffffff02);
 }
-.rieul table.r-table {
-  width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0;
-  font-size: 13px; line-height: 1.3; color: var(--ink);
-}
-.rieul .r-table > :is(thead,tbody) > tr > :is(th,td) {
-  padding: 0 10px; height: var(--iu-row-height); vertical-align: middle;
-  white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
-}
-.rieul .r-table > thead > tr > th {
-  font-size: 11.5px; font-weight: 575; background: transparent; color: var(--muted);
-  border-radius: 0; box-shadow: inset 0 -1px var(--rule);
-}
-.r-table th > button {
-  display: flex; align-items: center; gap: 4px; height: var(--iu-row-height); width: 100%; text-align: left;
-}
-.r-table tbody tr { cursor: pointer; }
-.rieul .r-table tbody td { border: 0; border-radius: 0; box-shadow: none; }
-.r-table tbody td { color: var(--muted); font-size: 12px; }
-.r-table tbody td:first-child { color: var(--ink); font-size: 13px; font-weight: 490; }
-.r-table tbody tr[data-selected] td { background-color: var(--select); }
 .r-table :is(th,td)[data-column=modified] { width: 150px; }
 .r-table :is(th,td)[data-column=size] { width: 86px; }
 .r-table :is(th,td)[data-column=kind] { width: 20%; }
-.r-filename {
-  width: 100%; display: flex; align-items: center; gap: 8px; height: 100%; text-align: start;
-}
 .r-filename > span:first-child { min-width: 20px; display: inline-grid; place-items: center; color: var(--muted); }
 .r-filename > span[data-kind="Folder"] { color: light-dark(#528fd3, #84bfff); }
 .r-filename > span[data-kind="PDF"] { color: var(--danger); }
@@ -95,14 +72,13 @@
 @container tool (max-width: 480px) {
   .r-crumbs > :not(:last-child) { display: none; }
   .r-crumbs button:last-child { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; }
-  .r-file-nav.r-bar { padding-inline: 4px; gap: 0; }
+  .r-file-nav { --iu-toolbar-inset: 4px; --iu-toolbar-gap: 0px; }
 }
 @container tool (max-width: 335px) {
   .r-file-nav > button[aria-label="Parent folder"] { display: none; }
 }
 @media (hover: hover) {
-  .r-crumbs > button:enabled:hover, .r-table tbody tr:not([data-selected]):hover td { background-color: var(--hover); }
-  .r-table th > button:hover { color: var(--ink); }
+  .r-crumbs > button:enabled:hover { background-color: var(--hover); }
   .r-preview:hover img { scale: 1.025; }
 }
 @media (pointer: coarse) {
@@ -110,7 +86,7 @@
   .r-dir-table tbody { -webkit-touch-callout: none; -webkit-user-select: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .r-crumbs > button, .r-table tbody td { transition: background-color .14s; }
+  .r-crumbs > button { transition: background-color .14s; }
   .r-preview img { transition: scale .22s cubic-bezier(.2,0,0,1); }
 }
 
@@ -141,6 +117,7 @@
   gap: 9px; padding-inline: 10px; font-size: 12px; color: var(--muted);
 }
 .r-editor { flex: 1; min-height: 0; }
+/* The textarea is the entire document surface in the text editor. */
 .r-editor textarea {
   width: 100%; height: 100%; resize: none; background-color: transparent; border: 0;
   font-family: var(--mono); line-height: 1.85; padding: 20px 24px; border-radius: 0; box-shadow: none;

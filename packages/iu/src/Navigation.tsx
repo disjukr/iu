@@ -235,23 +235,26 @@ export function Sidebar(p: SidebarProps) {
   });
   const id = 'iu-sidebar-' + createUniqueId();
   return (
-    <aside class={[n.side, p.class]} id={p.id} dir={p.dir} data-density={p.density}>
-      <button
-        type="button"
-        class={[n.sideTrigger, s.expandTrigger]}
-        disabled={p.disabled}
-        aria-expanded={aria(open())}
-        aria-controls={id}
-        onClick={() => set(!open())}
-      >
-        {p.label}
-        <Icon icon={expandMore} size="1.25em" />
-      </button>
-      <nav id={id} aria-label={p.label} class={motion.fold} hidden={!open()} inert={!open()}>
-        <div class={motion.foldBody}>
-          <div class={n.sideBody}>{p.children}</div>
+    <aside class={[w.rail, p.class]} id={p.id} dir={p.dir} data-density={p.density}>
+      <div data-sidebar-group="" data-expanded={open() || undefined}>
+        <div data-sidebar-trigger="">
+          <button
+            type="button"
+            disabled={p.disabled}
+            aria-expanded={aria(open())}
+            aria-controls={id}
+            onClick={() => set(!open())}
+          >
+            <Icon icon={chevronRight} size="12px" />
+            {p.label}
+          </button>
         </div>
-      </nav>
+        <nav id={id} aria-label={p.label} data-sidebar-collapse="" aria-hidden={aria(!open())} inert={!open()}>
+          <div>
+            <div class={w.list}>{p.children}</div>
+          </div>
+        </nav>
+      </div>
     </aside>
   );
 }

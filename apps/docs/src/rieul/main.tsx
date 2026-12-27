@@ -228,7 +228,7 @@ function App() {
   window.addEventListener('hashchange', load);
   onCleanup(() => window.removeEventListener('hashchange', load));
   return (
-    <div class={[root, 'rieul']} data-theme={dark() ? 'dark' : 'light'} data-density="compact">
+    <div class={[root, 'rieul']} data-theme={dark() ? 'dark' : 'light'}>
       <div hidden>{notice}</div>
       <WorkbenchWallpaper />
       <Show when={route()} keyed>

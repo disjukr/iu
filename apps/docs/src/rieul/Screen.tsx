@@ -1,6 +1,7 @@
 import { For, createSignal, untrack } from 'solid-js';
 import {
   Button,
+  Toolbar,
   Checkbox,
   Dialog,
   Presence,
@@ -186,7 +187,7 @@ export function Screen(p: PanelProps) {
         </>
       ) : (
         <>
-          <div class="r-bar r-screen-bar">
+          <Toolbar label="Display controls" class="r-bar r-screen-bar">
             <IconButton label="All displays" icon="back" onClick={() => pick()} />
             <Button variant={control() ? 'primary' : 'secondary'} onClick={toggle} disabled={loading()}>
               <Glyph name={control() ? 'unlock' : 'cursor'} />
@@ -208,7 +209,7 @@ export function Screen(p: PanelProps) {
             />
             <IconButton label="Stream settings" icon="tune" onClick={() => tune(true)} />
             <IconButton label="Reconnect display" icon="refresh" onClick={reconnect} disabled={loading()} />
-          </div>
+          </Toolbar>
           <div class="r-display-bg">
             <div
               class="r-screen-image"

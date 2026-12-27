@@ -15,4 +15,4 @@ export function rowVariables(heights: typeof rowHeights | typeof touchHeights) {
   };
 }
 
-export const rowHeight = `var(--iu-row-height, ${rowVariables(rowHeights)['--iu-normal-height']})`;
+export const rowHeight = `var(--iu-row-height, ${rowVariables(rowHeights)['--iu-compact-height']})`;

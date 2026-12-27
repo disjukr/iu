@@ -1,9 +1,9 @@
 import { compactStyle, compactControl, rowHeight } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
-import { vars } from './root.css.js';
+import { glass, vars } from './root.css.js';
 import { input, inputLabel, label } from './input.css.js';
 import { stack } from './primitives.css.js';
-import { danger, dangerStroke, hover, ink, labelText, quiet, selection, well } from './material.js';
+import { danger, errorGlass, dangerStroke, hover, ink, labelText, quiet, selection, well } from './material.js';
 import { allowed, feedback, quick } from './motion.css.js';
 
 const { focus, text } = vars.color;
@@ -176,6 +176,7 @@ export const edit = style({
 globalStyle(`${edit} > label`, { display: 'flex', fontWeight: 550 });
 globalStyle(`${edit} input`, { inlineSize: '100%' });
 export const issue = style({ color: danger, fontSize: '.875em', gridColumn: '1 / -1' });
+globalStyle(`${glass}:where(:has(${issue}))`, errorGlass);
 export const matches = style({
   minInlineSize: 'min(16em, calc(100vw - 1.5em))',
   padding: '.375em',

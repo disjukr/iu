@@ -2,6 +2,7 @@ import { For, Show, createMemo, createSignal, onCleanup, onSettled, untrack } fr
 import {
   AlertDialog,
   Button,
+  Toolbar,
   ContextMenu,
   CopyButton,
   Dialog,
@@ -360,7 +361,7 @@ export function Files(p: PanelProps) {
           setMenu(undefined);
         }}
       >
-        <Table aria-label={trash() ? 'Trash' : 'Files'} class="r-table">
+        <Table interactive aria-label={trash() ? 'Trash' : 'Files'} class="r-table">
           <thead>
             <tr>
               <For each={headers}>
@@ -436,7 +437,7 @@ export function Files(p: PanelProps) {
   }
   return (
     <>
-      <div class="r-file-nav r-bar">
+      <Toolbar label="File navigation" class="r-file-nav r-bar">
         <IconButton
           label="Go back"
           icon="back"
@@ -525,7 +526,7 @@ export function Files(p: PanelProps) {
             <More label="File actions" actions={[...(choice() ? more(choice()!) : []), ...locations()]} />
           </>
         )}
-      </div>
+      </Toolbar>
       <Show
         when={viewing()}
         keyed

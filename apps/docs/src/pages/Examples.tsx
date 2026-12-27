@@ -91,8 +91,8 @@ export const examples: DocPage[] = [
     'app-shell',
     'Layout',
     'Arrange navigation beside a workspace.',
-    'header, navigation and footer are optional slots around the main content.',
-    'Use embedded inside another page that already has a main landmark. Narrow screens stack the regions.',
+    'Place a Sidebar in the sidebar slot. header and footer are optional.',
+    'Use embedded inside another page that already has a main landmark. On narrow screens swipe between the sidebar and workspace.',
   ),
   example(
     'AspectRatio',
@@ -667,7 +667,7 @@ export const examples: DocPage[] = [
     'toolbar',
     'Actions',
     'Group actions with keyboard navigation.',
-    'label identifies the group. orientation defaults to horizontal. Set density="compact" for a shorter bar.',
+    'label identifies the group. orientation defaults to horizontal. A horizontal toolbar spans its panel. Use density="normal" for a taller bar.',
     'Use the matching arrow keys, Home or End to move focus.',
   ),
   example(
@@ -699,7 +699,7 @@ export const examples: DocPage[] = [
     'menubar',
     'Actions',
     'Provide persistent application menus.',
-    'Each menu has a label and actions. Use density="compact" for a shorter bar and tighter menus.',
+    'Each menu has a label and actions. Use density="normal" for a taller bar and roomier menus.',
     'Left and Right switch menus. Up and Down move among actions.',
   ),
   example(
@@ -755,7 +755,7 @@ export const examples: DocPage[] = [
     'tree-view',
     'Collections',
     'Browse a hierarchy in place.',
-    'items nest through children. expanded and onExpandedChange control branches. multiple enables several keys. Set density="compact" for shorter rows.',
+    'items nest through children. expanded and onExpandedChange control branches. multiple enables several keys. Set autoHeight={false} to scroll within the tree.',
     'Right opens a branch and Left closes it in LTR. Enter selects the focused item.',
   ),
   example(
@@ -763,7 +763,7 @@ export const examples: DocPage[] = [
     'tree-select',
     'Collections',
     'Search and choose from a hierarchy.',
-    'items supply the tree. multiple and checkable allow checked keys. Use density="compact" to fit more rows.',
+    'items supply the tree. multiple and checkable allow checked keys. Use density="normal" for taller rows.',
     'Filter and press Down to reach the tree. Selected paths identify items with the same name.',
   ),
   example(
@@ -883,7 +883,7 @@ export const examples: DocPage[] = [
     'data-table',
     'Data display',
     'Sort, filter and select rows.',
-    'rowKey supplies stable IDs. selectable enables selectionActions. Add pageSize for paging and numeric to align amounts. Use density="compact" to show more rows.',
+    'rowKey supplies stable IDs. selectable enables selectionActions. Add pageSize for paging and numeric to align amounts. Use density="normal" for taller rows.',
     'Activate a column heading to sort. Click a row or press Space on its checkbox to select it. Select all affects only the visible page.',
   ),
   example(
@@ -907,8 +907,8 @@ export const examples: DocPage[] = [
     'table',
     'Data display',
     'Present data in a semantic table.',
-    'Use caption to describe the table and data-numeric on headers and cells to align amounts.',
-    'Use scoped headers to associate data with each column.',
+    'Use caption for the table name and data-numeric to align amounts. For clickable rows, set interactive and mark the current row with data-selected.',
+    'Activate Name to reverse the order. Each row has a keyboard-accessible selection button.',
   ),
   example(
     'Timeline',

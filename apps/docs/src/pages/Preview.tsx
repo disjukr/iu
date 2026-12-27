@@ -6,7 +6,7 @@ import { createSignal } from 'solid-js';
 import { Button, Heading, Icon, Paragraph, glass, root, type JSX } from 'iu';
 
 // Keep the chosen density while browsing examples.
-const [compact, setCompact] = createSignal(false);
+const [compact, setCompact] = createSignal(true);
 
 type PreviewProps = {
   name: string;
@@ -69,7 +69,7 @@ export function Preview(props: PreviewProps) {
         class={[root, glass, 'demo']}
         dir={rtl() ? 'rtl' : 'ltr'}
         data-theme={dark() ? 'dark' : 'light'}
-        data-density={compact() ? 'compact' : undefined}
+        data-density={compact() ? undefined : 'normal'}
       >
         {props.title && (
           <Heading as="h2" size="xs" class="example-title">

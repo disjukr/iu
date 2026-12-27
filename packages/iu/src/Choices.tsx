@@ -134,7 +134,11 @@ export function SegmentedControl(p: SegmentedControlProps) {
     </div>
   );
 }
-export type ToolbarProps = Box & { label: string; orientation?: 'horizontal' | 'vertical'; density?: Density };
+export type ToolbarProps = Box & {
+  label: string;
+  orientation?: 'horizontal' | 'vertical';
+  density?: Density;
+};
 export function Toolbar(p: ToolbarProps) {
   return (
     <div

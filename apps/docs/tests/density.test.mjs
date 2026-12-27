@@ -201,11 +201,12 @@ test('compact spacing across component boundaries', async (t) => {
         const spacing = touch.getByRole('button', { name: 'Compact spacing' });
         await go('button');
         const save = touch.getByRole('button', { name: 'Save changes', exact: true });
+        const compact = await height(save);
+        assert.equal(compact, 40);
+        await spacing.tap();
         const normal = await height(save);
         assert.equal(normal, 44);
         await spacing.tap();
-        const compact = await height(save);
-        assert.equal(compact, 40);
         await go('data-grid');
         const row = touch.getByRole('grid').getByRole('row').first();
         await expect.poll(() => height(row)).toBe(compact);

@@ -261,7 +261,7 @@ export function Processes(p: PanelProps) {
                   onValueChange={(pid) => open(Number(pid))}
                 />
               ) : (
-                <Table class="r-table" aria-label="Processes">
+                <Table interactive class="r-table" aria-label="Processes">
                   <thead>
                     <tr>
                       <For each={columns}>
@@ -439,7 +439,7 @@ export function Windows(p: PanelProps) {
               />
             </div>
             <div class="r-scroll r-system">
-              <Table class="r-table" aria-label="Windows">
+              <Table interactive class="r-table" aria-label="Windows">
                 <thead>
                   <tr>
                     <th scope="col">Window</th>

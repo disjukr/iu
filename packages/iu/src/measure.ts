@@ -3,8 +3,11 @@ import { root, unroot } from './root.css.js';
 
 // Portals and controls need the same boundary as the stylesheet.
 export function isCompact(node: Element) {
-  return node.closest(`.${root}, .${unroot}, [data-density="normal"], [data-density="compact"]`)
-    ?.getAttribute('data-density') === 'compact';
+  const boundary = node.closest(`.${root}, .${unroot}, [data-density="normal"], [data-density="compact"]`);
+  if (!boundary) return false;
+  return boundary.hasAttribute('data-density')
+    ? boundary.getAttribute('data-density') === 'compact'
+    : boundary.classList.contains(root);
 }
 
 function watchDensity(node: HTMLElement, update: () => void) {
@@ -18,7 +21,7 @@ function watchDensity(node: HTMLElement, update: () => void) {
 }
 
 export function observeCompact(element: () => HTMLElement | undefined) {
-  const [compact, set] = createSignal(false);
+  const [compact, set] = createSignal(true);
   createEffect(element, (node) => {
     if (node) return watchDensity(node, () => set(isCompact(node)));
   });

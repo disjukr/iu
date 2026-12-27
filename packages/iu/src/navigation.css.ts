@@ -80,33 +80,6 @@ globalStyle(`${shell} > aside > nav`, {
   '@container': { [small]: { flexDirection: 'row', flexWrap: 'wrap' } },
 });
 
-export const side = style({
-  ...blur,
-  display: 'grid',
-  gridTemplateColumns: 'minmax(0,1fr)',
-  padding: '.5em',
-  backgroundColor: frost,
-  border: rule,
-  boxShadow: lift,
-  borderRadius: vars.glass.radius,
-});
-export const sideTrigger = style([
-  item,
-  {
-    inlineSize: '100%',
-    fontWeight: 600,
-    gap: '.625em',
-    padding: '.5em .625em',
-  },
-]);
-export const sideBody = style({
-  display: 'grid',
-  gap: '.125em',
-  paddingBlockStart: '.375em',
-  maxBlockSize: '70vh',
-  overflowY: 'auto',
-  scrollPaddingBlock: '.375em',
-});
 export const menu = style([row, { gap: '.1875em', containerType: 'inline-size' }]);
 export const panel = style({
   minInlineSize: 'min(14em, calc(100vw - 1em))',
@@ -126,7 +99,7 @@ export const menuTrigger = style([
     selectors: { '&[aria-expanded=true]': { backgroundColor: pressed } },
   },
 ]);
-for (const parent of [section, sideBody, toc, menu, `${shell} > aside`]) {
+for (const parent of [section, toc, menu, `${shell} > aside`]) {
   globalStyle(`${parent} a`, link);
   compactStyle(`${parent} a`, { ...compactRow, gap: '.375em' });
   globalStyle(`${parent} a:hover:not([aria-disabled=true])`, { color: text, backgroundColor: hover });
@@ -362,11 +335,10 @@ globalStyle(`${overflow} > ${overflowItem}${measured}`, {
 });
 
 compactStyle(`${shell} > :is(header,footer)`, { paddingInline: '.75em' });
-compactStyle([`${shell} > aside`, side], { padding: '.25em' });
+compactStyle(`${shell} > aside`, { padding: '.25em' });
 compactStyle([`${shell} > [data-content]`, extra], { padding: '.75em' });
-compactStyle([sideBody, section, toc], { gap: 0 });
-compactStyle(sideBody, { paddingBlockStart: '.125em' });
-compactStyle([sideTrigger, menuTrigger], { ...compactRow, gap: '.375em' });
+compactStyle([section, toc], { gap: 0 });
+compactStyle(menuTrigger, { ...compactRow, gap: '.375em' });
 compactStyle(menu, { gap: '.125em' });
 compactStyle(panel, { padding: '.1875em', borderRadius: '.625em' });
 compactStyle(`${trail} > li > a`, { paddingBlock: '.125em' });

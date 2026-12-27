@@ -36,7 +36,7 @@ test('DockLayout keeps live panels through docking, reordering, resizing and rem
     };
     const spacing = page.getByRole('button', { name: 'Compact spacing' });
     await expect(tab('Cover')).toBeVisible();
-    for (const height of [40, 28]) {
+    for (const height of [28, 40]) {
       await tab('Inside').hover();
       const tabs = await dock.getByRole('tab').evaluateAll((nodes) =>
         nodes.map((tab) => {

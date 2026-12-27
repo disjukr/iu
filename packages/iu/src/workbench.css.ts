@@ -30,10 +30,6 @@ export const shell = style({
   height: '100%',
   display: 'grid',
   minHeight: 0,
-  fontSize: '14px',
-  fontWeight: 450,
-  lineHeight: 1.45,
-  WebkitFontSmoothing: 'antialiased',
   vars: {
     [expanded]: '1',
     [width]: 'calc(76px + (var(--iu-sidebar-size, 204px) - 64px) * var(--iu-sidebar-expanded))',
@@ -195,6 +191,13 @@ globalStyle(`${item}[data-active]`, {
 });
 const trigger = `${group} > ${line} > button:first-child`;
 const tool = `${item} > button:first-child`;
+const link = `${list} > a`;
+globalStyle(link, { textDecoration: 'none', marginInline: 2 });
+globalStyle(`${link}[aria-current]:not([aria-current=false])`, {
+  background: `light-dark(${alpha(colors.white, 0.81)}, ${alpha(colors.white, 0.145)})`,
+  boxShadow: soft, fontWeight: 610,
+});
+globalStyle(`${group} ${list}`, { maxBlockSize: '70vh' });
 globalStyle(
   `${top} > button, ${heading} > button, ${rail} ${line} > button:not(:first-child), ${mini} button, ${actions} > button, ${item} > button:nth-of-type(2)`,
   {
@@ -209,7 +212,7 @@ globalStyle(
     outlineOffset: '-2px',
   },
 );
-globalStyle(`${trigger}, ${tool}`, {
+globalStyle(`${trigger}, ${tool}, ${link}`, {
   ...feedback,
   display: 'flex',
   alignItems: 'center',
@@ -239,11 +242,11 @@ globalStyle(`${trigger} > svg:first-child`, {
   '@media': { [allowed]: { transition: 'rotate .19s' } },
 });
 globalStyle(`${trigger}[aria-expanded=true] > svg:first-child`, { rotate: '90deg' });
-globalStyle(tool, { paddingInlineStart: 21 });
+globalStyle(`${tool}, ${group} ${link}`, { paddingInlineStart: 21 });
 globalStyle(`${tool} svg`, { opacity: 0.85 });
 globalStyle(`${tool} span`, { overflow: 'hidden', textOverflow: 'ellipsis' });
 globalStyle(`${item}[data-active] > button:first-child`, { fontWeight: 610 });
-globalStyle(`${trigger}:hover, ${item}:not([data-active]):hover`, {
+globalStyle(`${trigger}:hover, ${link}:not([aria-current]):hover, ${item}:not([data-active]):hover`, {
   '@media': { '(hover: hover)': { background: hover } },
 });
 const collapse = `${rail} [data-sidebar-collapse]`;

@@ -160,10 +160,10 @@ test('docs support independent pages, search, history, and mobile navigation', a
     await expect(page.getByText('Compact paragraph', { exact: true })).toHaveCSS('font-size', '14px');
     await expect(sectionHeading).toHaveCSS('margin-block-start', '0px');
     await expect(profile.getByRole('heading', { name: 'Profile settings' })).toHaveCSS('margin-block-start', '0px');
-    await expect(sectionHeading).toHaveCSS('margin-block-end', '12px');
-    await expect(page.getByRole('heading', { name: 'Profile settings' })).toHaveCSS('margin-block-end', '12px');
-    await expect(page.getByText('Compact paragraph', { exact: true })).toHaveCSS('margin-block-end', '7px');
-    await expect(page.getByText('Update your profile or read the setup guide.', { exact: true })).toHaveCSS('margin-block-end', '8px');
+    await expect(sectionHeading).toHaveCSS('margin-block-end', '9px');
+    await expect(page.getByRole('heading', { name: 'Profile settings' })).toHaveCSS('margin-block-end', '9px');
+    await expect(page.getByText('Compact paragraph', { exact: true })).toHaveCSS('margin-block-end', '5.25px');
+    await expect(page.getByText('Update your profile or read the setup guide.', { exact: true })).toHaveCSS('margin-block-end', '6px');
     const native = page.getByRole('button', { name: 'Native button', exact: true });
     const component = page.getByRole('button', { name: 'iu Button', exact: true });
     for (const property of ['padding-left', 'background-color', 'min-height']) {

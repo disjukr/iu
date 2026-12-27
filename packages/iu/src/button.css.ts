@@ -4,7 +4,7 @@ import { createVar, style, styleVariants } from '@vanilla-extract/css';
 import { focusRing, vars } from './root.css.js';
 import { colors } from './tokens.js';
 import { alpha } from './color.js';
-import { caution, dangerFill, frost, glassFilter, hover, ink, lift, pressed } from './material.js';
+import { caution, dangerFill, frost, glassFilter, hover, ink, lift, pressed, selection } from './material.js';
 import { allowed, quick, spin } from './motion.css.js';
 
 export const buttonRules = {
@@ -98,6 +98,7 @@ export const variants = styleVariants({
     color: vars.color.text,
     backgroundColor: 'transparent',
     selectors: {
+      '&[aria-pressed=true]': { color: vars.color.focus, backgroundColor: selection },
       '&:hover:not(:disabled)': { backgroundColor: hover },
       '&:active:not(:disabled)': { backgroundColor: pressed },
     },
@@ -159,5 +160,5 @@ export const paddings = styleVariants({
 // Explicit fit and custom padding are owned by the caller.
 compactStyle(paddings.normal, { ...compactControl, paddingInline: '.75em' });
 compactStyle(`${paddings.normal}[aria-label]:has(> svg:only-child)`, {
-  paddingInline: '.1875em',
+  paddingInline: '.1875em', inlineSize: rowHeight, blockSize: rowHeight, flexShrink: 0, borderRadius: 7,
 });

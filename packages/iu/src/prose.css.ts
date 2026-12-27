@@ -1,13 +1,11 @@
-import { rowHeight } from './rowHeight.js';
+import { compactStyle, rowHeight } from './density.js';
 import { globalStyle, style } from '@vanilla-extract/css';
 import type { GlobalStyleRule } from '@vanilla-extract/css';
 import { button, buttonRules, normalPadding, secondaryRules } from './button.css.js';
 import { unroot, vars } from './root.css.js';
 import { linkInk, quiet, rule } from './material.js';
 import {
-  headingMargins,
   headingPresets,
-  paragraphMargins,
   textPresets,
   typographyElement,
 } from './typography.css.js';
@@ -18,6 +16,15 @@ export const prose = style({
   lineHeight: 1.6,
   selectors: { '&:lang(ko)': { wordBreak: 'keep-all' } },
 });
+// Native elements inside Prose share the component spacing of this region.
+compactStyle(prose, {
+  vars: {
+    '--iu-prose-before': '.625em',
+    '--iu-prose-after': '.375em',
+    '--iu-prose-button-padding': '.125em .75em',
+    '--iu-prose-button-radius': '.375em',
+  },
+});
 const scope = `(.${prose}) to (.${unroot}, form, fieldset, [role=toolbar])`;
 
 function scoped(selector: string, rules: GlobalStyleRule) {
@@ -27,14 +34,19 @@ function scoped(selector: string, rules: GlobalStyleRule) {
 const headings = { h1: 'xl', h2: 'lg', h3: 'md', h4: 'sm', h5: 'xs', h6: 'xs' } as const;
 for (const [tag, size] of Object.entries(headings)) {
   const heading = `${tag}:not(.${typographyElement})`;
-  scoped(`:where(${heading})`, { ...headingPresets[size], ...headingMargins, textWrap: 'balance' });
+  scoped(`:where(${heading})`, {
+    ...headingPresets[size],
+    marginBlockStart: 'var(--iu-prose-before, 1em)',
+    marginBlockEnd: 'var(--iu-prose-after, .5em)',
+    textWrap: 'balance',
+  });
   scoped(`:where(${heading}:first-child)`, { marginBlockStart: 0 });
   scoped(`:where(${heading}:last-child)`, { marginBlockEnd: 0 });
 }
 
 scoped(`:where(p:not(.${typographyElement}))`, {
   ...textPresets.md,
-  ...paragraphMargins,
+  marginBlockEnd: 'var(--iu-prose-after, .5em)',
   maxInlineSize: '70ch',
   lineHeight: 1.625,
   textWrap: 'pretty',
@@ -50,7 +62,11 @@ scoped(`:where(${nativeLink})`, {
 const nativeButton = `:where(button:not([class]))`;
 const { selectors: buttonStates, ...buttonBase } = buttonRules;
 const { selectors: secondaryStates, ...secondaryBase } = secondaryRules;
-scoped(nativeButton, { ...buttonBase, ...secondaryBase, ...normalPadding });
+scoped(nativeButton, {
+  ...buttonBase, ...secondaryBase, ...normalPadding,
+  padding: 'var(--iu-prose-button-padding, .5em 1em)',
+  borderRadius: 'var(--iu-prose-button-radius, .5em)',
+});
 for (const [selector, rules] of Object.entries({ ...buttonStates, ...secondaryStates })) {
   scoped(selector.replace('&', nativeButton), rules);
 }

@@ -22,19 +22,16 @@ body { background: #c2d6e2; }
   position: relative;
   isolation: isolate;
   height: 100%;
-  font-size: 14px;
-  font-weight: 450;
-  line-height: 1.45;
   color: var(--ink);
   background: light-dark(#bccfdf, #182031);
-  -webkit-font-smoothing: antialiased;
 }
 :where(.rieul) :where(button, a, input, select, textarea):focus-visible {
   outline: 2px solid var(--accent); outline-offset: -2px;
 }
 :where(.rieul button) { cursor: pointer; background: transparent; }
-.rieul :where(button:disabled) { cursor: default; }
+:where(.rieul button:disabled) { cursor: default; }
 :where(.rieul button, .rieul a) { touch-action: manipulation; }
+/* Use the same heading scale in the narrow document preview and tool pages. */
 .rieul :where(h1,h2,h3,strong,b) { font-weight: 625; }
 .rieul :where(h1) { font-size: 1.45em; line-height: 1.22; letter-spacing: -.035em; }
 .rieul :where(h2,h3) { font-size: 1em; line-height: 1.4; letter-spacing: -.014em; }
@@ -48,10 +45,6 @@ body { background: #c2d6e2; }
 }
 .r-brand { font-size: 13px; font-weight: 780; gap: 4px; }
 .r-brand .r-logo { width: 32px; height: 32px; }
-.r-icon-button.r-icon-button {
-  display: inline-flex; justify-content: center; align-items: center;
-  width: var(--iu-row-height); height: var(--iu-row-height); padding: 0; flex: none; border-radius: 7px;
-}
 .r-toggle .r-cut { flex: 1; }
 .r-machine-icon {
   display: inline-grid; place-items: center; width: 1em; height: 1em;
@@ -62,23 +55,21 @@ body { background: #c2d6e2; }
 .r-machine-icon[data-large] { font-size: 34px; width: 1.6em; height: 1.6em; border-radius: .35em; background: var(--mist); }
 .r-machine-icon img { width: 100%; height: 100%; border-radius: 25%; object-fit: cover; }
 .r-workspace { flex: 1; min-height: 0; }
+/* Keep footer text clear of the floating resize handle. */
 .r-dock > div > [role=tabpanel][data-floating] :is(.r-view-status,.r-status) { padding-inline-end: 27px; }
 .r-dock [data-pane] [role=tab] .r-machine-icon { font-size: 1.12em; }
 .r-panel {
   height: 100%; min-height: 0; display: flex; flex-direction: column;
   font-size: 13px; container: tool / inline-size;
 }
-.r-bar, .r-find, .r-status, .r-view-status {
+.r-find, .r-status, .r-view-status {
   display: flex; align-items: center; flex: none; height: var(--iu-row-height);
 }
-.r-bar, .r-find { box-shadow: inset 0 -1px var(--rule); }
+.r-find { box-shadow: inset 0 -1px var(--rule); }
 .r-status, .r-view-status { box-shadow: inset 0 1px var(--rule); }
-.r-bar { padding-inline: 11px; gap: 7px; background: var(--mist); }
-.r-bar > button, .r-view-status > button { flex: none; min-block-size: var(--iu-row-height); white-space: nowrap; }
-.r-find { padding-inline: 12px; }
-.r-find [role=search] { width: 100%; }
-.r-bar > button[aria-haspopup=menu] { width: var(--iu-row-height); padding-inline: 0; }
-.r-panel [role=treeitem] { font-size: inherit; }
+.r-view-status > button { flex: none; min-block-size: var(--iu-row-height); white-space: nowrap; }
+.r-find { padding-inline: 12px; display: grid; grid-template-columns: minmax(0, 1fr); }
+
 .r-status {
   gap: 10px; justify-content: space-between; padding-inline: 14px;
   font-size: 12px; color: var(--muted); background: var(--mist);
@@ -128,13 +119,16 @@ body { background: #c2d6e2; }
 .r-blank > svg { color: var(--muted); }
 .r-blank h2 { font-size: 1.23em; }
 .r-blank p { max-width: 36ch; color: var(--muted); }
+
+/* A dialog can open from the 13px pane or the 14px shell. Its em-based
+   width and type must stay the same regardless of which launched it. */
 .rieul dialog { font-size: 14px; }
 .rieul dialog .r-note { font-size: 13px; }
 .r-stack { display: flex; flex-direction: column; gap: 13px; }
 .r-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .r-buttons > button { flex: none; }
 .r-line > h3, .r-line > h2 { flex: 1; }
-.rieul .r-icon-button[aria-pressed=true] { color: var(--accent); background: var(--select); }
+
 /* On a narrow window keep the filename legible. The split action remains
    available as Duplicate below in the pane menu. */
 @container pane (max-width: 319px) {
@@ -145,7 +139,6 @@ body { background: #c2d6e2; }
 }
 @container tool (max-width: 420px) {
   .r-trail { display: none; }
-  .r-bar { padding-inline: 7px; gap: 4px; }
   .r-facts > div { gap: 6px; }
 }
 @media (hover: hover) {
@@ -173,6 +166,7 @@ body { background: #c2d6e2; }
 }
 @media (pointer: coarse) {
   .r-panel { font-size: 14px; }
+  /* Avoid automatic zoom when focusing an editable field on iOS. */
   .r-find input, .r-file-path > input { font-size: 16px; }
 }
 

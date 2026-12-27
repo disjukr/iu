@@ -20,6 +20,8 @@ export type TreeViewProps = ValueProps<Selection> & {
   defaultExpanded?: readonly string[];
   onExpandedChange?: (keys: readonly string[]) => void;
   checkable?: boolean;
+  /** The full tree is visible by default. Set false to scroll within 22em. */
+  autoHeight?: boolean;
 };
 type Row = {
   node: TreeNode;
@@ -133,7 +135,7 @@ export function TreeView(p: TreeViewProps) {
       ref={(el) => {
         root = el;
       }}
-      class={h.tree}
+      class={[h.tree, p.autoHeight === false && h.bounded]}
       data-density={p.density}
       role="tree"
       aria-label={p.label}
@@ -301,6 +303,7 @@ export function TreeSelect(p: TreeSelectProps) {
         />
         <TreeView
           {...p}
+          autoHeight={false}
           items={result()}
           value={v()}
           expanded={query() ? flatten(result()).map((r) => r.node.value) : expanded()}

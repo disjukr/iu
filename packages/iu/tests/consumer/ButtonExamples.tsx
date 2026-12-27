@@ -32,7 +32,7 @@ export function ButtonExamples() {
       <Button>Normal</Button>
       <Button padding="custom" class="custom-size">Custom</Button>
     </Toolbar>
-    <div id="inline-buttons">
+    <div id="inline-buttons" style={{ "line-height": 1.5 }}>
       <p id="inline-reference">Text before a button after.</p>
       <p class="inline-sample" lang="ko">Profile에서 <Button padding="fit">설정 변경</Button>을 선택하세요.</p>
       <p class="inline-sample">Text before <Button padding="fit" variant="primary">a button</Button> after.</p>

@@ -86,9 +86,9 @@ function Profile() {
 
 ### Density
 
-Set `data-density="compact"` on the iu root or any region inside it. Use
-`data-density="normal"` on a nested region to restore the default. A new
-`root` starts with normal spacing. Popovers and `Portal` follow their source.
+Each iu `root` starts with compact spacing. Set `data-density="normal"` on
+the root or a region for larger controls. Switch back inside it with
+`data-density="compact"`. Popovers and `Portal` follow their source.
 
 Buttons, inputs, bars, tabs and single-line rows use the same height. This
 includes table headers, tree items and virtual rows.
@@ -104,7 +104,7 @@ also available as `--iu-normal-height` and `--iu-compact-height`. Larger
 fonts can increase the minimum. Wrapped labels can grow to fit their text.
 
 ```tsx
-<section class={root} data-density="compact">
+<section class={root}>
   <Menubar label="Document" menus={menus} />
   <TreeView label="Folders" items={folders} />
   <div data-density="normal">
@@ -202,7 +202,6 @@ navigation, sidebar width persistence and the backdrop.
 
 ```tsx
 <AppShell
-  density="compact"
   sidebarWidth={204}
   sidebar={
     <Sidebar label="Projects" brand="Studio">

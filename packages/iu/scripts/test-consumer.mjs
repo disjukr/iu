@@ -41,7 +41,7 @@ try {
       return [s.boxSizing, s.marginTop, s.paddingTop, s.fontSize, s.fontStyle, s.textTransform, s.color, s.fontFamily];
     });
     const { default: assert } = await import('node:assert/strict');
-    assert.deepEqual(style.slice(0, 7), ['border-box', '0px', '0px', '16px', 'normal', 'none', 'rgb(33, 37, 41)']);
+    assert.deepEqual(style.slice(0, 7), ['border-box', '0px', '0px', '14px', 'normal', 'none', 'rgb(33, 37, 41)']);
     assert.equal(style[7], typography.fontFamily);
     assert.equal(await page.locator('#app-style').evaluate(el => getComputedStyle(el).marginTop), '31px');
     await page.keyboard.press('Tab');
@@ -63,7 +63,7 @@ try {
     assert.equal((await computed('native')).font, (await computed('outside')).font);
     assert.notEqual((await computed('native')).margin, '0px');
     assert.equal((await computed('native')).color, (await computed('outside')).color);
-    assert.equal((await computed('nested')).font, '16px');
+    assert.equal((await computed('nested')).font, '14px');
     assert.equal((await computed('nested')).color, 'rgb(33, 37, 41)');
     assert.equal((await computed('nested')).margin, '0px');
     assert.equal((await computed('native-again')).font, (await computed('outside')).font);
@@ -117,13 +117,13 @@ try {
       return [s.fontSize, s.minHeight, s.paddingLeft, s.borderRadius].map(parseFloat);
     }));
     const original = await measureButtons();
-    assert.deepEqual(original.map(values => values[0]), [16, 16, 16]);
-    assert.deepEqual(original.map(values => values[1]), [24, 40, 64]);
+    assert.deepEqual(original.map(values => values[0]), [14, 14, 14]);
+    assert.deepEqual(original.map(values => values[1]), [21, 28, 56]);
     const compact = await measureButtons('compact-sizing');
     assert.equal(compact[1][1], 28);
     assert.deepEqual(compact[0], original[0]);
     assert.deepEqual(compact[2], original[2]);
-    await page.locator('#button-sizing').evaluate(el => { el.style.fontSize = '32px'; });
+    await page.locator('#button-sizing').evaluate(el => { el.style.fontSize = '28px'; });
     const scaled = await measureButtons();
     assert.deepEqual(scaled, original.map(values => values.map(value => value * 2)));
     for (const fontSize of [12, 16, 24, 32]) {
@@ -169,7 +169,7 @@ try {
       const r = el.getBoundingClientRect(); return { x: r.x, right: r.right };
     }));
     assert.equal(rtl[1].right - rtl[0].x, 1);
-    await expect(page.locator('#single-group button')).toHaveCSS('border-radius', '8px');
+    await expect(page.locator('#single-group button')).toHaveCSS('border-radius', '5.25px');
     const customButton = page.locator('#custom-color');
     // Layout changes can move a button under the pointer and start a hover transition.
     await page.locator('#set-color').hover();
@@ -203,7 +203,7 @@ try {
       }
     }
     const fitHeights = await page.locator('#fit-code-button-row').evaluate(row => [...row.children].map(el => el.getBoundingClientRect().height));
-    assert.deepEqual(fitHeights, [24, 24]);
+    assert.deepEqual(fitHeights, [21, 21]);
     await expect(page.locator('#custom-code')).toHaveCSS('min-height', '0px');
     await expect(page.locator('#custom-code')).toHaveCSS('padding-top', '3px');
     await expect(page.locator('#custom-code')).toHaveCSS('padding-left', '5px');
@@ -214,10 +214,10 @@ try {
     await expect(code.locator('script')).toHaveCount(0);
     await expect(code).toHaveCSS('direction', 'ltr');
     await expect(code).toHaveCSS('white-space', 'pre');
-    await expect(code).toHaveCSS('font-size', '16px');
-    await expect(code).toHaveCSS('line-height', '24px');
-    await expect(code.locator('code')).toHaveCSS('font-size', '16px');
-    await expect(code.locator('code')).toHaveCSS('line-height', '24px');
+    await expect(code).toHaveCSS('font-size', '14px');
+    await expect(code).toHaveCSS('line-height', '20.3px');
+    await expect(code.locator('code')).toHaveCSS('font-size', '14px');
+    await expect(code.locator('code')).toHaveCSS('line-height', '20.3px');
     await expect(code).toHaveCSS('max-width', '240px');
     const colorsBefore = await code.locator('code span[style]').first().evaluate(el => getComputedStyle(el).color);
     await page.locator('#code-theme').click();

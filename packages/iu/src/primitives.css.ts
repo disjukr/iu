@@ -1,8 +1,8 @@
 import { compactStyle, compactControl, compactRow, rowHeight } from './density.js';
-import { danger, frost, hover, ink, lift, linkInk, pressed, quiet, rule, selection } from './material.js';
+import { danger, errorGlass, frost, hover, ink, lift, linkInk, pressed, quiet, rule, selection } from './material.js';
 import { rtlStyle } from './direction.js';
 import { createVar, style, globalStyle } from '@vanilla-extract/css';
-import { vars, focusRing } from './root.css.js';
+import { vars, focusRing, glass } from './root.css.js';
 import { colors } from './tokens.js';
 import { input, paddings } from './input.css.js';
 import { allowed, fade, feedback, quick, standard } from './motion.css.js';
@@ -11,6 +11,7 @@ export const line = rule;
 export const tint = selection;
 export const muted = style({ color: quiet, fontSize: '.875em' });
 export const error = style([fade, { color: danger, fontSize: '.875em' }]);
+globalStyle(`${glass}:where(:has(${error}))`, errorGlass);
 const groupGap = createVar();
 export const row = style({
   display: 'flex',

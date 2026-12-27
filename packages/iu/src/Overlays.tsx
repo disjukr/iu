@@ -29,8 +29,7 @@ export function Portal(p: PortalProps) {
       el.style.letterSpacing = src.letterSpacing;
       el.style.font = src.font;
       el.style.color = src.color;
-      if (isCompact(marker)) el.dataset.density = 'compact';
-      else delete el.dataset.density;
+      el.dataset.density = isCompact(marker) ? 'compact' : 'normal';
       for (const group of Object.values(vars))
         for (const token of Object.values(group)) {
           const name = token.slice(4, -1);

@@ -1,54 +1,48 @@
-import { Table } from 'iu';
+import file from '@iconify-icons/material-symbols/description-outline';
+import { createSignal, For } from 'solid-js';
+import { Icon, Table } from 'iu';
+
+const files = [
+  { name: 'Exhibition.md', kb: 1 },
+  { name: 'Print guide.pdf', kb: 4915 },
+  { name: 'Production.txt', kb: 5 },
+  { name: 'Swatches.bin', kb: 384 },
+];
+
 export default function Example() {
+  const [selected, select] = createSignal('Print guide.pdf');
+  const [ascending, setAscending] = createSignal(true);
   return (
-    <Table caption="Order summary">
+    <Table interactive caption="Field notes">
+      <colgroup>
+        <col />
+        <col style={{ width: '7em' }} />
+      </colgroup>
       <thead>
         <tr>
-          <th scope="col">Item</th>
-          <th scope="col" data-numeric>
-            Qty
+          <th scope="col" aria-sort={ascending() ? 'ascending' : 'descending'}>
+            <button type="button" onClick={() => setAscending(!ascending())}>
+              Name <span aria-hidden="true">{ascending() ? '↑' : '↓'}</span>
+            </button>
           </th>
-          <th scope="col" data-numeric>
-            USD
-          </th>
+          <th scope="col" data-numeric>Size</th>
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <th scope="row">Stereo field recorder</th>
-          <td data-numeric>1</td>
-          <td data-numeric>129.00</td>
-        </tr>
-        <tr>
-          <th scope="row">64 GB memory card</th>
-          <td data-numeric>2</td>
-          <td data-numeric>24.00</td>
-        </tr>
-        <tr>
-          <th scope="row">Shipping</th>
-          <td data-numeric aria-label="Not applicable">
-            —
-          </td>
-          <td data-numeric>0.00</td>
-        </tr>
-        <tr>
-          <th scope="row">Store credit</th>
-          <td data-numeric aria-label="Not applicable">
-            —
-          </td>
-          <td data-numeric>
-            <bdi>−15.00</bdi>
-          </td>
-        </tr>
+        <For each={ascending() ? files : [...files].reverse()}>
+          {(entry) => (
+            <tr data-selected={selected() === entry.name || undefined} onClick={() => select(entry.name)}>
+              <td>
+                <button type="button" aria-pressed={selected() === entry.name ? 'true' : 'false'}>
+                  <Icon icon={file} size="1.36em" />
+                  <span>{entry.name}</span>
+                </button>
+              </td>
+              <td data-numeric>{entry.kb} KB</td>
+            </tr>
+          )}
+        </For>
       </tbody>
-      <tfoot>
-        <tr>
-          <th colspan="2" scope="row">
-            Total
-          </th>
-          <td data-numeric>138.00</td>
-        </tr>
-      </tfoot>
     </Table>
   );
 }

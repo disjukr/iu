@@ -96,7 +96,7 @@ export const plane = style([
     boxShadow: `inset 0 0 0 1px ${alpha(colors.black, 0.14)}`,
     selectors: {
       '&[aria-disabled=true]': { cursor: 'default', opacity: 0.5 },
-      '&[data-wheel]': { borderRadius: '50%', aspectRatio: '1', maxInlineSize: '15em', boxShadow: 'none' },
+      '&[data-wheel]': { borderRadius: '50%', aspectRatio: '1', maxInlineSize: '15rem', boxShadow: 'none' },
       '&[data-wheel]::before': {
         content: '""',
         position: 'absolute',
@@ -172,7 +172,7 @@ export const hex = style({ fontVariantNumeric: 'tabular-nums', letterSpacing: '.
 export const number = style({ color: quiet, fontVariantNumeric: 'tabular-nums', fontWeight: 500 });
 
 compactStyle([picker, channels], { gap: '.5em' });
-compactStyle(`${plane}[data-wheel]`, { '@media': { '(pointer: fine)': { maxInlineSize: '12.5em' } } });
+compactStyle(`${plane}[data-wheel]`, { '@media': { '(pointer: fine)': { maxInlineSize: '12.5rem' } } });
 compactStyle(sample, { padding: 0 });
 compactStyle(`${sample} > ${swatch}`, {
   maxInlineSize: `calc(${rowHeight} - 6px)`,
