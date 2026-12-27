@@ -14,7 +14,7 @@
 - `rieul.html#/workbench`는 탭이 없는 작업창이다. 사이드바의 유리는 그대로 두고 작업창 안쪽으로 만화경이 선명하게 보인다.
 - `rieul.html#/detached`에서는 모든 탭이 창 하나에 떠 있다. 여섯 점 손잡이를 배경으로 끌거나 **Dock pane**을 고르면 다시 붙는다.
 - `rieul.html#/files`에서 주소 표시줄의 빈 곳을 누르면 현재 경로가 선택된다. 경로를 입력하고 Enter를 누르면 예제의 폴더나 파일이 열린다. Esc를 누르거나 다른 곳을 클릭하면 취소된다. `~/Projects/Field notes`, `../Contact sheets`, `rieul://trash` 등을 시험할 수 있다.
-- 파일 행의 어느 칸에서든 우클릭하면 그 파일의 메뉴가 열린다. 키보드에서는 파일명에 포커스를 두고 Shift+F10을 누른다. 터치 화면에서는 파일을 길게 누른다. 짧게 누르면 선택한 파일의 속성이 보인다. Esc로 닫으면 파일명에 포커스가 돌아온다. 목록 빈 곳에서는 홈·루트·휴지통을 고를 수 있다.
+- 파일 행의 어느 칸에서든 우클릭하면 그 파일의 메뉴가 열린다. 키보드에서는 파일명에 포커스를 두고 Shift+F10을 누른다. 터치 화면에서는 파일을 길게 누른다. 한 번 누르면 항목을 선택하고 두 번 누르거나 Enter를 누르면 연다. 속성 패널은 컨텍스트 메뉴에서 Properties를 선택하면 열린다. Esc로 닫으면 파일명에 포커스가 돌아온다. 목록 빈 곳에서는 홈·루트·휴지통을 고를 수 있다.
 - 이름 바꾸기나 변경 취소 확인창에서 흐린 배경을 누르면 파일명과 편집 내용은 그대로 남는다.
 
 작은 화면에서는 좌우로 쓸어 머신 목록과 워크벤치 사이를 이동한다. 밝은 테마와 어두운 테마는 시스템 설정을 따른다. 각 예제를 열면 독립된 작업 공간이 새로 생긴다. 예제 안에서 저장한 값은 해당 작업 공간의 메모리에만 남는다.
@@ -68,7 +68,7 @@
 | 클라이언트 | `daemon/index.tsx`의 요약, 전체 목록, 직접 연결과 클러스터 승인, 상세와 실행 중인 터미널, 접근 해제 | Row, Facts, Button |
 | RPC | `rpc-support.tsx`의 전체 지원률, 12개 분류, 분류별 지원·미지원과 알려지지 않은 항목 | Progress, Table, Accordion |
 | Screen | `tool/desktop`의 모니터 배치, 화면 선택, 제어 시작·해제, 크기·화질·입력 소스와 재연결 | Bar, Select, NumberField, Button |
-| Files | `tool/files/navbar`, `content/directory`의 루트·홈, 상위 폴더, 경로 입력, 정렬·선택, 속성, 이름 바꾸기 | Input, Table, ContextMenu, Splitter, Drawer, TextField |
+| Files | `tool/files/navbar`, `content/directory`의 루트·홈, 상위 폴더, 경로 입력, 정렬·선택, 속성, 이름 바꾸기 | Input, Table, ContextMenu, Drawer, TextField |
 | 휴지통 | `files/content/trash`의 삭제 시각·원래 위치와 읽기 전용 상태 | Table, Blank |
 | 뷰어 | `files/content/file-viewer`의 큰 파일 확인, 텍스트 편집·저장, Markdown, 이미지, PDF, 16진수, 실행, 보기 전환과 크기 | Markdown, Textarea, MenuButton, Button |
 | Apps | `tool/apps`의 앱 필터, 시스템·사용자 앱, 실행 경로·파일 확장자·인수 설정, 제거 | SearchField, TextField, Checkbox, AlertDialog |
@@ -88,7 +88,7 @@
 | 추가 완료 | [StatusDot](../../apps/docs/src/pages/examples/StatusDot.tsx) | 기기 행, 화면 공유, 세션에서 연결 상태를 작게 표시한다. 색을 보지 못해도 상태명이 전달돼야 한다. |
 | 확장 완료 | [ContextMenu](../../packages/iu/src/Menus.tsx) | `anchor`에 파일명 버튼과 클릭 좌표를 주면 표 구조를 유지하면서 한 메뉴를 모든 행에 쓸 수 있다. 좌표를 생략하면 버튼 곁에 열린다. |
 | 확장 완료 | MenuButton | 기기, 탭과 각 항목의 더 보기 버튼을 아이콘만으로 표시해도 기존 포커스 복귀, 방향키, Escape를 공유한다. |
-| 확장 완료 | Splitter의 `flush` 옵션 | 작업창과 파일 정보 영역은 안쪽 여백과 바깥 테두리를 상위 화면에서 정한다. 드래그, 터치 및 키보드 이동은 동일하다. |
+| 확장 완료 | Splitter의 `flush` 옵션 | 작업창은 안쪽 여백과 바깥 테두리를 상위 화면에서 정한다. 드래그, 터치 및 키보드 이동은 동일하다. |
 | 수정 완료 | Tabs, SegmentedControl, ToggleGroup | 배열을 화면 상태에 따라 매번 새로 만들어도 같은 값의 선택을 유지한다. |
 | 다음 후보 | TreeGrid | 프로세스 트리에 CPU·메모리·상태 열을 정렬한 채 펼치고 싶을 때 유용하다. 정렬과 필터가 부모·자식 관계에 미치는 규칙을 먼저 정한다. |
 | 다음 후보 | HexView | 오프셋, 16진수와 ASCII 선택을 연동하는 읽기 전용 뷰어. 큰 파일을 구간별로 읽는 API와 키보드 이동 규칙이 필요하다. 현재는 [뷰어 안에](../../apps/docs/src/rieul/Viewer.tsx) 작게 구현했다. |

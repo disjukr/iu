@@ -1,6 +1,6 @@
 // Each documentation link opens a fresh workspace.
 export const screens = [
-  ['files', 'File browser', 'Workspace', 'Folder navigation, sorting and the selection inspector'],
+  ['files', 'File browser', 'Workspace', 'Folder navigation, sorting and file properties'],
   ['split', 'Two machines', 'Workspace', 'Files beside a live session on another machine'],
   ['studio', 'Print workspace', 'Workspace', 'Nested panes with a picture, a draft and a terminal'],
   ['floating', 'Floating window', 'Workspace', 'Detach, resize and dock a pane above the file browser'],

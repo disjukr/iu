@@ -10,14 +10,13 @@ import {
   Input,
   type MenuAnchor,
   SearchField,
-  Splitter,
   Table,
   TextField,
 } from 'iu';
 import { scenes } from '../pages/examples/scenes';
 import { filePath, pathParts, resolvePath, type Entry } from './data';
 import { startPlace, type PanelProps } from './workspace';
-import { Blank, Facts, Glyph, IconButton, More, action, useWidth, type SymbolName } from './ui';
+import { Blank, Facts, Glyph, IconButton, More, action, type SymbolName } from './ui';
 import { Viewer } from './Viewer';
 
 const kinds: Record<Entry['kind'], SymbolName> = {
@@ -41,7 +40,6 @@ export function Files(p: PanelProps) {
   const { tab, ws } = p,
     host = tab.host;
   const initial = startPlace(tab);
-  const { ref, width } = useWidth();
   const entries = () => host.files.value;
   const get = (id?: string) => entries().find((entry) => entry.id === id);
   const id = () => tab.place.value.key ?? 'prints';
@@ -60,8 +58,7 @@ export function Files(p: PanelProps) {
       return key === 'prints' ? 'cover' : entries().find((file) => file.parent === key)?.id;
     }),
   );
-  const [inspect, show] = createSignal(true),
-    [detail, details] = createSignal(false);
+  const [detail, details] = createSignal(false);
   const [menu, setMenu] = createSignal<MenuAnchor>();
   const [menuFile, setMenuFile] = createSignal<Entry>();
   const [rename, edit] = createSignal(initial.page === 'rename');
@@ -71,7 +68,6 @@ export function Files(p: PanelProps) {
   const [sort, order] = createSignal<Column>(),
     [ascending, direction] = createSignal(true);
   const [pending, confirm] = createSignal<{ key: string; back: boolean; name: string }>();
-  const narrow = () => width() < 690;
   const listing = createMemo(() => {
     const rows = entries().filter(
       (file) => file.parent === id() && file.name.toLowerCase().includes(query().trim().toLowerCase()),
@@ -177,7 +173,6 @@ export function Files(p: PanelProps) {
       action('Open', 'right', () => open(entry)),
       action('Open in new tab', 'add', () => open(entry, true)),
       ...(!trash() ? [action('Rename', 'edit', () => startRename(entry))] : []),
-      action('Properties', 'info', () => details(true)),
     ];
   }
   function locations() {
@@ -191,10 +186,6 @@ export function Files(p: PanelProps) {
     if (file) select(file.id);
     setMenuFile(file);
     setMenu({ element, point });
-  }
-  function pick(entry: Entry) {
-    select(entry.id);
-    if (narrow()) details(true);
   }
   function key(e: KeyboardEvent & { currentTarget: HTMLButtonElement }, file: Entry) {
     if (e.isComposing || e.keyCode === 229) return;
@@ -302,9 +293,33 @@ export function Files(p: PanelProps) {
     // Touch browsers may send only a click after a long press. A native
     // contextmenu wins when available, and moving a finger leaves scrolling to the browser.
     let hold: { x: number; y: number; timer: number } | undefined;
+    let touch = false;
+    let lastTap: { id: string; time: number; x: number; y: number } | undefined;
+    function pick(event: MouseEvent, entry: Entry) {
+      if (menu()) return;
+      select(entry.id);
+      // Touch clicks often have detail=1 even on the second tap.
+      const previous = lastTap;
+      lastTap = undefined;
+      if (!touch || !event.detail) return;
+      const { timeStamp: time, clientX: x, clientY: y } = event;
+      if (
+        previous?.id === entry.id &&
+        time - previous.time <= 350 &&
+        Math.hypot(x - previous.x, y - previous.y) <= 24
+      ) {
+        open(entry);
+      } else {
+        lastTap = { id: entry.id, time, x, y };
+      }
+    }
     function cancelHold() {
       if (hold) window.clearTimeout(hold.timer);
       hold = undefined;
+    }
+    function cancelGesture() {
+      cancelHold();
+      lastTap = undefined;
     }
     onCleanup(cancelHold);
     function showMenu(e: MouseEvent & { currentTarget: HTMLElement }) {
@@ -312,9 +327,11 @@ export function Files(p: PanelProps) {
       const element = row?.querySelector<HTMLButtonElement>('.r-filename') ?? e.currentTarget;
       const file = get(row?.dataset.file);
       const point = { x: e.clientX, y: e.clientY };
-      const show = () => openMenu(element, file, point);
+      const show = () => {
+        cancelGesture();
+        openMenu(element, file, point);
+      };
       if (e.type === 'contextmenu') {
-        cancelHold();
         e.preventDefault();
         e.stopPropagation();
         show();
@@ -329,15 +346,17 @@ export function Files(p: PanelProps) {
         onContextMenu={showMenu}
         onPointerDown={(e) => {
           cancelHold();
-          if (e.isPrimary && e.pointerType === 'touch' && !e.target.closest('thead')) showMenu(e);
+          touch = e.isPrimary && e.pointerType === 'touch';
+          if (touch && !e.target.closest('thead')) showMenu(e);
+          else lastTap = undefined;
         }}
         onPointerMove={(e) => {
-          if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 10) cancelHold();
+          if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 10) cancelGesture();
         }}
         onPointerUp={cancelHold}
-        onPointerCancel={cancelHold}
+        onPointerCancel={cancelGesture}
         onScroll={() => {
-          cancelHold();
+          cancelGesture();
           setMenu(undefined);
         }}
       >
@@ -376,8 +395,8 @@ export function Files(p: PanelProps) {
                 <tr
                   data-file={file().id}
                   data-selected={selected() === file().id || undefined}
-                  onClick={() => !menu() && pick(file())}
-                  onDblClick={() => !menu() && !narrow() && open(file())}
+                  onClick={(e) => pick(e, file())}
+                  onDblClick={() => !touch && !menu() && open(file())}
                 >
                   <td data-column="name">
                     <button
@@ -503,12 +522,6 @@ export function Files(p: PanelProps) {
                 filter('');
               }}
             />
-            <IconButton
-              label="Selection details"
-              icon={inspect() ? 'hide' : 'inspect'}
-              pressed={!narrow() && inspect()}
-              onClick={() => (narrow() ? details(true) : show(!inspect()))}
-            />
             <More label="File actions" actions={[...(choice() ? more(choice()!) : []), ...locations()]} />
           </>
         )}
@@ -529,22 +542,7 @@ export function Files(p: PanelProps) {
                 />
               </div>
             )}
-            <div ref={ref} class="r-directory">
-              {narrow() || !inspect() ? (
-                table()
-              ) : (
-                <Splitter
-                  label="Inspector width"
-                  height="100%"
-                  flush
-                  min={45}
-                  max={76}
-                  defaultValue={68}
-                  first={table()}
-                  second={inspector()}
-                />
-              )}
-            </div>
+            <div class="r-directory">{table()}</div>
             <footer class="r-status">
               <span class="r-cut">{trash() ? 'Read only' : (choice()?.name ?? 'No selection')}</span>
               <span>
@@ -563,7 +561,11 @@ export function Files(p: PanelProps) {
         label={menuFile()?.name ?? 'Folder actions'}
         anchor={menu()}
         onClose={() => setMenu(undefined)}
-        actions={menuFile() ? more(menuFile()!) : locations()}
+        actions={
+          menuFile()
+            ? [...more(menuFile()!), action('Properties', 'info', () => details(true))]
+            : locations()
+        }
       />
       <Dialog
         title="Rename"

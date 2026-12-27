@@ -47,9 +47,10 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
     // Native touch input exercises pointer capture, long presses and browser panning.
     const touchInput = async (page) => {
       const session = await page.context().newCDPSession(page);
-      return (type, x, y) =>
+      return (type, x, y, timestamp) =>
         session.send('Input.dispatchTouchEvent', {
           type,
+          timestamp,
           touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
         });
     };
@@ -249,12 +250,11 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       'the address, headers, entries and footer match a compact button in every file view',
       async () => {
         await screen('files');
-        const open = page.locator('.r-file-buttons').getByRole('button', { name: 'Open', exact: true });
-        const compact = (await open.boundingBox()).height;
+        const compact = (await button('Find files').boundingBox()).height;
         assert.equal(compact, 28);
         await sameHeight(page, fileRows, compact);
         await sameHeight(page, '.r-rail-top, .r-rail-title, .r-tool, .r-toggle', compact);
-        await sameHeight(page, '[role=tablist], [role=tab], .r-inspector .r-facts > div', compact);
+        await sameHeight(page, '[role=tablist], [role=tab]', compact);
         const first = page.locator('.r-dir-table tbody tr').first();
         const y = (await first.boundingBox()).y;
         await button('Edit path').click();
@@ -340,8 +340,7 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
           await touch.touchscreen.tap(5, 5);
           await expect(file).toBeFocused();
           await file.tap();
-          await expect(touch.getByRole('dialog', { name: 'Properties' })).toBeVisible();
-          await touch.touchscreen.tap(5, 5);
+          await expect(file).toHaveAttribute('aria-pressed', 'true');
           await expect(touch.getByRole('dialog')).toHaveCount(0);
           await send('touchStart', x, y);
           await send('touchMove', x, y - 40);
@@ -352,6 +351,16 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
           await send('touchEnd');
           await expect(touch.getByRole('menu')).toHaveCount(0);
           await expect(touch.getByRole('dialog')).toHaveCount(0);
+          // Reset scroll inertia and timestamp both taps independently of test runner load.
+          await touch.reload();
+          const row = await file.boundingBox();
+          const start = Date.now() / 1000;
+          for (const time of [start, start + 0.18]) {
+            await send('touchStart', row.x + 20, row.y + row.height / 2, time);
+            await send('touchEnd', 0, 0, time + 0.06);
+          }
+          const opened = touch.getByRole('tab', { name: 'Courtyard.svg' });
+          await expect(opened).toHaveAttribute('aria-selected', 'true');
         } finally {
           await touch.close();
         }
@@ -364,8 +373,9 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
         await screen('files');
         const file = button('Courtyard.svg');
         const popup = role('menu', 'Courtyard.svg');
-        const modified = page.locator('tr').filter({ has: file }).locator('td[data-column=modified]');
-        const cell = await modified.boundingBox();
+        const cells = page.locator('tr').filter({ has: file });
+        // Leave room to the right of the pointer to measure the unclamped menu position.
+        const cell = await cells.locator('td[data-column=kind]').boundingBox();
         const x = Math.round(cell.x + cell.width / 2);
         const y = Math.round(cell.y + cell.height / 2);
         await page.mouse.click(x, y, { button: 'right' });
@@ -382,6 +392,9 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
             .toBe(true);
         };
         await near(x, y);
+        await page.keyboard.press('Escape');
+        await cells.locator('td[data-column=modified]').click({ button: 'right' });
+        await expect(popup).toBeInViewport({ ratio: 1 });
         await page.keyboard.press('Escape');
         await expect(file).toBeFocused();
 
@@ -413,6 +426,35 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
         await expect(file).toHaveAttribute('aria-pressed', 'true');
       },
     );
+
+    await t.test('a click selects, a double click opens and only Properties shows file details', async () => {
+      for (const width of [1280, 390]) {
+        await page.setViewportSize({ width, height: 820 });
+        await screen('files');
+        const file = button('Courtyard.svg');
+        await file.click();
+        await expect(file).toHaveAttribute('aria-pressed', 'true');
+        await expect(tab('Field notes')).toHaveAttribute('aria-selected', 'true');
+        await expect(page.locator('.r-inspector')).toHaveCount(0);
+        await expect(button('Selection details')).toHaveCount(0);
+        await button('File actions').click();
+        await expect(menu('Properties')).toHaveCount(0);
+        await page.keyboard.press('Escape');
+        await file.click({ button: 'right' });
+        await menu('Properties').click();
+        const drawer = role('dialog', 'Properties');
+        await expect(drawer).toContainText('Courtyard.svg');
+        await sameHeight(drawer, '.r-facts > div', 28);
+        await page.keyboard.press('Escape');
+        await expect(drawer).toBeHidden();
+        await file.dblclick();
+        await expect(tab('Courtyard.svg')).toHaveAttribute('aria-selected', 'true');
+        await button('Go back').click();
+        await button('Exports').dblclick();
+        await expect(tab('Exports')).toHaveAttribute('aria-selected', 'true');
+      }
+      await page.setViewportSize({ width: 1280, height: 820 });
+    });
 
     await t.test('a wheel over file cells scrolls the list and dismisses the context menu', async () => {
       await page.setViewportSize({ width: 550, height: 345 });
@@ -604,8 +646,8 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       await expect(button('Rename')).toHaveCount(0);
       await page.getByRole('searchbox').fill('Courtyard');
       await expect(page.locator('.r-dir-table tbody tr')).toHaveCount(1);
-      await button('Courtyard.svg').click();
-      await button('Rename').click();
+      await button('Courtyard.svg').click({ button: 'right' });
+      await menu('Rename').click();
       await field('File name').fill('Crossing.svg');
       await expect(page.locator('dialog[open] button').filter({ hasText: 'Rename' })).toBeDisabled();
       await field('File name').fill('Square.svg');
@@ -918,6 +960,10 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
         await page.setViewportSize({ width: 390, height: 844 });
         await screen('files');
         await button('Production.txt').click();
+        await expect(button('Production.txt')).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        await button('Production.txt').click({ button: 'right' });
+        await menu('Properties').click();
         const drawer = role('dialog', 'Properties');
         await expect(drawer).toBeVisible();
         await page.mouse.click(8, 30);

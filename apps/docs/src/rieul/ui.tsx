@@ -1,4 +1,4 @@
-import { For, createSignal, createEffect } from 'solid-js';
+import { For } from 'solid-js';
 import { Button, Icon, MenuButton, StatusDot, type Action, type JSX } from 'iu';
 import type { Connection, Machine } from './data';
 import * as icons from './icons';
@@ -138,18 +138,4 @@ export function Blank(p: { icon: SymbolName; title: string; detail?: string; chi
       {p.children}
     </div>
   );
-}
-export function useWidth() {
-  const [el, ref] = createSignal<HTMLElement>();
-  const [width, set] = createSignal(0);
-  createEffect(el, (node) => {
-    if (!node) return;
-    const observer = new ResizeObserver(() => {
-      if (node.clientWidth) set(node.clientWidth);
-    });
-    observer.observe(node);
-    set(node.clientWidth);
-    return () => observer.disconnect();
-  });
-  return { ref, width };
 }
