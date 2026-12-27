@@ -144,9 +144,11 @@ function TrailItem(p: { item: BreadcrumbItem; current?: boolean; close?: () => v
       </button>
     );
   }
-  return p.current
-    ? <h2 {...attrs()}>{d.icon}{d.label}</h2>
-    : <span {...attrs()}>{d.icon}{d.label}</span>;
+  return (
+    <>
+      {p.current ? <h2 {...attrs()}>{d.icon}{d.label}</h2> : <span {...attrs()}>{d.icon}{d.label}</span>}
+    </>
+  );
 }
 
 export function Breadcrumbs(p: BreadcrumbsProps) {
