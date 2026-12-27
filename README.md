@@ -63,3 +63,20 @@ motion tests with compact spacing using
 `IU_DENSITY=compact pnpm --filter @iu/docs test`.
 
 Consumer tests require network access to install dependencies.
+
+## Publishing iu
+
+Configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/)
+once in the npm settings for `iu`. Select GitHub Actions, set the owner to
+`disjukr`, repository to `iu`, and workflow filename to `publish.yml`.
+Leave the environment blank and allow direct `npm publish`. No npm token is required.
+
+Push a new version tag on the commit to release. For example, to publish
+`iu@0.1.0` from the current commit, run `git tag v0.1.0` followed by
+`git push origin v0.1.0`. Stable versions use the `latest` npm tag.
+Prereleases such as `v0.1.0-rc.1` use `next`.
+
+The [publish workflow](.github/workflows/publish.yml) sets the package version
+from the tag and removes `private` only in the runner's checkout. It builds
+and checks `packages/iu`, then publishes the archive installed by the consumer
+test. The publish job alone can request an OIDC token.

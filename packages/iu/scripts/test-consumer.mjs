@@ -402,4 +402,5 @@ try {
     assert.deepEqual(errors, []);
     console.log('Packed consumer: root boundaries, examples, keyboard, forms, SSR and hydration passed.');
   } finally { await browser?.close(); await new Promise(resolve => server.httpServer.close(resolve)); }
+  if (process.env.IU_PACK_OUTPUT) cpSync(join(dir, pack.filename), process.env.IU_PACK_OUTPUT);
 } finally { rmSync(dir, { recursive: true, force: true }); }

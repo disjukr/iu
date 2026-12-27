@@ -2,6 +2,11 @@
   "name": "iu",
   "version": "0.0.0",
   "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/disjukr/iu.git",
+    "directory": "packages/iu"
+  },
   "description": "SolidJS UI library",
   "type": "module",
   "author": "JongChan Choi",
