@@ -72,7 +72,7 @@ body { background: #c2d6e2; }
   display: flex; align-items: center; justify-content: space-between; gap: .5em;
 }
 .r-rail {
-  display: flex; flex-direction: column; padding-inline: 12px;
+  display: flex; flex-direction: column; padding: 8px 12px 0;
   font-size: 13px; overflow: hidden; user-select: none;
 }
 .r-rail-top { flex: none; padding-inline: 10px 2px; height: var(--iu-row-height); }
@@ -128,7 +128,7 @@ body { background: #c2d6e2; }
 .r-mini-machine > span[role=img] { position: absolute; inset: 2px 2px auto auto; pointer-events: none; }
 .r-shell[data-mini] :is(.r-rail-top,.r-rail-title) { padding-inline: 0; justify-content: center; }
 .r-shell[data-mini] .r-rail-top {
-  display: grid; grid-template-columns: 10px 32px 10px; gap: 0;
+  display: grid; grid-template: 100% / 10px 32px 10px; gap: 0;
 }
 .r-shell[data-mini] .r-brand { grid-column: 2; }
 .r-shell[data-mini] .r-rail-top > button {
