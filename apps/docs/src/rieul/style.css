@@ -234,8 +234,13 @@ body { background: #c2d6e2; }
   .r-toggle > svg { transition: rotate .19s; }
   .r-toast { transition: opacity .15s, transform .18s; }
   .r-collapse { transition: grid-template-rows .2s, opacity .16s, visibility .2s; }
+  /* A page with its own entrance also runs on tab reactivation. Keep the
+     enclosing glass still so the two opacity curves never multiply. */
+  .r-dock > div > [role=tabpanel]:has(> .r-panel > .r-enter) { transition: none; }
+  .r-panel > .r-enter { animation: r-page-in .24s cubic-bezier(.3,0,.3,1); }
   .r-enter { animation: r-enter .18s cubic-bezier(.2,0,0,1); }
 }
+@keyframes r-page-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes r-enter { from { opacity: 0; transform: translateY(3px); } }
 @media (max-width: 680px) {
   .r-shell {

@@ -175,6 +175,39 @@ test('component motion', async (t) => {
       }
     });
 
+    await t.test('opening and returning to Daemon keep the title and rows stationary', async () => {
+      for (const route of ['workbench', 'files']) {
+        await page.goto(server.resolvedUrls.local[0] + 'rieul.html#/' + route);
+        await page.getByRole('button', { name: 'Machines', exact: true }).click();
+        const opener = page.getByRole('button', { name: 'Daemon', exact: true });
+        const frames = await opener.evaluate(async (button) => {
+          await document.fonts.ready;
+          button.click();
+          const positions = new Set();
+          const deadline = performance.now() + 2000;
+          let started = false;
+          do {
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+            const body = document.querySelector('[role=tabpanel]:not([hidden]) [data-tool=daemon] .r-scroll');
+            const points = [body, body.querySelector('h1'), body.querySelector('.r-version')];
+            positions.add(
+              points
+                .map((el) => {
+                  const { x, y } = el.getBoundingClientRect();
+                  return x + ',' + y;
+                })
+                .join(' '),
+            );
+            started ||= window.transitions.some(([el, type]) => el === body && type === 'animation');
+            if (!body.getAnimations().length) return { positions: [...positions], started };
+          } while (performance.now() < deadline);
+          throw new Error('Daemon entrance did not finish');
+        });
+        assert.equal(frames.positions.length, 1, route);
+        assert.ok(frames.started, route);
+      }
+    });
+
     await t.test('tour steps reveal new instructions and keep Enter on the forward action', async () => {
       await visit('tour');
       const start = button('Start tour');
