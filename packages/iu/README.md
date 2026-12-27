@@ -195,6 +195,43 @@ const [anchor, setAnchor] = createSignal<MenuAnchor>();
 
 ### Docked workspaces
 
+Pass a `Sidebar` in the `sidebar` slot of `AppShell` to use the two-column
+layout. Give the parent a height and place it inside an iu `root`. At 680px
+and below the two columns become horizontally snapping pages. The host owns
+navigation, sidebar width persistence and the backdrop.
+
+```tsx
+<AppShell
+  density="compact"
+  sidebarWidth={204}
+  sidebar={
+    <Sidebar label="Projects" brand="Studio">
+      <div data-sidebar-item="" data-active="">
+        <button type="button" aria-current="page" onClick={openNotes}>Notes</button>
+      </div>
+    </Sidebar>
+  }
+>
+  <DockLayout label="Workspace" height="100%" tabs={tabs} value={layout()} onValueChange={setLayout}>
+    {id => <DocumentView id={id} />}
+  </DockLayout>
+</AppShell>
+```
+
+- Supply `navigation` beside the brand and `action` beside the sidebar heading.
+  Pass the same `collapsed` value to the shell and sidebar. Use
+  `data-sidebar-mini` for icon-only groups in the collapsed list.
+- For a disclosure, wrap the trigger row and body in `data-sidebar-group`.
+  Toggle `data-expanded` on the group and `aria-expanded` on the first button
+  in `data-sidebar-trigger`. Wrap the body in `<div data-sidebar-collapse><div>…</div></div>`
+  and set `inert` on the outer body while closed. The first button in each
+  `data-sidebar-item` launches the item and an optional second button opens its menu.
+- Pass a keyboard-accessible vertical separator in `resizeHandle`. The shell
+  positions it at the column boundary. Pass `opening` when no tiled tabs
+  remain to reveal the backdrop while floating panes stay mounted.
+- Group extra tab-strip buttons in `data-dock-actions` inside `controls`.
+  The buttons follow the same row height as the tab strip and sidebar.
+
 `DockLayout` keeps one mounted panel per open tab, including hidden tabs.
 The serializable `DockState` records the focused pane, split directions and
 percentages, tab order and each pane's active tab. Keep document data and

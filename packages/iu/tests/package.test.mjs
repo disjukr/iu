@@ -468,3 +468,23 @@ test('invalid calendar inputs fall back safely and unsafe participant links stay
   assert.match(message, /Source/);
   assert.match(message, /File/);
 });
+
+test('AppShell keeps the sidebar and content mounted when collapsed or open to the backdrop', () => {
+  const html = renderToString(() => createComponent(iu.AppShell, {
+    sidebarWidth: 240, collapsed: true, opening: true, density: 'compact',
+    get sidebar() {
+      return createComponent(iu.Sidebar, {
+        label: 'Projects', brand: 'Studio', collapsed: true, children: 'Notes',
+      });
+    },
+    children: 'Editor',
+  }));
+  assert.match(html, /--iu-sidebar-size:\s*240px/);
+  assert.match(html, /data-mini/);
+  assert.match(html, /data-opening/);
+  assert.match(html, /<nav[^>]*aria-label="Projects"[^>]*>.*Notes/);
+  assert.match(html, /role="main"[^>]*>.*Editor/);
+  assert.equal(html.split('Studio').length, 2);
+  const standalone = renderToString(() => createComponent(iu.Sidebar, { label: 'Library', defaultOpen: false }));
+  assert.match(standalone, /aria-expanded="false"/);
+});

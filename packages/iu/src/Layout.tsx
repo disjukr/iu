@@ -1,3 +1,4 @@
+import * as w from './workbench.css.js';
 import { createEffect, createSignal, omit } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import type { Box, Density } from './state.js';
@@ -113,7 +114,15 @@ export function ScrollArea(p: ScrollAreaProps) {
     />
   );
 }
-export type AppShellProps = Box & {
+export type AppShellProps = Div & {
+  /** A persistent Sidebar beside the scrollable content area. */
+  sidebar?: JSX.Element;
+  sidebarWidth?: number;
+  collapsed?: boolean;
+  opening?: boolean;
+  backdrop?: JSX.Element;
+  resizeHandle?: JSX.Element;
+  contentClass?: JSX.ClassValue;
   density?: Density;
   /** Omit the main landmark when embedded inside another app. */
   embedded?: boolean;
@@ -122,6 +131,44 @@ export type AppShellProps = Box & {
   footer?: JSX.Element;
 };
 export function AppShell(p: AppShellProps) {
+  const rest = omit(
+    p,
+    'class',
+    'children',
+    'density',
+    'embedded',
+    'header',
+    'footer',
+    'navigation',
+    'sidebar',
+    'sidebarWidth',
+    'collapsed',
+    'opening',
+    'backdrop',
+    'resizeHandle',
+    'contentClass',
+  );
+  if ('sidebar' in p) {
+    return (
+      <div
+        {...rest}
+        class={[w.shell, p.class]}
+        data-density={p.density}
+        style={{ '--iu-sidebar-size': (p.sidebarWidth ?? 204) + 'px' }}
+        data-mini={p.collapsed || undefined}
+        data-opening={p.opening || undefined}
+      >
+        {p.backdrop}
+        {p.sidebar}
+        {p.resizeHandle}
+        <div data-content="" class={[w.stage, p.contentClass]} role={p.embedded ? undefined : 'main'}>
+          {p.header}
+          {p.children}
+          {p.footer}
+        </div>
+      </div>
+    );
+  }
   return (
     <div id={p.id} class={[shell, p.class]} dir={p.dir} data-density={p.density}>
       {p.header && <header>{p.header}</header>}

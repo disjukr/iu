@@ -1,13 +1,16 @@
 import { globalStyle, keyframes, style } from '@vanilla-extract/css';
+import { colors } from './tokens.js';
+import { alpha } from './color.js';
 import { rowHeight } from './density.js';
 import { focusRing, vars } from './root.css.js';
-import { raisedGlass, frost, hover, ink, lift, pressed, quiet, rule, selection, well } from './material.js';
+import { raisedGlass, frost, hover, ink, lift, pressed, quiet, rule, selection } from './material.js';
 import { allowed, feedback, quick, standard } from './motion.css.js';
 
 const touch = '(pointer: coarse)';
 export const dock = style({
   position: 'relative',
   isolation: 'isolate',
+  fontSize: 14,
   minInlineSize: 0,
   minBlockSize: 0,
   overflow: 'auto',
@@ -24,8 +27,9 @@ export const canvas = style({
 export const pane = style({
   position: 'absolute',
   overflow: 'hidden',
-  backgroundColor: ink(3),
-  selectors: { '&[data-focused]': { backgroundColor: ink(1.5) } },
+  container: 'pane / inline-size',
+  backgroundColor: `light-dark(${alpha(colors.gray[2], 0.48)}, ${alpha(colors.gray[9], 0.5)})`,
+  selectors: { '&[data-focused]:not([data-floating])': { backgroundColor: 'transparent' } },
   '@media': { [allowed]: { transition: feedback } },
 });
 export const bar = style({
@@ -45,6 +49,8 @@ export const grip = style({
 });
 globalStyle(`${grip} > button`, {
   cursor: 'grab',
+  blockSize: rowHeight,
+  outlineOffset: '-2px',
   color: quiet,
   inlineSize: '1.875em',
   paddingInline: 0,
@@ -148,7 +154,7 @@ export const tab = style([
     blockSize: '100%',
     gap: '.475em',
     paddingInline: '.875em',
-    fontSize: '.875em',
+    fontSize: 12.5,
     lineHeight: 1.35,
     fontWeight: 525,
     touchAction: 'pan-x',
@@ -193,7 +199,7 @@ export const content = style([
     position: 'absolute',
     overflow: 'auto',
     scrollbarWidth: 'thin',
-    backgroundColor: well,
+    backgroundColor: `light-dark(${alpha(colors.white, 0.76)}, ${alpha(colors.gray[9], 0.85)})`,
     selectors: { '&:focus-visible': { outlineOffset: '-2px' }, '&[hidden]': { display: 'none' } },
     '@media': { [allowed]: { transition: `opacity ${quick}`, '@starting-style': { opacity: 0.5 } } },
   },
@@ -272,3 +278,5 @@ export const marker = style({
   fontSize: '.875em',
   fontWeight: 550,
 });
+
+globalStyle(`${dock}, ${strip}`, { '@media': { '(max-width: 680px)': { overscrollBehaviorX: 'auto' } } });

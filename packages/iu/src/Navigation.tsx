@@ -1,3 +1,4 @@
+import * as w from './workbench.css.js';
 import { For, createSignal, createEffect, createUniqueId, createMemo, onSettled } from 'solid-js';
 import type { JSX } from '@solidjs/web';
 import { Link } from './Content.js';
@@ -189,8 +190,42 @@ export function NavigationMenu(p: NavigationMenuProps) {
     </nav>
   );
 }
-export type SidebarProps = Box & OpenProps & { label: string; density?: Density };
+export type SidebarProps = Box &
+  OpenProps & {
+    label: string;
+    density?: Density;
+    brand?: JSX.Element;
+    navigation?: JSX.Element;
+    action?: JSX.Element;
+    collapsed?: boolean;
+    listRef?: JSX.IntrinsicElements['nav']['ref'];
+    listClass?: JSX.ClassValue;
+  };
 export function Sidebar(p: SidebarProps) {
+  if ('brand' in p) {
+    return (
+      <aside
+        class={[w.rail, p.class]}
+        id={p.id}
+        dir={p.dir}
+        data-density={p.density}
+        data-collapsed={p.collapsed || undefined}
+        aria-label={p.label}
+      >
+        <div class={w.top} data-sidebar-top="">
+          <div class={w.brand}>{p.brand}</div>
+          {p.navigation}
+        </div>
+        <div class={w.heading} data-sidebar-heading="">
+          {!p.collapsed && <h2>{p.label}</h2>}
+          {p.action}
+        </div>
+        <nav ref={p.listRef} class={[w.list, p.listClass]} aria-label={p.label}>
+          {p.children}
+        </nav>
+      </aside>
+    );
+  }
   const [open, set] = disclosure({
     get open() {
       return p.open;
