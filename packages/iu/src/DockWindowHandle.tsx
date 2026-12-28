@@ -72,8 +72,8 @@ function handleInsets(direction: Direction) {
       return `max(0px, ${edge} - var(--iu-resize-outset))`;
     if (!direction.includes(opposite)) return `calc(${edge} + var(--iu-radius))`;
     const distance = 'var(--iu-window-' + opposite + ')';
-    // Cover the rounded cutout, but leave straight edges clear of scrollbars.
-    const inside = corner ? 'var(--iu-radius)' : `max(2px, 6px - ${distance})`;
+    // The rounded pane sits above these targets and masks the curved inner edge.
+    const inside = corner ? 'var(--iu-radius)' : '0px';
     return `calc(100% - ${distance} - ${inside})`;
   }
   return [inset('n', 's'), inset('e', 'w'), inset('s', 'n'), inset('w', 'e')].join(' ');

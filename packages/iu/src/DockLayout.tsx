@@ -568,7 +568,7 @@ export function DockLayout(p: DockLayoutProps) {
               minimum={minimum().single}
               size={size()}
               disabled={p.disabled}
-              resizeLevel={leaf().level! + 2}
+              resizeLevel={leaf().level! - 1}
               onChange={(bounds) => dispatch({ type: 'bounds', pane: leaf().pane.id, bounds })}
             />
           )}
