@@ -230,6 +230,8 @@ globalStyle(`${pane}[data-floating]`, {
   boxShadow: `${vars.glass.shadow}, 0 6px 28px ${ink(21)}`,
 });
 globalStyle(`${pane}[data-floating] > ${bar}`, {
+  // Keep descendants out of the rounded cutouts during browser hit testing.
+  clipPath: `inset(0 round calc(${windowRadius} - 1px) calc(${windowRadius} - 1px) 0 0)`,
   backgroundColor: vars.color.surface,
   WebkitBackdropFilter: glassFilter,
   backdropFilter: glassFilter,
@@ -251,7 +253,8 @@ globalStyle(`${pane}[data-floating] ${strip}:only-child`, { touchAction: 'none' 
 globalStyle(`${content}[data-floating]`, {
   WebkitBackdropFilter: glassFilter,
   backdropFilter: glassFilter,
-  borderRadius: '0 0 .75em .75em',
+  borderRadius: `0 0 ${windowRadius} ${windowRadius}`,
+  clipPath: `inset(0 round 0 0 ${windowRadius} ${windowRadius})`,
   border: `1px solid ${vars.color.border}`,
   borderBlockStart: 'none',
 });
