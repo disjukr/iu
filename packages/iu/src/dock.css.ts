@@ -210,8 +210,8 @@ export const windowHandles = style({
   position: 'absolute',
   inset: 0,
   pointerEvents: 'none',
-  vars: { '--iu-radius': windowRadius, '--iu-resize-corner': '16px', '--iu-resize-edge': '6px' },
-  '@media': { [touch]: { vars: { '--iu-resize-corner': '28px', '--iu-resize-edge': '12px' } } },
+  vars: { '--iu-radius': windowRadius, '--iu-resize-outset': '6px' },
+  '@media': { [touch]: { vars: { '--iu-resize-outset': '12px' } } },
 });
 export const windowHandle = style([
   control,

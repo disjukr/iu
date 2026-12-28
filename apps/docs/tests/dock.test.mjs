@@ -112,6 +112,12 @@ test('DockLayout keeps live panels through docking, reordering, resizing and rem
       const y = box.y + (dy === 1 ? 1 : dy === -1 ? box.height - 1 : box.height / 2);
       const hit = (point) => getComputedStyle(document.elementFromPoint(...point)).cursor;
       assert.equal(await page.evaluate(hit, [x, y]), cursor + '-resize', dir);
+      if (dx && dy) {
+        const target = await dock.locator(`[data-resize="${dir}"]`).boundingBox();
+        const outsideX = dx === 1 ? box.x - target.x : target.x + target.width - box.x - box.width;
+        const outsideY = dy === 1 ? box.y - target.y : target.y + target.height - box.y - box.height;
+        assert.ok(outsideX <= 6.1 && outsideY <= 6.1, dir);
+      }
       await page.mouse.move(x, y);
       await page.mouse.down();
       await page.mouse.move(x + dx * 4, y + dy * 4, { steps: 3 });

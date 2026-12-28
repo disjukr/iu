@@ -69,7 +69,7 @@ function handleInsets(direction: Direction) {
   function inset(side: string, opposite: string) {
     const edge = 'var(--iu-window-' + side + ')';
     if (direction.includes(side))
-      return `max(0px, ${edge} - var(--iu-resize-${corner ? 'corner' : 'edge'}))`;
+      return `max(0px, ${edge} - var(--iu-resize-outset))`;
     if (!direction.includes(opposite)) return `calc(${edge} + var(--iu-radius))`;
     const distance = 'var(--iu-window-' + opposite + ')';
     // Cover the rounded cutout, but leave straight edges clear of scrollbars.
