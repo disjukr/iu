@@ -1,12 +1,12 @@
 import { clamp } from './state.js';
-import { fitWindow } from './dockGeometry.js';
+import { fitWindow, windowInsets, type DockArea } from './dockGeometry.js';
 import type { DockBounds } from './dock.js';
 import * as s from './dock.css.js';
 
 type WindowOptions = {
   bounds?: DockBounds;
   minimum: { width: number; height: number };
-  size: { width: number; height: number };
+  size: DockArea;
   disabled?: boolean;
   onChange: (bounds: DockBounds) => void;
 };
@@ -26,16 +26,17 @@ export function windowGesture(p: WindowOptions, mode: 'move' | Direction) {
       return;
     }
     // Clamp the moving edge, keeping its opposite fixed even at minimum size.
+    const inset = windowInsets(p.size);
     const right = before.x + before.width;
     const bottom = before.y + before.height;
     const minWidth = Math.min(before.width, (100 * p.minimum.width) / p.size.width);
     const minHeight = Math.min(before.height, (100 * p.minimum.height) / p.size.height);
-    const x = mode.includes('w') ? clamp(before.x + a, 0, right - minWidth) : before.x;
-    const y = mode.includes('n') ? clamp(before.y + b, 0, bottom - minHeight) : before.y;
+    const x = mode.includes('w') ? clamp(before.x + a, inset.x, right - minWidth) : before.x;
+    const y = mode.includes('n') ? clamp(before.y + b, inset.y, bottom - minHeight) : before.y;
     p.onChange({
       x, y,
-      width: mode.includes('e') ? clamp(before.width + a, minWidth, 100 - x) : right - x,
-      height: mode.includes('s') ? clamp(before.height + b, minHeight, 100 - y) : bottom - y,
+      width: mode.includes('e') ? clamp(before.width + a, minWidth, 100 - inset.x - x) : right - x,
+      height: mode.includes('s') ? clamp(before.height + b, minHeight, 100 - inset.y - y) : bottom - y,
     });
   }
   return {
@@ -101,6 +102,7 @@ export function DockWindowHandle(p: WindowOptions & { label: string; bounds: Doc
       class={s.windowHandles}
       data-disabled={p.disabled || undefined}
       style={{
+        '--iu-resize-outset': p.size.outset + 'px',
         '--iu-window-w': p.bounds.x + '%',
         '--iu-window-n': p.bounds.y + '%',
         '--iu-window-e': 100 - p.bounds.x - p.bounds.width + '%',

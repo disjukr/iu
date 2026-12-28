@@ -84,7 +84,7 @@ export function DockLayout(p: DockLayoutProps) {
     p,
     untrack(() => createDockState(p.tabs.map((tab) => tab.id))),
   );
-  const [size, resize] = createSignal({ width: 0, height: 0 });
+  const [size, resize] = createSignal({ width: 0, height: 0, outset: 6 });
   const [element, ref] = createSignal<HTMLDivElement>();
   const prefix = 'iu-dock-' + createUniqueId() + '-';
   const tabId = (id: string) => prefix + 'tab-' + encodeURIComponent(id);
@@ -113,11 +113,20 @@ export function DockLayout(p: DockLayoutProps) {
   const find = (id: string) => element()?.ownerDocument.getElementById(tabId(id));
   createEffect(element, (el) => {
     if (!el) return;
-    const measure = () => resize({ width: el.clientWidth, height: el.clientHeight });
+    const coarse = el.ownerDocument.defaultView?.matchMedia('(pointer: coarse)');
+    const measure = () => resize({
+      width: el.clientWidth,
+      height: el.clientHeight,
+      outset: coarse?.matches ? 12 : 6,
+    });
+    coarse?.addEventListener('change', measure);
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     measure();
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      coarse?.removeEventListener('change', measure);
+    };
   });
   createEffect(
     () => ({ panes: panes(), size: size(), tabs: tabs(), document: element()?.ownerDocument }),

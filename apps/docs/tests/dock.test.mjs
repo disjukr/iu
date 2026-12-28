@@ -102,8 +102,16 @@ test('DockLayout keeps live panels through docking, reordering, resizing and rem
     const width = (await panel.boundingBox()).width;
     await get('button', 'Resize floating pane 3').press('Shift+ArrowLeft');
     await expect.poll(async () => (await panel.boundingBox()).width).toBeLessThan(width - 20);
-    // Leave room for the external hit targets on all four sides.
-    await floating.press('Shift+ArrowUp');
+    // Even at the limit, the entire resize target stays outside the frame.
+    const canvas = await frame.evaluate((el) => el.parentElement.getBoundingClientRect().toJSON());
+    const bottomGap = async () => {
+      const box = await frame.boundingBox();
+      return canvas.bottom - box.y - box.height;
+    };
+    await floating.press('Shift+ArrowDown');
+    await expect.poll(bottomGap).toBeCloseTo(6, 0);
+    await get('button', 'Resize floating pane 3').press('Shift+ArrowDown');
+    await expect.poll(bottomGap).toBeCloseTo(6, 0);
     for (const [dir, cursor] of Object.entries({
       n: 'ns', s: 'ns', w: 'ew', e: 'ew', nw: 'nwse', ne: 'nesw', sw: 'nesw', se: 'nwse',
     })) {

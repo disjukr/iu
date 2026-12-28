@@ -3,6 +3,7 @@ import type { DockBounds, DockFloat, DockNode, DockPane, DockSplit } from './doc
 
 type Rect = { x: number; y: number; w: number; h: number };
 type Size = { width: number; height: number };
+export type DockArea = Size & { outset: number };
 type Leaf = Rect & { pane: DockPane; level?: number; bounds?: DockBounds };
 type Divider = Rect & {
   split: DockSplit;
@@ -36,7 +37,7 @@ export function dockGeometry(
   root: DockNode,
   stacked: boolean,
   min: ReturnType<typeof minimumSizes>,
-  size: Size,
+  size: DockArea,
   windows: readonly DockFloat[] = [],
 ) {
   const leaves: Leaf[] = [],
@@ -74,10 +75,24 @@ export function dockGeometry(
   return { leaves, dividers, owners };
 }
 
-export function fitWindow(bounds: DockBounds, min: Size, area: Size): DockBounds {
-  const width = clamp(bounds.width, area.width ? Math.min(100, (100 * min.width) / area.width) : 0, 100);
-  const height = clamp(bounds.height, area.height ? Math.min(100, (100 * min.height) / area.height) : 0, 100);
-  return { x: clamp(bounds.x, 0, 100 - width), y: clamp(bounds.y, 0, 100 - height), width, height };
+// Saved bounds use percentages, but the exterior resize targets need a fixed pixel gutter.
+export function windowInsets(area: DockArea) {
+  const inset = (length: number) => length ? (100 * Math.min(area.outset, (length - 1) / 2)) / length : 0;
+  return { x: inset(area.width), y: inset(area.height) };
+}
+
+export function fitWindow(bounds: DockBounds, min: Size, area: DockArea): DockBounds {
+  const inset = windowInsets(area);
+  const maxWidth = 100 - 2 * inset.x;
+  const maxHeight = 100 - 2 * inset.y;
+  const width = Math.min(maxWidth, Math.max(bounds.width, area.width ? 100 * min.width / area.width : 0));
+  const height = Math.min(maxHeight, Math.max(bounds.height, area.height ? 100 * min.height / area.height : 0));
+  return {
+    x: clamp(bounds.x, inset.x, 100 - inset.x - width),
+    y: clamp(bounds.y, inset.y, 100 - inset.y - height),
+    width,
+    height,
+  };
 }
 
 export function paneBounds(r: Rect & { level?: number }, content = false) {
