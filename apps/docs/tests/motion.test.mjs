@@ -77,7 +77,7 @@ test('component motion', async (t) => {
       await moved(content, 'animation');
       await settle(demo);
       // Changing coordinates should not restart the entrance.
-      await button('Move floating pane 3').press('ArrowRight');
+      await demo.getByRole('group', { name: 'Move floating pane 3' }).press('ArrowRight');
       assert.equal(await content.evaluate((el) => el.getAnimations().length), 0);
       await visit('status-dot');
       await button('Disconnect').click();

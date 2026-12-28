@@ -3,7 +3,7 @@ import { colors } from './tokens.js';
 import { alpha } from './color.js';
 import { rowHeight } from './density.js';
 import { focusRing, vars } from './root.css.js';
-import { raisedGlass, frost, hover, ink, lift, pressed, quiet, rule, selection } from './material.js';
+import { glassFilter, frost, hover, ink, lift, pressed, quiet, rule, selection } from './material.js';
 import { allowed, feedback, quick, standard } from './motion.css.js';
 
 const touch = '(pointer: coarse)';
@@ -210,36 +210,54 @@ export const windowHandle = style([
   {
     inlineSize: '1.5em',
     blockSize: '1.5em',
-    cursor: 'move',
-    borderRadius: '.35em',
+    position: 'absolute',
+    cursor: 'nwse-resize',
+    borderRadius: '.375em 0 .625em 0',
+    backgroundColor: vars.color.surface,
     color: quiet,
     touchAction: 'none',
     userSelect: 'none',
     selectors: {
-      '&[data-resize]': {
-        position: 'absolute',
-        cursor: 'nwse-resize',
-        borderRadius: '.375em 0 .625em 0',
-        backgroundColor: vars.color.surface,
-      },
       '&:is(:hover,:focus-visible)': { backgroundColor: pressed, color: vars.color.text },
     },
     '@media': { [allowed]: { transition: feedback }, [touch]: { inlineSize: '2em', blockSize: '2em' } },
   },
 ]);
 globalStyle(`${pane}[data-floating]`, {
-  ...raisedGlass,
+  backgroundColor: 'transparent',
+  border: `1px solid ${vars.color.border}`,
   borderRadius: '.75em',
   boxShadow: `${vars.glass.shadow}, 0 6px 28px ${ink(21)}`,
 });
+globalStyle(`${pane}[data-floating] > ${bar}`, {
+  backgroundColor: vars.color.surface,
+  WebkitBackdropFilter: glassFilter,
+  backdropFilter: glassFilter,
+  touchAction: 'none',
+  cursor: 'grab',
+  userSelect: 'none',
+});
+globalStyle(`${pane}[data-floating] > ${bar}:focus-visible`, {
+  outline: `2px solid ${vars.color.focus}`,
+  outlineOffset: '-2px',
+});
+// Keep a draggable area even when the strip overflows.
+globalStyle(`${pane}[data-floating] ${tabs}`, {
+  marginInlineEnd: '1.5em',
+  maxInlineSize: 'calc(100% - 1.5em)',
+});
+// Only an overflowing strip needs horizontal touch panning.
+globalStyle(`${pane}[data-floating] ${strip}:only-child`, { touchAction: 'none' });
 globalStyle(`${content}[data-floating]`, {
+  WebkitBackdropFilter: glassFilter,
+  backdropFilter: glassFilter,
   borderRadius: '0 0 .75em .75em',
   border: `1px solid ${vars.color.border}`,
   borderBlockStart: 'none',
 });
 // Enter as one window. Coordinates always follow the pointer immediately.
 const detach = keyframes({ from: { opacity: 0.6, translate: '0 .25em' } });
-globalStyle(`${pane}[data-floating], ${content}[data-floating], ${windowHandle}[data-resize]`, {
+globalStyle(`${pane}[data-floating], ${content}[data-floating], ${windowHandle}`, {
   '@media': { [allowed]: { animation: `${detach} ${quick}` } },
 });
 export const dropLayer = style({ position: 'absolute', pointerEvents: 'none' });

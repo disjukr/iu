@@ -6,7 +6,7 @@ import close from '@iconify-icons/material-symbols/close';
 import dragIndicator from '@iconify-icons/material-symbols/drag-indicator';
 import { Icon } from './Icon.js';
 import { MenuActions, MenuButton, type MenuAnchor } from './Menus.js';
-import { DockWindowHandle } from './DockWindowHandle.js';
+import { DockWindowHandle, windowGesture } from './DockWindowHandle.js';
 import { SplitHandle } from './SplitHandle.js';
 import { aria, move, rtl, state, type Action, type Box, type Density, type ValueProps } from './state.js';
 import {
@@ -317,18 +317,27 @@ export function DockLayout(p: DockLayoutProps) {
       }),
     );
     const drop = () => (drag()?.drop?.target === pane().id ? drag()?.drop : undefined);
+    const motion = windowGesture({
+      get bounds() { return bounds(); },
+      get minimum() { return minimum().single; },
+      get size() { return size(); },
+      get disabled() { return p.disabled; },
+      onChange: (bounds) => dispatch({ type: 'bounds', pane: pane().id, bounds }),
+    }, 'move');
     return (
-      <div class={s.bar}>
-        {bounds() && (
-          <DockWindowHandle
-            label={'Move floating pane ' + number()}
-            bounds={bounds()!}
-            minimum={minimum().single}
-            size={size()}
-            disabled={p.disabled}
-            onChange={(bounds) => dispatch({ type: 'bounds', pane: pane().id, bounds })}
-          />
-        )}
+      <div
+        class={s.bar}
+        role={bounds() ? 'group' : undefined}
+        aria-label={bounds() ? 'Move floating pane ' + number() : undefined}
+        tabindex={bounds() && !p.disabled ? 0 : undefined}
+        onPointerDown={(e) => {
+          // Only empty chrome moves the window. Tabs and the pane grip still dock.
+          if (e.target === e.currentTarget || e.target === list() || e.target === list()?.parentElement)
+            motion.onPointerDown(e);
+        }}
+        onPointerMove={motion.onPointerMove}
+        onKeyDown={motion.onKeyDown}
+      >
         {p.leadingControls?.(pane)}
         <div class={s.tabs}>
           <div
@@ -337,7 +346,7 @@ export function DockLayout(p: DockLayoutProps) {
             role="tablist"
             aria-label={p.label + ' · Pane ' + number()}
             onPointerDown={(e) => {
-              if (e.target === e.currentTarget && !p.disabled && pane().tabs.length)
+              if (!bounds() && e.target === e.currentTarget && !p.disabled && pane().tabs.length)
                 start(e, { pane: pane().id });
             }}
             onWheel={(e) => {

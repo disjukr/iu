@@ -88,8 +88,13 @@ test('DockLayout keeps live panels through docking, reordering, resizing and rem
     await expect(notes).toHaveAttribute('data-mounted', 'original');
     await drag(tab('Notes'), get('tabpanel', 'Notes'), 0.45, 0.46);
     await order('Cover', 'Inside', 'Notes');
-    const floating = get('button', 'Move floating pane 3');
+    const floating = get('group', 'Move floating pane 3');
     await expect(floating).toBeVisible();
+    await expect(dock.getByRole('button', { name: /Move floating pane/ })).toHaveCount(0);
+    const frame = dock.locator('[data-pane][data-floating]');
+    await expect(frame).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(frame).toHaveCSS('backdrop-filter', 'none');
+    await expect(floating).toHaveCSS('backdrop-filter', /blur/);
     const before = await floating.boundingBox();
     await floating.press('ArrowRight');
     await expect.poll(async () => (await floating.boundingBox()).x).toBeGreaterThan(before.x + 5);
@@ -124,7 +129,7 @@ test('DockLayout keeps live panels through docking, reordering, resizing and rem
     await grip(2).click();
     await page.getByRole('menuitem', { name: 'Float pane', exact: true }).click();
     await order('Notes', 'Cover Inside');
-    await expect(get('button', 'Move floating pane 2')).toBeVisible();
+    await expect(get('group', 'Move floating pane 2')).toBeVisible();
     await grip(2).click();
     await page.getByRole('menuitem', { name: 'Dock pane', exact: true }).click();
     await order('Notes Cover Inside');
@@ -150,7 +155,7 @@ test('DockLayout keeps live panels through docking, reordering, resizing and rem
     await choose(1, 'Float pane');
     await order('Inside Notes Cover');
     await expect(tiled).toHaveCount(0);
-    await expect(get('button', 'Move floating pane 1')).toBeVisible();
+    await expect(get('group', 'Move floating pane 1')).toBeVisible();
     await expect(reopen).toHaveCount(0);
     await drag(grip(1), dock, 0.96, 0.88);
     await order('Inside Notes Cover');

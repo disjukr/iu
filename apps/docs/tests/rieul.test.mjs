@@ -546,7 +546,7 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       assert.equal(await bare(25, 25), true, 'expanded opening');
       assert.deepEqual(await scene.boundingBox(), viewport);
       await screen('detached');
-      await expect(button('Move floating pane 1')).toBeVisible();
+      await expect(role('group', 'Move floating pane 1')).toBeVisible();
       assert.equal(await bare(25, 25), true, 'behind the floating group');
       await button('Pane 1 actions').click();
       await menu('Dock pane').click();
@@ -572,7 +572,9 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       await menu('Float pane').click();
       await wallpaper();
       await expect(dock.getByRole('tablist')).toHaveCount(1);
-      await expect(windows).toHaveCSS('backdrop-filter', /blur/);
+      await expect(windows).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(windows).toHaveCSS('backdrop-filter', 'none');
+      await expect(role('group', 'Move floating pane 1')).toHaveCSS('backdrop-filter', /blur/);
       assert.deepEqual(await dock.boundingBox(), bounds);
       await button('Pane 1 actions').click();
       await menu('Dock tab').click();
@@ -964,8 +966,7 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
       'floating panes dock as a group and mobile inspection uses a dismissible drawer',
       async () => {
         await screen('floating');
-        const adjust = async (name, dx, dy) => {
-          const handle = button(name);
+        const adjust = async (handle, dx, dy) => {
           await expect(handle).toBeVisible();
           const initial = await handle.boundingBox();
           const x = initial.x + initial.width / 2,
@@ -981,12 +982,23 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
             })
             .toBeLessThan(2);
         };
-        await adjust('Move floating pane 2', -115, -30);
-        await adjust('Resize floating pane 2', -110, 54);
+        const titleBar = role('group', 'Move floating pane 2');
+        await adjust(titleBar, -115, -30);
+        if (engine === chromium) {
+          const send = await touchInput(page);
+          const bar = await titleBar.boundingBox();
+          const x = bar.x + bar.width / 2, y = bar.y + bar.height / 2;
+          await send('touchStart', x, y);
+          await send('touchMove', x - 25, y + 10);
+          await send('touchMove', x - 50, y + 20);
+          await send('touchEnd');
+          await expect.poll(async () => Math.abs((await titleBar.boundingBox()).x - bar.x + 50)).toBeLessThan(2);
+        }
+        await adjust(button('Resize floating pane 2'), -110, 54);
         await button('Pane 2 actions').click();
         await menu('Dock pane').click();
         await expect(tab('Last train.svg')).toHaveAttribute('aria-selected', 'true');
-        await expect(button('Move floating pane 2')).toHaveCount(0);
+        await expect(role('group', 'Move floating pane 2')).toHaveCount(0);
         await page.setViewportSize({ width: 390, height: 844 });
         await screen('files');
         await button('Production.txt').click();
