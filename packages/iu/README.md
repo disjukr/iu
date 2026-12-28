@@ -271,10 +271,11 @@ your own documents before restoring. `stacked` displays vertical splits on a
 narrow screen while preserving the saved directions.
 
 Drag into the center of the source pane to detach, or choose **Float tab** or
-**Float pane**. Floating panes live inside the workspace. Use the four-arrow
-handle to reposition, the bottom corner to resize, and the six-dot handle to
-dock. Keyboard users can move and resize with arrow keys and dock through the
-menu. `detachable` defaults to off while `stacked` is set. Existing floating
+**Float pane**. Floating panes live inside the workspace. Drag empty space in the
+title bar to move a window, just outside the lower-right corner to resize,
+and the six-dot handle to dock. Keyboard users can focus the title bar or
+resize control and press the arrow keys. The pane menu also supports docking.
+`detachable` defaults to off while `stacked` is set. Existing floating
 panes stay accessible in either mode.
 
 Actions `float` and `floatPane` accept optional `bounds` with `x`, `y`, `width`

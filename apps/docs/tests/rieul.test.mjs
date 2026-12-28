@@ -994,7 +994,17 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
           await send('touchEnd');
           await expect.poll(async () => Math.abs((await titleBar.boundingBox()).x - bar.x + 50)).toBeLessThan(2);
         }
-        await adjust(button('Resize floating pane 2'), -110, 54);
+        const resize = button('Resize floating pane 2');
+        const pane = dock.locator('[data-pane][data-floating]');
+        const frame = await pane.boundingBox();
+        const corner = await resize.boundingBox();
+        assert.ok(Math.abs(corner.x - frame.x - frame.width) < 1);
+        assert.ok(Math.abs(corner.y - frame.y - frame.height) < 1);
+        await resize.hover();
+        await expect(resize).toHaveCSS('cursor', 'nwse-resize');
+        await expect(resize).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+        await expect(resize.locator('svg')).toHaveCount(0);
+        await adjust(resize, -110, 54);
         await button('Pane 2 actions').click();
         await menu('Dock pane').click();
         await expect(tab('Last train.svg')).toHaveAttribute('aria-selected', 'true');

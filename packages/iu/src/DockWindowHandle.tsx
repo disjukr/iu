@@ -1,5 +1,3 @@
-import resize from '@iconify-icons/material-symbols/south-east';
-import { Icon } from './Icon.js';
 import { clamp } from './state.js';
 import { fitWindow } from './dockGeometry.js';
 import type { DockBounds } from './dock.js';
@@ -61,20 +59,17 @@ export function DockWindowHandle(p: WindowOptions & { label: string; bounds: Doc
     <button
       type="button"
       disabled={p.disabled}
-      title={p.label}
       aria-label={p.label}
       class={s.windowHandle}
       data-resize=""
       style={{
-        right: 100 - p.bounds.x - p.bounds.width + '%',
-        bottom: 100 - p.bounds.y - p.bounds.height + '%',
+        '--iu-window-right': p.bounds.x + p.bounds.width + '%',
+        '--iu-window-bottom': p.bounds.y + p.bounds.height + '%',
         'z-index': p.resizeLevel,
       }}
       onPointerDown={gesture.onPointerDown}
       onPointerMove={gesture.onPointerMove}
       onKeyDown={gesture.onKeyDown}
-    >
-      <Icon icon={resize} size=".875em" />
-    </button>
+    />
   );
 }

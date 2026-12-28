@@ -208,19 +208,19 @@ export const divider = style({ position: 'absolute', zIndex: 1 });
 export const windowHandle = style([
   control,
   {
-    inlineSize: '1.5em',
-    blockSize: '1.5em',
     position: 'absolute',
+    // Grow outwards without enlarging the scrollable canvas. At a flush edge
+    // keep a small target on the corner so the window can still shrink.
+    vars: { '--iu-resize-target': '16px' },
+    left: 'min(var(--iu-window-right), 100% - 8px)',
+    top: 'min(var(--iu-window-bottom), 100% - 8px)',
+    width: 'clamp(8px, 100% - var(--iu-window-right), var(--iu-resize-target))',
+    height: 'clamp(8px, 100% - var(--iu-window-bottom), var(--iu-resize-target))',
+    borderRadius: 0,
     cursor: 'nwse-resize',
-    borderRadius: '.375em 0 .625em 0',
-    backgroundColor: vars.color.surface,
-    color: quiet,
     touchAction: 'none',
     userSelect: 'none',
-    selectors: {
-      '&:is(:hover,:focus-visible)': { backgroundColor: pressed, color: vars.color.text },
-    },
-    '@media': { [allowed]: { transition: feedback }, [touch]: { inlineSize: '2em', blockSize: '2em' } },
+    '@media': { [touch]: { vars: { '--iu-resize-target': '28px' } } },
   },
 ]);
 globalStyle(`${pane}[data-floating]`, {
@@ -257,7 +257,7 @@ globalStyle(`${content}[data-floating]`, {
 });
 // Enter as one window. Coordinates always follow the pointer immediately.
 const detach = keyframes({ from: { opacity: 0.6, translate: '0 .25em' } });
-globalStyle(`${pane}[data-floating], ${content}[data-floating], ${windowHandle}`, {
+globalStyle(`${pane}[data-floating], ${content}[data-floating]`, {
   '@media': { [allowed]: { animation: `${detach} ${quick}` } },
 });
 export const dropLayer = style({ position: 'absolute', pointerEvents: 'none' });
