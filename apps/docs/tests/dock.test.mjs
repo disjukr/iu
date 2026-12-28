@@ -102,6 +102,26 @@ test('DockLayout keeps live panels through docking, reordering, resizing and rem
     const width = (await panel.boundingBox()).width;
     await get('button', 'Resize floating pane 3').press('Shift+ArrowLeft');
     await expect.poll(async () => (await panel.boundingBox()).width).toBeLessThan(width - 20);
+    for (const [dir, cursor] of Object.entries({
+      n: 'ns', s: 'ns', w: 'ew', e: 'ew', nw: 'nwse', ne: 'nesw', sw: 'nesw', se: 'nwse',
+    })) {
+      const box = await frame.boundingBox();
+      const dx = dir.includes('w') ? 1 : dir.includes('e') ? -1 : 0;
+      const dy = dir.includes('n') ? 1 : dir.includes('s') ? -1 : 0;
+      const x = box.x + (dx === 1 ? 1 : dx === -1 ? box.width - 1 : box.width / 2);
+      const y = box.y + (dy === 1 ? 1 : dy === -1 ? box.height - 1 : box.height / 2);
+      const hit = (point) => getComputedStyle(document.elementFromPoint(...point)).cursor;
+      assert.equal(await page.evaluate(hit, [x, y]), cursor + '-resize', dir);
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + dx * 4, y + dy * 4, { steps: 3 });
+      await page.mouse.up();
+      const after = await frame.boundingBox();
+      assert.ok(Math.abs(after.x - box.x - Math.max(dx, 0) * 4) < 1, dir);
+      assert.ok(Math.abs(after.y - box.y - Math.max(dy, 0) * 4) < 1, dir);
+      assert.ok(Math.abs(after.width - box.width + Math.abs(dx) * 4) < 1, dir);
+      assert.ok(Math.abs(after.height - box.height + Math.abs(dy) * 4) < 1, dir);
+    }
     await drag(grip(3), tab('Cover'), 0.9, 0.5);
     await order('Cover Notes', 'Inside');
     await expect(notes).toHaveAttribute('data-mounted', 'original');

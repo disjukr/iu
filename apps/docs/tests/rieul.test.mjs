@@ -998,8 +998,8 @@ test('Rieul examples use only the local workspace', { timeout: 120000 }, async (
         const pane = dock.locator('[data-pane][data-floating]');
         const frame = await pane.boundingBox();
         const corner = await resize.boundingBox();
-        assert.ok(Math.abs(corner.x - frame.x - frame.width) < 1);
-        assert.ok(Math.abs(corner.y - frame.y - frame.height) < 1);
+        assert.ok(corner.x < frame.x + frame.width && corner.x + corner.width > frame.x + frame.width);
+        assert.ok(corner.y < frame.y + frame.height && corner.y + corner.height > frame.y + frame.height);
         await resize.hover();
         await expect(resize).toHaveCSS('cursor', 'nwse-resize');
         await expect(resize).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');

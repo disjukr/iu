@@ -11,7 +11,9 @@ type WindowOptions = {
   onChange: (bounds: DockBounds) => void;
 };
 
-export function windowGesture(p: WindowOptions, mode: 'move' | 'resize') {
+type Direction = 'n' | 's' | 'w' | 'e' | 'nw' | 'ne' | 'sw' | 'se';
+
+export function windowGesture(p: WindowOptions, mode: 'move' | Direction) {
   let initial: DockBounds,
     x = 0,
     y = 0;
@@ -19,14 +21,22 @@ export function windowGesture(p: WindowOptions, mode: 'move' | 'resize') {
     if (p.disabled || !p.bounds || !p.size.width || !p.size.height) return;
     const a = (100 * dx) / p.size.width,
       b = (100 * dy) / p.size.height;
-    const bounds = mode === 'resize'
-      ? {
-          ...before,
-          width: clamp(before.width + a, 0, 100 - before.x),
-          height: clamp(before.height + b, 0, 100 - before.y),
-        }
-      : { ...before, x: before.x + a, y: before.y + b };
-    p.onChange(fitWindow(bounds, p.minimum, p.size));
+    if (mode === 'move') {
+      p.onChange(fitWindow({ ...before, x: before.x + a, y: before.y + b }, p.minimum, p.size));
+      return;
+    }
+    // Clamp the moving edge, keeping its opposite fixed even at minimum size.
+    const right = before.x + before.width;
+    const bottom = before.y + before.height;
+    const minWidth = Math.min(before.width, (100 * p.minimum.width) / p.size.width);
+    const minHeight = Math.min(before.height, (100 * p.minimum.height) / p.size.height);
+    const x = mode.includes('w') ? clamp(before.x + a, 0, right - minWidth) : before.x;
+    const y = mode.includes('n') ? clamp(before.y + b, 0, bottom - minHeight) : before.y;
+    p.onChange({
+      x, y,
+      width: mode.includes('e') ? clamp(before.width + a, minWidth, 100 - x) : right - x,
+      height: mode.includes('s') ? clamp(before.height + b, minHeight, 100 - y) : bottom - y,
+    });
   }
   return {
     onPointerDown(e: PointerEvent & { currentTarget: HTMLElement }) {
@@ -53,23 +63,53 @@ export function windowGesture(p: WindowOptions, mode: 'move' | 'resize') {
   };
 }
 
+// Insets are measured from the canvas, so even a flush window cannot add scrollbars.
+function handleInsets(direction: Direction) {
+  const corner = direction.length === 2;
+  function inset(side: string, opposite: string) {
+    const edge = 'var(--iu-window-' + side + ')';
+    if (direction.includes(side))
+      return `max(0px, ${edge} - var(--iu-resize-${corner ? 'corner' : 'edge'}))`;
+    if (!direction.includes(opposite)) return `calc(${edge} + var(--iu-radius))`;
+    const distance = 'var(--iu-window-' + opposite + ')';
+    // Cover the rounded cutout, but leave straight edges clear of scrollbars.
+    const inside = corner ? 'var(--iu-radius)' : `max(2px, 6px - ${distance})`;
+    return `calc(100% - ${distance} - ${inside})`;
+  }
+  return [inset('n', 's'), inset('e', 'w'), inset('s', 'n'), inset('w', 'e')].join(' ');
+}
+
 export function DockWindowHandle(p: WindowOptions & { label: string; bounds: DockBounds; resizeLevel: number }) {
-  const gesture = windowGesture(p, 'resize');
+  function handle(direction: Direction) {
+    const gesture = windowGesture(p, direction);
+    const cursor = direction.length === 1 ? (direction === 'n' || direction === 's' ? 'ns' : 'ew')
+      : direction === 'nw' || direction === 'se' ? 'nwse' : 'nesw';
+    const props = {
+      class: s.windowHandle,
+      'data-resize': direction,
+      style: { inset: handleInsets(direction), cursor: cursor + '-resize' },
+      onPointerDown: gesture.onPointerDown,
+      onPointerMove: gesture.onPointerMove,
+    };
+    // One keyboard stop controls both dimensions.
+    return direction === 'se'
+      ? <button {...props} type="button" disabled={p.disabled} aria-label={p.label} onKeyDown={gesture.onKeyDown} />
+      : <div {...props} aria-hidden="true" />;
+  }
   return (
-    <button
-      type="button"
-      disabled={p.disabled}
-      aria-label={p.label}
-      class={s.windowHandle}
-      data-resize=""
+    <div
+      class={s.windowHandles}
+      data-disabled={p.disabled || undefined}
       style={{
-        '--iu-window-right': p.bounds.x + p.bounds.width + '%',
-        '--iu-window-bottom': p.bounds.y + p.bounds.height + '%',
+        '--iu-window-w': p.bounds.x + '%',
+        '--iu-window-n': p.bounds.y + '%',
+        '--iu-window-e': 100 - p.bounds.x - p.bounds.width + '%',
+        '--iu-window-s': 100 - p.bounds.y - p.bounds.height + '%',
         'z-index': p.resizeLevel,
       }}
-      onPointerDown={gesture.onPointerDown}
-      onPointerMove={gesture.onPointerMove}
-      onKeyDown={gesture.onKeyDown}
-    />
+    >
+      {handle('n')}{handle('s')}{handle('w')}{handle('e')}
+      {handle('nw')}{handle('ne')}{handle('sw')}{handle('se')}
+    </div>
   );
 }

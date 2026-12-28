@@ -205,28 +205,28 @@ export const content = style([
   },
 ]);
 export const divider = style({ position: 'absolute', zIndex: 1 });
+const windowRadius = '.75em';
+export const windowHandles = style({
+  position: 'absolute',
+  inset: 0,
+  pointerEvents: 'none',
+  vars: { '--iu-radius': windowRadius, '--iu-resize-corner': '16px', '--iu-resize-edge': '6px' },
+  '@media': { [touch]: { vars: { '--iu-resize-corner': '28px', '--iu-resize-edge': '12px' } } },
+});
 export const windowHandle = style([
   control,
   {
     position: 'absolute',
-    // Grow outwards without enlarging the scrollable canvas. At a flush edge
-    // keep a small target on the corner so the window can still shrink.
-    vars: { '--iu-resize-target': '16px' },
-    left: 'min(var(--iu-window-right), 100% - 8px)',
-    top: 'min(var(--iu-window-bottom), 100% - 8px)',
-    width: 'clamp(8px, 100% - var(--iu-window-right), var(--iu-resize-target))',
-    height: 'clamp(8px, 100% - var(--iu-window-bottom), var(--iu-resize-target))',
     borderRadius: 0,
-    cursor: 'nwse-resize',
     touchAction: 'none',
     userSelect: 'none',
-    '@media': { [touch]: { vars: { '--iu-resize-target': '28px' } } },
+    selectors: { [`${windowHandles}:not([data-disabled]) > &`]: { pointerEvents: 'auto' } },
   },
 ]);
 globalStyle(`${pane}[data-floating]`, {
   backgroundColor: 'transparent',
   border: `1px solid ${vars.color.border}`,
-  borderRadius: '.75em',
+  borderRadius: windowRadius,
   boxShadow: `${vars.glass.shadow}, 0 6px 28px ${ink(21)}`,
 });
 globalStyle(`${pane}[data-floating] > ${bar}`, {
