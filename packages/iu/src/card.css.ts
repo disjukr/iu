@@ -3,7 +3,7 @@ import { style } from '@vanilla-extract/css';
 import { vars } from './root.css.js';
 import { colors } from './tokens.js';
 import { allowed, feedback, quick } from './motion.css.js';
-import { rule, ink, lift, selection } from './material.js';
+import { rule, lift, selection } from './material.js';
 
 export const card = style({
   display: 'block',
@@ -35,7 +35,7 @@ export const interactive = style({
       touchAction: 'manipulation',
     },
     '&:is(button:enabled,a[href],label:has(input:enabled)):hover': {
-      borderColor: ink(35),
+      borderColor: `color-mix(in srgb, light-dark(${colors.gray[4]}, ${colors.gray[7]}) 92%, ${colors.indigo[3]})`,
       boxShadow: vars.glass.shadow,
     },
     '&:is(:has(input:checked),[aria-pressed=true])': {
