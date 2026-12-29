@@ -4,10 +4,10 @@ UI components, styles, and tokens.
 
 ## Usage
 
-Install the package archive supplied with your release in your application:
+Install iu from npm.
 
 ```sh
-pnpm add /path/to/iu-0.0.0.tgz
+pnpm add iu
 ```
 
 The current component implementation requires `solid-js` and `@solidjs/web` 2.x. Set TypeScript's

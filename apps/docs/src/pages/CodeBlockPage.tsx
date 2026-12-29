@@ -76,7 +76,7 @@ export function CodeBlockPage() {
       <Heading as="h2" size="sm">
         Shell commands
       </Heading>
-      <CodeBlock code="pnpm add /path/to/iu-0.0.0.tgz" language="shellscript" />
+      <CodeBlock code="pnpm add iu" language="shellscript" />
       <Heading as="h2" size="sm">
         Plain text
       </Heading>

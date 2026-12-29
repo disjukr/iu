@@ -58,7 +58,7 @@ test('docs support independent pages, search, history, and mobile navigation', a
     await expect(page.locator('#content')).not.toContainText('pnpm --filter');
     await expect(page.locator('#content')).toBeFocused();
     const shell = page.getByRole('code').first();
-    await expect(shell).toHaveText('pnpm add /path/to/iu-0.0.0.tgz');
+    await expect(shell).toHaveText('pnpm add iu');
     await expect(page.locator('pre.shiki')).toHaveCount(2);
     assert.ok(await shell.locator('span[style*="color"]').count() > 0);
     await expect(page.locator('pre.shiki').nth(1)).toContainText('<Button variant="primary">Continue</Button>');
@@ -296,6 +296,12 @@ test(
         await expect(page.locator('main h1'), name).toHaveText(name);
         const example = page.locator('.example');
         await expect(example, name).toBeAttached();
+        const spilling = await page.locator('main button[aria-label]').evaluateAll((buttons) =>
+          buttons.filter((button) =>
+            button.clientHeight && button.innerText.trim() && button.scrollHeight > button.clientHeight + 2,
+          ).map((button) => button.getAttribute('aria-label')),
+        );
+        assert.deepEqual(spilling, [], name + ' has a button label spilling outside its target');
         await page.locator('.preview').getByRole('button', { name: 'Dark theme', exact: true }).click();
         await page.locator('.preview').getByRole('button', { name: 'RTL', exact: true }).click();
         await expect(example).toHaveAttribute('dir', 'rtl');

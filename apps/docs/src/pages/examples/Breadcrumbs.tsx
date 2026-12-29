@@ -1,10 +1,18 @@
-import { createSignal } from 'solid-js';
+import { createEffect, createSignal } from 'solid-js';
 import { Breadcrumbs, Button, Stack, StatusDot, Toolbar } from 'iu';
 
 export default function Example() {
   const [details, show] = createSignal(true);
+  const [container, ref] = createSignal<HTMLDivElement>();
+  const [showStatus, setShowStatus] = createSignal(true);
+  createEffect(container, (node) => {
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => setShowStatus(entry.contentRect.width >= 280));
+    observer.observe(node);
+    return () => observer.disconnect();
+  });
   return (
-    <Stack>
+    <Stack ref={ref}>
       <Toolbar label="Daemon">
         <Breadcrumbs
           label="Daemon location"
@@ -14,7 +22,7 @@ export default function Example() {
           onBack={details() ? () => show(false) : undefined}
         />
         {details() ? (
-          <StatusDot label="Connected" tone="success" showLabel />
+          <StatusDot label="Connected" tone="success" showLabel={showStatus()} />
         ) : (
           <Button variant="ghost" onClick={() => show(true)}>Updates</Button>
         )}

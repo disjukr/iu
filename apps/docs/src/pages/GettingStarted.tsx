@@ -15,8 +15,8 @@ import 'iu/styles.css';
 export function GettingStarted() {
   return <section id="getting-started">
           <Heading as="h1" size="xl">Getting started</Heading>
-          <Paragraph>Install the package archive supplied with your release.</Paragraph>
-          <CodeBlock language="shellscript" code="pnpm add /path/to/iu-0.0.0.tgz" />
+          <Paragraph>Install iu from npm.</Paragraph>
+          <CodeBlock language="shellscript" code="pnpm add iu" />
           <Paragraph>iu requires <Code>solid-js</Code> and <Code>@solidjs/web</Code> 2.x. Set TypeScript’s <Code>jsxImportSource</Code> to <Code>@solidjs/web</Code>.</Paragraph>
           <Paragraph>Import <Code>iu/styles.css</Code> once in your application entry point, then apply <Code>root</Code> to the area that uses iu. Your app supplies the <a href="#/typography">fonts</a>.</Paragraph>
           <CodeBlock code={setup} />

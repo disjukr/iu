@@ -280,6 +280,67 @@ test('compact spacing across component boundaries', async (t) => {
       await dismiss.click();
     });
 
+    await t.test('named buttons leave room for text beside an icon', async () => {
+      for (const compact of [true, false]) {
+        for (const [slug, name] of [['menu-button', 'Actions'], ['code-block', 'Copy command']]) {
+          await open(slug, compact);
+          const button = page.getByRole('button', { name, exact: true });
+          const [width, height, lines] = await button.evaluate((el) => {
+            const label = document.createRange();
+            label.selectNodeContents(el.querySelector('span') ?? el);
+            return [el.offsetWidth, el.offsetHeight, new Set([...label.getClientRects()].map((r) => r.y)).size];
+          });
+          assert.ok(width > height, name);
+          assert.equal(lines, 1, name);
+        }
+        await open('copy-button', compact);
+        const copy = sample.getByRole('button', { name: 'Copy current text' });
+        const box = await copy.boundingBox();
+        assert.equal(box.width, box.height);
+      }
+    });
+
+    await t.test('touch previews keep avatars clear of text and narrow panes usable', async () => {
+      const phone = await browser.newPage({
+        viewport: { width: 320, height: 820 }, hasTouch: true, reducedMotion: 'reduce',
+      });
+      const visit = async (slug) => {
+        await phone.goto(server.resolvedUrls.local[0] + '#/components/' + slug);
+        await phone.locator('main #' + slug + ' .example').waitFor();
+        await phone.evaluate(() => document.fonts.ready);
+      };
+      const demo = phone.locator('.example');
+      try {
+        for (const slug of ['chat-layout', 'chat-message']) {
+          await visit(slug);
+          const article = demo.getByRole('article').first();
+          for (let i = 0; i < 2; i++) {
+            const gap = await article.evaluate((el) => {
+              const avatar = el.firstElementChild.firstElementChild.getBoundingClientRect();
+              return el.lastElementChild.getBoundingClientRect().left - avatar.right;
+            });
+            assert.ok(gap > 0, slug);
+            await phone.getByRole('button', { name: 'Compact spacing' }).click();
+          }
+        }
+        await visit('breadcrumbs');
+        await demo.getByRole('button', { name: 'Show parent pages' }).click();
+        await expect(demo.getByRole('link', { name: 'Input' })).toBeVisible();
+        await phone.keyboard.press('Escape');
+        await visit('dock-layout');
+        await expect(demo.getByRole('separator')).toHaveAttribute('aria-orientation', 'horizontal');
+        await expect(demo.getByRole('tab', { name: 'Cover' })).toBeInViewport();
+        await visit('app-shell');
+        await demo.getByRole('link', { name: 'Settings' }).tap();
+        const back = demo.getByRole('button', { name: 'Back to workspace menu' });
+        await expect(back).toBeInViewport({ ratio: 0.95 });
+        await back.tap();
+        await expect(demo.getByRole('link', { name: 'Settings' })).toBeFocused();
+      } finally {
+        await phone.close();
+      }
+    });
+
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

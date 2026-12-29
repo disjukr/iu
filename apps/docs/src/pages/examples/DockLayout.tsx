@@ -1,4 +1,4 @@
-import { createSignal } from 'solid-js';
+import { createEffect, createSignal } from 'solid-js';
 import { Button, DockLayout, Textarea, createDockState, updateDock } from 'iu';
 import { scenes } from './scenes';
 
@@ -15,11 +15,21 @@ export default function Example() {
       edge: 'right',
     });
   const [layout, arrange] = createSignal(initial());
+  const [container, ref] = createSignal<HTMLDivElement>();
+  const [stacked, stack] = createSignal(false);
+  createEffect(container, (node) => {
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => stack(entry.contentRect.width < 440));
+    observer.observe(node);
+    return () => observer.disconnect();
+  });
   return (
-    <>
+    <div ref={ref}>
       <DockLayout
         label="Prints"
-        height="17em"
+        height={stacked() ? '28em' : '17em'}
+        stacked={stacked()}
+        detachable
         minPaneWidth={146}
         tabs={tabs}
         value={layout()}
@@ -44,6 +54,6 @@ export default function Example() {
       <Button variant="ghost" padding="fit" onClick={() => arrange(initial())}>
         Reset layout
       </Button>
-    </>
+    </div>
   );
 }

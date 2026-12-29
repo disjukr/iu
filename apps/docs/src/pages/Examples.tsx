@@ -371,7 +371,7 @@ export const examples: DocPage[] = [
     'breadcrumbs',
     'Navigation',
     'Trace a path through a hierarchy.',
-    'Use href for links, onClick for local actions and a label alone for plain text. The ellipsis reveals parents beyond maxItems (default 4).',
+    'Use href for links, onClick for local actions and a label alone for plain text. The ellipsis reveals parents beyond maxItems (default 4). Paths narrower than 21em show at most three entries.',
     'The final item marks the current page. Static parents hide at 420px and below. onBack keeps the back button available.',
   ),
   example(

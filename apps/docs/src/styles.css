@@ -194,7 +194,7 @@ main .demo {
 .demo-actions:not(:first-child) { margin-top: 24px; }
 .table-scroll { overflow-x: auto; }
 .table-scroll > table { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 14px; text-align: start; }
-.table-scroll th { color: var(--secondary); font-weight: 500; }
+.table-scroll th { text-align: start; color: var(--secondary); font-weight: 500; }
 .table-scroll :is(th, td) { padding: 12px; border-bottom: 1px solid var(--line); }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -231,7 +231,10 @@ main .demo {
   main .demo { padding: 16px; }
   .type-specimen { padding: 16px; gap: 16px; }
   .type-specimen p { font-size: 48px; }
-  .specs div:first-child { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .specs div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .specs dt { color: inherit; font-weight: 600; }
+  #api :is(th, td) { padding-inline: 6px; }
+  #api td:first-child code { overflow-wrap: normal; word-break: normal; }
   .swatch { height: 40px; }
   .palette-name { width: 44px; }
   .palette-row { gap: 8px; }
