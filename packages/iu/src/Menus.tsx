@@ -178,7 +178,7 @@ export function MenuActions(
             set(!open());
           }}
         >
-          {p.dial ? <Icon icon={add} size="1.25em" /> : (p.icon ?? p.label)}
+          {p.dial ? <Icon icon={add} size="1.25em" /> : (p.icon ?? <span>{p.label}</span>)}
           {!p.bar && !p.dial && !p.icon && <Icon icon={expand} size="1.125em" />}
         </Button>
       )}

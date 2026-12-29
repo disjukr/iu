@@ -152,7 +152,10 @@ function TrailItem(p: { item: BreadcrumbItem; current?: boolean; close?: () => v
 }
 
 export function Breadcrumbs(p: BreadcrumbsProps) {
-  const limit = () => Math.max(3, p.maxItems ?? 4);
+  const [element, ref] = createSignal<HTMLElement>();
+  const [narrow, setNarrow] = createSignal(false);
+  observeWidth(() => p.items.length > 3 ? element() : undefined, (width) => setNarrow(width < 21));
+  const limit = () => narrow() ? 3 : Math.max(3, p.maxItems ?? 4);
   const visible = createMemo(() => {
     if (p.items.length <= limit()) return p.items;
     return [p.items[0], null, ...p.items.slice(2 - limit())];
@@ -160,7 +163,7 @@ export function Breadcrumbs(p: BreadcrumbsProps) {
   const backLabel = () =>
     p.backLabel ?? (p.items.length > 1 ? 'Back to ' + p.items[p.items.length - 2].label : 'Back');
   return (
-    <nav class={n.breadcrumbs} aria-label={p.label ?? 'Breadcrumbs'} data-density={p.density}>
+    <nav ref={ref} class={n.breadcrumbs} aria-label={p.label ?? 'Breadcrumbs'} data-density={p.density}>
       {p.onBack && (
         <Button variant="ghost" aria-label={backLabel()} title={backLabel()} onClick={() => p.onBack?.()}>
           <Icon icon={arrowBack} size="1.2em" />

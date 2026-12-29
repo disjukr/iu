@@ -159,6 +159,7 @@ export const paddings = styleVariants({
 
 // Explicit fit and custom padding are owned by the caller.
 compactStyle(paddings.normal, { ...compactControl, paddingInline: '.75em' });
+// :only-child ignores text nodes. A named button may also have a visible label.
 compactStyle(`${paddings.normal}[aria-label]:has(> svg:only-child)`, {
-  paddingInline: '.1875em', inlineSize: rowHeight, blockSize: rowHeight, flexShrink: 0, borderRadius: 7,
+  paddingInline: '.1875em', minInlineSize: rowHeight, flexShrink: 0, borderRadius: 7,
 });

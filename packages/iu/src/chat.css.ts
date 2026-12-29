@@ -136,7 +136,7 @@ export const meta = style({
 globalStyle(`${meta} [data-error]`, { color: danger, fontWeight: 550 });
 export const message = style({
   display: 'grid',
-  gridTemplateColumns: '2em minmax(0,1fr)',
+  gridTemplateColumns: `${rowHeight} minmax(0,1fr)`,
   gap: '.75em',
   alignItems: 'start',
   overflowWrap: 'anywhere',
@@ -339,7 +339,7 @@ compactStyle([`${entry} textarea`, `${entry} textarea:focus`, `${entry} textarea
   paddingBlock: '.125em',
 });
 compactStyle(records, { rowGap: '.875em', paddingBlock: '.25em .625em' });
-compactStyle(message, { gap: '.5em', gridTemplateColumns: '1.625em minmax(0,1fr)' });
+compactStyle(message, { gap: '.5em' });
 compactStyle(`${message} + ${message}[data-continued]`, { marginBlockStart: '-.5em' });
 compactStyle(messageBody, { gap: '.1875em' });
 compactStyle(`${actions} > button`, { ...compactRow, minInlineSize: '1.75em', paddingInline: '.375em' });

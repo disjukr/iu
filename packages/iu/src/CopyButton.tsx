@@ -103,7 +103,11 @@ export function CopyButton(props: CopyButtonProps) {
       aria-label={props['aria-label'] ?? (props.children == null ? 'Copy' : undefined)}
       aria-busy={status() === 'copying' ? 'true' : props['aria-busy']}
       aria-disabled={status() === 'copying' ? 'true' : props['aria-disabled']}
-    ><Icon icon={status() === 'copied' ? check : status() === 'error' ? errorOutline : contentCopy} />{typeof props.children === 'function' ? props.children(status()) : props.children}</Button>}
+    ><Icon icon={status() === 'copied' ? check : status() === 'error' ? errorOutline : contentCopy} />
+      {props.children != null && (
+        <span>{typeof props.children === 'function' ? props.children(status()) : props.children}</span>
+      )}
+    </Button>}
   </Tooltip>
     <span class={styles.status} role="status" aria-atomic="true">{announcement()}</span>
   </>;

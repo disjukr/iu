@@ -302,7 +302,7 @@ globalStyle(`${horizontal}`, {
 globalStyle(`${horizontal} > :is(button,a[href]):not(:where(${buttonPaddings.fit}, ${buttonPaddings.custom}))`, {
   flex: 'none', minBlockSize: rowHeight, whiteSpace: 'nowrap',
 });
-globalStyle(`${horizontal} > button[aria-haspopup=menu]:has(> svg:only-child)`, {
+globalStyle(`${horizontal} > button[aria-haspopup=menu]${buttonPaddings.fit}:has(> svg:only-child)`, {
   inlineSize: rowHeight, blockSize: rowHeight, flex: 'none', paddingInline: 0,
 });
 // Keep the padding chosen by callers, including icon-only actions.
