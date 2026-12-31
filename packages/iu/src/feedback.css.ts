@@ -20,13 +20,13 @@ export const light = style({
   blockSize: '.57em',
   flexShrink: 0,
   borderRadius: '50%',
-  backgroundColor: ink(52),
+  backgroundColor: `light-dark(${ink(52)}, ${colors.gray[4]})`,
   boxShadow: `inset 0 0 0 1px ${ink(10)}`,
   selectors: {
-    '&[data-tone=success]': { backgroundColor: `light-dark(${colors.teal[7]}, ${colors.teal[4]})` },
-    '&[data-tone=warning]': { backgroundColor: `light-dark(hsl(from ${colors.yellow[4]} h 100% 37%), ${colors.yellow[4]})` },
+    '&[data-tone=success]': { backgroundColor: `light-dark(${colors.teal[7]}, hsl(from ${colors.teal[5]} h 100% 44%))` },
+    '&[data-tone=warning]': { backgroundColor: `light-dark(hsl(from ${colors.yellow[4]} h 100% 50%), hsl(from ${colors.yellow[3]} h 100% 50%))` },
     '&[data-tone=danger]': { backgroundColor: dangerFill },
-    '&[data-tone=info]': { backgroundColor: vars.color.focus },
+    '&[data-tone=info]': { backgroundColor: `light-dark(${vars.color.focus}, hsl(from ${colors.blue[5]} h 100% 57%))` },
   },
   '@media': {
     [allowed]: { transition: feedback },
