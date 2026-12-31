@@ -47,6 +47,15 @@ export function CardPage() {
           </Card>
         </div>
       </Preview>
+      <Heading as="h2">Muted</Heading>
+      <Grid minWidth="13em">
+        <Card variant="glass">Current projects</Card>
+        <Card variant="muted">Archived projects</Card>
+      </Grid>
+      <Paragraph>
+        Use <Code>muted</Code> for secondary content. It reduces background saturation and removes the shadow
+        while keeping the content readable and interactive.
+      </Paragraph>
       <Heading as="h2">Multiple actions</Heading>
       <Card as="article" aria-labelledby="recordings-title">
         <Stack gap="1em">
@@ -101,6 +110,7 @@ export function CardPage() {
 
 <Card as="article">Project overview</Card>
 <Card as="a" variant="glass" href="/projects">View projects</Card>
+<Card variant="muted">Archived projects</Card>
 <Card as="button" onClick={archive}>Archive</Card>
 <RadioGroup legend="Delivery options" name="delivery">
   <Card as="label">

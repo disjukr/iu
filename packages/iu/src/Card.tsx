@@ -2,7 +2,7 @@ import { omit } from 'solid-js';
 import { dynamic } from '@solidjs/web';
 import type { JSX } from '@solidjs/web';
 import { focusRing, glass } from './root.css.js';
-import { card, interactive, paper } from './card.css.js';
+import { card, interactive, muted, paper } from './card.css.js';
 
 type CardTag = 'div' | 'article' | 'section' | 'a' | 'button' | 'label';
 
@@ -14,7 +14,7 @@ type CardElementProps = {
 
 export type CardProps = CardElementProps & {
   class?: JSX.ClassValue;
-  variant?: 'paper' | 'glass';
+  variant?: 'paper' | 'glass' | 'muted';
 };
 
 export function Card(props: CardProps) {
@@ -25,7 +25,7 @@ export function Card(props: CardProps) {
     type={props.as === 'button' ? props.type ?? 'button' : props.as === 'a' ? props.type : undefined}
     class={[
       card,
-      props.variant === 'glass' ? glass : paper,
+      props.variant === 'muted' ? muted : props.variant === 'glass' ? glass : paper,
       (props.as === 'button' || props.as === 'a' || props.as === 'label') && [interactive, focusRing],
       props.class,
     ]}

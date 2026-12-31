@@ -138,6 +138,12 @@ test('docs support independent pages, search, history, and mobile navigation', a
     }
     await page.goto(`${url}#/components/card`);
     await expect(page.locator('main')).toBeFocused();
+    await expectGlass(page.getByText('Current projects', { exact: true }));
+    const mutedCard = page.getByText('Archived projects', { exact: true });
+    await expect(mutedCard).toHaveCSS('backdrop-filter', 'blur(20px) saturate(0.45)');
+    await expect(mutedCard).toHaveCSS('box-shadow', 'none');
+    await expect(mutedCard).toHaveCSS('border-top-width', '0px');
+    await expect(mutedCard).toHaveCSS('opacity', '1');
     await page.getByRole('button', { name: 'Archive an item' }).press('Enter');
     await expect(page.getByRole('article', { name: 'Field recordings' }).getByRole('status')).toHaveText('1 archived');
     const standard = page.getByRole('radio', { name: 'Standard delivery' });
