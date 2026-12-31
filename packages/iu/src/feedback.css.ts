@@ -24,7 +24,7 @@ export const light = style({
   boxShadow: `inset 0 0 0 1px ${ink(10)}`,
   selectors: {
     '&[data-tone=success]': { backgroundColor: `light-dark(${colors.teal[7]}, ${colors.teal[4]})` },
-    '&[data-tone=warning]': { backgroundColor: `light-dark(${colors.orange[7]}, ${colors.orange[4]})` },
+    '&[data-tone=warning]': { backgroundColor: `light-dark(hsl(from ${colors.yellow[4]} h 100% 37%), ${colors.yellow[4]})` },
     '&[data-tone=danger]': { backgroundColor: dangerFill },
     '&[data-tone=info]': { backgroundColor: vars.color.focus },
   },
